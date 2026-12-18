@@ -87,24 +87,35 @@ export class GiveawaysListComponent {
   }
 
   async draw(giveaway: Giveaway) {
+    if (this.saving()) return;
     const people = giveaway.winnersCount === 1 ? '1 ganhador' : `${giveaway.winnersCount} ganhadores`;
     if (!(await confirmAction('Sortear agora?', `O bot anuncia ${people} no grupo ${giveaway.groupName}. Não dá para desfazer.`, 'Sortear'))) return;
+    this.saving.set(true);
     if (await request(this.api.giveawaysIdDrawPost(giveaway.id, {}), 'Sorteio realizado.')) this.tab.set('Finalizado');
     await this.load(); // Mesmo com erro: o sorteio pode ter sido apurado sem que o anúncio saísse.
+    this.saving.set(false);
   }
 
   async cancel(giveaway: Giveaway) {
+    if (this.saving()) return;
     if (!(await confirmAction('Cancelar sorteio?', `"${giveaway.title}" deixa de aceitar participantes.`, 'Cancelar sorteio'))) return;
-    if (await request(this.api.giveawaysIdDelete(giveaway.id), 'Sorteio cancelado.') === undefined) return;
-    this.selectedId.set(null);
-    await this.load();
+    this.saving.set(true);
+    const result = await request(this.api.giveawaysIdDelete(giveaway.id), 'Sorteio cancelado.');
+    if (result !== undefined) {
+      this.selectedId.set(null);
+      await this.load();
+    }
+    this.saving.set(false);
   }
 
   async editCost(giveaway: Giveaway) {
+    if (this.saving()) return;
     const text = await promptText('Custo do prêmio', { label: 'Valor pago pela comunidade, descontado da caixinha', value: giveaway.cost.toFixed(2).replace('.', ',') });
     if (text === null) return;
     const cost = parseMoney(text);
     if (cost === null) return toast('warning', 'Informe um valor válido.');
+    this.saving.set(true);
     if (await request(this.api.giveawaysIdPatch(giveaway.id, { cost }), 'Custo salvo.')) await this.load();
+    this.saving.set(false);
   }
 }

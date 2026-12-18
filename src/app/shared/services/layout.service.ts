@@ -1,17 +1,23 @@
 import { Injectable, signal } from '@angular/core';
 
+const isDesktop = () => typeof window === 'undefined' || window.innerWidth >= 768;
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LayoutService {
-  // Inicializando como true para que a sidebar já apareça aberta no desktop
-  isSidebarOpen = signal(true); 
+  // Começa aberta no desktop e fechada no mobile para não cobrir a tela ao carregar.
+  isSidebarOpen = signal(isDesktop());
 
   toggleSidebar() {
-    this.isSidebarOpen.update(v => !v);
+    this.isSidebarOpen.update((v) => !v);
   }
 
   closeSidebar() {
     this.isSidebarOpen.set(false);
+  }
+
+  closeOnMobile() {
+    if (!isDesktop()) this.isSidebarOpen.set(false);
   }
 }

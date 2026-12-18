@@ -1,8 +1,8 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { LucideAngularModule, Save, ShieldAlert, Trash2 } from 'lucide-angular';
+import { Router, RouterLink } from '@angular/router';
+import { Lock, LockOpen, LucideAngularModule, Save, ShieldAlert, Trash2 } from 'lucide-angular';
 import { AvailableChannel, BlacklistItem, GroupDetail, GroupsService, MemberPermissions, ModerationBotStatus, ModerationConfig } from '../../../../core/api/generated';
 import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -35,10 +35,57 @@ const MESSAGES: { key: MessageKey; label: string; variables: TemplateVariable[];
   { key: 'open', label: 'Abertura do grupo', variables: [greeting, start, end], buttons: true },
 ];
 
+const DEFAULT_PERMS: MemberPermissions = {
+  sendMessages: true, sendMedia: false, sendStickers: false, sendPolls: false,
+  embedLinks: false, addUsers: true, pinMessages: false, changeInfo: false,
+};
+
+const RESTRICTED_PERMS: MemberPermissions = { ...DEFAULT_PERMS, sendMessages: false };
+
+function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
+  const perms = (raw.permissions ?? {}) as Partial<Record<keyof ModerationConfig['permissions'], Partial<MemberPermissions>>>;
+  const auto = (raw.autoDetection ?? {}) as Partial<ModerationConfig['autoDetection']>;
+  const msgs = (raw.messages ?? {}) as Partial<ModerationConfig['messages']>;
+  return {
+    rulesCheck: Object.assign({ status: false, action: 'mute' as const }, raw.rulesCheck),
+    gifs: Object.assign({ status: false, count: 0, time: 10 }, raw.gifs),
+    autoDetection: {
+      russian: Object.assign({ status: false }, auto.russian),
+      arabic: Object.assign({ status: false }, auto.arabic),
+      oriental: Object.assign({ status: false }, auto.oriental),
+      globalAction: auto.globalAction ?? 'delete',
+    },
+    permissions: {
+      general: { ...DEFAULT_PERMS, ...perms.general },
+      newMembers: { ...RESTRICTED_PERMS, ...perms.newMembers },
+      nightMode: { ...RESTRICTED_PERMS, ...perms.nightMode },
+      restricted: { ...RESTRICTED_PERMS, ...perms.restricted },
+    },
+    punishments: Object.assign(
+      { warnLimit: 3, banType: 'permanente' as const, banTimeHours: 24, preWarnAction: 'nada' as const, preWarnTimeHours: 24 },
+      raw.punishments,
+    ),
+    messages: {
+      welcome: msgs.welcome ?? '',
+      welcomeNight: msgs.welcomeNight ?? '',
+      leave: msgs.leave ?? '',
+      warn: msgs.warn ?? '',
+      ban: msgs.ban ?? '',
+      open: msgs.open ?? '',
+      close: msgs.close ?? '',
+    },
+    welcome: Object.assign({ status: false, deletePrevious: false }, raw.welcome),
+    nightMode: Object.assign({ status: false, start: '23:00', end: '07:00' }, raw.nightMode),
+    buttons: Array.isArray(raw.buttons) ? raw.buttons : [],
+    topics: Array.isArray(raw.topics) ? raw.topics : [],
+  };
+}
+
 @Component({
   selector: 'app-group-details',
-  imports: [DatePipe, DecimalPipe, FormsModule, LucideAngularModule, AssetUrlPipe, GroupFormComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, GroupFormComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
   templateUrl: './group-details.html',
+  host: { '(window:beforeunload)': 'warnUnsaved($event)' },
 })
 export class GroupDetailsComponent {
   private readonly api = inject(GroupsService);
@@ -54,20 +101,24 @@ export class GroupDetailsComponent {
   readonly config = signal<ModerationConfig | null>(null);
   readonly blacklist = signal<BlacklistItem[]>([]);
   readonly saving = signal(false);
+  readonly togglingState = signal(false);
+  private savedSnapshot = '';
   readonly isChannel = computed(() => this.group()?.type === 'channel');
+  readonly isForum = signal(false);
 
   readonly tab = signal<TabId>('geral');
   readonly tabs = computed(() => [
     { id: 'geral' as TabId, label: 'Geral' },
     ...(this.config() ? [
       { id: 'moderacao' as TabId, label: 'Moderação' }, { id: 'permissoes' as TabId, label: 'Permissões' }, { id: 'mensagens' as TabId, label: 'Mensagens' },
-      { id: 'noturno' as TabId, label: 'Modo noturno' }, { id: 'topicos' as TabId, label: 'Tópicos' }, { id: 'bloqueios' as TabId, label: 'Lista negra' }] : []),
+      { id: 'noturno' as TabId, label: 'Modo noturno' },
+      ...(this.isForum() ? [{ id: 'topicos' as TabId, label: 'Tópicos' }] : []),
+      { id: 'bloqueios' as TabId, label: 'Lista negra' }] : []),
   ]);
   readonly message = signal(MESSAGES[0]);
   readonly messages = MESSAGES;
 
   linkedId = '';
-  isForum = false;
   newButton = { text: '', url: '' };
   newTopic = { id: null as number | null, name: '' };
   newBlock = { kind: 'url' as 'url' | 'word', pattern: '', reason: '', allGroups: false };
@@ -81,6 +132,8 @@ export class GroupDetailsComponent {
     { key: 'pinMessages', label: 'Fixar mensagens' }, { key: 'changeInfo', label: 'Alterar dados do grupo' }];
   readonly scripts = [{ key: 'russian', label: 'Cirílico (russo)' }, { key: 'arabic', label: 'Árabe' }, { key: 'oriental', label: 'Chinês, japonês e coreano' }] as const;
 
+  readonly Lock = Lock;
+  readonly LockOpen = LockOpen;
   readonly Save = Save;
   readonly ShieldAlert = ShieldAlert;
   readonly Trash2 = Trash2;
@@ -112,19 +165,40 @@ export class GroupDetailsComponent {
     this.group.set(group);
     this.form.set({
       name: group.name, description: group.description, language: group.language, mode: group.mode, visibility: group.visibility,
-      themeColor: group.themeColor, iconName: group.iconName, coverImageUrl: group.coverImageUrl, isVip: group.isVip,
+      themeColor: group.themeColor, iconName: group.iconName, coverImageUrl: group.coverImageUrl, isVip: group.isVip, isOfficial: group.isOfficial,
     });
     this.linkedId = group.linkedChannelId ?? '';
-    this.isForum = group.isForum;
+    this.isForum.set(group.isForum);
+    if (!group.isForum && this.tab() === 'topicos') this.tab.set('geral');
+    this.captureSnapshot();
+  }
+
+  private captureSnapshot() {
+    this.savedSnapshot = JSON.stringify({ form: this.form(), linkedId: this.linkedId, isForum: this.isForum(), config: this.config() });
+  }
+
+  hasUnsavedChanges(): boolean {
+    if (!this.form() || !this.savedSnapshot) return false;
+    return JSON.stringify({ form: this.form(), linkedId: this.linkedId, isForum: this.isForum(), config: this.config() }) !== this.savedSnapshot;
+  }
+
+  warnUnsaved(event: BeforeUnloadEvent) {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   async selectBot(botId: string) {
     this.botId.set(botId);
     this.config.set(null);
     this.tab.set('geral');
-    if (!this.bot()?.isEnabled) return;
+    if (!this.bot()?.isEnabled) {
+      this.captureSnapshot();
+      return;
+    }
     const config = await request(this.api.groupsGroupIdModerationBotsBotIdConfigGet(this.id(), botId));
-    if (config && this.botId() === botId) this.config.set(config);
+    if (config && this.botId() === botId) {
+      this.config.set(normalizeConfig(config));
+      this.captureSnapshot();
+    }
   }
 
   async toggleBot(isEnabled: boolean) {
@@ -142,15 +216,21 @@ export class GroupDetailsComponent {
     this.saving.set(true);
     const group = await request(this.api.groupsGroupIdPut(this.id(), {
       ...form, name: form.name.trim(), coverImageUrl: form.coverImageUrl ?? null, isLinkedToChannel: Boolean(this.linkedId), linkedChannelId: this.linkedId || null,
-      ...(this.isChannel() ? {} : { isForum: this.isForum }),
+      ...(this.isChannel() ? {} : { isForum: this.isForum() }),
     }));
     if (group) this.apply(group);
     const config = this.config();
     if (group && config) {
       const saved = await request(this.api.groupsGroupIdModerationBotsBotIdConfigPut(this.id(), this.botId(), config));
-      if (saved) this.config.set(saved);
-      if (saved) toast('success', 'Configurações salvas.');
-    } else if (group) toast('success', 'Configurações salvas.');
+      if (saved) {
+        this.config.set(normalizeConfig(saved));
+        this.captureSnapshot();
+        toast('success', 'Configurações salvas.');
+      }
+    } else if (group) {
+      this.captureSnapshot();
+      toast('success', 'Configurações salvas.');
+    }
     this.saving.set(false);
   }
 
@@ -174,6 +254,28 @@ export class GroupDetailsComponent {
   addTopic() {
     this.config()!.topics.push({ id: this.newTopic.id!, name: this.newTopic.name.trim(), status: 'open' });
     this.newTopic = { id: null, name: '' };
+  }
+
+  async setGroupOpenClose(action: 'open' | 'close', topicId?: number) {
+    const label = topicId != null ? (action === 'open' ? 'Abrir este tópico no Telegram?' : 'Fechar este tópico no Telegram?')
+      : (action === 'open' ? 'Abrir o grupo no Telegram?' : 'Fechar o grupo no Telegram?');
+    const detail = topicId != null
+      ? (action === 'open' ? 'O tópico volta a aceitar mensagens.' : 'O tópico é fechado para novos envios.')
+      : (action === 'open' ? 'Aplica as permissões gerais e envia o aviso de abertura, se configurado.' : 'Aplica as permissões do modo noturno e envia o aviso de fechamento, se configurado.');
+    if (!(await confirmAction(label, detail, action === 'open' ? 'Abrir' : 'Fechar'))) return;
+    this.togglingState.set(true);
+    const result = await request(
+      this.api.groupsGroupIdOpenClosePost(this.id(), { action, botId: this.botId() || undefined, topicId: topicId ?? null }),
+      topicId != null ? (action === 'open' ? 'Tópico aberto.' : 'Tópico fechado.') : (action === 'open' ? 'Grupo aberto.' : 'Grupo fechado.'),
+    );
+    this.togglingState.set(false);
+    if (!result) return;
+    if (topicId != null && this.config()) {
+      this.config.update((cfg) => cfg ? {
+        ...cfg,
+        topics: cfg.topics.map((topic) => topic.id === topicId ? { ...topic, status: action } : topic),
+      } : null);
+    }
   }
 
   async addBlock() {

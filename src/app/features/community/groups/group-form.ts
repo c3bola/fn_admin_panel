@@ -9,11 +9,11 @@ import { GROUP_ICONS, iconByName } from '../../../shared/utils/icons';
 
 export interface GroupForm {
   name: string; description: string | null; language: string | null; mode: string; visibility: 'public' | 'private' | 'restricted';
-  themeColor: string | null; iconName: string | null; coverImageUrl: string | null | undefined; isVip: boolean;
+  themeColor: string | null; iconName: string | null; coverImageUrl: string | null | undefined; isVip: boolean; isOfficial: boolean;
 }
 
 export const emptyGroupForm = (): GroupForm => ({
-  name: '', description: '', language: 'pt-BR', mode: 'Geral', visibility: 'public', themeColor: '#9333ea', iconName: 'Users', coverImageUrl: null, isVip: false,
+  name: '', description: '', language: 'pt-BR', mode: 'Geral', visibility: 'public', themeColor: '#9333ea', iconName: 'Users', coverImageUrl: null, isVip: false, isOfficial: true,
 });
 
 /** Dados de um grupo ou canal, usados no cadastro e na edição. Altera o objeto recebido. */
@@ -28,7 +28,10 @@ export const emptyGroupForm = (): GroupForm => ({
       <div><label class="field-label" for="group-mode">Assunto</label><select id="group-mode" class="field" [(ngModel)]="form.mode">@for (mode of modes(); track mode.id) { <option [value]="mode.name">{{ mode.name }}</option> }</select></div>
       <div><label class="field-label" for="group-language">Idioma</label><select id="group-language" class="field" [(ngModel)]="form.language"><option value="pt-BR">Português (Brasil)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></div>
       <div><label class="field-label" for="group-visibility">Visibilidade</label><select id="group-visibility" class="field" [(ngModel)]="form.visibility"><option value="public">Público</option><option value="private">Privado</option><option value="restricted">Restrito</option></select></div>
-      <div class="flex items-center justify-between gap-3 self-end pb-2 text-sm text-gray-300">Exclusivo para assinantes <app-toggle label="Exclusivo para assinantes" color="bg-yellow-500" [(checked)]="form.isVip"></app-toggle></div>
+      <div class="flex flex-col gap-3 justify-end pb-1 text-sm text-gray-300">
+        <div class="flex items-center justify-between gap-3">Grupo/canal oficial da comunidade <app-toggle label="Oficial da comunidade" [(checked)]="form.isOfficial"></app-toggle></div>
+        <div class="flex items-center justify-between gap-3">Exclusivo para assinantes <app-toggle label="Exclusivo para assinantes" color="bg-yellow-500" [(checked)]="form.isVip"></app-toggle></div>
+      </div>
       <div class="md:col-span-2"><span class="field-label">Capa</span><app-image-input [(url)]="form.coverImageUrl"></app-image-input></div>
       <div class="md:col-span-2"><span class="field-label">Ícone</span>
         <div class="flex flex-wrap gap-1.5">

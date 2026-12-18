@@ -1,5 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Clubinho VIP">
+    <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="syncTelegram()"><lucide-icon [img]="RefreshCw" class="h-4 w-4" [class.animate-spin]="syncing()"></lucide-icon> {{ syncing() ? 'Sincronizando...' : 'Sincronizar no Telegram' }}</button>
     <button type="button" class="btn-ghost" [disabled]="!config()" (click)="openConfig()"><lucide-icon [img]="Settings" class="h-4 w-4"></lucide-icon> Valores e PIX</button>
     <button type="button" class="btn-primary" (click)="newPayment()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Registrar pagamento</button>
   </app-page-header>
@@ -79,7 +80,7 @@
     <div class="space-y-6">
       <div class="flex items-end gap-2">
         <div class="flex-1"><label class="field-label" for="vip-expires">Vencimento</label><input id="vip-expires" type="date" class="field" [(ngModel)]="expiresAt" [disabled]="member.status === 'Inativo'"></div>
-        <button type="button" class="btn-primary" [disabled]="!expiresAt || expiresAt === member.expiresAt" (click)="saveExpiration()">Alterar</button>
+        <button type="button" class="btn-primary" [disabled]="saving() || !expiresAt || expiresAt === member.expiresAt" (click)="saveExpiration()">Alterar</button>
       </div>
       <div class="flex items-center justify-between gap-3 text-sm">
         <span class="text-gray-400">Tag: <strong class="text-white">{{ member.customTag || 'nenhuma' }}</strong></span>
@@ -89,7 +90,11 @@
         <div><h4 class="field-label">Benefícios</h4><p class="text-[11px] text-gray-500">Só a tag é controlada pelo bot. Os demais servem de referência para a equipe.</p></div>
         @for (benefit of benefits; track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
-            <span class="flex items-center gap-3"><lucide-icon [img]="benefit.icon" class="h-4 w-4 text-yellow-500"></lucide-icon>{{ benefit.label }}</span>
+            <span class="flex items-center gap-2.5">
+              <lucide-icon [img]="benefit.icon" class="h-4 w-4 text-yellow-500"></lucide-icon>
+              <span>{{ benefit.label }}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded" [class]="benefit.key === 'tagCustomizada' ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.key === 'tagCustomizada' ? 'Automático no Telegram' : 'Controle interno' }}</span>
+            </span>
             <app-toggle [label]="benefit.label" color="bg-yellow-500" [checked]="member.benefits[benefit.key]" (checkedChange)="setBenefit(benefit.key, $event)"></app-toggle>
           </div>
         }
@@ -104,7 +109,7 @@
       </div>
     </div>
     <div footer class="flex justify-between gap-2">
-      <button type="button" class="btn-danger" [disabled]="member.status === 'Inativo'" (click)="cancel()">Cancelar assinatura</button>
+      <button type="button" class="btn-danger" [disabled]="saving() || member.status === 'Inativo'" (click)="cancel()">Cancelar assinatura</button>
       <button type="button" class="btn-primary" (click)="newPayment(member)">Registrar pagamento</button>
     </div>
   </app-modal>
@@ -118,7 +123,7 @@
       <div><label class="field-label" for="pay-months">Meses</label><input id="pay-months" name="months" type="number" min="1" max="24" class="field" [(ngModel)]="payment.months"></div>
       <div class="col-span-2"><label class="field-label" for="pay-method">Forma de pagamento</label><select id="pay-method" name="method" class="field" [(ngModel)]="payment.paymentMethod"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="cortesia">Cortesia</option></select></div>
     </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="payment" class="btn-primary">Registrar</button></div>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="payment" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Registrando...' : 'Registrar' }}</button></div>
   </app-modal>
 }
 
@@ -130,6 +135,6 @@
       <div><label class="field-label" for="cash-key">Chave PIX</label><input id="cash-key" name="key" class="field" [(ngModel)]="configForm.pixKey"></div>
       <div><label class="field-label" for="cash-holder">Titular</label><input id="cash-holder" name="holder" class="field" [(ngModel)]="configForm.pixHolder"></div>
     </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="cash" class="btn-primary">Salvar</button></div>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="cash" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
   </app-modal>
 }

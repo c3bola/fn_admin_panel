@@ -32,7 +32,7 @@ export class GlobalDashboardComponent {
   readonly Zap = Zap;
   readonly iconByName = iconByName;
   readonly themeClasses = themeClasses;
-  readonly activity = (type: RecentActivity['type']) => ACTIVITY[type];
+  readonly activity = (type: RecentActivity['type']) => ACTIVITY[type] ?? ACTIVITY['member'];
   readonly statusLabel: Record<string, string> = { online: 'Online', offline: 'Offline', maintenance: 'Manutenção' };
   readonly shortcuts = [
     { label: 'Grupos', route: '/groups', icon: Users, color: 'purple' },

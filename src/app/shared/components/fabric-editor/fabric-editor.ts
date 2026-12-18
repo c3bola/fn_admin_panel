@@ -6,7 +6,7 @@ import {
 } from 'lucide-angular';
 import { RenderTemplatesService } from '../../../core/api/generated';
 import { request, toast } from '../../utils/feedback';
-import { CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, IMAGE_FIELDS, imageBox, ImageFit, imageFitOf, placeArt, referenceUrl, TEXT_FIELDS, toTemplate } from './card-canvas';
+import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, placeArt, referenceUrl, textFieldsFor, toTemplate } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
 type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference'>;
@@ -34,6 +34,8 @@ export class FabricEditorComponent implements AfterViewInit {
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
 
   readonly template = input.required<CardCanvas | null>();
+  readonly dimensions = input<CanvasSize>(CARD);
+  readonly templateCode = input<string>('elemental_card');
   /** Artes reais para visualizar os campos de imagem. */
   readonly samples = input<Record<string, string | null>>({});
 
@@ -62,7 +64,10 @@ export class FabricEditorComponent implements AfterViewInit {
     if (!object || this.canvas.getActiveObjects().length !== 1) return null;
     const text = object as unknown as Textbox;
     return {
-      kind: kindOf(object), isBackground: object.customType === 'background_layer', name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object),
+      kind: kindOf(object),
+      isBackground: object.customType === 'background_layer',
+      isImageSlot: isImage(object) || object.customType === 'background_layer' || object.customType === 'static_image' || object.customType === 'dynamic_image',
+      name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object),
       left: Math.round(object.left), top: Math.round(object.top), width: Math.round(object.getScaledWidth()), height: Math.round(object.getScaledHeight()),
       angle: Math.round(object.angle), opacity: object.opacity, strokeWidth: object.strokeWidth, radius: (object as unknown as Rect).rx ?? 0,
       fill: typeof object.fill === 'string' ? object.fill : '#ffffff', stroke: typeof object.stroke === 'string' ? object.stroke : '',
@@ -70,8 +75,8 @@ export class FabricEditorComponent implements AfterViewInit {
     };
   });
 
-  readonly textFields = TEXT_FIELDS;
-  readonly imageFields = IMAGE_FIELDS;
+  readonly textFields = computed(() => textFieldsFor(this.templateCode()));
+  readonly imageFields = computed(() => imageFieldsFor(this.templateCode()));
   readonly positions = [
     { id: 'tl', label: 'Alto, à esquerda' }, { id: 'tc', label: 'Alto, no centro' }, { id: 'tr', label: 'Alto, à direita' },
     { id: 'ml', label: 'Meio, à esquerda' }, { id: 'mc', label: 'Centro do card' }, { id: 'mr', label: 'Meio, à direita' },
@@ -96,7 +101,8 @@ export class FabricEditorComponent implements AfterViewInit {
     const resize = new ResizeObserver(() => this.fit());
     effect(() => {
       const template = this.template();
-      if (this.ready()) untracked(() => void this.load(template));
+      const size = this.dimensions();
+      if (this.ready()) untracked(() => void this.load(template, size));
     });
     effect(() => {
       this.samples();
@@ -115,7 +121,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const [, burbank] = await Promise.all([
       document.fonts.load(`20px "${DEFAULT_FONT}"`).catch(() => []), document.fonts.load('20px "Burbank"').catch(() => [])]);
     if (burbank.length) this.fonts.set([DEFAULT_FONT, 'Burbank']);
-    this.canvas = new Canvas(this.canvasElement().nativeElement, { ...CARD, preserveObjectStacking: true });
+    this.canvas = new Canvas(this.canvasElement().nativeElement, { ...this.dimensions(), preserveObjectStacking: true });
     this.canvas.on('selection:created', () => this.refresh());
     this.canvas.on('selection:updated', () => this.refresh());
     this.canvas.on('selection:cleared', () => this.refresh());
@@ -140,9 +146,14 @@ export class FabricEditorComponent implements AfterViewInit {
     this.refresh();
   }
 
-  private async load(template: CardCanvas | null) {
+  private center() {
+    const size = this.dimensions();
+    return { left: size.width / 2, top: size.height / 2, originX: 'center' as const, originY: 'center' as const };
+  }
+
+  private async load(template: CardCanvas | null, size: CanvasSize = this.dimensions()) {
     const current = ++this.lastLoad;
-    const content = template && await fromTemplate(template, async (node, width, height) => (await this.drawField(node, width, height)).toDataURL());
+    const content = template && await fromTemplate(template, async (node, width, height) => (await this.drawField(node, width, height)).toDataURL(), size);
     if (current !== this.lastLoad) return;
     this.canvas.clear();
     if (content) {
@@ -167,17 +178,17 @@ export class FabricEditorComponent implements AfterViewInit {
       context.drawImage(art, place.x, place.y, place.width, place.height);
       return element;
     }
-    context.fillStyle = node.bindField === 'elemental.background' ? '#1e1b4b' : 'rgba(139, 92, 246, 0.25)';
+    context.fillStyle = node.bindField?.includes('background') || node.bindField?.includes('cover') ? '#1e1b4b' : 'rgba(139, 92, 246, 0.25)';
     context.fillRect(0, 0, element.width, element.height);
     context.fillStyle = '#c4b5fd';
     context.font = `${Math.min(28, element.width / 10)}px sans-serif`;
     context.textAlign = 'center';
-    context.fillText(IMAGE_FIELDS.find((field) => field.value === node.bindField)?.label ?? '', element.width / 2, element.height / 2);
+    context.fillText(this.imageFields().find((field) => field.value === node.bindField)?.label ?? node.customName ?? '', element.width / 2, element.height / 2);
     return element;
   }
 
   private async redrawField(object: EditorImage) {
-    const box = imageBox(nodeOf(object));
+    const box = imageBox(nodeOf(object), this.dimensions());
     object.setElement(await this.drawField(nodeOf(object), box.width, box.height));
     object.set(box as object);
     object.setCoords();
@@ -208,25 +219,36 @@ export class FabricEditorComponent implements AfterViewInit {
 
   private async fieldImage(field: string, box: { width: number; height: number }, properties: Partial<CardNode>) {
     const node: CardNode = { ...properties, bindField: field };
-    return new FabricImage(await this.drawField(node, box.width, box.height), { ...CENTER, ...node } as object);
+    return new FabricImage(await this.drawField(node, box.width, box.height), { ...this.center(), ...node } as object);
   }
 
   addText() {
-    this.add(new Textbox('Novo texto', { ...CENTER, width: 400, fill: '#ffffff', fontFamily: DEFAULT_FONT, fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
+    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: DEFAULT_FONT, fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
   }
 
   async addImage() {
-    this.add(await this.fieldImage('elemental.sprite', { width: 400, height: 400 }, {}), { customName: 'Arte do elemental', customType: 'dynamic_image' });
+    const firstField = this.imageFields()[0];
+    if (firstField) {
+      this.add(await this.fieldImage(firstField.value, { width: 400, height: 400 }, {}), { customName: firstField.label, customType: 'dynamic_image' });
+    } else {
+      this.add(new Rect({ ...this.center(), width: 400, height: 400, fill: '#1f1147', strokeWidth: 0 }), { customName: 'Imagem fixa', customType: 'static_image', bindField: null });
+    }
   }
 
   addShape() {
-    this.add(new Rect({ ...CENTER, width: 300, height: 160, fill: '#1f1147', stroke: '#8b5cf6', strokeWidth: 4, rx: 12, ry: 12 }), { customName: 'Forma', customType: 'static_shape' });
+    this.add(new Rect({ ...this.center(), width: 300, height: 160, fill: '#1f1147', stroke: '#8b5cf6', strokeWidth: 4, rx: 12, ry: 12 }), { customName: 'Forma', customType: 'static_shape' });
   }
 
   async selectBackground() {
     const current = (this.canvas.getObjects() as EditorObject[]).find((object) => object.customType === 'background_layer');
     if (current) return this.select(current);
-    this.add(await this.fieldImage('elemental.background', CARD, { customType: 'background_layer' }), { customName: 'Fundo', customType: 'background_layer' }, true);
+    const size = this.dimensions();
+    const bgField = this.imageFields().find((item) => item.value.includes('background') || item.value.includes('cover'));
+    if (bgField) {
+      this.add(await this.fieldImage(bgField.value, size, { customType: 'background_layer' }), { customName: 'Fundo', customType: 'background_layer' }, true);
+    } else {
+      this.add(new Rect({ ...this.center(), ...size, fill: '#120826', strokeWidth: 0 }), { customName: 'Fundo', customType: 'background_layer', bindField: null }, true);
+    }
   }
 
   change(property: string, value: unknown) {
@@ -247,7 +269,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const object = this.activeObject();
     if (!object) return;
     if (object instanceof Textbox) {
-      const sample = TEXT_FIELDS.find((item) => item.value === field)?.sample;
+      const sample = this.textFields().find((item) => item.value === field)?.sample;
       object.set({ bindField: field || null, ...(sample ? { text: sample } : {}) } as object);
       object.initDimensions();
       return this.changed();
@@ -264,8 +286,8 @@ export class FabricEditorComponent implements AfterViewInit {
     object.set({ imageFit: fit } as object);
     if (object.bindField) await this.redrawField(object);
     else if (fit !== 'livre') {
-      const place = placeArt(fit, CARD, object);
-      object.set({ ...CENTER, scaleX: place.width / object.width, scaleY: place.height / object.height });
+      const place = placeArt(fit, this.dimensions(), object);
+      object.set({ ...this.center(), scaleX: place.width / object.width, scaleY: place.height / object.height });
       object.setCoords();
     }
     this.changed();
@@ -280,9 +302,10 @@ export class FabricEditorComponent implements AfterViewInit {
     this.uploading.set(true);
     const asset = await request(this.assets.uploadRenderAsset(file));
     this.uploading.set(false);
-    if (!asset) return;
+    if (!asset || !this.canvas.getObjects().includes(object)) return;
     const image = await FabricImage.fromURL(referenceUrl(asset.reference), { crossOrigin: 'anonymous' });
-    const place = object.customType === 'background_layer' ? placeArt('cover', CARD, image)
+    if (!this.canvas.getObjects().includes(object)) return;
+    const place = object.customType === 'background_layer' ? placeArt('cover', this.dimensions(), image)
       : placeArt('contain', { width: object.getScaledWidth(), height: object.getScaledHeight() }, image);
     image.set({ scaleX: place.width / image.width, scaleY: place.height / image.height, assetReference: asset.reference } as object);
     this.canvas.setActiveObject(object);
@@ -296,7 +319,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const isBackground = current.customType === 'background_layer';
     const center = current.getCenterPoint();
     object.set({
-      ...CENTER, ...(isBackground ? {} : { left: center.x, top: center.y }), angle: current.angle, opacity: current.opacity, customName: current.customName, bindField: field, imageFit: current.imageFit,
+      ...this.center(), ...(isBackground ? {} : { left: center.x, top: center.y }), angle: current.angle, opacity: current.opacity, customName: current.customName, bindField: field, imageFit: current.imageFit,
       customType: isBackground ? 'background_layer' : field ? 'dynamic_image' : 'static_image',
     } as object);
     this.canvas.remove(current);
@@ -309,7 +332,8 @@ export class FabricEditorComponent implements AfterViewInit {
     const object = this.activeObject();
     if (!object) return;
     const box = object.getBoundingRect();
-    const spare = { x: CARD.width - box.width, y: CARD.height - box.height };
+    const size = this.dimensions();
+    const spare = { x: size.width - box.width, y: size.height - box.height };
     const x = { l: 0, c: spare.x / 2, r: spare.x }[position[1]]!;
     const y = { t: 0, m: spare.y / 2, b: spare.y }[position[0]]!;
     object.set({ left: object.left + x - box.left, top: object.top + y - box.top });
@@ -367,14 +391,16 @@ export class FabricEditorComponent implements AfterViewInit {
 
   fit() {
     const { clientWidth, clientHeight } = this.stage().nativeElement;
-    this.setZoom(Math.floor(Math.min((clientWidth - 48) / CARD.width, (clientHeight - 48) / CARD.height) * 100));
+    const size = this.dimensions();
+    this.setZoom(Math.floor(Math.min((clientWidth - 48) / size.width, (clientHeight - 48) / size.height) * 100));
   }
 
   setZoom(percent: number) {
     const zoom = Math.min(200, Math.max(20, percent));
+    const size = this.dimensions();
     this.zoom.set(zoom);
     this.canvas.setZoom(zoom / 100);
-    this.canvas.setDimensions({ width: CARD.width * zoom / 100, height: CARD.height * zoom / 100 });
+    this.canvas.setDimensions({ width: size.width * zoom / 100, height: size.height * zoom / 100 });
   }
 
   onKey(event: KeyboardEvent) {

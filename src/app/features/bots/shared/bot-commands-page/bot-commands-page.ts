@@ -33,7 +33,7 @@ export class BotCommandsPageComponent {
     return (this.modules() ?? []).map((module) => {
       const commands = this.commands().filter((command) => command.moduleId === module.id);
       return {
-        module, isCustom: commands.every((command) => command.isCustom),
+        module, isCustom: commands.length > 0 && commands.every((command) => command.isCustom),
         commands: commands.filter((command) => `${module.name} ${command.commandTrigger} ${command.aliases.join(' ')} ${command.description}`.toLowerCase().includes(text)),
       };
     }).filter((section) => !text || section.commands.length);

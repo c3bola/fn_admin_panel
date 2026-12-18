@@ -10,8 +10,9 @@ export function assetUrl(url: string | null | undefined, fallback = ''): string 
 }
 
 /** Avatar com as iniciais, gerado aqui: um serviço externo receberia o nome dos membros. */
-export function avatarUrl(person: { name?: string | null; username?: string | null; avatar?: string | null } | null | undefined): string {
-  if (person?.avatar) return assetUrl(person.avatar);
+export function avatarUrl(person: { name?: string | null; username?: string | null; avatar?: string | null; avatar_url?: string | null } | null | undefined): string {
+  const image = person?.avatar ?? person?.avatar_url;
+  if (image) return assetUrl(image);
   const words = (person?.name || person?.username || '?').replace(/^@/, '').trim().split(/\s+/);
   const initials = (words.length > 1 ? [words[0], words[words.length - 1]] : words).map((word) => [...word][0] ?? '').join('').toUpperCase();
   const safe = initials.replace(/[<>&"']/g, '') || '?';

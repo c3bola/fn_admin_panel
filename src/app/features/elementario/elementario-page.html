@@ -1,0 +1,319 @@
+<div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <span class="p-2 rounded-xl bg-purple-600/20 text-purple-400">
+          <lucide-icon [img]="Sparkles" class="h-5 w-5"></lucide-icon>
+        </span>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Gestão do Elementário</h1>
+      </div>
+      <p class="mt-1 text-sm text-gray-400">
+        Temporadas, formato do mosaico da coleção, liberação em massa multi-temporada, ativações programadas, calendário e notícias do site.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3 text-xs">
+      <div class="panel px-3.5 py-2 flex items-center gap-2">
+        <span class="text-gray-500">Atual:</span>
+        <span class="font-bold text-green-400">{{ activeSeason()?.code || 'Nenhuma' }}</span>
+      </div>
+      <div class="panel px-3.5 py-2 flex items-center gap-2">
+        <span class="text-gray-500">Temporadas:</span>
+        <span class="font-bold text-white">{{ seasons().length }}</span>
+      </div>
+      <div class="panel px-3.5 py-2 flex items-center gap-2">
+        <span class="text-gray-500">Agendados:</span>
+        <span class="font-bold text-amber-400">{{ pendingSchedulesCount() }}</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="flex flex-wrap gap-2 border-b border-gray-800/60 pb-3" aria-label="Abas do Elementário">
+    <button type="button" (click)="tab.set('seasons')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'seasons' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Temporadas e Mosaico
+    </button>
+    <button type="button" (click)="tab.set('bulk')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'bulk' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Zap" class="h-4 w-4"></lucide-icon> Ativação em Massa
+    </button>
+    <button type="button" (click)="tab.set('schedules')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'schedules' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Ativações Programadas
+      @if (pendingSchedulesCount() > 0) {
+        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">{{ pendingSchedulesCount() }}</span>
+      }
+    </button>
+    <button type="button" (click)="tab.set('calendar')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'calendar' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Calendar" class="h-4 w-4"></lucide-icon> Calendário do Site
+    </button>
+    <button type="button" (click)="tab.set('news')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'news' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Newspaper" class="h-4 w-4"></lucide-icon> Notícias
+    </button>
+  </nav>
+
+  @switch (tab()) {
+    @case ('seasons') {
+      <app-elemental-seasons [seasons]="seasons()" (changed)="reloadAll()"></app-elemental-seasons>
+    }
+
+    @case ('bulk') {
+      <div class="grid lg:grid-cols-[340px_1fr] gap-6 items-start">
+        <section class="panel p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="panel-title">1. Escolha as temporadas</h2>
+            <span class="text-xs text-purple-300 font-bold">{{ bulkSeasonIds().length }} selecionada(s)</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-ghost text-xs !py-1 !px-2.5" (click)="selectAllBulkSeasons()">Todas</button>
+            <button type="button" class="btn-ghost text-xs !py-1 !px-2.5" (click)="selectActiveBulkSeason()">Só atual</button>
+            <button type="button" class="btn-ghost text-xs !py-1 !px-2.5" (click)="bulkSeasonIds.set([])">Limpar</button>
+          </div>
+          <div class="space-y-2 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
+            @for (season of seasons(); track season.id) {
+              <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
+                     [class]="bulkSeasonIds().includes(season.id) ? 'bg-purple-600/15 border-purple-500/60' : 'bg-[#06040e] border-gray-800/60 hover:border-gray-700'">
+                <input type="checkbox" class="accent-purple-600"
+                       [checked]="bulkSeasonIds().includes(season.id)"
+                       (change)="toggleBulkSeason(season.id)">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-bold text-gray-200 truncate">{{ season.name }} <span class="text-xs font-normal text-gray-500">{{ season.code }}</span></p>
+                  <p class="text-[11px] text-gray-500">{{ season.availableVariants }} disponíveis</p>
+                </div>
+                @if (season.isActive) { <span class="badge bg-green-500/10 text-green-400">Atual</span> }
+              </label>
+            } @empty {
+              <p class="text-sm text-gray-500 py-4 text-center">Nenhuma temporada cadastrada.</p>
+            }
+          </div>
+        </section>
+
+        <section class="panel p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="panel-title">2. Escolha os elementais / variações</h2>
+              <p class="text-xs text-gray-500">{{ bulkVariantIds().length }} variação(ões) marcada(s)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-ghost text-xs !py-1.5 !px-3" (click)="selectVisibleBulkVariants()">Marcar visíveis</button>
+              <button type="button" class="btn-ghost text-xs !py-1.5 !px-3" (click)="bulkVariantIds.set([])">Limpar</button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-[1fr_200px] gap-3">
+            <input type="search" class="field" placeholder="Buscar elemental, variação ou categoria..."
+                   [ngModel]="bulkSearch()" (ngModelChange)="bulkSearch.set($event)">
+            <select class="field" [ngModel]="bulkCategory()" (ngModelChange)="bulkCategory.set($event)">
+              <option value="">Todas as categorias</option>
+              @for (cat of categoryNames(); track cat) { <option [value]="cat">{{ cat }}</option> }
+            </select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2.5 max-h-[48vh] overflow-y-auto custom-scrollbar pr-1">
+            @for (item of filteredBulkVariants(); track item.variantId) {
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-colors"
+                     [class]="bulkVariantIds().includes(item.variantId) ? 'bg-purple-600/15 border-purple-500/60' : 'bg-[#06040e] border-gray-800/60 hover:border-gray-700'">
+                <input type="checkbox" class="accent-purple-600 shrink-0"
+                       [checked]="bulkVariantIds().includes(item.variantId)"
+                       (change)="toggleBulkVariant(item.variantId)">
+                <div class="h-9 w-9 rounded-lg bg-black/40 border border-gray-800 flex items-center justify-center shrink-0 overflow-hidden">
+                  @if (item.imageUrl) { <img [src]="item.imageUrl | assetUrl" alt="" class="h-full w-full object-contain"> }
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold text-gray-200 truncate">{{ item.elementalName }} <span class="font-normal text-gray-400">· {{ item.variantName }}</span></p>
+                  <p class="text-[11px] text-gray-500 truncate">{{ item.categoryName }}</p>
+                </div>
+              </label>
+            } @empty {
+              <p class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma variação encontrada.</p>
+            }
+          </div>
+
+          <div class="pt-3 border-t border-gray-800/60 flex flex-wrap items-center justify-end gap-3">
+            <button type="button" class="btn-danger"
+                    [disabled]="bulkApplying() || !bulkSeasonIds().length || !bulkVariantIds().length"
+                    (click)="applyBulk(false)">
+              Enviar ao cofre nas selecionadas
+            </button>
+            <button type="button" class="btn-primary"
+                    [disabled]="bulkApplying() || !bulkSeasonIds().length || !bulkVariantIds().length"
+                    (click)="applyBulk(true)">
+              {{ bulkApplying() ? 'Aplicando...' : 'Ativar nas temporadas selecionadas' }}
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+
+    @case ('schedules') {
+      <div class="grid lg:grid-cols-[420px_1fr] gap-6 items-start">
+        <form class="panel p-5 space-y-4" (ngSubmit)="createSchedule()">
+          <div>
+            <h2 class="panel-title">Programar ativação de elementais</h2>
+            <p class="text-xs text-gray-500">O servidor aplica automaticamente no horário configurado (verificação a cada 30 segundos).</p>
+          </div>
+
+          <div>
+            <label class="field-label" for="sch-title">Descrição / rótulo (opcional)</label>
+            <input id="sch-title" name="schTitle" maxlength="120" class="field" placeholder="Ex: Lote 2 da Temporada C7S1"
+                   [ngModel]="schedTitle()" (ngModelChange)="schedTitle.set($event)">
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label" for="sch-action">Ação</label>
+              <select id="sch-action" name="schAction" class="field"
+                      [ngModel]="schedAction()" (ngModelChange)="schedAction.set($event)">
+                <option value="activate">Ativar (liberar)</option>
+                <option value="vault">Enviar ao cofre</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="sch-date">Data e hora</label>
+              <input id="sch-date" name="schDate" type="datetime-local" class="field"
+                     [ngModel]="schedDateTime()" (ngModelChange)="schedDateTime.set($event)">
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="field-label !mb-0">Temporadas ({{ schedSeasonIds().length }})</span>
+              <button type="button" class="text-[11px] text-purple-400 hover:text-purple-300" (click)="selectAllSchedSeasons()">Todas</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto custom-scrollbar">
+              @for (season of seasons(); track season.id) {
+                <button type="button" (click)="toggleSchedSeason(season.id)"
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors"
+                        [class]="schedSeasonIds().includes(season.id) ? 'bg-purple-600/25 border-purple-500 text-purple-200' : 'bg-[#06040e] border-gray-800 text-gray-400 hover:border-gray-700'">
+                  {{ season.code }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="field-label !mb-0">Elementais / variações ({{ schedVariantIds().length }})</span>
+              <div class="flex gap-2">
+                <button type="button" class="text-[11px] text-purple-400 hover:text-purple-300" (click)="selectVisibleSchedVariants()">Marcar visíveis</button>
+                <button type="button" class="text-[11px] text-gray-400 hover:text-gray-200" (click)="schedVariantIds.set([])">Limpar</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-[1fr_130px] gap-2">
+              <input type="search" name="schSearch" class="field !py-1.5 text-xs" placeholder="Filtrar..."
+                     [ngModel]="schedSearch()" (ngModelChange)="schedSearch.set($event)">
+              <select name="schCategory" class="field !py-1.5 text-xs"
+                      [ngModel]="schedCategory()" (ngModelChange)="schedCategory.set($event)">
+                <option value="">Categorias</option>
+                @for (cat of categoryNames(); track cat) { <option [value]="cat">{{ cat }}</option> }
+              </select>
+            </div>
+            <div class="max-h-48 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
+              @for (item of filteredSchedVariants(); track item.variantId) {
+                <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer"
+                       [class]="schedVariantIds().includes(item.variantId) ? 'bg-purple-600/15 border-purple-500/60 text-white' : 'bg-[#06040e] border-gray-800/60 text-gray-300'">
+                  <input type="checkbox" class="accent-purple-600 shrink-0"
+                         [checked]="schedVariantIds().includes(item.variantId)"
+                         (change)="toggleSchedVariant(item.variantId)">
+                  <span class="truncate flex-1">{{ item.elementalName }} <span class="text-gray-400">· {{ item.variantName }}</span></span>
+                  <span class="text-[10px] text-gray-500 shrink-0">{{ item.categoryName }}</span>
+                </label>
+              } @empty {
+                <p class="text-xs text-gray-500 py-4 text-center">Nenhuma variação encontrada.</p>
+              }
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary w-full"
+                  [disabled]="schedSaving() || !schedSeasonIds().length || !schedVariantIds().length || !schedDateTime()">
+            {{ schedSaving() ? 'Agendando...' : 'Agendar ativação' }}
+          </button>
+        </form>
+
+        <section class="panel divide-y divide-gray-800/40">
+          <div class="p-4 flex items-center justify-between">
+            <h2 class="panel-title">Fila e histórico de ativações programadas</h2>
+            <span class="text-xs text-gray-500">{{ schedules().length }} registro(s)</span>
+          </div>
+
+          @for (item of schedules(); track item.id) {
+            <div class="p-4 space-y-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="badge"
+                          [class]="item.status === 'pending' ? 'bg-amber-500/15 text-amber-300' : item.status === 'executed' ? 'bg-green-500/15 text-green-400' : 'bg-gray-700/40 text-gray-400'">
+                      {{ statusLabel(item.status) }}
+                    </span>
+                    <span class="badge"
+                          [class]="item.isAvailable ? 'bg-purple-600/20 text-purple-300' : 'bg-red-500/15 text-red-300'">
+                      {{ item.isAvailable ? 'Ativar elementais' : 'Enviar ao cofre' }}
+                    </span>
+                    <h3 class="font-bold text-sm text-white truncate">{{ item.title || 'Agendamento sem título' }}</h3>
+                  </div>
+                  <p class="mt-1 text-xs text-gray-400">
+                    Programado para <strong class="text-gray-200">{{ item.scheduledFor | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                    @if (item.executedAt) {
+                      · Executado em {{ item.executedAt | date: 'dd/MM/yyyy HH:mm' }}
+                    }
+                  </p>
+                </div>
+
+                @if (item.status === 'pending') {
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5 flex items-center gap-1"
+                            [disabled]="schedBusyId() === item.id"
+                            (click)="executeNow(item)">
+                      <lucide-icon [img]="Play" class="h-3.5 w-3.5"></lucide-icon> Executar agora
+                    </button>
+                    <button type="button" class="btn-danger text-xs !py-1.5 !px-2.5 flex items-center gap-1"
+                            [disabled]="schedBusyId() === item.id"
+                            (click)="cancelSchedule(item)">
+                      <lucide-icon [img]="Trash2" class="h-3.5 w-3.5"></lucide-icon> Cancelar
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-gray-500 mr-1">Temporadas:</span>
+                @for (s of item.seasons; track s.id) {
+                  <span class="px-2 py-0.5 rounded bg-white/5 border border-gray-800 text-gray-300">{{ s.code }} · {{ s.name }}</span>
+                }
+              </div>
+
+              <p class="text-xs text-gray-400">
+                <span class="text-gray-500">Variações ({{ item.variants.length }}):</span>
+                @for (v of item.variants.slice(0, 8); track v.variantId; let last = $last) {
+                  <span>{{ v.elementalName }} ({{ v.variantName }})</span>@if (!last) {<span>, </span>}
+                }
+                @if (item.variants.length > 8) {
+                  <span class="text-purple-300"> +{{ item.variants.length - 8 }} mais</span>
+                }
+              </p>
+            </div>
+          } @empty {
+            <div class="p-10 text-center text-sm text-gray-500">
+              Nenhuma ativação programada cadastrada ainda.
+            </div>
+          }
+        </section>
+      </div>
+    }
+
+    @case ('calendar') {
+      <app-elemental-calendar [contents]="contents()"></app-elemental-calendar>
+    }
+
+    @case ('news') {
+      <app-elemental-news></app-elemental-news>
+    }
+  }
+</div>

@@ -29,6 +29,7 @@
           @for (item of nav.items; track $index) {
             <a
               [routerLink]="item.route"
+              (click)="layoutService.closeOnMobile()"
               routerLinkActive="bg-purple-600/20 text-purple-400 border-purple-600/30"
               [routerLinkActiveOptions]="{ exact: true }"
               class="flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white transition-all"
@@ -53,7 +54,7 @@
       <ul class="space-y-1.5">
         @for (bot of bots(); track $index) {
         <li>
-          <a [routerLink]="bot.route || '/'"
+          <a [routerLink]="bot.route || '/'" (click)="layoutService.closeOnMobile()"
             class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors group cursor-pointer">
 
             <div [ngClass]="themeClasses(bot.theme_color).bg"
@@ -80,7 +81,7 @@
           <ul class="space-y-1">
             @for (item of nav.items; track $index) {
             <li>
-              <a [routerLink]="item.route" routerLinkActive="bg-white/10 text-white"
+              <a [routerLink]="item.route" (click)="layoutService.closeOnMobile()" routerLinkActive="bg-white/10 text-white"
                 class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors text-xs font-medium cursor-pointer">
                 <lucide-icon [img]="getIcon(item.icon)" class="h-4 w-4 text-gray-400"></lucide-icon>
                 <span>{{ item.label }}</span>

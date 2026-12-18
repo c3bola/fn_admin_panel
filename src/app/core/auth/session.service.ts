@@ -28,6 +28,11 @@ export class SessionService {
   /** Carrega o contexto uma vez, mesmo que as duas cascas do painel peçam. */
   load(): Promise<void> {
     if (this.context()) return Promise.resolve();
+    return this.refresh();
+  }
+
+  /** Recarrega o contexto da sessão (ex.: após alterar nome ou status de um bot). */
+  refresh(): Promise<void> {
     this.loading ??= firstValueFrom(this.auth.authMeGet())
       .then((context) => this.context.set(context))
       .finally(() => { this.loading = null; });

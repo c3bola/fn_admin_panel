@@ -69,7 +69,7 @@ export class GroupsListComponent {
     if (!/^-?\d+$/.test(this.platformId.trim())) return toast('warning', 'O ID do Telegram tem apenas números, como -1001234567890.');
     this.saving.set(true);
     const group = await request(this.api.groupsPost({
-      ...this.form, name: this.form.name.trim(), platformId: this.platformId.trim(), type: this.type, isOfficial: true,
+      ...this.form, name: this.form.name.trim(), platformId: this.platformId.trim(), type: this.type,
       language: this.form.language ?? undefined, themeColor: this.form.themeColor ?? undefined, iconName: this.form.iconName ?? undefined,
     }), 'Cadastro salvo.');
     if (group && this.type === 'group' && this.botId) await request(this.api.groupsGroupIdModerationBotsBotIdStatusPut(group.id, this.botId, { isEnabled: true }));

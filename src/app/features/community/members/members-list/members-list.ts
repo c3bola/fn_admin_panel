@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AlertTriangle, Ban, CheckCircle, ChevronRight, LucideAngularModule, Search, Shield, Star, Users, VolumeX } from 'lucide-angular';
+import { AlertTriangle, Ban, CheckCircle, ChevronRight, Crown, LucideAngularModule, Search, Shield, Star, Users, VolumeX } from 'lucide-angular';
 import { debounceTime, Subject } from 'rxjs';
 import { GroupsService, GroupSummary, Member, MemberPage, MembersService, ModerationRequest } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -39,6 +39,7 @@ export class MembersListComponent {
   readonly Ban = Ban;
   readonly Search = Search;
   readonly Shield = Shield;
+  readonly Crown = Crown;
   readonly AlertTriangle = AlertTriangle;
   readonly VolumeX = VolumeX;
   readonly ChevronRight = ChevronRight;

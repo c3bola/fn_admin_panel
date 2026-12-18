@@ -7,16 +7,17 @@ import { request } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../../shared/utils/format';
 import { CalendarComponent } from './calendar';
 import { CategoryEditorComponent } from './category-editor';
+import { CoversComponent } from './covers';
 import { ElementalEditorComponent } from './elemental-editor';
 import { NewsComponent } from './news';
 import { SeasonsComponent } from './seasons';
 import { SkinEditorComponent } from './skin-editor';
 
-type Tab = 'elemental' | 'skin' | 'category' | 'season' | 'news' | 'calendar';
+type Tab = 'elemental' | 'skin' | 'category' | 'season' | 'covers' | 'news' | 'calendar';
 
 @Component({
   selector: 'app-contents-page',
-  imports: [FormsModule, LucideAngularModule, AssetUrlPipe, PageHeaderComponent, ElementalEditorComponent, SkinEditorComponent, CategoryEditorComponent, SeasonsComponent, NewsComponent, CalendarComponent],
+  imports: [FormsModule, LucideAngularModule, AssetUrlPipe, PageHeaderComponent, ElementalEditorComponent, SkinEditorComponent, CategoryEditorComponent, CoversComponent, SeasonsComponent, NewsComponent, CalendarComponent],
   templateUrl: './contents-page.html',
 })
 export class ContentsPageComponent {
@@ -32,7 +33,7 @@ export class ContentsPageComponent {
   readonly tabs: { id: Tab; label: string; create?: string }[] = [
     { id: 'elemental', label: 'Elementais', create: 'Novo elemental' }, { id: 'skin', label: 'Skins', create: 'Nova skin' },
     { id: 'category', label: 'Categorias', create: 'Nova categoria' }, { id: 'season', label: 'Temporadas' },
-    { id: 'news', label: 'Notícias do site' }, { id: 'calendar', label: 'Calendário do site' }];
+    { id: 'covers', label: 'Capas do Jardim' }, { id: 'news', label: 'Notícias do site' }, { id: 'calendar', label: 'Calendário do site' }];
   readonly createLabel = computed(() => this.tabs.find((tab) => tab.id === this.tab())?.create);
   readonly visible = computed(() => {
     const text = this.search().trim().toLowerCase();

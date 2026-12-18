@@ -1,5 +1,9 @@
 <div class="p-6 max-w-[1400px] mx-auto space-y-6">
   <app-page-header [page]="group()?.name ?? 'Carregando...'" [parent]="{ label: 'Grupos e canais', link: '/groups' }">
+    @if (!isChannel() && bot()?.isEnabled) {
+      <button type="button" class="btn-ghost" [disabled]="togglingState()" (click)="setGroupOpenClose('open')"><lucide-icon [img]="LockOpen" class="h-4 w-4 text-green-400"></lucide-icon> Abrir grupo</button>
+      <button type="button" class="btn-ghost" [disabled]="togglingState()" (click)="setGroupOpenClose('close')"><lucide-icon [img]="Lock" class="h-4 w-4 text-orange-400"></lucide-icon> Fechar grupo</button>
+    }
     <button type="button" class="btn-primary" [disabled]="saving() || !form()?.name?.trim()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Salvando...' : 'Salvar' }}</button>
   </app-page-header>
 
@@ -39,9 +43,9 @@
     <section class="panel p-6"><app-group-form [group]="form()!"></app-group-form></section>
     <section class="panel p-6 grid md:grid-cols-2 gap-6">
       <div><label class="field-label" for="link">{{ isChannel() ? 'Grupo de discussão' : 'Canal vinculado' }}</label>
-        <select id="link" class="field" [disabled]="isForum" [(ngModel)]="linkedId"><option value="">Nenhum</option>@for (item of links(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select>
-        @if (isForum) { <p class="text-[11px] text-gray-500 mt-1">Um grupo com tópicos não pode ter canal vinculado.</p> }</div>
-      @if (!isChannel()) { <div class="flex items-center justify-between gap-3 text-sm text-gray-300"><span>O grupo usa tópicos (modo fórum)</span><app-toggle label="Modo fórum" [disabled]="!!linkedId" [(checked)]="isForum"></app-toggle></div> }
+        <select id="link" class="field" [disabled]="isForum()" [(ngModel)]="linkedId"><option value="">Nenhum</option>@for (item of links(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select>
+        @if (isForum()) { <p class="text-[11px] text-gray-500 mt-1">Um grupo com tópicos não pode ter canal vinculado.</p> }</div>
+      @if (!isChannel()) { <div class="flex items-center justify-between gap-3 text-sm text-gray-300"><span>O grupo usa tópicos (modo fórum)</span><app-toggle label="Modo fórum" [disabled]="!!linkedId" [checked]="isForum()" (checkedChange)="isForum.set($event)"></app-toggle></div> }
     </section>
     <section class="panel p-6 flex items-center justify-between gap-4 border-red-500/20">
       <div><h3 class="text-sm font-bold text-red-400">Excluir do painel</h3><p class="text-xs text-gray-500">Os bots deixam de atender o grupo. O histórico é mantido.</p></div>
@@ -55,7 +59,7 @@
         <div class="grid lg:grid-cols-2 gap-6">
           <section class="panel p-6 space-y-4">
             <div class="flex items-center justify-between"><h3 class="panel-title">Exigir canal de regras</h3><app-toggle label="Exigir canal de regras" [checked]="config.rulesCheck.status && config.rulesCheck.action === 'mute'" (checkedChange)="config.rulesCheck = { status: $event, action: 'mute' }"></app-toggle></div>
-            <p class="text-xs text-gray-500">Quem não participa do canal de regras fica com as permissões de "Restritos" até entrar. O canal é definido no Telegram com <code>/logoi regras &#64;canal</code>.</p>
+            <p class="text-xs text-gray-500">Quem não participa do canal de regras fica com as permissões de "Restritos" até entrar. Defina o canal de regras em <a class="text-purple-400 hover:underline" [routerLink]="['/bots', botId() || 'guardaoi', 'configuracoes']">Configurações do bot</a>.</p>
           </section>
           <section class="panel p-6 space-y-4">
             <div class="flex items-center justify-between"><h3 class="panel-title">Apagar GIFs e figurinhas</h3><app-toggle label="Apagar GIFs e figurinhas" [(checked)]="config.gifs.status"></app-toggle></div>
@@ -119,7 +123,7 @@
       @case ('topicos') {
         <section class="panel p-6 space-y-4">
           <p class="text-xs text-gray-500">O Telegram não informa a lista de tópicos aos bots. Use <code>/listtopics</code> dentro de um tópico para registrá-lo, ou informe o ID aqui.</p>
-          <ul class="space-y-2">@for (topic of config.topics; track topic.id) { <li class="flex items-center gap-3 bg-[#06040e] border border-gray-800 rounded-lg px-4 py-2 text-sm"><span class="font-bold flex-1 truncate">{{ topic.name }}</span><span class="text-gray-500">ID {{ topic.id }}</span><span [class]="topic.status === 'open' ? 'text-green-400' : 'text-gray-500'">{{ topic.status === 'open' ? 'Aberto' : 'Fechado' }}</span><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover tópico" (click)="config.topics.splice($index, 1)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></li> } @empty { <li class="text-sm text-gray-500">Nenhum tópico registrado.</li> }</ul>
+          <ul class="space-y-2">@for (topic of config.topics; track topic.id) { <li class="flex items-center gap-3 bg-[#06040e] border border-gray-800 rounded-lg px-4 py-2 text-sm"><span class="font-bold flex-1 truncate">{{ topic.name }}</span><span class="text-gray-500">ID {{ topic.id }}</span><span [class]="topic.status === 'open' ? 'text-green-400' : 'text-gray-500'">{{ topic.status === 'open' ? 'Aberto' : 'Fechado' }}</span><button type="button" class="btn-ghost text-xs py-1" [disabled]="togglingState()" (click)="setGroupOpenClose(topic.status === 'open' ? 'close' : 'open', topic.id)">{{ topic.status === 'open' ? 'Fechar' : 'Abrir' }}</button><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover tópico" (click)="config.topics.splice($index, 1)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></li> } @empty { <li class="text-sm text-gray-500">Nenhum tópico registrado.</li> }</ul>
           <div class="grid md:grid-cols-[140px_1fr_auto] gap-3"><input type="number" min="1" aria-label="ID do tópico" class="field" placeholder="ID" [(ngModel)]="newTopic.id"><input aria-label="Nome do tópico" maxlength="128" class="field" placeholder="Nome" [(ngModel)]="newTopic.name"><button type="button" class="btn-ghost" [disabled]="!canAddTopic" (click)="addTopic()">Adicionar</button></div>
         </section>
       }

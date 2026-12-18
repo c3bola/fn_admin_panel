@@ -19,15 +19,17 @@
         </div>
       </div>
       <div class="flex flex-col gap-2 w-full md:w-48">
-        @if (member.role !== 'Admin') {
+        @if (canModerate()) {
           <button type="button" class="btn-ghost" (click)="moderating.set('warn')"><lucide-icon [img]="AlertTriangle" class="h-4 w-4"></lucide-icon> Advertir</button>
           <button type="button" class="btn-ghost" (click)="moderating.set('mute')"><lucide-icon [img]="VolumeX" class="h-4 w-4"></lucide-icon> Silenciar</button>
           <button type="button" class="btn-danger" (click)="moderating.set('ban')"><lucide-icon [img]="Ban" class="h-4 w-4"></lucide-icon> Banir</button>
         }
-        <select #roleSelect class="field" aria-label="Alterar papel" (change)="changeRole(roleSelect)">
-          <option value="">Alterar papel...</option>
-          @for (role of roles(); track role.id) { <option [value]="role.id">{{ role.name }}{{ role.isAdmin ? ' (acessa o painel)' : '' }}</option> }
-        </select>
+        @if (canChangeRole()) {
+          <select #roleSelect class="field" aria-label="Alterar papel" (change)="changeRole(roleSelect)">
+            <option value="">Alterar papel...</option>
+            @for (role of roles(); track role.id) { <option [value]="role.id">{{ role.name }}{{ role.isOwner ? ' (dono do sistema)' : role.isAdmin ? ' (acessa o painel)' : '' }}</option> }
+          </select>
+        }
       </div>
     </section>
   }
@@ -62,9 +64,12 @@
               </div>
               <p class="text-gray-400 mt-1">{{ action.reason || 'Sem motivo informado' }}</p>
               <p class="text-[11px] text-gray-500 mt-1">{{ action.groupName ?? 'Todos os grupos' }} · {{ action.createdAt | date:'short' }}{{ action.moderator ? ' · ' + action.moderator : '' }}{{ action.expiresAt ? ' · até ' + (action.expiresAt | date:'short') : '' }}</p>
-              @if (action.status === 'active') {
-                <button type="button" class="mt-2 flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Retirar</button>
-              }
+              <div class="mt-2 flex items-center gap-4">
+                <button type="button" class="flex items-center gap-1 text-gray-400 hover:text-white font-semibold" (click)="editReason(action)"><lucide-icon [img]="Pencil" class="h-3 w-3"></lucide-icon> Editar motivo</button>
+                @if (action.status === 'active') {
+                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Retirar</button>
+                }
+              </div>
             </li>
           } @empty { <li class="text-sm text-gray-500">Nenhuma punição.</li> }
         </ul>
@@ -74,7 +79,7 @@
         <h3 class="panel-title flex items-center gap-2 mb-4"><lucide-icon [img]="FileText" class="h-4 w-4"></lucide-icon> Observações da equipe</h3>
         <form (ngSubmit)="addNote()" class="mb-4">
           <textarea name="note" rows="3" maxlength="2000" aria-label="Nova observação" class="field resize-none mb-2" placeholder="Visível apenas no painel" [(ngModel)]="newNote"></textarea>
-          <button type="submit" class="btn-primary w-full" [disabled]="!newNote.trim()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Salvar observação</button>
+          <button type="submit" class="btn-primary w-full" [disabled]="savingNote() || !newNote.trim()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> {{ savingNote() ? 'Salvando...' : 'Salvar observação' }}</button>
         </form>
         <ul class="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar">
           @for (note of notes(); track note.id) {

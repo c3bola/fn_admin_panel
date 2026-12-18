@@ -23,6 +23,7 @@
       </div>
     }
     @case ('season') { <app-elemental-seasons [seasons]="seasons()" (changed)="loadSeasons()"></app-elemental-seasons> }
+    @case ('covers') { <app-elemental-covers></app-elemental-covers> }
     @case ('news') { <app-elemental-news></app-elemental-news> }
     @case ('calendar') { <app-elemental-calendar [contents]="contents() ?? []"></app-elemental-calendar> }
     @default {

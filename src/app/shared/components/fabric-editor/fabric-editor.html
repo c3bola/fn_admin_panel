@@ -14,7 +14,7 @@
       <button type="button" class="btn-icon !py-1" aria-label="Diminuir zoom" (click)="setZoom(zoom() - 10)">−</button><span class="w-10 text-center">{{ zoom() }}%</span><button type="button" class="btn-icon !py-1" aria-label="Aumentar zoom" (click)="setZoom(zoom() + 10)">+</button>
       <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><lucide-icon [img]="Maximize" class="h-3.5 w-3.5"></lucide-icon></button>
     </div>
-    <span>600 × 900 px</span>
+    <span>{{ dimensions().width }} × {{ dimensions().height }} px</span>
     <button type="button" class="btn-ghost !py-1" (click)="togglePreview()"><lucide-icon [img]="preview() ? EyeOff : Play" class="h-3.5 w-3.5"></lucide-icon> {{ preview() ? 'Voltar a editar' : 'Pré-visualizar' }}</button>
   </div>
   <div #stage class="flex-1 min-h-0 overflow-auto custom-scrollbar flex bg-[#06040e]">
@@ -27,12 +27,12 @@
     @if (selected(); as item) {
       <div><label class="field-label" for="layer-name">Camada</label><input id="layer-name" class="field" maxlength="60" [ngModel]="item.name" (ngModelChange)="change('customName', $event)"></div>
 
-      @if (item.kind !== 'shape' || item.isBackground) {
+      @if (item.kind !== 'shape' || item.isImageSlot) {
         <div>
           <label class="field-label" for="layer-field">Conteúdo</label>
           <select id="layer-field" class="field" [ngModel]="item.field" (ngModelChange)="setField($event)">
             <option value="">{{ item.kind === 'text' ? 'Texto fixo' : item.isBackground ? 'Cor ou imagem fixa' : 'Imagem fixa' }}</option>
-            @for (field of item.kind === 'text' ? textFields : imageFields; track field.value) { <option [value]="field.value">{{ field.label }}</option> }
+            @for (field of item.kind === 'text' ? textFields() : imageFields(); track field.value) { <option [value]="field.value">{{ field.label }}</option> }
           </select>
         </div>
       }
@@ -55,7 +55,7 @@
           <div class="col-span-2"><label class="field-label" for="layer-align">Alinhamento</label><select id="layer-align" class="field" [ngModel]="item.textAlign" (ngModelChange)="change('textAlign', $event)"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
         </div>
       }
-      @if (!item.field && (item.kind === 'image' || item.isBackground)) {
+      @if (!item.field && item.isImageSlot) {
         <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
       }
       @if (item.kind === 'image') {

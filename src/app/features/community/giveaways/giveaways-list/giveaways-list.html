@@ -93,11 +93,11 @@
       } @empty { <li class="text-sm text-gray-500 py-4 text-center">Ninguém encontrado.</li> }
     </ul>
     <div footer class="flex flex-wrap justify-between gap-2">
-      <button type="button" class="btn-ghost" (click)="editCost(giveaway)">Editar custo</button>
+      <button type="button" class="btn-ghost" [disabled]="saving()" (click)="editCost(giveaway)">Editar custo</button>
       @if (giveaway.status === 'Ativo') {
         <div class="flex gap-2">
-          <button type="button" class="btn-danger" (click)="cancel(giveaway)">Cancelar sorteio</button>
-          <button type="button" class="btn-primary" [disabled]="!giveaway.participants.length" (click)="draw(giveaway)"><lucide-icon [img]="Trophy" class="h-4 w-4"></lucide-icon> Sortear agora</button>
+          <button type="button" class="btn-danger" [disabled]="saving()" (click)="cancel(giveaway)">Cancelar sorteio</button>
+          <button type="button" class="btn-primary" [disabled]="saving() || !giveaway.participants.length" (click)="draw(giveaway)"><lucide-icon [img]="Trophy" class="h-4 w-4"></lucide-icon> Sortear agora</button>
         </div>
       }
     </div>

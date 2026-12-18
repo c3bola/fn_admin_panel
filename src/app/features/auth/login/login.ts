@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Lock, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { AuthService, TelegramAuthPayload } from '../../../core/api/generated';
+import { AuthService } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
 import { errorMessage } from '../../../shared/utils/feedback';
 
@@ -82,7 +82,7 @@ export class LoginComponent implements OnInit {
     login.auth({ client_id: environment.telegramClientId, request_access: ['write'], lang: 'pt' }, (result) => {
       this.zone.run(() => {
         if (result?.id_token) {
-          void this.enter(this.auth.authTelegramPost({ id_token: result.id_token } as unknown as TelegramAuthPayload));
+          void this.enter(this.auth.authTelegramPost({ id_token: result.id_token }));
         } else if (result?.error === 'popup_closed') {
           this.error.set('O login pelo Telegram foi cancelado.');
         } else {

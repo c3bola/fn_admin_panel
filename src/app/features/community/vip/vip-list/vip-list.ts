@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Check, CheckSquare, Clock, Crown, Gauge, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, Settings, Star, Tag, Unlock } from 'lucide-angular';
+import { Check, CheckSquare, Clock, Crown, Gauge, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, RefreshCw, Settings, Star, Tag, Unlock } from 'lucide-angular';
 import { CashConfig, CashReport, VipBenefitPatch, VipList, VipMember, VipPayment, VIPsService } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -25,6 +25,8 @@ export class VipListComponent {
   readonly selected = signal<VipMember | null>(null);
   readonly payments = signal<VipPayment[]>([]);
   readonly dialog = signal<'payment' | 'config' | null>(null);
+  readonly saving = signal(false);
+  readonly syncing = signal(false);
 
   readonly benefits: { key: BenefitKey; label: string; icon: LucideIconData }[] = [
     { key: 'acoesPromocionais', label: 'Ações promocionais', icon: Gift },
@@ -43,6 +45,7 @@ export class VipListComponent {
   readonly Star = Star;
   readonly Pencil = Pencil;
   readonly Plus = Plus;
+  readonly RefreshCw = RefreshCw;
   readonly Settings = Settings;
 
   constructor() {
@@ -76,17 +79,34 @@ export class VipListComponent {
     this.dialog.set('payment');
   }
 
+  async syncTelegram() {
+    if (this.syncing()) return;
+    if (!(await confirmAction('Sincronizar títulos VIP no Telegram?', 'Aplica ou remove os títulos do Clubinho em todos os grupos oficiais conforme o status atual.', 'Sincronizar'))) return;
+    this.syncing.set(true);
+    const result = await request(this.vips.syncVipsTelegram());
+    this.syncing.set(false);
+    if (!result) return;
+    toast('success', `Sincronização concluída: ${result.promoted} promovidos, ${result.revoked} revogados${result.failed ? `, ${result.failed} falhas` : ''}.`);
+  }
+
   async savePayment() {
+    if (this.saving()) return;
     const amount = parseMoney(this.payment.amount);
     if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe o ID do Telegram e o valor pago.');
+    this.saving.set(true);
     const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod }), 'Pagamento registrado.');
+    this.saving.set(false);
     if (!saved) return;
     this.dialog.set(null);
     await this.load();
   }
 
   async saveExpiration() {
-    await this.refresh(await request(this.vips.vipsMemberIdPut(this.selected()!.id, { expiresAt: this.expiresAt }), 'Vencimento alterado.'));
+    if (this.saving()) return;
+    this.saving.set(true);
+    const updated = await request(this.vips.vipsMemberIdPut(this.selected()!.id, { expiresAt: this.expiresAt }), 'Vencimento alterado.');
+    this.saving.set(false);
+    await this.refresh(updated);
   }
 
   async editTag() {
@@ -101,9 +121,15 @@ export class VipListComponent {
   }
 
   async cancel() {
+    if (this.saving()) return;
     const member = this.selected()!;
     if (!(await confirmAction('Cancelar assinatura?', `${member.name} perde os benefícios agora. Os pagamentos continuam no histórico.`, 'Cancelar assinatura'))) return;
-    if (await request(this.vips.cancelVip(member.id, {}), 'Assinatura cancelada.') === undefined) return;
+    const reason = await promptText('Motivo do cancelamento (opcional)', { required: false, maxLength: 300 });
+    if (reason === null) return;
+    this.saving.set(true);
+    const result = await request(this.vips.cancelVip(member.id, { reason: reason.trim() || undefined }), 'Assinatura cancelada.');
+    this.saving.set(false);
+    if (result === undefined) return;
     this.selected.set(null);
     await this.load();
   }
@@ -116,12 +142,16 @@ export class VipListComponent {
   }
 
   async saveConfig() {
+    if (this.saving()) return;
     const baseValue = parseMoney(this.configForm.baseValue);
     if (baseValue === null) return toast('warning', 'Informe um valor de mensalidade válido.');
+    const rafflePercent = Math.max(0, Math.min(100, Math.round(Number(this.configForm.rafflePercent) || 0)));
+    this.saving.set(true);
     const saved = await request(this.vips.updateVipCashConfig({
-      baseValue, rafflePercent: this.configForm.rafflePercent, communityPercent: 100 - this.configForm.rafflePercent,
+      baseValue, rafflePercent, communityPercent: 100 - rafflePercent,
       pixKey: this.configForm.pixKey.trim() || null, pixHolder: this.configForm.pixHolder.trim() || null,
     }), 'Configuração salva.');
+    this.saving.set(false);
     if (!saved) return;
     this.config.set(saved);
     this.dialog.set(null);

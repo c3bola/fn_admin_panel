@@ -1,7 +1,8 @@
 import { assetUrl } from '../../utils/format';
 
-/** Formato do card individual. O worker de imagens desenha exatamente nestas medidas. */
+/** Formato padrão do card individual. Cada modelo pode definir largura e altura próprias. */
 export const CARD = { width: 600, height: 900 };
+export interface CanvasSize { width: number; height: number }
 
 export interface CardNode extends Record<string, unknown> {
   type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string;
@@ -13,7 +14,10 @@ export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
 export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference'];
 
-export const TEXT_FIELDS = [
+export interface TextFieldOption { value: string; label: string; sample: string }
+export interface ImageFieldOption { value: string; label: string }
+
+export const TEXT_FIELDS: TextFieldOption[] = [
   { value: 'elemental.name', label: 'Nome', sample: 'Sparky' },
   { value: 'elemental.category', label: 'Categoria', sample: 'Lendário' },
   { value: 'elemental.description', label: 'Descrição', sample: 'Um elemental que aparece quando a tempestade fecha.' },
@@ -21,10 +25,48 @@ export const TEXT_FIELDS = [
   { value: 'elemental.cost', label: 'Custo de invocação', sample: '1.500' },
   { value: 'elemental.chance', label: 'Chance', sample: '2,5%' },
 ];
-export const IMAGE_FIELDS = [
+export const IMAGE_FIELDS: ImageFieldOption[] = [
   { value: 'elemental.sprite', label: 'Arte do elemental' },
   { value: 'elemental.background', label: 'Fundo da categoria' },
 ];
+
+const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
+  elemental_card: TEXT_FIELDS,
+  fortme_skin: [
+    { value: 'skin.command', label: 'Título do comando', sample: 'FORTME DO DIA' },
+    { value: 'skin.name', label: 'Nome da skin', sample: 'Cavaleiro Negro' },
+    { value: 'skin.text', label: 'Legenda', sample: 'Sua skin do dia na comunidade FNBR!' },
+  ],
+  tryhardme_card: [
+    { value: 'tryhard.percentage', label: 'Porcentagem Try Hard', sample: '87% Try Hard' },
+    { value: 'tryhard.banana', label: 'Porcentagem Embananado', sample: '13% Embananado' },
+    { value: 'tryhard.user', label: 'Nome do jogador', sample: 'Colecionador' },
+  ],
+  garden_cover: [
+    { value: 'garden.user', label: 'Nome do colecionador', sample: 'C3bola' },
+    { value: 'garden.season', label: 'Temporada atual', sample: 'Temporada Atual' },
+    { value: 'garden.progress', label: 'Progresso (X/Y)', sample: '18/18' },
+    { value: 'garden.stats', label: 'Resumo do Jardim', sample: '18/18 · 10 dominados · 12 ajudas' },
+  ],
+  elemental_mosaic: [
+    { value: 'mosaic.title', label: 'Título do mosaico', sample: 'MINHA COLEÇÃO ELEMENTAL' },
+    { value: 'mosaic.subtitle', label: 'Subtítulo', sample: 'Temporada ativa · FortMeBot' },
+  ],
+};
+
+const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
+  elemental_card: IMAGE_FIELDS,
+  fortme_skin: [{ value: 'skin.image', label: 'Arte da skin' }],
+  tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
+  garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
+  elemental_mosaic: [],
+};
+
+export const textFieldsFor = (templateCode?: string | null): TextFieldOption[] =>
+  (templateCode && TEMPLATE_TEXT_FIELDS[templateCode]) || TEXT_FIELDS;
+
+export const imageFieldsFor = (templateCode?: string | null): ImageFieldOption[] =>
+  (templateCode && templateCode in TEMPLATE_IMAGE_FIELDS ? TEMPLATE_IMAGE_FIELDS[templateCode] : IMAGE_FIELDS);
 
 const REFERENCE = /^asset:\/\/([0-9a-f-]{36})$/i;
 const isImage = (node: CardNode) => String(node.type).toLowerCase() === 'image';
@@ -52,7 +94,11 @@ export function toTemplate(canvas: CardCanvas): CardCanvas {
 }
 
 /** Caminho inverso, ao abrir. `sample` desenha a arte de exemplo no tamanho da caixa do campo. */
-export async function fromTemplate(canvas: CardCanvas, sample: (node: CardNode, width: number, height: number) => Promise<string>): Promise<CardCanvas> {
+export async function fromTemplate(
+  canvas: CardCanvas,
+  sample: (node: CardNode, width: number, height: number) => Promise<string>,
+  size: CanvasSize = CARD,
+): Promise<CardCanvas> {
   const convert = async (node: CardNode): Promise<CardNode> => {
     const result = { ...node };
     if (node.objects) result.objects = await Promise.all(node.objects.map(convert));
@@ -60,16 +106,16 @@ export async function fromTemplate(canvas: CardCanvas, sample: (node: CardNode, 
     if (result.bindField === 'elemental.rarity') result.bindField = 'elemental.category';
     if (!isImage(node)) return result;
     if (!node.bindField) return { ...result, assetReference: node.src, src: referenceUrl(node.src ?? ''), crossOrigin: 'anonymous' };
-    const box = imageBox(node);
+    const box = imageBox(node, size);
     return { ...result, ...box, src: await sample(node, box.width, box.height) };
   };
   return { ...canvas, objects: await Promise.all((canvas.objects ?? []).map(convert)) };
 }
 
 /** Caixa do campo em pixels do card, com escala 1: assim ela não muda com o tamanho da arte de exemplo. */
-export function imageBox(node: CardNode) {
+export function imageBox(node: CardNode, size: CanvasSize = CARD) {
   if (imageFitOf(node) !== 'livre') {
-    return { left: CARD.width / 2, top: CARD.height / 2, originX: 'center', originY: 'center', width: CARD.width, height: CARD.height, scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
+    return { left: size.width / 2, top: size.height / 2, originX: 'center', originY: 'center', width: size.width, height: size.height, scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
   }
   return { width: Math.max(1, (node.width ?? 1) * (node.scaleX ?? 1)), height: Math.max(1, (node.height ?? 1) * (node.scaleY ?? 1)), scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
 }

@@ -15,7 +15,7 @@
         <input type="search" aria-label="Buscar membro" placeholder="Nome, @usuário ou ID do Telegram" class="field pl-10" [(ngModel)]="search" (ngModelChange)="typed.next()">
       </div>
       <select aria-label="Cargo" class="field md:w-40" [(ngModel)]="role" (ngModelChange)="load(1)">
-        <option value="">Todos os cargos</option><option>Admin</option><option>VIP</option><option>Membro</option>
+        <option value="">Todos os cargos</option><option>SuperAdmin</option><option>Admin</option><option>VIP</option><option>Membro</option>
       </select>
       <select aria-label="Status" class="field md:w-40" [(ngModel)]="status" (ngModelChange)="load(1)">
         <option value="">Todos os status</option><option>Ativo</option><option>Suspenso</option><option>Banido</option>
@@ -48,8 +48,8 @@
               </td>
               <td class="px-6 py-3 text-xs" [class]="member.status === 'Banido' ? 'text-red-400' : member.status === 'Suspenso' ? 'text-orange-400' : 'text-gray-400'">{{ member.status }}</td>
               <td class="px-6 py-3">
-                <span class="badge" [class]="member.role === 'Admin' ? 'bg-purple-500/10 text-purple-400' : member.role === 'VIP' ? 'bg-yellow-500/10 text-yellow-400' : 'bg-gray-700/40 text-gray-400'">
-                  <lucide-icon [img]="member.role === 'Admin' ? Shield : member.role === 'VIP' ? Star : Users" class="h-3 w-3"></lucide-icon>{{ member.role }}
+                <span class="badge" [class]="member.role === 'SuperAdmin' ? 'bg-amber-500/15 text-amber-300' : member.role === 'Admin' ? 'bg-purple-500/10 text-purple-400' : member.role === 'VIP' ? 'bg-yellow-500/10 text-yellow-400' : 'bg-gray-700/40 text-gray-400'">
+                  <lucide-icon [img]="member.role === 'SuperAdmin' ? Crown : member.role === 'Admin' ? Shield : member.role === 'VIP' ? Star : Users" class="h-3 w-3"></lucide-icon>{{ member.role }}
                 </span>
               </td>
               <td class="px-6 py-3">
@@ -62,7 +62,7 @@
               <td class="px-6 py-3 text-xs text-gray-400">{{ member.lastInteractionAt | relativeTime }}</td>
               <td class="px-6 py-3">
                 <div class="flex items-center justify-end">
-                  @if (member.role !== 'Admin') {
+                  @if (member.role !== 'Admin' && member.role !== 'SuperAdmin') {
                     <button type="button" class="btn-icon hover:!text-yellow-400" title="Advertir" aria-label="Advertir" (click)="moderating.set({ member, action: 'warn' })"><lucide-icon [img]="AlertTriangle" class="h-4 w-4"></lucide-icon></button>
                     <button type="button" class="btn-icon hover:!text-orange-400" title="Silenciar" aria-label="Silenciar" (click)="moderating.set({ member, action: 'mute' })"><lucide-icon [img]="VolumeX" class="h-4 w-4"></lucide-icon></button>
                     <button type="button" class="btn-icon hover:!text-red-400" title="Banir" aria-label="Banir" (click)="moderating.set({ member, action: 'ban' })"><lucide-icon [img]="Ban" class="h-4 w-4"></lucide-icon></button>
