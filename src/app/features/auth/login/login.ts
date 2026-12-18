@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
+import { Component, inject, NgZone, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Lock, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
 import { firstValueFrom, Observable } from 'rxjs';
@@ -7,19 +7,54 @@ import { AuthService, TelegramAuthPayload } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
 import { errorMessage } from '../../../shared/utils/feedback';
 
-type TelegramWindow = Window & { onTelegramAuth?: (user: TelegramAuthPayload) => void };
+interface TelegramLoginResult {
+  id_token?: string;
+  error?: string;
+}
+
+interface TelegramWindow extends Window {
+  Telegram?: {
+    Login?: {
+      auth(
+        options: { client_id: string; request_access?: string[]; lang?: string },
+        callback: (result: TelegramLoginResult) => void,
+      ): void;
+    };
+  };
+}
+
+const TELEGRAM_SCRIPT_SRC = 'https://oauth.telegram.org/js/telegram-login.js';
+let telegramScriptPromise: Promise<void> | null = null;
+
+function loadTelegramLoginScript(): Promise<void> {
+  if ((window as TelegramWindow).Telegram?.Login) return Promise.resolve();
+  if (!telegramScriptPromise) {
+    telegramScriptPromise = new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = TELEGRAM_SCRIPT_SRC;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        telegramScriptPromise = null;
+        script.remove();
+        reject(new Error('Não foi possível carregar o login pelo Telegram. Confira sua conexão ou o bloqueador de anúncios.'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return telegramScriptPromise;
+}
 
 @Component({
   selector: 'app-login',
   imports: [LucideAngularModule],
   templateUrl: './login.html',
 })
-export class LoginComponent implements AfterViewInit, OnDestroy {
+export class LoginComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
   private readonly zone = inject(NgZone);
-  private readonly widget = viewChild.required<ElementRef<HTMLElement>>('telegramWidget');
 
   readonly Zap = Zap;
   readonly Lock = Lock;
@@ -27,21 +62,34 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   readonly isDevelopment = !environment.production;
   readonly error = signal('');
   readonly loading = signal(false);
+  readonly telegramReady = signal(false);
 
-  /** O botão é do Telegram: só aparece quando o domínio do painel está liberado no BotFather (/setdomain). */
-  ngAfterViewInit() {
-    (window as TelegramWindow).onTelegramAuth = (user) => this.zone.run(() => this.enter(this.auth.authTelegramPost(user)));
-    const script = document.createElement('script');
-    script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    script.async = true;
-    script.setAttribute('data-telegram-login', environment.telegramLoginBot);
-    script.setAttribute('data-size', 'large');
-    script.setAttribute('data-onauth', 'onTelegramAuth(user)');
-    this.widget().nativeElement.appendChild(script);
+  /** Carrega a Telegram Login Library (OIDC) antes do clique para o navegador não bloquear o popup. */
+  ngOnInit() {
+    loadTelegramLoginScript().then(
+      () => this.telegramReady.set(true),
+      (err: Error) => this.error.set(err.message),
+    );
   }
 
-  ngOnDestroy() {
-    delete (window as TelegramWindow).onTelegramAuth;
+  telegramLogin() {
+    const login = (window as TelegramWindow).Telegram?.Login;
+    if (!login) {
+      this.error.set('O login pelo Telegram não carregou. Confira sua conexão ou o bloqueador de anúncios.');
+      return;
+    }
+    this.error.set('');
+    login.auth({ client_id: environment.telegramClientId, request_access: ['write'], lang: 'pt' }, (result) => {
+      this.zone.run(() => {
+        if (result?.id_token) {
+          void this.enter(this.auth.authTelegramPost({ id_token: result.id_token } as unknown as TelegramAuthPayload));
+        } else if (result?.error === 'popup_closed') {
+          this.error.set('O login pelo Telegram foi cancelado.');
+        } else {
+          this.error.set('Não foi possível entrar pelo Telegram. Confira se este endereço está liberado no BotFather.');
+        }
+      });
+    });
   }
 
   developmentLogin() {
