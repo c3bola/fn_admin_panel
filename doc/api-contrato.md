@@ -72,6 +72,4 @@ The API is partitioned into five distinct logical domains, reflecting the core m
 
 ## 3. Data Flow & Future Integration Strategy
 
-During the initial development phase, the application reads and writes data through local TypeScript mocks (`src/app/core/mocks/`) mirroring the schemas defined in the OpenAPI contract.
-
-Transitioning to the production Node.js backend requires replacing the mock service implementations with standard Angular `HttpClient` calls pointing to the base API server (`http://localhost:3000/api/v1`), leveraging the exact DTO (Data Transfer Object) models documented in the YAML specification.
+The panel has no local mocks. `npm run generate:api` generates the Angular client into `src/app/core/api/generated/` (not versioned) from the bundled contract in `fnbr-api`, and every screen calls it. The API address is in `src/environments/`.

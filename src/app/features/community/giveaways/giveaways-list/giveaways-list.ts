@@ -1,133 +1,110 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { 
-  LucideAngularModule, Menu, Search, Gift, Calendar, DollarSign, 
-  Users, Trophy, Plus, X, Image as ImageIcon, Send, Crown, CheckCircle
-} from 'lucide-angular';
+import { Calendar, Crown, Gift, LucideAngularModule, Plus, Search, Send, Trophy, Users } from 'lucide-angular';
+import { Giveaway, GiveawaysService, GroupsService, GroupSummary } from '../../../../core/api/generated';
+import { ImageInputComponent } from '../../../../shared/ui/image-input';
+import { ModalComponent } from '../../../../shared/ui/modal';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header';
+import { ToggleComponent } from '../../../../shared/ui/toggle';
+import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
+import { AssetUrlPipe, AvatarPipe, parseMoney } from '../../../../shared/utils/format';
 
-interface Participant {
-  id: string;
-  name: string;
-  username: string;
-  avatar: string;
-  isWinner?: boolean;
-}
+type Status = Giveaway['status'];
 
-interface Giveaway {
-  id: string;
-  title: string;
-  date: string;
-  type: string;
-  value: string;
-  description: string;
-  winnersCount: number;
-  image: string;
-  status: 'Ativo' | 'Finalizado';
-  participants: Participant[];
-}
+const emptyForm = () => ({
+  groupId: '', title: '', date: '', type: 'Mensal', value: '', cost: '', description: '', winnersCount: 1, requiresSubscription: false, imageUrl: null as string | null | undefined,
+});
 
 @Component({
   selector: 'app-giveaways-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
-  templateUrl: './giveaways-list.html'
+  imports: [DatePipe, FormsModule, LucideAngularModule, AssetUrlPipe, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent, ToggleComponent],
+  templateUrl: './giveaways-list.html',
 })
 export class GiveawaysListComponent {
-  readonly Menu = Menu; readonly Search = Search; readonly Gift = Gift; 
-  readonly Calendar = Calendar; readonly DollarSign = DollarSign; readonly Users = Users; 
-  readonly Trophy = Trophy; readonly Plus = Plus; readonly X = X; 
-  readonly ImageIcon = ImageIcon; readonly Send = Send; readonly Crown = Crown;
-  readonly CheckCircle = CheckCircle;
+  private readonly api = inject(GiveawaysService);
+  readonly giveaways = signal<Giveaway[] | null>(null);
+  readonly groups = signal<GroupSummary[]>([]);
+  readonly tab = signal<Status>('Ativo');
+  readonly tabs: { status: Status; label: string }[] = [{ status: 'Ativo', label: 'Abertos' }, { status: 'Finalizado', label: 'Finalizados' }, { status: 'Cancelado', label: 'Cancelados' }];
+  readonly visible = computed(() => (this.giveaways() ?? []).filter((giveaway) => giveaway.status === this.tab()));
 
-  activeTab = signal<'ativos' | 'historico'>('ativos');
+  readonly selectedId = signal<string | null>(null);
+  readonly selected = computed(() => this.giveaways()?.find((giveaway) => giveaway.id === this.selectedId()) ?? null);
+  readonly search = signal('');
+  readonly participants = computed(() => {
+    const text = this.search().trim().toLowerCase();
+    return (this.selected()?.participants ?? []).filter((person) => `${person.name} ${person.username ?? ''}`.toLowerCase().includes(text));
+  });
 
-  // Mocks de Participantes
-  mockParticipants: Participant[] = [
-    { id: '1', name: 'Anezio Fidalgo', username: '@C3bola', avatar: 'https://ui-avatars.com/api/?name=Anezio+Fidalgo&background=7c3aed&color=fff' },
-    { id: '2', name: 'Jogador Pro', username: '@Jogador_Pro_BR', avatar: 'https://ui-avatars.com/api/?name=Jogador+Pro&background=f59e0b&color=fff' },
-    { id: '3', name: 'Ninja BR', username: '@NinjaBR', avatar: 'https://ui-avatars.com/api/?name=Ninja+BR&background=3b82f6&color=fff', isWinner: true },
-    { id: '4', name: 'Darkness', username: '@Darkness', avatar: 'https://ui-avatars.com/api/?name=Darkness&background=ec4899&color=fff' }
-  ];
+  readonly creating = signal(false);
+  readonly saving = signal(false);
+  form = emptyForm();
 
-  // Mocks de Sorteios
-  giveaways = signal<Giveaway[]>([
-    {
-      id: 'g1',
-      title: 'Clube Fortnite Setembro',
-      date: '08/09/2026',
-      type: 'Mensal',
-      value: 'R$ 38,00',
-      description: 'Clube Fortnite de Setembro!\n· Traje Exclusivo\n· Mochila Temática\n· 800 V-Bucks\n· Rocket Pass Premium',
-      winnersCount: 1,
-      image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=400&h=200',
-      status: 'Ativo',
-      participants: [this.mockParticipants[0], this.mockParticipants[1]]
-    },
-    {
-      id: 'g2',
-      title: 'Clube Fortnite Julho',
-      date: '08/07/2026',
-      type: 'Mensal',
-      value: 'R$ 38,00',
-      description: 'Clube Fortnite de julho !\n· Traje Paola Coelho\n· Mochila Parceiro Tecnocoelho\n· Picareta Lâmina Karitt\n· Passe C7:T3, OG/Raiz, Musical e LEGO\n· 800 V-Bucks\n· Rocket Pass Premium',
-      winnersCount: 1,
-      image: 'https://images.unsplash.com/photo-1605901309584-818e25960b8f?auto=format&fit=crop&q=80&w=400&h=200',
-      status: 'Finalizado',
-      participants: this.mockParticipants
-    }
-  ]);
+  readonly Plus = Plus;
+  readonly Gift = Gift;
+  readonly Calendar = Calendar;
+  readonly Trophy = Trophy;
+  readonly Users = Users;
+  readonly Crown = Crown;
+  readonly Search = Search;
+  readonly Send = Send;
 
-  // Controles de Modal
-  isCreateModalOpen = signal(false);
-  selectedGiveaway = signal<Giveaway | null>(null);
-
-  // Formulário de Novo Sorteio
-  newGiveaway = {
-    title: '', date: '', type: 'Mensal', value: '', description: '', winnersCount: 1, image: ''
-  };
-
-  get filteredGiveaways() {
-    const status = this.activeTab() === 'ativos' ? 'Ativo' : 'Finalizado';
-    return this.giveaways().filter(g => g.status === status);
+  constructor() {
+    void this.load();
+    void request(inject(GroupsService).groupsGet()).then((groups) => this.groups.set((groups ?? []).filter((group) => group.type !== 'channel')));
   }
 
-  openCreateModal() {
-    this.isCreateModalOpen.set(true);
+  async load() {
+    const giveaways = await request(this.api.giveawaysGet());
+    if (giveaways) this.giveaways.set(giveaways);
   }
 
-  closeCreateModal() {
-    this.isCreateModalOpen.set(false);
-    this.newGiveaway = { title: '', date: '', type: 'Mensal', value: '', description: '', winnersCount: 1, image: '' };
+  openForm() {
+    this.form = emptyForm();
+    this.creating.set(true);
   }
 
-  viewDetails(giveaway: Giveaway) {
-    this.selectedGiveaway.set(giveaway);
+  open(giveaway: Giveaway) {
+    this.search.set('');
+    this.selectedId.set(giveaway.id);
   }
 
-  closeDetails() {
-    this.selectedGiveaway.set(null);
+  async create() {
+    const cost = this.form.cost.trim() ? parseMoney(this.form.cost) : 0;
+    if (cost === null) return toast('warning', 'O custo informado não é um valor válido.');
+    this.saving.set(true);
+    const created = await request(this.api.giveawaysPost({
+      groupId: this.form.groupId, title: this.form.title.trim(), type: this.form.type, value: this.form.value.trim() || null, description: this.form.description.trim() || null,
+      date: this.form.date ? new Date(this.form.date).toISOString() : null, winnersCount: this.form.winnersCount, cost,
+      requiresSubscription: this.form.requiresSubscription, imageUrl: this.form.imageUrl ?? null,
+    }), 'Sorteio publicado no grupo.');
+    this.saving.set(false);
+    if (!created) return;
+    this.creating.set(false);
+    this.tab.set('Ativo');
+    await this.load();
   }
 
-  triggerDraw(giveaway: Giveaway) {
-    if(confirm(`Tem certeza que deseja sortear ${giveaway.winnersCount} ganhador(es) agora?`)) {
-      alert('Sorteio realizado! O bot anunciará o vencedor no grupo.');
-      // Lógica futura de integração com o Node.js para rodar o sorteio
-      this.closeDetails();
-    }
+  async draw(giveaway: Giveaway) {
+    const people = giveaway.winnersCount === 1 ? '1 ganhador' : `${giveaway.winnersCount} ganhadores`;
+    if (!(await confirmAction('Sortear agora?', `O bot anuncia ${people} no grupo ${giveaway.groupName}. Não dá para desfazer.`, 'Sortear'))) return;
+    if (await request(this.api.giveawaysIdDrawPost(giveaway.id, {}), 'Sorteio realizado.')) this.tab.set('Finalizado');
+    await this.load(); // Mesmo com erro: o sorteio pode ter sido apurado sem que o anúncio saísse.
   }
 
-  onImageUpload(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (e) => this.newGiveaway.image = e.target?.result as string;
-      reader.readAsDataURL(input.files[0]);
-    }
+  async cancel(giveaway: Giveaway) {
+    if (!(await confirmAction('Cancelar sorteio?', `"${giveaway.title}" deixa de aceitar participantes.`, 'Cancelar sorteio'))) return;
+    if (await request(this.api.giveawaysIdDelete(giveaway.id), 'Sorteio cancelado.') === undefined) return;
+    this.selectedId.set(null);
+    await this.load();
   }
 
-  saveGiveaway() {
-    console.log('Criando Sorteio...', this.newGiveaway);
-    this.closeCreateModal();
+  async editCost(giveaway: Giveaway) {
+    const text = await promptText('Custo do prêmio', { label: 'Valor pago pela comunidade, descontado da caixinha', value: giveaway.cost.toFixed(2).replace('.', ',') });
+    if (text === null) return;
+    const cost = parseMoney(text);
+    if (cost === null) return toast('warning', 'Informe um valor válido.');
+    if (await request(this.api.giveawaysIdPatch(giveaway.id, { cost }), 'Custo salvo.')) await this.load();
   }
 }

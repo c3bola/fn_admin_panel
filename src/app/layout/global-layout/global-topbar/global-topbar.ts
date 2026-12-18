@@ -1,84 +1,63 @@
-import { Component, signal, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { LayoutService } from '../../../shared/services/layout.service';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { Bot, Check, ChevronDown, LogOut, LucideAngularModule, Menu } from 'lucide-angular';
+import { filter, map } from 'rxjs';
+import { BotAccess } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
-import { LucideAngularModule, Menu, Bot, Bell, ChevronDown, Check, LogOut, Settings, User, Search } from 'lucide-angular';
+import { LayoutService } from '../../../shared/services/layout.service';
+import { AvatarPipe } from '../../../shared/utils/format';
 
 @Component({
   selector: 'app-global-topbar',
-  standalone: true,
-  imports: [CommonModule, LucideAngularModule],
-  templateUrl: './global-topbar.html'
+  imports: [LucideAngularModule, AvatarPipe],
+  templateUrl: './global-topbar.html',
+  host: { '(document:click)': 'closeMenus()' },
 })
 export class GlobalTopbarComponent {
-  layoutService = inject(LayoutService);
-  sessionService = inject(SessionService);
-  private router = inject(Router);
-  
-  // Ícones Lucide
+  readonly layoutService = inject(LayoutService);
+  private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+
   readonly Menu = Menu;
   readonly Bot = Bot;
-  readonly Bell = Bell;
   readonly ChevronDown = ChevronDown;
   readonly Check = Check;
   readonly LogOut = LogOut;
-  readonly Settings = Settings;
-  readonly User = User;
 
-  // Estado dos menus dropdown
-  isBotDropdownOpen = signal(false);
-  isProfileDropdownOpen = signal(false);
-  isNotificationsOpen = signal(false);
+  readonly isBotDropdownOpen = signal(false);
+  readonly isProfileDropdownOpen = signal(false);
+  readonly bots = this.session.botsAccess;
+  readonly currentUser = this.session.currentUser;
 
-  // Dados dinâmicos puxados da sessão (Backend)
-  bots = this.sessionService.botsAccess;
-  currentUser = this.sessionService.currentUser;
-  notificationsCount = this.sessionService.notificationsCount;
-
-  // Controle de bot selecionado
-  private manualSelectedBot = signal<any>(null);
-
-  // Signal computado: Retorna o bot selecionado manualmente ou, por padrão, o primeiro da lista
-  activeBot = computed(() => {
-    const selected = this.manualSelectedBot();
-    if (selected) return selected;
-    const available = this.bots();
-    return available.length > 0 ? available[0] : null;
-  });
-
-  toggleNotificationsDropdown(event: Event) {
-    event.stopPropagation();
-    this.isNotificationsOpen.update(v => !v);
-    this.isBotDropdownOpen.set(false);
-    this.isProfileDropdownOpen.set(false);
-  }
+  private readonly url = toSignal(
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd), map((event) => event.urlAfterRedirects)), { initialValue: this.router.url });
+  readonly activeBot = computed(() => this.bots().find((bot) => this.url().split(/[/?]/).slice(1, 3).join('/') === `bots/${bot.id}`) ?? null);
 
   toggleBotDropdown(event: Event) {
     event.stopPropagation();
-    this.isBotDropdownOpen.update(v => !v);
+    this.isBotDropdownOpen.update((open) => !open);
     this.isProfileDropdownOpen.set(false);
-    this.isNotificationsOpen.set(false);
   }
 
   toggleProfileDropdown(event: Event) {
     event.stopPropagation();
-    this.isProfileDropdownOpen.update(v => !v);
+    this.isProfileDropdownOpen.update((open) => !open);
     this.isBotDropdownOpen.set(false);
-    this.isNotificationsOpen.set(false);
   }
 
-  selectBot(bot: any) {
-    this.manualSelectedBot.set(bot);
+  closeMenus() {
     this.isBotDropdownOpen.set(false);
-    
-    // Navega dinamicamente para a rota do bot cadastrada no banco de dados
-    if (bot.route) {
-      this.router.navigate([bot.route]);
-    }
+    this.isProfileDropdownOpen.set(false);
   }
 
-  fazerLogout() {
-    this.router.navigate(['/login']);
+  selectBot(bot: BotAccess) {
+    this.closeMenus();
+    void this.router.navigate(['/bots', bot.id]);
+  }
+
+  logout() {
+    this.session.clear();
+    void this.router.navigate(['/login']);
   }
 }

@@ -1,78 +1,64 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, inject, NgZone } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { LucideAngularModule, Zap, Send, Lock, ShieldCheck } from 'lucide-angular';
+import { Lock, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
+import { firstValueFrom, Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import { AuthService, TelegramAuthPayload } from '../../../core/api/generated';
+import { SessionService } from '../../../core/auth/session.service';
+import { errorMessage } from '../../../shared/utils/feedback';
+
+type TelegramWindow = Window & { onTelegramAuth?: (user: TelegramAuthPayload) => void };
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [LucideAngularModule],
   templateUrl: './login.html',
-  styleUrl: './login.scss'
 })
-export class LoginComponent implements AfterViewInit {
-  // Captura a div âncora que criamos no HTML
-  @ViewChild('telegramWidgetContainer', { static: true }) telegramWidgetContainer!: ElementRef;
-  
-  private router = inject(Router);
-  private http = inject(HttpClient); // Para chamadas na nossa API
-  private ngZone = inject(NgZone);   // Para devolver o callback do window para o Angular
+export class LoginComponent implements AfterViewInit, OnDestroy {
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly session = inject(SessionService);
+  private readonly zone = inject(NgZone);
+  private readonly widget = viewChild.required<ElementRef<HTMLElement>>('telegramWidget');
 
   readonly Zap = Zap;
   readonly Lock = Lock;
   readonly ShieldCheck = ShieldCheck;
-  readonly Send = Send;
+  readonly isDevelopment = !environment.production;
+  readonly error = signal('');
+  readonly loading = signal(false);
 
+  /** O botão é do Telegram: só aparece quando o domínio do painel está liberado no BotFather (/setdomain). */
   ngAfterViewInit() {
-    // 1. Cria o callback global que o Telegram vai chamar após o usuário aceitar
-    (window as any).onTelegramAuth = (user: any) => {
-      // O NgZone garante que o Angular perceba a mudança feita por um script externo
-      this.ngZone.run(() => {
-        this.sincronizarComBackend(user);
-      });
-    };
-
-    // 2. Constrói o script dinamicamente
+    (window as TelegramWindow).onTelegramAuth = (user) => this.zone.run(() => this.enter(this.auth.authTelegramPost(user)));
     const script = document.createElement('script');
     script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    // ATENÇÃO: Substitua pelo username do seu bot sem o @
-    script.setAttribute('data-telegram-login', 'guardaoibot'); 
+    script.async = true;
+    script.setAttribute('data-telegram-login', environment.telegramLoginBot);
     script.setAttribute('data-size', 'large');
     script.setAttribute('data-onauth', 'onTelegramAuth(user)');
-    script.setAttribute('data-request-access', 'write');
-    
-    // 3. Injeta na tela
-    this.telegramWidgetContainer.nativeElement.appendChild(script);
+    this.widget().nativeElement.appendChild(script);
   }
 
-  // Envia o payload do Telegram para a rota que criamos no Node.js
-  private sincronizarComBackend(telegramUser: any) {
-    this.http.post('http://localhost:3000/api/v1/auth/telegram', telegramUser)
-      .subscribe({
-        next: (response: any) => {
-          // Armazena o JWT devolvido pelo Node.js
-          localStorage.setItem('admin_token', response.token);
-          // Redireciona para o painel
-          this.router.navigate(['/']);
-        },
-        error: (error) => {
-          console.error('Falha de segurança ou ID não autorizado:', error);
-          // Aqui você pode disparar um toast/alerta de erro na UI
-        }
-      });
+  ngOnDestroy() {
+    delete (window as TelegramWindow).onTelegramAuth;
   }
-  loginMockado() {
-  this.http.post('http://localhost:3000/api/v1/auth/mock', {})
-    .subscribe({
-      next: (response: any) => {
-        // Armazena o token e os dados mockados da sessão
-        localStorage.setItem('admin_token', response.token);
-        localStorage.setItem('admin_user', JSON.stringify(response.user));
-        
-        // Redireciona direto para a área logada
-        this.router.navigate(['/dashboard']);
-      },
-      error: (err) => console.error('Erro ao gerar mock de sessão:', err)
-    });
-}
+
+  developmentLogin() {
+    return this.enter(this.auth.authMockPost());
+  }
+
+  private async enter(login: Observable<{ token?: string }>) {
+    this.error.set('');
+    this.loading.set(true);
+    try {
+      const { token } = await firstValueFrom(login);
+      this.session.start(token!);
+      await this.router.navigate(['/dashboard']);
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    } finally {
+      this.loading.set(false);
+    }
+  }
 }

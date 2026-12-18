@@ -1,57 +1,106 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { 
-  LucideAngularModule, ArrowLeft, Users, Star, Shield, Ban, AlertTriangle, 
-  CheckCircle, Bot, MessageSquare, Terminal, Clock, FileText, Save, Plus, 
-  MoreVertical, Trash2
-} from 'lucide-angular';
+import { AlertTriangle, Ban, Clock, Crown, FileText, Gift, LucideAngularModule, LucideIconData, Plus, ShieldAlert, Terminal, Trash2, Undo2, Users, VolumeX } from 'lucide-angular';
+import { Member, MembersService, ModerationRecord, ModerationRequest, Role, StaffNote, TimelineEvent } from '../../../../core/api/generated';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header';
+import { confirmAction, request } from '../../../../shared/utils/feedback';
+import { AvatarPipe, RelativeTimePipe } from '../../../../shared/utils/format';
+import { themeClasses } from '../../../../shared/utils/icons';
+import { ModerationDialogComponent } from '../moderation-dialog';
+
+const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconData; color: string }> = {
+  warn: { icon: AlertTriangle, color: 'yellow' },
+  mute: { icon: VolumeX, color: 'orange' },
+  ban: { icon: Ban, color: 'red' },
+  command: { icon: Terminal, color: 'green' },
+  group: { icon: Users, color: 'purple' },
+  subscription: { icon: Crown, color: 'yellow' },
+  giveaway: { icon: Gift, color: 'pink' },
+};
 
 @Component({
   selector: 'app-member-details',
-  standalone: true,
-  imports: [CommonModule, LucideAngularModule, RouterLink, FormsModule],
-  templateUrl: './member-details.html'
+  imports: [DatePipe, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe, RelativeTimePipe, ModerationDialogComponent],
+  templateUrl: './member-details.html',
 })
 export class MemberDetailsComponent {
-  readonly ArrowLeft = ArrowLeft; readonly Users = Users; readonly Star = Star; 
-  readonly Shield = Shield; readonly Ban = Ban; readonly AlertTriangle = AlertTriangle; 
-  readonly CheckCircle = CheckCircle; readonly Bot = Bot; readonly MessageSquare = MessageSquare; 
-  readonly Terminal = Terminal; readonly Clock = Clock; readonly FileText = FileText; 
-  readonly Save = Save; readonly Plus = Plus; readonly MoreVertical = MoreVertical; 
+  private readonly members = inject(MembersService);
+  readonly id = input.required<string>();
+
+  readonly member = signal<Member | null>(null);
+  readonly timeline = signal<TimelineEvent[]>([]);
+  readonly actions = signal<ModerationRecord[]>([]);
+  readonly notes = signal<StaffNote[]>([]);
+  readonly roles = signal<Role[]>([]);
+  readonly moderating = signal<ModerationRequest['actionType'] | null>(null);
+  readonly event = (type: TimelineEvent['type']) => EVENTS[type];
+  readonly themeClasses = themeClasses;
+  readonly actionLabel: Record<string, string> = { warn: 'Advertência', mute: 'Silenciamento', ban: 'Banimento' };
+  readonly actionStatus: Record<string, string> = { active: 'Ativa', revoked: 'Retirada', expired: 'Encerrada' };
+  newNote = '';
+
+  readonly AlertTriangle = AlertTriangle;
+  readonly Ban = Ban;
+  readonly VolumeX = VolumeX;
+  readonly Clock = Clock;
+  readonly FileText = FileText;
+  readonly ShieldAlert = ShieldAlert;
+  readonly Plus = Plus;
   readonly Trash2 = Trash2;
+  readonly Undo2 = Undo2;
 
-  // Mock do Usuário
-  member = {
-    id: '9876543210',
-    name: 'Jogador Pro',
-    username: '@Jogador_Pro_BR',
-    avatar: 'https://ui-avatars.com/api/?name=Jogador+Pro&background=f59e0b&color=fff',
-    role: 'VIP',
-    status: 'Online',
-    warns: 1,
-    joinDate: '15/03/2024'
-  };
+  constructor() {
+    void request(this.members.membersRolesGet()).then((roles) => this.roles.set(roles ?? []));
+    effect(() => {
+      this.member.set(null);
+      void this.load(this.id());
+    });
+  }
 
-  // Mock da Timeline (Histórico)
-  timeline = [
-    { type: 'warn', title: 'Recebeu um Warn (Anti-Spam)', desc: 'Silenciado por 1 hora. Aplicado por Sistema (Auto).', date: 'Hoje, 11:15', icon: this.AlertTriangle, color: 'text-yellow-500', bg: 'bg-yellow-500/20', border: 'border-yellow-500/30' },
-    { type: 'command', title: 'Usou comando /reportar', desc: 'Denunciou uma mensagem no grupo "Fortnite Brasil".', date: 'Ontem, 20:30', icon: this.Terminal, color: 'text-green-400', bg: 'bg-green-500/20', border: 'border-green-500/30' },
-    { type: 'bot', title: 'Iniciou o FortMeBot', desc: 'Interagiu com o bot no privado pela primeira vez.', date: '16/03/2024, 14:00', icon: this.Bot, color: 'text-blue-400', bg: 'bg-blue-500/20', border: 'border-blue-500/30' },
-    { type: 'group', title: 'Entrou no grupo Fortnite Brasil', desc: 'Adicionado via link de convite.', date: '15/03/2024, 09:45', icon: this.Users, color: 'text-purple-400', bg: 'bg-purple-600/20', border: 'border-purple-500/30' }
-  ];
+  async load(id = this.id()) {
+    const [member, timeline, actions, notes] = await Promise.all([
+      request(this.members.membersMemberIdGet(id)), request(this.members.membersMemberIdTimelineGet(id)),
+      request(this.members.membersMemberIdActionsGet(id)), request(this.members.membersMemberIdNotesGet(id)),
+    ]);
+    if (id !== this.id()) return;
+    this.member.set(member ?? null);
+    this.timeline.set(timeline ?? []);
+    this.actions.set(actions ?? []);
+    this.notes.set(notes ?? []);
+  }
 
-  // Observações (Notas da Staff)
-  newNote = signal('');
-  notes = signal([
-    { author: '@C3bola', date: '20/05/2024', text: 'Usuário alertado no PV sobre flood. Se repetir, aplicar ban temporário.' }
-  ]);
+  async moderated() {
+    this.moderating.set(null);
+    await this.load();
+  }
 
-  addNote() {
-    if (this.newNote().trim()) {
-      this.notes.update(curr => [{ author: '@Admin', date: 'Agora', text: this.newNote() }, ...curr]);
-      this.newNote.set('');
-    }
+  async revoke(action: ModerationRecord) {
+    if (!(await confirmAction(`Retirar ${this.actionLabel[action.type].toLowerCase()}?`, 'O bot também desfaz a restrição no Telegram.', 'Retirar'))) return;
+    if (await request(this.members.membersMemberIdActionsActionIdDelete(this.id(), action.id), 'Punição retirada.')) await this.load();
+  }
+
+  async changeRole(select: HTMLSelectElement) {
+    const role = this.roles().find((item) => item.id === Number(select.value));
+    select.value = '';
+    const member = this.member();
+    if (!role || !member) return;
+    const text = role.isAdmin ? `${member.name} passará a ter acesso ao painel.` : `${member.name} ficará com o papel ${role.name}.`;
+    if (!(await confirmAction(`Definir como ${role.name}?`, text, 'Alterar papel', role.isAdmin))) return;
+    const updated = await request(this.members.membersMemberIdPatch(member.id, { roleId: role.id }), 'Papel alterado.');
+    if (updated) this.member.set(updated);
+  }
+
+  async addNote() {
+    const note = await request(this.members.membersMemberIdNotesPost(this.id(), { text: this.newNote.trim() }), 'Observação salva.');
+    if (!note) return;
+    this.newNote = '';
+    this.notes.update((notes) => [note, ...notes]);
+  }
+
+  async deleteNote(note: StaffNote) {
+    if (!(await confirmAction('Apagar observação?', note.text, 'Apagar'))) return;
+    if (await request(this.members.membersMemberIdNotesNoteIdDelete(this.id(), note.id), 'Observação apagada.') === undefined) return;
+    this.notes.update((notes) => notes.filter((item) => item.id !== note.id));
   }
 }

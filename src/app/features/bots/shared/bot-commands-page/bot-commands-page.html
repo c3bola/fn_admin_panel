@@ -1,0 +1,50 @@
+<div class="p-6 max-w-[1400px] mx-auto space-y-6">
+  <app-page-header [section]="botName()" page="Recursos"><button type="button" class="btn-primary" (click)="openForm('module')"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo módulo</button></app-page-header>
+
+  <div class="relative max-w-md"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span><input type="search" aria-label="Buscar comando" placeholder="Buscar comando ou módulo" class="field pl-10" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
+
+  @for (section of sections(); track section.module.id) {
+    <section class="panel overflow-hidden">
+      <div class="p-5 flex flex-col md:flex-row md:items-center gap-4 border-b border-gray-800/60">
+        <div class="h-11 w-11 rounded-xl bg-purple-600/20 flex items-center justify-center shrink-0"><lucide-icon [img]="iconByName(section.module.icon)" class="h-5 w-5 text-purple-400"></lucide-icon></div>
+        <div class="flex-1 min-w-0"><h2 class="font-bold">{{ section.module.name }}</h2><p class="text-xs text-gray-500">{{ section.module.description }}</p></div>
+        <span class="text-xs text-gray-500">{{ section.module.metricInteractions | number }} usos · {{ section.module.metricUsers | number }} pessoas em 7 dias</span>
+        <select #status class="field md:w-36" [attr.aria-label]="'Status de ' + section.module.name" [value]="section.module.status" (change)="setStatus(section.module, status)">
+          <option value="active" [selected]="section.module.status === 'active'">Ativo</option><option value="testing" [selected]="section.module.status === 'testing'">Só administradores</option><option value="inactive" [selected]="section.module.status === 'inactive'">Desativado</option>
+        </select>
+        <button type="button" class="btn-ghost" (click)="openForm(section.module)"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Comando</button>
+        @if (section.isCustom) { <button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir módulo" (click)="removeModule(section.module)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button> }
+      </div>
+      <ul class="divide-y divide-gray-800/40">
+        @for (command of section.commands; track command.id) {
+          <li><button type="button" class="w-full text-left px-5 py-3 flex items-center gap-4 hover:bg-white/[0.02]" [class.opacity-50]="!command.isActive" (click)="editing.set(command)">
+            <span class="w-44 shrink-0 min-w-0"><span class="block font-mono text-sm font-bold text-purple-300 truncate">{{ command.commandTrigger }}</span><span class="block text-[11px] text-gray-500 truncate">{{ command.aliases.join(' ') }}</span></span>
+            <span class="flex-1 min-w-0 text-sm text-gray-400 truncate">{{ command.description }}</span>
+            @if (command.isCustom) { <span class="badge bg-blue-500/10 text-blue-400">Do painel</span> }
+            @if (!command.isActive) { <span class="badge bg-gray-700/40 text-gray-400">Desativado</span> }
+            <span class="text-xs text-gray-500 hidden md:block w-28">{{ accessLabel[command.accessLevel] }}</span>
+            <span class="text-xs text-gray-500 hidden md:block w-20 text-right">{{ command.metricExecutions | number }} usos</span>
+            <lucide-icon [img]="ChevronRight" class="h-4 w-4 text-gray-600"></lucide-icon>
+          </button></li>
+        } @empty { <li class="p-5 text-sm text-gray-500">Nenhum comando neste módulo.</li> }
+      </ul>
+    </section>
+  } @empty { <p class="py-12 text-center text-sm text-gray-500">{{ modules() ? 'Nenhum recurso encontrado.' : 'Carregando...' }}</p> }
+</div>
+
+@if (editing(); as command) { <app-command-editor [command]="command" [groups]="groups()" [variables]="variables()" (closed)="editing.set(null)" (saved)="saved($event)" (deleted)="deleted($event)"></app-command-editor> }
+
+@if (creating(); as target) {
+  <app-modal [heading]="target === 'module' ? 'Novo módulo' : 'Novo comando em ' + target.name" subtitle="O bot responde com o texto e a imagem definidos no painel" width="max-w-lg" (closed)="creating.set(null)">
+    <form id="resource" class="space-y-4" (ngSubmit)="create()">
+      @if (target === 'module') {
+        <div><label class="field-label" for="m-name">Nome do módulo</label><input id="m-name" name="name" maxlength="100" class="field" [(ngModel)]="form.name"></div>
+        <div><label class="field-label" for="m-description">Descrição</label><input id="m-description" name="description" maxlength="255" class="field" [(ngModel)]="form.description"></div>
+        <div><span class="field-label">Ícone</span><div class="flex flex-wrap gap-1.5">@for (name of icons; track name) { <button type="button" class="p-2 rounded-lg border" [attr.aria-label]="name" [attr.aria-pressed]="form.icon === name" [class]="form.icon === name ? 'border-purple-500 bg-purple-600/20 text-purple-300' : 'border-gray-800 text-gray-500 hover:text-white'" (click)="form.icon = name"><lucide-icon [img]="iconByName(name)" class="h-4 w-4"></lucide-icon></button> }</div></div>
+      }
+      <div><label class="field-label" for="m-trigger">{{ target === 'module' ? 'Primeiro comando' : 'Comando' }}</label><input id="m-trigger" name="trigger" maxlength="50" class="field" placeholder="/regras" [(ngModel)]="form.commandTrigger"></div>
+      <div><label class="field-label" for="m-command">Descrição do comando</label><input id="m-command" name="commandDescription" maxlength="255" class="field" [(ngModel)]="form.commandDescription"></div>
+    </form>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="creating.set(null)">Cancelar</button><button type="submit" form="resource" class="btn-primary" [disabled]="saving() || !canCreate">Criar</button></div>
+  </app-modal>
+}

@@ -1,0 +1,14 @@
+<header class="shrink-0 h-16 px-5 border-b border-gray-800/60 bg-[#0c0817] flex items-center justify-between gap-4">
+  <div class="min-w-0"><h1 class="text-sm font-bold truncate">{{ template()?.name ?? 'Editor de cards' }}</h1>
+    <p class="text-[11px] text-gray-500">{{ template() ? (template()!.publishedVersion ? 'No ar: versão ' + template()!.publishedVersion : 'Nenhuma versão publicada: o bot envia só a arte do elemental') : 'Carregando...' }}</p></div>
+  @if (template(); as current) {
+    <div class="flex items-center gap-3">
+      @if (elementals().length) { <select aria-label="Arte de exemplo" class="field !w-44" [ngModel]="sampleId" (ngModelChange)="showSample($event)">@for (item of elementals(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select> }
+      @if (current.versions.length) { <select #versions aria-label="Versão" class="field !w-60" (change)="open(versions)">@for (item of current.versions; track item.id) { <option [value]="item.version" [selected]="item.version === version()">Versão {{ item.version }}{{ item.isPublished ? ' (no ar)' : '' }} · {{ item.createdAt | date:'dd/MM HH:mm' }}</option> }</select> }
+      <button type="button" class="btn-ghost" [disabled]="saving() || !editor()?.dirty()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> Salvar</button>
+      <button type="button" class="btn-primary" [disabled]="saving() || (version() === current.publishedVersion && !editor()?.dirty())" (click)="publish()"><lucide-icon [img]="Rocket" class="h-4 w-4"></lucide-icon> Publicar</button>
+    </div>
+  }
+</header>
+@if (template()) { <app-fabric-editor [template]="canvas()" [samples]="samples()"></app-fabric-editor> }
+@if (missing()) { <p class="m-auto text-sm text-gray-500">O modelo de card do elemental não existe no banco. Recrie o banco com o seed atual.</p> }

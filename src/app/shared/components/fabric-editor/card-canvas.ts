@@ -1,0 +1,84 @@
+import { assetUrl } from '../../utils/format';
+
+/** Formato do card individual. O worker de imagens desenha exatamente nestas medidas. */
+export const CARD = { width: 600, height: 900 };
+
+export interface CardNode extends Record<string, unknown> {
+  type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string;
+  left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
+}
+export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
+export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
+
+/** Propriedades do editor que o Fabric precisa levar para o JSON. */
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference'];
+
+export const TEXT_FIELDS = [
+  { value: 'elemental.name', label: 'Nome', sample: 'Sparky' },
+  { value: 'elemental.category', label: 'Categoria', sample: 'Lendário' },
+  { value: 'elemental.description', label: 'Descrição', sample: 'Um elemental que aparece quando a tempestade fecha.' },
+  { value: 'elemental.location', label: 'Local', sample: 'Fazenda Frenética' },
+  { value: 'elemental.cost', label: 'Custo de invocação', sample: '1.500' },
+  { value: 'elemental.chance', label: 'Chance', sample: '2,5%' },
+];
+export const IMAGE_FIELDS = [
+  { value: 'elemental.sprite', label: 'Arte do elemental' },
+  { value: 'elemental.background', label: 'Fundo da categoria' },
+];
+
+const REFERENCE = /^asset:\/\/([0-9a-f-]{36})$/i;
+const isImage = (node: CardNode) => String(node.type).toLowerCase() === 'image';
+
+/** Endereço para exibir uma imagem guardada no modelo como `asset://<id>`. */
+export const referenceUrl = (reference: string) => assetUrl(`/uploads/assets/${REFERENCE.exec(reference)?.[1] ?? ''}`);
+
+/** Um campo com arte preenche o card inteiro quando tem ajuste, e só a própria caixa quando é livre. */
+export function imageFitOf(node: Pick<CardNode, 'imageFit' | 'customType'>): ImageFit {
+  return node.imageFit ?? (node.customType === 'background_layer' ? 'cover' : 'livre');
+}
+
+/**
+ * Prepara o JSON do Fabric para salvar. As artes de exemplo saem, e as imagens enviadas viram referências:
+ * a API recusa qualquer outro endereço.
+ */
+export function toTemplate(canvas: CardCanvas): CardCanvas {
+  const convert = (node: CardNode): CardNode => {
+    const { assetReference, ...rest } = node;
+    if (node.objects) rest.objects = node.objects.map(convert);
+    if (isImage(node)) rest.src = node.bindField ? '' : assetReference ?? '';
+    return rest;
+  };
+  return { ...canvas, objects: (canvas.objects ?? []).filter((node) => !isImage(node) || node.bindField || node.assetReference).map(convert) };
+}
+
+/** Caminho inverso, ao abrir. `sample` desenha a arte de exemplo no tamanho da caixa do campo. */
+export async function fromTemplate(canvas: CardCanvas, sample: (node: CardNode, width: number, height: number) => Promise<string>): Promise<CardCanvas> {
+  const convert = async (node: CardNode): Promise<CardNode> => {
+    const result = { ...node };
+    if (node.objects) result.objects = await Promise.all(node.objects.map(convert));
+    // Modelos antigos chamavam a categoria de raridade.
+    if (result.bindField === 'elemental.rarity') result.bindField = 'elemental.category';
+    if (!isImage(node)) return result;
+    if (!node.bindField) return { ...result, assetReference: node.src, src: referenceUrl(node.src ?? ''), crossOrigin: 'anonymous' };
+    const box = imageBox(node);
+    return { ...result, ...box, src: await sample(node, box.width, box.height) };
+  };
+  return { ...canvas, objects: await Promise.all((canvas.objects ?? []).map(convert)) };
+}
+
+/** Caixa do campo em pixels do card, com escala 1: assim ela não muda com o tamanho da arte de exemplo. */
+export function imageBox(node: CardNode) {
+  if (imageFitOf(node) !== 'livre') {
+    return { left: CARD.width / 2, top: CARD.height / 2, originX: 'center', originY: 'center', width: CARD.width, height: CARD.height, scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
+  }
+  return { width: Math.max(1, (node.width ?? 1) * (node.scaleX ?? 1)), height: Math.max(1, (node.height ?? 1) * (node.scaleY ?? 1)), scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
+}
+
+/** Onde a arte fica dentro da caixa, com a mesma conta do worker. */
+export function placeArt(fit: ImageFit, box: { width: number; height: number }, art: { width: number; height: number }) {
+  const [ratioX, ratioY] = [box.width / art.width, box.height / art.height];
+  const scale = fit === 'cover' ? Math.max(ratioX, ratioY) : fit === 'original' ? 1 : Math.min(ratioX, ratioY);
+  const width = fit === 'stretch' ? box.width : art.width * scale;
+  const height = fit === 'stretch' ? box.height : art.height * scale;
+  return { x: (box.width - width) / 2, y: (box.height - height) / 2, width, height };
+}

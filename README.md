@@ -66,14 +66,10 @@ cd fortnite-brasil-admin
 npm install
 ```
 
-3. Run the development server:
+3. Generate the API client (it is not versioned) and run the development server, with the API on port 3010:
 
 ```
-ng serve
+npm run generate:api
+npm start
 ```
  Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
-    
-
-_Note: The current iteration relies on local mock data (`src/app/core/mocks/`) for UI/UX development and testing. Full backend integration is outlined in the OpenAPI contract._
-
-If you are satisfied with this README structure for your portfolio, let me know and we will move directly to the creation of the **`doc/arquitetura.md`** file.

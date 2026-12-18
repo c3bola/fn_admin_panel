@@ -87,3 +87,15 @@ pids/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# ============================================================================
+# DEV FILES
+# ============================================================================
+public/assets/image/elementais/*
+public/assets/image/skins/*
+public/assets/image/bot/*
+
+# Fonte comercial: fica só na máquina de quem tem a licença
+public/assets/fonts/burbark*
+/public/assets/server/elementais
+/public/assets/server/background

@@ -1,19 +1,45 @@
-/* You can add global styles to this file, and also import other style files */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Opcional: Garante que o fundo geral da aplicação seja escuro */
-body {
-  @apply bg-gray-900 text-white;
+@layer components {
+  /* Campos e botões repetidos em todos os formulários do painel */
+  .field {
+    @apply w-full bg-[#06040e] border border-gray-800 rounded-lg px-4 py-2 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors disabled:opacity-50;
+    color-scheme: dark;
+  }
+  .field-label { @apply block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-purple-600 text-white hover:bg-purple-700; }
+  .btn-ghost { @apply btn bg-white/5 text-gray-300 hover:bg-white/10; }
+  .btn-danger { @apply btn border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20; }
+  .btn-icon { @apply p-2 rounded-lg text-gray-500 transition-colors hover:bg-white/5 hover:text-white; }
+  .panel { @apply bg-[#0c0817] border border-gray-800/50 rounded-2xl; }
+  .panel-title { @apply text-xs font-bold text-gray-400 uppercase tracking-widest; }
+  .badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider; }
 }
 
-/* Ocultar barra de rolagem globalmente mantendo a funcionalidade de scroll */
-html, body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE e Edge */
+body {
+  @apply bg-[#06040e] text-white;
+}
+
+/* A rolagem continua funcionando, só a barra fica oculta */
+html, body, .custom-scrollbar {
+  scrollbar-width: none;
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar, .custom-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari e Opera */
+  display: none;
+}
+
+/* Fonte livre, a mesma que o worker usa para desenhar os cards */
+@font-face {
+  font-family: 'Lilita One';
+  src: url('/assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+}
+
+/* Opcional e fora do repositório: quem tem a licença coloca o arquivo aqui e no worker */
+@font-face {
+  font-family: 'Burbank';
+  src: url('/assets/fonts/burbarkfont.ttf') format('truetype');
 }

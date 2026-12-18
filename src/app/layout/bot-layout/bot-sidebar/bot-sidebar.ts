@@ -1,31 +1,37 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { 
-  LucideAngularModule, ArrowLeft, Home, Terminal, Sparkles, Folder, 
-  Grid, Swords, Vote, Settings, Mail, FileCode2,
-  BarChart2, Trophy, Award, Activity
-} from 'lucide-angular';
+import { ArrowLeft, Home, Image as ImageIcon, Layers, LucideAngularModule, Puzzle, Settings } from 'lucide-angular';
+import { SessionService } from '../../../core/auth/session.service';
+import { LayoutService } from '../../../shared/services/layout.service';
+import { iconByName, themeClasses } from '../../../shared/utils/icons';
+
+const STATUS: Record<string, { label: string; dot: string; text: string }> = {
+  online: { label: 'Online', dot: 'bg-green-500', text: 'text-green-500' },
+  maintenance: { label: 'Em manutenção', dot: 'bg-yellow-500', text: 'text-yellow-500' },
+  offline: { label: 'Offline', dot: 'bg-gray-500', text: 'text-gray-500' },
+};
 
 @Component({
   selector: 'app-bot-sidebar',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive, LucideAngularModule],
-  templateUrl: './bot-sidebar.html'
+  templateUrl: './bot-sidebar.html',
 })
 export class BotSidebarComponent {
+  readonly layoutService = inject(LayoutService);
+  private readonly session = inject(SessionService);
+  readonly botId = input.required<string>();
+
+  readonly bot = computed(() => this.session.botsAccess().find((bot) => bot.id === this.botId()));
+  readonly theme = computed(() => themeClasses(this.bot()?.theme_color));
+  readonly icon = computed(() => iconByName(this.bot()?.icon, 'Bot'));
+  readonly status = computed(() => STATUS[this.bot()?.status ?? ''] ?? STATUS['offline']);
+
   readonly ArrowLeft = ArrowLeft;
+  readonly menu = computed(() => [
+    { path: 'comandos', label: 'Recursos', icon: Puzzle },
+    // Elementais, skins e cards são conteúdos do FortMe.
+    ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Conteúdos', icon: ImageIcon }, { path: 'cards', label: 'Editor de Cards', icon: Layers }] : []),
+    { path: 'configuracoes', label: 'Configurações', icon: Settings },
+  ]);
   readonly Home = Home;
-  readonly Terminal = Terminal;
-  readonly Sparkles = Sparkles;
-  readonly Folder = Folder;
-  readonly Grid = Grid;
-  readonly Swords = Swords;
-  readonly Vote = Vote;
-  readonly Settings = Settings;
-  readonly Mail = Mail;
-  readonly FileCode2 = FileCode2;
-  readonly BarChart2 = BarChart2;
-  readonly Trophy = Trophy;
-  readonly Award = Award;
-  readonly Activity = Activity;
 }

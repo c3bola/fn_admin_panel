@@ -1,96 +1,69 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import {
-    LucideAngularModule, Menu, Search, ChevronDown, Users, Star,
-    Shield, Ban, AlertTriangle, CheckCircle, Mail, MoreVertical,
-    Calendar, Download, UserPlus, Filter, Bot, MessageSquare, Clock, FileText,
-} from 'lucide-angular';
+import { AlertTriangle, Ban, CheckCircle, ChevronRight, LucideAngularModule, Search, Shield, Star, Users, VolumeX } from 'lucide-angular';
+import { debounceTime, Subject } from 'rxjs';
+import { GroupsService, GroupSummary, Member, MemberPage, MembersService, ModerationRequest } from '../../../../core/api/generated';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header';
+import { StatCardComponent } from '../../../../shared/ui/stat-card';
+import { request } from '../../../../shared/utils/feedback';
+import { AvatarPipe, RelativeTimePipe } from '../../../../shared/utils/format';
+import { ModerationDialogComponent } from '../moderation-dialog';
 
-// Nova interface para os registros
-interface Registration {
-    name: string;
-    type: 'group' | 'bot' | 'channel';
-}
-
-interface Member {
-    id: string;
-    name: string;
-    username: string;
-    avatar: string;
-    role: 'Admin' | 'VIP' | 'Membro';
-    status: 'Online' | 'Offline' | 'Banido';
-    warns: number;
-    joinDate: string;
-    registrations: Registration[]; // <-- Nova propriedade
-}
+const PAGE_SIZE = 20;
 
 @Component({
-    selector: 'app-members-list',
-    standalone: true,
-    imports: [CommonModule, LucideAngularModule, RouterLink],
-    templateUrl: './members-list.html'
+  selector: 'app-members-list',
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, PageHeaderComponent, StatCardComponent, AvatarPipe, RelativeTimePipe, ModerationDialogComponent],
+  templateUrl: './members-list.html',
 })
 export class MembersListComponent {
-    readonly Menu = Menu; readonly Search = Search; readonly ChevronDown = ChevronDown;
-    readonly Users = Users; readonly Star = Star; readonly Shield = Shield;
-    readonly Ban = Ban; readonly AlertTriangle = AlertTriangle; readonly CheckCircle = CheckCircle;
-    readonly Mail = Mail; readonly MoreVertical = MoreVertical; readonly Calendar = Calendar;
-    readonly Download = Download; readonly UserPlus = UserPlus; readonly Filter = Filter;
-    readonly Bot = Bot; readonly MessageSquare = MessageSquare; // <-- Novos ícones
-    readonly Clock = Clock; readonly FileText = FileText;
-    
-    stats = {
-        total: '12.458',
-        online: '1.240',
-        vip: '342',
-        banned: '156'
-    };
+  private readonly members = inject(MembersService);
+  readonly result = signal<MemberPage | null>(null);
+  readonly groups = signal<GroupSummary[]>([]);
+  readonly loading = signal(true);
+  readonly moderating = signal<{ member: Member; action: ModerationRequest['actionType'] } | null>(null);
+  readonly typed = new Subject<void>();
 
-    // Controle de qual menu de linha está aberto
-    openMenuId = signal<string | null>(null);
+  search = '';
+  role: Member['role'] | '' = '';
+  status: Member['status'] | '' = '';
+  groupId = '';
+  page = 1;
 
-    toggleMenu(id: string) {
-        this.openMenuId.update(current => current === id ? null : id);
-    }
-    // Mock atualizado com os registros
-    members = signal<Member[]>([
-        {
-            id: '1029384756', name: 'C3bola', username: '@C3bola',
-            avatar: 'https://ui-avatars.com/api/?name=C3bola&background=7c3aed&color=fff',
-            role: 'Admin', status: 'Online', warns: 0, joinDate: '12/02/2024',
-            registrations: [
-                { name: 'Fortnite Salve o Mundo', type: 'group' },
-                { name: 'FortMeBot', type: 'bot' },
-                { name: 'LojaFortniteBot', type: 'bot' }
-            ]
-        },
-        {
-            id: '9876543210', name: 'Jogador Pro', username: '@Jogador_Pro_BR',
-            avatar: 'https://ui-avatars.com/api/?name=Jogador+Pro&background=f59e0b&color=fff',
-            role: 'VIP', status: 'Offline', warns: 1, joinDate: '15/03/2024',
-            registrations: [
-                { name: 'Fortnite Brasil (Oficial)', type: 'group' },
-                { name: 'Clubinho VIP', type: 'channel' },
-                { name: 'BattleBusBot', type: 'bot' }
-            ]
-        },
-        {
-            id: '1122334455', name: 'Ninja BR', username: '@NinjaBR',
-            avatar: 'https://ui-avatars.com/api/?name=Ninja+BR&background=3b82f6&color=fff',
-            role: 'Membro', status: 'Online', warns: 0, joinDate: '20/05/2024',
-            registrations: [
-                { name: 'Fortnite Brasil (Oficial)', type: 'group' },
-                { name: 'GuardaOiBot', type: 'bot' }
-            ]
-        },
-        {
-            id: '9988776655', name: 'Toxic Player', username: '@ToxicPlayer',
-            avatar: 'https://ui-avatars.com/api/?name=Toxic+Player&background=ef4444&color=fff',
-            role: 'Membro', status: 'Banido', warns: 3, joinDate: '01/01/2024',
-            registrations: [
-                { name: 'Fortnite Salve o Mundo', type: 'group' }
-            ]
-        }
-    ]);
+  readonly Users = Users;
+  readonly CheckCircle = CheckCircle;
+  readonly Star = Star;
+  readonly Ban = Ban;
+  readonly Search = Search;
+  readonly Shield = Shield;
+  readonly AlertTriangle = AlertTriangle;
+  readonly VolumeX = VolumeX;
+  readonly ChevronRight = ChevronRight;
+  private lastLoad = 0;
+
+  constructor() {
+    this.typed.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe(() => this.load(1));
+    void request(inject(GroupsService).groupsGet()).then((groups) => this.groups.set(groups ?? []));
+    void this.load(1);
+  }
+
+  get pages() { return Math.max(1, Math.ceil((this.result()?.pagination.total ?? 0) / PAGE_SIZE)); }
+
+  async load(page = this.page) {
+    this.page = page;
+    const current = ++this.lastLoad;
+    this.loading.set(true);
+    const result = await request(this.members.membersGet(this.search.trim() || undefined, this.role || undefined, this.status || undefined, this.groupId || undefined, page, PAGE_SIZE));
+    if (current !== this.lastLoad) return; // Uma busca mais nova já saiu.
+    this.loading.set(false);
+    if (result) this.result.set(result);
+  }
+
+  async moderated() {
+    this.moderating.set(null);
+    await this.load();
+  }
 }

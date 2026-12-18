@@ -50,7 +50,7 @@ The visual layer is powered entirely by **Tailwind CSS**, adhering to a utility-
 
 The project follows a feature-driven folder structure, ensuring that business logic is kept close to its relevant UI components:
 
--   `/core/`: Contains singleton services, interceptors, and local data mocks (until backend integration).
+-   `/core/`: Contains singleton services, interceptors, the session, and the API client generated from the OpenAPI contract.
     
 -   `/features/`: The heart of the application, organized by business domain (`/community/members`, `/community/giveaways`, etc.). Each feature contains its own list, detail, and routing logic.
     

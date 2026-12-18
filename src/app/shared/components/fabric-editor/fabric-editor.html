@@ -1,0 +1,110 @@
+<div class="w-16 shrink-0 border-r border-gray-800/60 bg-[#0c0817] p-2 flex flex-col gap-2" [class.opacity-40]="preview()" [class.pointer-events-none]="preview()">
+  <button type="button" class="btn-icon !p-3" title="Texto" aria-label="Adicionar texto" (click)="addText()"><lucide-icon [img]="Type" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3" title="Imagem" aria-label="Adicionar imagem" (click)="addImage()"><lucide-icon [img]="ImageIcon" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3" title="Forma" aria-label="Adicionar forma" (click)="addShape()"><lucide-icon [img]="Shapes" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3" title="Fundo do card" aria-label="Editar fundo" (click)="selectBackground()"><lucide-icon [img]="PaintBucket" class="h-5 w-5"></lucide-icon></button>
+  <span class="flex-1"></span>
+  <button type="button" class="btn-icon !p-3 disabled:opacity-30" title="Duplicar" aria-label="Duplicar camada" [disabled]="!selected()" (click)="duplicate()"><lucide-icon [img]="Copy" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3 hover:!text-red-400 disabled:opacity-30" title="Excluir" aria-label="Excluir camada" [disabled]="!selected()" (click)="remove()"><lucide-icon [img]="Trash2" class="h-5 w-5"></lucide-icon></button>
+</div>
+
+<div class="flex-1 flex flex-col min-w-0">
+  <div class="h-11 shrink-0 border-b border-gray-800/60 px-4 flex items-center justify-between text-xs text-gray-400">
+    <div class="flex items-center gap-1">
+      <button type="button" class="btn-icon !py-1" aria-label="Diminuir zoom" (click)="setZoom(zoom() - 10)">−</button><span class="w-10 text-center">{{ zoom() }}%</span><button type="button" class="btn-icon !py-1" aria-label="Aumentar zoom" (click)="setZoom(zoom() + 10)">+</button>
+      <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><lucide-icon [img]="Maximize" class="h-3.5 w-3.5"></lucide-icon></button>
+    </div>
+    <span>600 × 900 px</span>
+    <button type="button" class="btn-ghost !py-1" (click)="togglePreview()"><lucide-icon [img]="preview() ? EyeOff : Play" class="h-3.5 w-3.5"></lucide-icon> {{ preview() ? 'Voltar a editar' : 'Pré-visualizar' }}</button>
+  </div>
+  <div #stage class="flex-1 min-h-0 overflow-auto custom-scrollbar flex bg-[#06040e]">
+    <div class="m-auto rounded-lg shadow-2xl ring-1 ring-gray-800 bg-[repeating-conic-gradient(#161226_0_25%,#0d0a18_0_50%)] bg-[length:24px_24px]"><canvas #canvasElement></canvas></div>
+  </div>
+</div>
+
+<aside class="w-72 shrink-0 border-l border-gray-800/60 bg-[#0c0817] flex flex-col min-h-0" [class.opacity-40]="preview()" [class.pointer-events-none]="preview()">
+  <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-4">
+    @if (selected(); as item) {
+      <div><label class="field-label" for="layer-name">Camada</label><input id="layer-name" class="field" maxlength="60" [ngModel]="item.name" (ngModelChange)="change('customName', $event)"></div>
+
+      @if (item.kind !== 'shape' || item.isBackground) {
+        <div>
+          <label class="field-label" for="layer-field">Conteúdo</label>
+          <select id="layer-field" class="field" [ngModel]="item.field" (ngModelChange)="setField($event)">
+            <option value="">{{ item.kind === 'text' ? 'Texto fixo' : item.isBackground ? 'Cor ou imagem fixa' : 'Imagem fixa' }}</option>
+            @for (field of item.kind === 'text' ? textFields : imageFields; track field.value) { <option [value]="field.value">{{ field.label }}</option> }
+          </select>
+        </div>
+      }
+      @if (item.kind === 'text') {
+        <div>
+          <label class="field-label" for="layer-text">{{ item.field ? 'Texto de exemplo' : 'Texto' }}</label>
+          <textarea id="layer-text" rows="3" class="field resize-none" [ngModel]="item.text" (ngModelChange)="change('text', $event)"></textarea>
+          @if (item.field) { <p class="text-[11px] text-gray-500 mt-1">O número de linhas do exemplo é o máximo: um texto maior diminui a letra.</p> }
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="field-label" for="layer-font">Fonte</label>
+            <select id="layer-font" class="field" [ngModel]="item.fontFamily" (ngModelChange)="change('fontFamily', $event)">
+              @for (font of fonts(); track font) { <option [value]="font">{{ font }}</option> }
+              @if (!fonts().includes(item.fontFamily)) { <option [value]="item.fontFamily">{{ item.fontFamily }} (indisponível)</option> }
+            </select>
+          </div>
+          <div><label class="field-label" for="layer-size">Tamanho</label><input id="layer-size" type="number" min="4" max="300" class="field" [ngModel]="item.fontSize" (ngModelChange)="change('fontSize', $event)"></div>
+          <div><label class="field-label" for="layer-line">Entrelinha</label><input id="layer-line" type="number" min="0.5" max="3" step="0.1" class="field" [ngModel]="item.lineHeight" (ngModelChange)="change('lineHeight', $event)"></div>
+          <div class="col-span-2"><label class="field-label" for="layer-align">Alinhamento</label><select id="layer-align" class="field" [ngModel]="item.textAlign" (ngModelChange)="change('textAlign', $event)"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
+        </div>
+      }
+      @if (!item.field && (item.kind === 'image' || item.isBackground)) {
+        <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
+      }
+      @if (item.kind === 'image') {
+        <div>
+          <label class="field-label" for="layer-fit">Ajuste</label>
+          <select id="layer-fit" class="field" [ngModel]="item.fit" (ngModelChange)="setFit($event)">
+            <option value="livre">{{ item.field ? 'Dentro da caixa' : 'Livre' }}</option><option value="cover">Preencher o card</option><option value="contain">Caber no card</option><option value="stretch">Esticar no card</option><option value="original">Tamanho original</option>
+          </select>
+        </div>
+      } @else {
+        <div>
+          <label class="field-label" for="layer-fill">Cor</label>
+          <div class="flex gap-2">
+            <input id="layer-fill" type="color" class="h-9 w-12 bg-transparent cursor-pointer" [ngModel]="item.fill === 'transparent' ? '#000000' : item.fill" (ngModelChange)="change('fill', $event)">
+            @if (item.kind === 'shape') { <button type="button" class="btn-ghost flex-1" (click)="change('fill', 'transparent')">Sem preenchimento</button> }
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="field-label" for="layer-stroke">Contorno</label><input id="layer-stroke" type="color" class="h-9 w-12 bg-transparent cursor-pointer" [ngModel]="item.stroke || '#000000'" (ngModelChange)="change('stroke', $event)"></div>
+          <div><label class="field-label" for="layer-stroke-width">Espessura</label><input id="layer-stroke-width" type="number" min="0" max="60" class="field" [ngModel]="item.strokeWidth" (ngModelChange)="change('strokeWidth', $event)"></div>
+          @if (item.kind === 'shape') { <div><label class="field-label" for="layer-radius">Cantos</label><input id="layer-radius" type="number" min="0" max="450" class="field" [ngModel]="item.radius" (ngModelChange)="change('rx', $event)"></div> }
+        </div>
+      }
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="field-label" for="layer-x">X</label><input id="layer-x" type="number" class="field !px-2" [ngModel]="item.left" (ngModelChange)="change('left', $event)"></div>
+        <div><label class="field-label" for="layer-y">Y</label><input id="layer-y" type="number" class="field !px-2" [ngModel]="item.top" (ngModelChange)="change('top', $event)"></div>
+        <div><label class="field-label" for="layer-angle">Giro</label><input id="layer-angle" type="number" min="-360" max="360" class="field !px-2" [ngModel]="item.angle" (ngModelChange)="change('angle', $event)"></div>
+      </div>
+      <p class="text-[11px] text-gray-500">{{ item.width }} × {{ item.height }} px</p>
+      <div>
+        <span class="field-label">Alinhar no card</span>
+        <div class="grid grid-cols-3 gap-1 w-24">@for (position of positions; track position.id) { <button type="button" class="h-7 rounded bg-[#06040e] border border-gray-800 hover:border-purple-500" [title]="position.label" [attr.aria-label]="position.label" (click)="align(position.id)"></button> }</div>
+      </div>
+      <div><label class="field-label" for="layer-opacity">Opacidade</label><input id="layer-opacity" type="range" min="0" max="1" step="0.05" class="w-full accent-purple-500" [ngModel]="item.opacity" (ngModelChange)="change('opacity', $event)"></div>
+    } @else { <p class="text-sm text-gray-500 py-8 text-center">Selecione uma camada para editar.</p> }
+  </div>
+
+  <div class="h-2/5 shrink-0 border-t border-gray-800/60 flex flex-col min-h-0">
+    <h3 class="panel-title p-3">Camadas ({{ layers().length }})</h3>
+    <ul class="flex-1 overflow-y-auto custom-scrollbar px-2 pb-2 space-y-1">
+      @for (layer of layers(); track layer.object) {
+        <li class="flex items-center rounded-lg text-xs" [class]="layer.selected ? 'bg-purple-600/20 text-purple-300' : 'text-gray-400 hover:bg-white/5'">
+          <button type="button" class="flex-1 min-w-0 flex items-center gap-2 p-2 text-left" [class.opacity-50]="!layer.visible" (click)="select(layer.object)"><lucide-icon [img]="kindIcon[layer.kind]" class="h-3.5 w-3.5 shrink-0"></lucide-icon><span class="truncate">{{ layer.name }}</span></button>
+          <button type="button" class="btn-icon !p-1" aria-label="Subir camada" [class.invisible]="$first" (click)="move(layer.object, true)"><lucide-icon [img]="ArrowUp" class="h-3 w-3"></lucide-icon></button>
+          <button type="button" class="btn-icon !p-1" aria-label="Descer camada" [class.invisible]="$last" (click)="move(layer.object, false)"><lucide-icon [img]="ArrowDown" class="h-3 w-3"></lucide-icon></button>
+          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.locked ? 'Destravar' : 'Travar'" (click)="toggleLock(layer.object)"><lucide-icon [img]="layer.locked ? Lock : Unlock" class="h-3 w-3"></lucide-icon></button>
+          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.visible ? 'Ocultar' : 'Mostrar'" (click)="toggleVisible(layer.object)"><lucide-icon [img]="layer.visible ? Eye : EyeOff" class="h-3 w-3"></lucide-icon></button>
+        </li>
+      }
+    </ul>
+  </div>
+</aside>

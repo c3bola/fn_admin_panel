@@ -1,0 +1,42 @@
+<app-modal [heading]="command().commandTrigger" [subtitle]="command().isCustom ? 'Comando criado no painel' : 'Comando do próprio bot'" width="max-w-4xl" (closed)="closed.emit()">
+  @let data = form();
+  <div class="flex gap-6 border-b border-gray-800/60 mb-6" role="tablist">
+    @for (item of tabs(); track item.id) { <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)" class="pb-3 text-sm font-bold border-b-2" [class]="tab() === item.id ? 'text-purple-400 border-purple-500' : 'text-gray-500 border-transparent hover:text-gray-300'">{{ item.label }}</button> }
+  </div>
+
+  @switch (tab()) {
+    @case ('geral') {
+      <div class="space-y-5 max-w-2xl">
+        <div class="flex items-center justify-between text-sm text-gray-300">Comando ativo <app-toggle label="Comando ativo" color="bg-green-600" [(checked)]="data.isActive"></app-toggle></div>
+        @if (command().isCustom) { <div><label class="field-label" for="c-trigger">Comando</label><input id="c-trigger" maxlength="50" class="field" [(ngModel)]="data.commandTrigger"></div> }
+        <div><label class="field-label" for="c-description">Descrição</label><input id="c-description" maxlength="255" class="field" [(ngModel)]="data.description"></div>
+        <div>
+          <label class="field-label" for="c-alias">Apelidos</label>
+          <form class="flex gap-2" (ngSubmit)="addAlias()"><input id="c-alias" name="alias" maxlength="50" class="field" placeholder="/outronome" [(ngModel)]="alias"><button type="submit" class="btn-ghost" [disabled]="!alias.trim()">Adicionar</button></form>
+          <div class="flex flex-wrap gap-2 mt-3">@for (item of data.aliases; track item) { <span class="flex items-center gap-1 pl-3 pr-1 py-1 bg-[#06040e] border border-gray-800 rounded-lg text-xs font-mono">{{ item }}<button type="button" class="btn-icon !p-1" [attr.aria-label]="'Remover ' + item" (click)="data.aliases.splice($index, 1)"><lucide-icon [img]="X" class="h-3 w-3"></lucide-icon></button></span> }</div>
+        </div>
+        @if (!command().isCustom) { <p class="text-xs text-gray-500">A resposta deste comando é montada pelo bot. Para atender por outro nome, adicione um apelido.</p> }
+      </div>
+    }
+    @case ('resposta') {
+      <div class="space-y-5">
+        <app-message-editor [(text)]="data.text" [variables]="templateVariables()" [image]="data.mediaUrl" [maxLength]="data.mediaUrl ? 1024 : 4096"></app-message-editor>
+        <div class="max-w-sm"><span class="field-label">Imagem</span><app-image-input [(url)]="data.mediaUrl"></app-image-input></div>
+      </div>
+    }
+    @case ('permissoes') {
+      <div class="space-y-5 max-w-2xl">
+        <div><label class="field-label" for="c-access">Quem pode usar</label><select id="c-access" class="field" [(ngModel)]="data.accessLevel"><option value="community">Todos</option><option value="club">Assinantes do Clubinho</option><option value="admin">Administradores do bot</option></select></div>
+        <fieldset><legend class="field-label">Grupos</legend>
+          <p class="text-xs text-gray-500 mb-3">{{ data.groupIds.length ? 'Só responde nos grupos marcados.' : 'Nenhum marcado: responde em todos os grupos.' }}</p>
+          <div class="grid md:grid-cols-2 gap-2">@for (group of groups(); track group.id) { <label class="flex items-center gap-3 p-3 bg-[#06040e] border rounded-lg cursor-pointer text-sm" [class]="data.groupIds.includes(group.id) ? 'border-purple-500' : 'border-gray-800'"><input type="checkbox" class="accent-purple-600" [checked]="data.groupIds.includes(group.id)" (change)="toggleGroup(group.id)"><span class="truncate">{{ group.name }}</span></label> }</div>
+        </fieldset>
+      </div>
+    }
+  }
+
+  <div footer class="flex justify-between gap-2">
+    <div>@if (command().isCustom) { <button type="button" class="btn-danger" (click)="remove()"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon> Excluir</button> }</div>
+    <div class="flex gap-2"><button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving()" (click)="save()">Salvar</button></div>
+  </div>
+</app-modal>

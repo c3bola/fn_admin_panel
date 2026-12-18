@@ -1,99 +1,130 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { 
-  LucideAngularModule, Menu, Search, ChevronDown, Star, Crown, 
-  Check, X, Edit2, Save, Filter, Calendar, Gift, Tag, Gauge, 
-  Unlock, CheckSquare, Megaphone
-} from 'lucide-angular';
+import { Check, CheckSquare, Clock, Crown, Gauge, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, Settings, Star, Tag, Unlock } from 'lucide-angular';
+import { CashConfig, CashReport, VipBenefitPatch, VipList, VipMember, VipPayment, VIPsService } from '../../../../core/api/generated';
+import { ModalComponent } from '../../../../shared/ui/modal';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header';
+import { StatCardComponent } from '../../../../shared/ui/stat-card';
+import { ToggleComponent } from '../../../../shared/ui/toggle';
+import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
+import { AvatarPipe, parseMoney } from '../../../../shared/utils/format';
 
-export interface VipBenefits {
-  acoesPromocionais: boolean;
-  tagCustomizada: boolean;
-  bypassSlowMode: boolean;
-  falarGrupoFechado: boolean;
-  opinarDecisoes: boolean;
-}
-
-export interface VipMember {
-  id: string;
-  name: string;
-  username: string;
-  avatar: string;
-  plan: 'R$ 3,00' | 'R$ 4,00' | 'R$ 5,00';
-  divulgacoesDiarias: number;
-  status: 'Ativo' | 'Expirando' | 'Inativo';
-  expiresAt: string;
-  benefits: VipBenefits;
-}
+type BenefitKey = VipBenefitPatch['benefitKey'];
 
 @Component({
   selector: 'app-vip-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
-  templateUrl: './vip-list.html'
+  imports: [CurrencyPipe, DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  templateUrl: './vip-list.html',
 })
 export class VipListComponent {
-  readonly Menu = Menu; readonly Search = Search; readonly ChevronDown = ChevronDown;
-  readonly Star = Star; readonly Crown = Crown; readonly Check = Check; 
-  readonly X = X; readonly Edit2 = Edit2; readonly Save = Save; 
-  readonly Filter = Filter; readonly Calendar = Calendar; readonly Gift = Gift; 
-  readonly Tag = Tag; readonly Gauge = Gauge; readonly Unlock = Unlock; 
-  readonly CheckSquare = CheckSquare; readonly Megaphone = Megaphone;
+  private readonly vips = inject(VIPsService);
+  readonly list = signal<VipList | null>(null);
+  readonly cash = signal<CashReport | null>(null);
+  readonly config = signal<CashConfig | null>(null);
+  readonly selected = signal<VipMember | null>(null);
+  readonly payments = signal<VipPayment[]>([]);
+  readonly dialog = signal<'payment' | 'config' | null>(null);
 
-  stats = {
-    total: '124',
-    active: '112',
-    expiring: '12',
-    revenue: 'R$ 425,00'
-  };
+  readonly benefits: { key: BenefitKey; label: string; icon: LucideIconData }[] = [
+    { key: 'acoesPromocionais', label: 'Ações promocionais', icon: Gift },
+    { key: 'tagCustomizada', label: 'Tag personalizada', icon: Tag },
+    { key: 'bypassSlowMode', label: 'Sem modo lento', icon: Gauge },
+    { key: 'falarGrupoFechado', label: 'Falar com o grupo fechado', icon: Unlock },
+    { key: 'opinarDecisoes', label: 'Opinar em decisões', icon: CheckSquare },
+  ];
+  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix' };
+  configForm = { baseValue: '', rafflePercent: 0, pixKey: '', pixHolder: '' };
+  expiresAt = '';
 
-  vips = signal<VipMember[]>([
-    {
-      id: '9876543210', name: 'Jogador Pro', username: '@Jogador_Pro_BR',
-      avatar: 'https://ui-avatars.com/api/?name=Jogador+Pro&background=f59e0b&color=fff',
-      plan: 'R$ 5,00', divulgacoesDiarias: 4, status: 'Ativo', expiresAt: '15/09/2026',
-      benefits: { acoesPromocionais: true, tagCustomizada: true, bypassSlowMode: true, falarGrupoFechado: true, opinarDecisoes: true }
-    },
-    {
-      id: '4455667788', name: 'Darkness', username: '@Darkness',
-      avatar: 'https://ui-avatars.com/api/?name=Darkness&background=ec4899&color=fff',
-      plan: 'R$ 3,00', divulgacoesDiarias: 2, status: 'Expirando', expiresAt: '05/09/2026',
-      benefits: { acoesPromocionais: true, tagCustomizada: true, bypassSlowMode: true, falarGrupoFechado: false, opinarDecisoes: false }
-    },
-    {
-      id: '1122334455', name: 'Ninja BR', username: '@NinjaBR',
-      avatar: 'https://ui-avatars.com/api/?name=Ninja+BR&background=3b82f6&color=fff',
-      plan: 'R$ 4,00', divulgacoesDiarias: 3, status: 'Ativo', expiresAt: '20/10/2026',
-      benefits: { acoesPromocionais: true, tagCustomizada: true, bypassSlowMode: true, falarGrupoFechado: true, opinarDecisoes: true }
-    }
-  ]);
+  readonly Crown = Crown;
+  readonly Check = Check;
+  readonly Clock = Clock;
+  readonly Star = Star;
+  readonly Pencil = Pencil;
+  readonly Plus = Plus;
+  readonly Settings = Settings;
 
-  editingMember = signal<VipMember | null>(null);
-
-  openEditBenefits(member: VipMember) {
-    this.editingMember.set(JSON.parse(JSON.stringify(member)));
+  constructor() {
+    void this.load();
+    void request(this.vips.getVipCashConfig()).then((config) => config && this.config.set(config));
   }
 
-  closeEditBenefits() {
-    this.editingMember.set(null);
+  async load() {
+    const [list, cash] = await Promise.all([request(this.vips.vipsGet()), request(this.vips.getVipCash())]);
+    if (list) this.list.set(list);
+    if (cash) this.cash.set(cash);
   }
 
-  // Atualiza automaticamente as divulgações diárias baseadas no plano escolhido no Modal
-  onPlanChange(newPlan: 'R$ 3,00' | 'R$ 4,00' | 'R$ 5,00') {
-    const member = this.editingMember();
+  async open(member: VipMember) {
+    this.expiresAt = member.expiresAt;
+    this.payments.set([]);
+    this.selected.set(member);
+    this.payments.set(await request(this.vips.listVipPayments(member.id)) ?? []);
+  }
+
+  private async refresh(member?: VipMember) {
     if (!member) return;
-    
-    if (newPlan === 'R$ 3,00') member.divulgacoesDiarias = 2;
-    else if (newPlan === 'R$ 4,00') member.divulgacoesDiarias = 3;
-    else if (newPlan === 'R$ 5,00') member.divulgacoesDiarias = 4;
+    this.selected.set(member);
+    await this.load();
   }
 
-  saveBenefits() {
-    const updated = this.editingMember();
-    if (updated) {
-      this.vips.update(list => list.map(m => m.id === updated.id ? updated : m));
-      this.closeEditBenefits();
-    }
+  newPayment(member?: VipMember) {
+    const value = member?.monthlyAmount || this.config()?.baseValue;
+    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix' };
+    this.selected.set(null);
+    this.dialog.set('payment');
+  }
+
+  async savePayment() {
+    const amount = parseMoney(this.payment.amount);
+    if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe o ID do Telegram e o valor pago.');
+    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod }), 'Pagamento registrado.');
+    if (!saved) return;
+    this.dialog.set(null);
+    await this.load();
+  }
+
+  async saveExpiration() {
+    await this.refresh(await request(this.vips.vipsMemberIdPut(this.selected()!.id, { expiresAt: this.expiresAt }), 'Vencimento alterado.'));
+  }
+
+  async editTag() {
+    const member = this.selected()!;
+    // O Telegram aceita no máximo 16 caracteres no título.
+    const tag = await promptText('Tag personalizada', { value: member.customTag ?? '', required: false, maxLength: 16 });
+    if (tag !== null) await this.refresh(await request(this.vips.vipsMemberIdPut(member.id, { customTag: tag || null }), 'Tag salva.'));
+  }
+
+  async setBenefit(benefitKey: BenefitKey, isActive: boolean) {
+    await this.refresh(await request(this.vips.vipsMemberIdBenefitsPatch(this.selected()!.id, { benefitKey, isActive })));
+  }
+
+  async cancel() {
+    const member = this.selected()!;
+    if (!(await confirmAction('Cancelar assinatura?', `${member.name} perde os benefícios agora. Os pagamentos continuam no histórico.`, 'Cancelar assinatura'))) return;
+    if (await request(this.vips.cancelVip(member.id, {}), 'Assinatura cancelada.') === undefined) return;
+    this.selected.set(null);
+    await this.load();
+  }
+
+  openConfig() {
+    const config = this.config();
+    if (!config) return;
+    this.configForm = { baseValue: config.baseValue.toFixed(2).replace('.', ','), rafflePercent: config.rafflePercent, pixKey: config.pixKey ?? '', pixHolder: config.pixHolder ?? '' };
+    this.dialog.set('config');
+  }
+
+  async saveConfig() {
+    const baseValue = parseMoney(this.configForm.baseValue);
+    if (baseValue === null) return toast('warning', 'Informe um valor de mensalidade válido.');
+    const saved = await request(this.vips.updateVipCashConfig({
+      baseValue, rafflePercent: this.configForm.rafflePercent, communityPercent: 100 - this.configForm.rafflePercent,
+      pixKey: this.configForm.pixKey.trim() || null, pixHolder: this.configForm.pixHolder.trim() || null,
+    }), 'Configuração salva.');
+    if (!saved) return;
+    this.config.set(saved);
+    this.dialog.set(null);
+    await this.load();
   }
 }

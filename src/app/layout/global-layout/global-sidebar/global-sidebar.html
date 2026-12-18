@@ -22,42 +22,43 @@
   <!-- Navegação Scrollável -->
   <div class="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar space-y-6">
 
-    @for (nav of navigation(); track nav.section) {
-  @if (nav.section === 'GERAL') {
-    <div>
-      @for (item of nav.items; track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="bg-purple-600/20 text-purple-400 border-purple-600/30"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white transition-all"
-        >
-          <lucide-icon
-            [img]="getIcon(item.icon)"
-            class="h-5 w-5"
-          ></lucide-icon>
+    <!-- 1. Seção GERAL -->
+    @for (nav of navigation(); track $index) {
+      @if (nav.section === 'GERAL') {
+        <div>
+          @for (item of nav.items; track $index) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-purple-600/20 text-purple-400 border-purple-600/30"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white transition-all"
+            >
+              <lucide-icon
+                [img]="getIcon(item.icon)"
+                class="h-5 w-5"
+              ></lucide-icon>
 
-          <span class="text-sm font-semibold">
-            {{ item.label }}
-          </span>
-        </a>
+              <span class="text-sm font-semibold">
+                {{ item.label }}
+              </span>
+            </a>
+          }
+        </div>
       }
-    </div>
-  }
-}
+    }
 
     <!-- 2. Seção BOTS -->
     <div>
       <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase mb-3 px-2">BOTS</h3>
       <ul class="space-y-1.5">
-        @for (bot of bots(); track bot.id) {
+        @for (bot of bots(); track $index) {
         <li>
           <a [routerLink]="bot.route || '/'"
             class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors group cursor-pointer">
 
-            <div [ngClass]="getBotColorClasses(bot.theme_color).bg"
+            <div [ngClass]="themeClasses(bot.theme_color).bg"
               class="h-7 w-7 rounded-lg flex items-center justify-center shrink-0">
-              <lucide-icon [img]="getIcon(bot.icon)" [ngClass]="getBotColorClasses(bot.theme_color).text"
+              <lucide-icon [img]="getIcon(bot.icon)" [ngClass]="themeClasses(bot.theme_color).text"
                 class="h-3.5 w-3.5"></lucide-icon>
             </div>
 
@@ -72,23 +73,23 @@
     </div>
 
     <!-- 3. Demais Seções (COMUNIDADE e SISTEMA) -->
-    @for (nav of navigation(); track nav.section) {
-    @if (nav.section !== 'GERAL') {
-    <div>
-      <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase mb-3 px-2">{{ nav.section }}</h3>
-      <ul class="space-y-1">
-        @for (item of nav.items; track item.route) {
-        <li>
-          <a [routerLink]="item.route" routerLinkActive="bg-white/10 text-white"
-            class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors text-xs font-medium cursor-pointer">
-            <lucide-icon [img]="getIcon(item.icon)" class="h-4 w-4 text-gray-400"></lucide-icon>
-            <span>{{ item.label }}</span>
-          </a>
-        </li>
-        }
-      </ul>
-    </div>
-    }
+    @for (nav of navigation(); track $index) {
+      @if (nav.section !== 'GERAL') {
+        <div>
+          <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase mb-3 px-2">{{ nav.section }}</h3>
+          <ul class="space-y-1">
+            @for (item of nav.items; track $index) {
+            <li>
+              <a [routerLink]="item.route" routerLinkActive="bg-white/10 text-white"
+                class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors text-xs font-medium cursor-pointer">
+                <lucide-icon [img]="getIcon(item.icon)" class="h-4 w-4 text-gray-400"></lucide-icon>
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+            }
+          </ul>
+        </div>
+      }
     }
 
   </div>

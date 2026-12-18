@@ -10,12 +10,6 @@
   <!-- Lado Direito -->
   <div class="flex items-center gap-4 md:gap-6 ml-auto">
 
-    <!-- Status do Bot (Badge Online) -->
-    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/20 rounded-full">
-      <div class="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-      <span class="text-xs font-bold text-green-500">SISTEMA ONLINE</span>
-    </div>
-
     <!-- Seletor de Bot Ativo (Dropdown Interativo e Dinâmico) -->
     @if (bots().length > 0) {
     <div class="relative">
@@ -52,42 +46,6 @@
     </div>
     }
 
-    <!-- Botão de Notificações Dinâmico -->
-    <div class="relative">
-      <button (click)="toggleNotificationsDropdown($event)"
-        class="relative text-gray-400 hover:text-white p-2.5 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-gray-800">
-        <lucide-icon [img]="Bell" class="h-5 w-5"></lucide-icon>
-
-        <!-- Badge aparece apenas se houver notificações -->
-        @if (notificationsCount() > 0) {
-        <span
-          class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[9px] font-bold text-white border-2 border-[#0c0817]">
-          {{ notificationsCount() }}
-        </span>
-        }
-      </button>
-
-      <!-- Menu Suspenso de Notificações -->
-      @if (isNotificationsOpen()) {
-      <div class="absolute right-0 mt-2 w-80 bg-[#130d24] border border-gray-800 rounded-2xl shadow-2xl py-3 z-50">
-        <div class="flex items-center justify-between px-4 pb-2 border-b border-gray-800/60 mb-2">
-          <p class="text-xs font-bold text-white tracking-wider uppercase">Notificações</p>
-          @if (notificationsCount() > 0) {
-          <span class="text-[10px] bg-purple-600/20 text-purple-400 px-2 py-0.5 rounded-full font-semibold">{{
-            notificationsCount() }} novas</span>
-          }
-        </div>
-
-        <div class="flex flex-col divide-y divide-gray-800/40 max-h-[300px] overflow-y-auto custom-scrollbar">
-          <!-- Aqui futuramente você integrará com um `for` do histórico real de notificações -->
-          <div class="px-4 py-4 text-center text-gray-500 text-xs">
-            Sem novas notificações no momento.
-          </div>
-        </div>
-      </div>
-      }
-    </div>
-
    <!-- Perfil do Usuário Dinâmico -->
     <div class="relative pl-4 border-l border-gray-800">
       <button 
@@ -95,8 +53,7 @@
         class="flex items-center gap-3 hover:bg-white/5 px-2 py-1.5 rounded-xl transition-colors">
         
         <!-- Usa a foto do Telegram, se existir, senão gera um avatar com as iniciais -->
-        <img [src]="currentUser()?.avatar_url || 'https://ui-avatars.com/api/?name=' + (currentUser()?.name || currentUser()?.username || 'User') + '&background=7c3aed&color=fff'" 
-             [alt]="currentUser()?.name" 
+        <img [src]="currentUser() | avatar" alt="" 
              class="h-8 w-8 rounded-full object-cover border border-purple-500/30">
         
         <span class="hidden md:block text-sm font-semibold text-gray-200">
@@ -114,20 +71,8 @@
             <p class="text-[10px] text-purple-400 truncate">{{ currentUser()?.role || 'Membro' }}</p>
           </div>
           
-          <a href="#" class="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-300 hover:bg-white/5 transition-colors">
-            <lucide-icon [img]="User" class="h-4 w-4 text-gray-400"></lucide-icon>
-            <span>Meu Perfil</span>
-          </a>
-          
-          <a href="#" class="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-300 hover:bg-white/5 transition-colors">
-            <lucide-icon [img]="Settings" class="h-4 w-4 text-gray-400"></lucide-icon>
-            <span>Configurações</span>
-          </a>
-
-          <div class="border-t border-gray-800/60 my-1"></div>
-
           <button 
-            (click)="fazerLogout()"
+            (click)="logout()"
             class="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors text-left">
             <lucide-icon [img]="LogOut" class="h-4 w-4 text-red-400"></lucide-icon>
             <span>Sair do Painel</span>

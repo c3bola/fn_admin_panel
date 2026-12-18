@@ -1,0 +1,37 @@
+@let item = form();
+<app-modal [heading]="item.id ? item.name : 'Novo elemental'" width="max-w-4xl" (closed)="closed.emit()">
+  <div class="space-y-6">
+    <div class="grid md:grid-cols-[180px_1fr] gap-6">
+      <div><span class="field-label">Imagem principal</span><app-image-input height="h-44" fit="object-contain" [(url)]="item.imageUrl"></app-image-input></div>
+      <div class="space-y-4">
+        <div><label class="field-label" for="e-name">Nome</label><input id="e-name" maxlength="100" class="field" [(ngModel)]="item.name"></div>
+        <div><label class="field-label" for="e-description">Descrição</label><textarea id="e-description" rows="3" maxlength="1000" class="field resize-none" [(ngModel)]="item.description"></textarea></div>
+        <div><label class="field-label" for="e-rarity">Raridade</label><select id="e-rarity" class="field" [(ngModel)]="item.rarity"><option [ngValue]="null">Sem raridade</option>@for (option of rarities; track option.id) { <option [ngValue]="option.id">{{ option.label }}</option> }</select></div>
+        <div class="flex items-center justify-between text-sm text-gray-300">Aparece no bot <app-toggle label="Aparece no bot" [checked]="item.isActive ?? true" (checkedChange)="item.isActive = $event"></app-toggle></div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-4">
+      <h4 class="panel-title">Variações</h4>
+      <select #category aria-label="Adicionar variação" class="field !w-60" [disabled]="!available().length" (change)="addVariant(category)"><option value="">Adicionar variação</option>@for (option of available(); track option.id) { <option [value]="option.id">{{ option.name }}</option> }</select>
+    </div>
+    @for (variant of item.variants; track variant.categoryId) {
+      <section class="bg-[#06040e] border border-gray-800 rounded-xl p-4 grid md:grid-cols-[130px_1fr] gap-4" [class.opacity-60]="variant.isActive === false">
+        <app-image-input height="h-32" fit="object-contain" label="Arte da variação" [(url)]="variant.imageUrl"></app-image-input>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-4"><span class="badge bg-purple-600/20 text-purple-300">{{ categoryName(variant.categoryId) }}</span><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover variação" (click)="removeVariant($index)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="field-label" [for]="'v-name' + $index">Nome</label><input [id]="'v-name' + $index" maxlength="150" class="field" [(ngModel)]="variant.name"></div>
+            <div><label class="field-label" [for]="'v-location' + $index">Localização</label><input [id]="'v-location' + $index" maxlength="255" class="field" [(ngModel)]="variant.location"></div>
+            <div><label class="field-label" [for]="'v-cost' + $index">Custo de invocação</label><input [id]="'v-cost' + $index" type="number" min="0" class="field" [(ngModel)]="variant.summonCost"></div>
+            <div><label class="field-label" [for]="'v-chance' + $index">Chance de aparecer (%)</label><input [id]="'v-chance' + $index" type="number" min="0" max="100" step="0.01" class="field" [(ngModel)]="variant.dropChance"></div>
+          </div>
+          <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-gray-300">
+            <span class="flex items-center gap-3"><app-toggle label="Variação ativa" [checked]="variant.isActive ?? true" (checkedChange)="variant.isActive = $event"></app-toggle> Ativa</span>
+            @if (season(); as season) { <span class="flex items-center gap-3"><app-toggle label="Disponível na temporada" color="bg-green-600" [checked]="variant.isAvailable ?? true" (checkedChange)="variant.isAvailable = $event"></app-toggle> Disponível em {{ season.name }}</span> }
+          </div>
+        </div>
+      </section>
+    } @empty { <p class="py-6 text-center text-sm text-gray-500">Adicione ao menos uma variação para o elemental aparecer no bot.</p> }
+  </div>
+  <div footer class="flex gap-2">@if (item.id && item.isActive) { <button type="button" class="btn-danger" (click)="deactivate()">Desativar</button> }<span class="flex-1"></span><button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !isValid" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+</app-modal>

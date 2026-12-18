@@ -1,0 +1,83 @@
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+  <app-page-header page="Atendimento">
+    @if (tab() === 'extras') { <button type="button" class="btn-primary" (click)="editExtra()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova resposta</button> }
+  </app-page-header>
+
+  <div class="flex gap-6 border-b border-gray-800/60" role="tablist">
+    @for (item of tabs; track item.id) {
+      <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)" class="pb-3 text-sm font-bold border-b-2 transition-colors"
+        [class]="tab() === item.id ? 'text-purple-400 border-purple-500' : 'text-gray-500 border-transparent hover:text-gray-300'">{{ item.label }}</button>
+    }
+  </div>
+
+  @switch (tab()) {
+    @case ('tickets') {
+      <section class="panel overflow-hidden">
+        <div class="p-4 border-b border-gray-800/60">
+          <select aria-label="Filtrar por status" class="field md:w-56" [(ngModel)]="status" (ngModelChange)="loadTickets()"><option value="">Todos</option><option value="open">Aguardando</option><option value="in_progress">Em atendimento</option><option value="closed">Encerrados</option></select>
+        </div>
+        <ul class="divide-y divide-gray-800/40">
+          @for (ticket of tickets(); track ticket.id) {
+            <li class="p-4 flex items-center gap-4">
+              <img [src]="ticket.user | avatar" alt="" class="h-9 w-9 rounded-full">
+              <div class="flex-1 min-w-0"><p class="text-sm font-bold text-gray-200 truncate">{{ ticket.user.name }}</p><p class="text-xs text-gray-500">{{ ticket.typeName }} · {{ ticket.createdAt | date:'short' }}{{ ticket.attendant ? ' · com ' + ticket.attendant : '' }}</p></div>
+              <span class="badge" [class]="statusClass[ticket.status]">{{ statusLabel[ticket.status] }}</span>
+              <button type="button" class="btn-ghost" (click)="openTicket(ticket)">Ver conversa</button>
+            </li>
+          } @empty { <li class="py-12 text-center text-sm text-gray-500">{{ tickets() ? 'Nenhum atendimento.' : 'Carregando...' }}</li> }
+        </ul>
+      </section>
+    }
+    @case ('extras') {
+      <p class="text-sm text-gray-400">Quando alguém escreve <code class="text-purple-400">#palavra</code> no grupo, o GuardaOi responde com o texto salvo. Mídias são cadastradas pelo próprio Telegram.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        @for (extra of extras(); track extra.keyword) {
+          <article class="panel p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-purple-400">#{{ extra.keyword }}</h3>
+              <div class="flex"><button type="button" class="btn-icon" aria-label="Editar resposta" (click)="editExtra(extra)"><lucide-icon [img]="Pencil" class="h-4 w-4"></lucide-icon></button><button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir resposta" (click)="deleteExtra(extra)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></div></div>
+            <p class="text-xs text-gray-400 whitespace-pre-line line-clamp-5">{{ extra.text || 'Sem texto' }}</p>
+            @if (extra.mediaType) { <span class="badge bg-blue-500/10 text-blue-400 self-start mt-auto">Com mídia</span> }
+          </article>
+        } @empty { <p class="col-span-full py-12 text-center text-sm text-gray-500">{{ extras() ? 'Nenhuma resposta cadastrada.' : 'Carregando...' }}</p> }
+      </div>
+    }
+    @case ('partners') {
+      <section class="panel overflow-hidden">
+        <ul class="divide-y divide-gray-800/40">
+          @for (partner of partners(); track partner.id) {
+            <li class="p-4 flex items-center gap-4">
+              <img [src]="partner.user | avatar" alt="" class="h-9 w-9 rounded-full">
+              <div class="flex-1 min-w-0"><p class="text-sm font-bold text-gray-200 truncate">{{ partner.name }}</p><p class="text-xs text-gray-500 truncate">{{ partner.user.name }} · {{ partner.posts }} divulgações{{ partner.description ? ' · ' + partner.description : '' }}</p></div>
+              @if (partner.inviteLink) { <a class="btn-icon" [href]="partner.inviteLink" target="_blank" rel="noopener" aria-label="Abrir link do parceiro"><lucide-icon [img]="ExternalLink" class="h-4 w-4"></lucide-icon></a> }
+              <button type="button" class="btn-danger" (click)="removePartner(partner)">Remover</button>
+            </li>
+          } @empty { <li class="py-12 text-center text-sm text-gray-500">{{ partners() ? 'Nenhum parceiro. Eles são cadastrados pelo GuardaOi no Telegram.' : 'Carregando...' }}</li> }
+        </ul>
+      </section>
+    }
+  }
+</div>
+
+@if (detail(); as item) {
+  <app-modal [heading]="item.ticket.typeName" [subtitle]="item.ticket.user.name + ' · ' + statusLabel[item.ticket.status]" (closed)="detail.set(null)">
+    <ul class="space-y-3">
+      @for (message of item.messages; track message.id) {
+        <li class="max-w-[80%] rounded-xl px-4 py-2 text-sm" [class]="message.fromStaff ? 'ml-auto bg-purple-600/20' : 'bg-[#06040e]'">
+          <p class="text-[11px] text-gray-500">{{ message.author }} · {{ message.createdAt | date:'short' }}</p><p class="whitespace-pre-line">{{ message.text || '[mídia]' }}</p>
+        </li>
+      } @empty { <li class="text-sm text-gray-500">Nenhuma mensagem registrada.</li> }
+    </ul>
+    <div footer class="flex justify-between items-center gap-3"><span class="text-xs text-gray-500">As respostas são dadas pelo Telegram.</span>@if (item.ticket.status !== 'closed') { <button type="button" class="btn-danger" (click)="closeTicket(item.ticket)">Encerrar atendimento</button> }</div>
+  </app-modal>
+}
+
+@if (editing(); as current) {
+  <app-modal [heading]="current.isNew ? 'Nova resposta rápida' : '#' + form.keyword" width="max-w-lg" (closed)="editing.set(null)">
+    <form id="extra" class="space-y-4" (ngSubmit)="saveExtra()">
+      @if (current.isNew) { <div><label class="field-label" for="e-key">Palavra</label><input id="e-key" name="keyword" maxlength="50" class="field" placeholder="Ex: regras" [(ngModel)]="form.keyword"></div> }
+      <div><label class="field-label" for="e-text">Texto</label><textarea id="e-text" name="text" rows="8" maxlength="4096" class="field resize-none" [(ngModel)]="form.text"></textarea></div>
+      <p class="text-[11px] text-gray-500" ngNonBindable>Variáveis: {{user}}, {{username}}, {{userid}}, {{%}} e {{button:Texto|https://link}}.</p>
+    </form>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="submit" form="extra" class="btn-primary" [disabled]="!form.keyword.trim() || (!form.text.trim() && !current.extra?.mediaType)">Salvar</button></div>
+  </app-modal>
+}

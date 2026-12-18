@@ -31,27 +31,16 @@
       </p>
     </div>
 
-    <!-- Botão de Ação -->
-    <button (click)="loginMockado()"
-      class="mt-4 flex w-full items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700">
-      LOGIN DE DESENVOLVIMENTO
-    </button>
-    <!-- Container Relativo para sobrepor os botões >
-    <div class="relative mt-8 w-full">
-
-      <!-- 1. O seu botão customizado (Visual) >
-      <button
-        class="flex w-full items-center justify-center gap-3 rounded-xl bg-purple-600 px-4 py-3.5 font-bold text-white transition-colors hover:bg-purple-700 pointer-events-none">
-        <lucide-icon [img]="Send" class="h-5 w-5"></lucide-icon>
-        ENTRAR COM TELEGRAM
+    <div #telegramWidget class="mt-8 flex w-full justify-center min-h-[40px]"></div>
+    @if (isDevelopment) {
+      <button type="button" (click)="developmentLogin()" [disabled]="loading()"
+        class="mt-4 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50">
+        Entrar como desenvolvedor
       </button>
-
-      <!-- 2. O container do Telegram (Invisível e posicionado por cima)
-      <div #telegramWidgetContainer
-        class="absolute inset-0 opacity-0 flex w-full items-center justify-center overflow-hidden cursor-pointer">
-      </div>
-
-    </div> -->
+    }
+    @if (error()) {
+      <p role="alert" class="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs text-red-300">{{ error() }}</p>
+    }
     <!-- Divisor -->
     <div class="relative mt-8 flex items-center py-4">
       <div class="flex-grow border-t border-gray-800"></div>

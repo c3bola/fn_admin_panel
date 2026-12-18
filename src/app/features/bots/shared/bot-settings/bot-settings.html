@@ -1,0 +1,28 @@
+<div class="p-6 max-w-[1000px] mx-auto space-y-6">
+  <app-page-header [section]="bot()?.name ?? 'Bot'" page="Configurações"><button type="button" class="btn-primary" [disabled]="!bot() || saving() || !form.name.trim()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Salvando...' : 'Salvar' }}</button></app-page-header>
+
+  @if (bot(); as bot) {
+    <section class="panel p-6 grid md:grid-cols-2 gap-5">
+      <div><label class="field-label" for="bot-name">Nome no painel</label><input id="bot-name" maxlength="100" class="field" [(ngModel)]="form.name"></div>
+      <div><span class="field-label">Usuário no Telegram</span><p class="py-2 text-sm text-gray-300">{{ bot.username || 'Não informado' }}</p></div>
+      <div><label class="field-label" for="bot-status">Status</label><select id="bot-status" class="field" [(ngModel)]="form.status"><option value="online">Online</option><option value="maintenance">Em manutenção</option><option value="offline">Desligado</option></select>
+        <p class="text-[11px] text-gray-500 mt-1">O gateway só atende bots online e lê esta lista ao iniciar: reinicie-o depois de mudar o status.</p></div>
+      <div><span class="field-label">Grupos ativos</span><p class="py-2 text-sm text-gray-300">{{ bot.activeGroups }}</p></div>
+    </section>
+
+    <section class="panel p-6 space-y-5">
+      <div><h2 class="panel-title">Quem administra pelo Telegram</h2><p class="text-xs text-gray-500 mt-1">Administradores do painel já têm acesso a todos os bots.</p></div>
+      <form class="grid md:grid-cols-[1fr_160px_1fr_auto] gap-3 items-end" (ngSubmit)="add()">
+        <div><label class="field-label" for="admin-id">ID do Telegram</label><input id="admin-id" name="telegramId" inputmode="numeric" class="field" [(ngModel)]="newAdmin.telegramId"></div>
+        <div><label class="field-label" for="admin-role">Papel</label><select id="admin-role" name="role" class="field" [(ngModel)]="newAdmin.role"><option value="moderator">Moderador</option><option value="admin">Administrador</option><option value="owner">Dono</option></select></div>
+        <div><label class="field-label" for="admin-group">Onde</label><select id="admin-group" name="groupId" class="field" [(ngModel)]="newAdmin.groupId"><option value="">Todos os grupos</option>@for (group of groups(); track group.id) { <option [value]="group.id">{{ group.name }}</option> }</select></div>
+        <button type="submit" class="btn-ghost" [disabled]="!canAdd"><lucide-icon [img]="UserPlus" class="h-4 w-4"></lucide-icon> Adicionar</button>
+      </form>
+      <ul class="divide-y divide-gray-800/40">
+        @for (admin of admins(); track admin.id) {
+          <li class="py-3 flex items-center gap-4"><img [src]="admin.user | avatar" alt="" class="h-9 w-9 rounded-full object-cover"><div class="flex-1 min-w-0"><p class="text-sm font-bold truncate">{{ admin.user.name }}</p><p class="text-xs text-gray-500">{{ admin.groupName || 'Todos os grupos' }}</p></div><span class="badge bg-purple-600/20 text-purple-300">{{ roleLabel[admin.role] }}</span><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover acesso" (click)="remove(admin)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></li>
+        } @empty { <li class="py-6 text-center text-sm text-gray-500">Ninguém além dos administradores do painel.</li> }
+      </ul>
+    </section>
+  } @else { <p class="text-sm text-gray-500">Carregando...</p> }
+</div>

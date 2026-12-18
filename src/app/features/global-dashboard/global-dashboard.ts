@@ -1,119 +1,48 @@
-import { Component, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
-import { 
-  LucideAngularModule, 
-  Users, UserPlus, Zap, Monitor, Clock, ArrowUp, ArrowRight,
-  Bot, ShieldAlert, Bus, ShoppingCart, WalletCards, 
-  Star, Megaphone, FileText, Gift,
-  MessageSquare, AlertTriangle, Heart, Image as ImageIcon,
-  ChevronDown
-} from 'lucide-angular';
-import * as echarts from 'echarts';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AlertTriangle, Ban, Bot, Crown, Gift, LucideAngularModule, LucideIconData, Megaphone, Monitor, UserPlus, Users, VolumeX, Zap } from 'lucide-angular';
+import { BotsService, Dashboard, RecentActivity } from '../../core/api/generated';
+import { DailyChartComponent } from '../../shared/ui/daily-chart';
+import { StatCardComponent } from '../../shared/ui/stat-card';
+import { request } from '../../shared/utils/feedback';
+import { RelativeTimePipe } from '../../shared/utils/format';
+import { iconByName, themeClasses } from '../../shared/utils/icons';
+
+const ACTIVITY: Record<RecentActivity['type'], { icon: LucideIconData; color: string }> = {
+  ban: { icon: Ban, color: 'red' },
+  mute: { icon: VolumeX, color: 'orange' },
+  warn: { icon: AlertTriangle, color: 'yellow' },
+  giveaway: { icon: Gift, color: 'pink' },
+  announcement: { icon: Megaphone, color: 'blue' },
+  member: { icon: UserPlus, color: 'green' },
+};
 
 @Component({
   selector: 'app-global-dashboard',
-  standalone: true,
-  imports: [LucideAngularModule],
-  templateUrl: './global-dashboard.html'
+  imports: [DatePipe, DecimalPipe, RouterLink, LucideAngularModule, StatCardComponent, DailyChartComponent, RelativeTimePipe],
+  templateUrl: './global-dashboard.html',
 })
-export class GlobalDashboardComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('chartContainer') chartContainer!: ElementRef;
-  private chartInstance: echarts.ECharts | null = null;
-  private resizeListener = () => this.chartInstance?.resize();
-
+export class GlobalDashboardComponent {
+  readonly data = signal<Dashboard | null>(null);
   readonly Users = Users;
-  readonly UserPlus = UserPlus;
-  readonly Zap = Zap;
   readonly Monitor = Monitor;
-  readonly Clock = Clock;
-  readonly ArrowUp = ArrowUp;
-  readonly ArrowRight = ArrowRight;
   readonly Bot = Bot;
-  readonly ShieldAlert = ShieldAlert;
-  readonly Bus = Bus;
-  readonly ShoppingCart = ShoppingCart;
-  readonly WalletCards = WalletCards;
-  readonly Star = Star;
-  readonly Megaphone = Megaphone;
-  readonly FileText = FileText;
-  readonly Gift = Gift;
-  readonly MessageSquare = MessageSquare;
-  readonly AlertTriangle = AlertTriangle;
-  readonly Heart = Heart;
-  readonly ImageIcon = ImageIcon;
-  readonly ChevronDown = ChevronDown;
+  readonly Crown = Crown;
+  readonly Zap = Zap;
+  readonly iconByName = iconByName;
+  readonly themeClasses = themeClasses;
+  readonly activity = (type: RecentActivity['type']) => ACTIVITY[type];
+  readonly statusLabel: Record<string, string> = { online: 'Online', offline: 'Offline', maintenance: 'Manutenção' };
+  readonly shortcuts = [
+    { label: 'Grupos', route: '/groups', icon: Users, color: 'purple' },
+    { label: 'Anúncios', route: '/announcements', icon: Megaphone, color: 'blue' },
+    { label: 'Sorteios', route: '/giveaways', icon: Gift, color: 'pink' },
+    { label: 'Clubinho', route: '/vip', icon: Crown, color: 'yellow' },
+  ];
 
-  ngAfterViewInit(): void {
-    this.initChart();
-    window.addEventListener('resize', this.resizeListener);
-  }
-
-  ngOnDestroy(): void {
-    window.removeEventListener('resize', this.resizeListener);
-    this.chartInstance?.dispose();
-  }
-
-  private initChart(): void {
-    const element = this.chartContainer.nativeElement;
-    this.chartInstance = echarts.init(element);
-
-    const option: echarts.EChartsOption = {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#160d2e',
-        borderColor: '#2d1b54',
-        textStyle: { color: '#ffffff' }
-      },
-      grid: {
-        left: '3%',
-        right: '4%',
-        bottom: '8%',
-        top: '8%',
-        containLabel: true
-      },
-      xAxis: {
-        type: 'category',
-        data: ['22 Mai', '23 Mai', '24 Mai', '25 Mai', '26 Mai', '27 Mai', '28 Mai'],
-        axisLine: { lineStyle: { color: '#374151' } },
-        axisLabel: { color: '#9ca3af', fontSize: 11 }
-      },
-      yAxis: {
-        type: 'value',
-        axisLine: { show: false },
-        splitLine: { lineStyle: { color: '#1f2937', type: 'dashed' } },
-        axisLabel: {
-          color: '#9ca3af',
-          fontSize: 11,
-          formatter: (value: any) => (value >= 1000 ? `${value / 1000}K` : `${value}`)
-        }
-      },
-      series: [
-        {
-          name: 'Membros',
-          type: 'line',
-          smooth: true,
-          showSymbol: true,
-          symbolSize: 6,
-          itemStyle: { color: '#a855f7' },
-          lineStyle: { width: 3, color: '#a855f7' },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(168, 85, 247, 0.4)' },
-                { offset: 1, color: 'rgba(168, 85, 247, 0.0)' }
-              ]
-            }
-          },
-          data: [5230, 5612, 5998, 6342, 6785, 7156, 7842]
-        }
-      ]
-    };
-
-    this.chartInstance.setOption(option);
+  constructor() {
+    const bots = inject(BotsService);
+    void request(bots.getDashboard()).then((data) => data && this.data.set(data));
   }
 }
