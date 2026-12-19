@@ -14,7 +14,7 @@
       <button type="button" class="btn-icon !py-1" aria-label="Diminuir zoom" (click)="setZoom(zoom() - 10)">−</button><span class="w-10 text-center">{{ zoom() }}%</span><button type="button" class="btn-icon !py-1" aria-label="Aumentar zoom" (click)="setZoom(zoom() + 10)">+</button>
       <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><lucide-icon [img]="Maximize" class="h-3.5 w-3.5"></lucide-icon></button>
     </div>
-    <span>{{ dimensions().width }} × {{ dimensions().height }} px</span>
+    <button type="button" class="btn-ghost !py-1" title="Mudar o tamanho" [disabled]="preview()" (click)="openResize()">{{ dimensions().width }} × {{ dimensions().height }} px</button>
     <button type="button" class="btn-ghost !py-1" (click)="togglePreview()"><lucide-icon [img]="preview() ? EyeOff : Play" class="h-3.5 w-3.5"></lucide-icon> {{ preview() ? 'Voltar a editar' : 'Pré-visualizar' }}</button>
   </div>
   <div #stage class="flex-1 min-h-0 overflow-auto custom-scrollbar flex bg-[#06040e]">
@@ -57,8 +57,22 @@
       }
       @if (!item.field && item.isImageSlot) {
         <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
+        <button type="button" class="btn-ghost w-full" (click)="picking.set(true)"><lucide-icon [img]="Images" class="h-4 w-4"></lucide-icon> Escolher da biblioteca</button>
       }
-      @if (item.kind === 'image') {
+      @if (item.field === 'mosaic.grid') {
+        <fieldset class="space-y-3 rounded-xl border border-gray-800 p-3">
+          <legend class="field-label px-1 !mb-0">Grade do mosaico</legend>
+          <p class="text-[11px] text-gray-500">Vazio herda da temporada ou do bot.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="field-label" for="grid-columns">Colunas</label>
+              <select id="grid-columns" class="field !px-2" [ngModel]="item.mosaic.autoColumns ? 'auto' : item.mosaic.maxColumns ? 'fixed' : ''" (ngModelChange)="setColumns($event)"><option value="">Herdar</option><option value="auto">Automáticas</option><option value="fixed">Fixas</option></select></div>
+            @if (item.mosaic.maxColumns) { <div><label class="field-label" for="grid-max">Máximo</label><input id="grid-max" type="number" min="1" max="24" class="field !px-2" [ngModel]="item.mosaic.maxColumns" (ngModelChange)="$event && setMosaic('maxColumns', $event)"></div> }
+            @for (setting of mosaicSettings; track setting.key) {
+              <div><label class="field-label" [for]="'grid-' + setting.key">{{ setting.label }}</label><input [id]="'grid-' + setting.key" type="number" placeholder="Herdar" [min]="setting.min" [max]="setting.max" [step]="setting.step" class="field !px-2" [ngModel]="item.mosaic[setting.key]" (ngModelChange)="setMosaic(setting.key, $event)"></div>
+            }
+          </div>
+        </fieldset>
+      } @else if (item.kind === 'image') {
         <div>
           <label class="field-label" for="layer-fit">Ajuste</label>
           <select id="layer-fit" class="field" [ngModel]="item.fit" (ngModelChange)="setFit($event)">
@@ -108,3 +122,18 @@
     </ul>
   </div>
 </aside>
+
+@if (picking()) { <app-media-picker (picked)="pick($event.reference)" (closed)="picking.set(false)"></app-media-picker> }
+@if (resizing()) {
+  <app-modal heading="Tamanho da imagem" width="max-w-md" (closed)="resizing.set(false)">
+    <form id="canvas-size" class="grid grid-cols-2 gap-4" (ngSubmit)="applySize()">
+      <div class="col-span-2"><label class="field-label" for="size-preset">Formato</label><select id="size-preset" name="preset" class="field" ngModel="" (ngModelChange)="choosePreset($event)"><option value="">Personalizado</option>@for (preset of presets; track preset.label) { <option [value]="$index">{{ preset.label }} ({{ preset.width }} × {{ preset.height }})</option> }</select></div>
+      <div><label class="field-label" for="size-width">Largura</label><input id="size-width" name="width" type="number" min="100" max="4096" class="field" [ngModel]="size.width" (ngModelChange)="changeSide('width', $event)"></div>
+      <div><label class="field-label" for="size-height">Altura</label><input id="size-height" name="height" type="number" min="100" max="4096" class="field" [ngModel]="size.height" (ngModelChange)="changeSide('height', $event)"></div>
+      <label class="col-span-2 flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" name="ratio" class="accent-purple-500" [(ngModel)]="size.keepRatio"> Manter a proporção atual</label>
+      <div class="col-span-2"><label class="field-label" for="size-mode">Conteúdo</label><select id="size-mode" name="mode" class="field" [(ngModel)]="size.mode"><option value="scale">Redimensionar junto</option><option value="area">Manter o tamanho, só mudar a área</option></select></div>
+      @if (!canResize) { <p class="col-span-2 text-xs text-orange-400">Use de 100 a 4096 pixels em cada lado.</p> }
+    </form>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="resizing.set(false)">Cancelar</button><button type="submit" form="canvas-size" class="btn-primary" [disabled]="!canResize">Aplicar</button></div>
+  </app-modal>
+}

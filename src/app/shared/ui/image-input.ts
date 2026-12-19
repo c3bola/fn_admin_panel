@@ -1,15 +1,16 @@
 import { Component, inject, input, model, signal } from '@angular/core';
-import { ImagePlus, LucideAngularModule, Trash2 } from 'lucide-angular';
+import { Images, ImagePlus, LucideAngularModule, Trash2 } from 'lucide-angular';
 import { RenderTemplatesService } from '../../core/api/generated';
 import { request, toast } from '../utils/feedback';
 import { AssetUrlPipe } from '../utils/format';
+import { MediaPickerComponent } from './media-picker';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-/** Envia a imagem escolhida à API e guarda o endereço devolvido. */
+/** Envia a imagem escolhida à API, ou usa uma da biblioteca, e guarda o endereço. */
 @Component({
   selector: 'app-image-input',
-  imports: [LucideAngularModule, AssetUrlPipe],
+  imports: [LucideAngularModule, AssetUrlPipe, MediaPickerComponent],
   template: `
     <div class="relative group border-2 border-dashed border-gray-700 hover:border-purple-500 bg-[#06040e] rounded-xl overflow-hidden transition-colors" [class]="height()">
       <label class="absolute inset-0 flex flex-col items-center justify-center gap-1 cursor-pointer">
@@ -25,7 +26,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
       @if (url() && clearable()) {
         <button type="button" (click)="url.set(null)" aria-label="Remover imagem" class="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-red-600 text-white rounded-lg"><lucide-icon [img]="Trash2" class="h-3.5 w-3.5"></lucide-icon></button>
       }
-    </div>`,
+      <button type="button" (click)="picking.set(true)" title="Escolher da biblioteca" aria-label="Escolher da biblioteca" class="absolute bottom-2 right-2 p-1.5 bg-black/70 hover:bg-purple-600 text-white rounded-lg"><lucide-icon [img]="Images" class="h-3.5 w-3.5"></lucide-icon></button>
+    </div>
+    @if (picking()) { <app-media-picker (picked)="url.set($event.url); picking.set(false)" (closed)="picking.set(false)"></app-media-picker> }`,
 })
 export class ImageInputComponent {
   private readonly assets = inject(RenderTemplatesService);
@@ -35,6 +38,8 @@ export class ImageInputComponent {
   readonly fit = input('object-cover');
   readonly clearable = input(true);
   readonly uploading = signal(false);
+  readonly picking = signal(false);
+  readonly Images = Images;
   readonly ImagePlus = ImagePlus;
   readonly Trash2 = Trash2;
 

@@ -1,15 +1,17 @@
-import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, model, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Canvas, FabricImage, FabricObject, Rect, Textbox } from 'fabric';
 import {
-  ArrowDown, ArrowUp, Copy, Eye, EyeOff, Image as ImageIcon, Lock, LucideAngularModule, LucideIconData, Maximize, PaintBucket, Play, Shapes, Trash2, Type, Unlock,
+  ArrowDown, ArrowUp, Copy, Eye, EyeOff, Image as ImageIcon, Images, Lock, LucideAngularModule, LucideIconData, Maximize, PaintBucket, Play, Shapes, Trash2, Type, Unlock,
 } from 'lucide-angular';
 import { RenderTemplatesService } from '../../../core/api/generated';
+import { MediaPickerComponent } from '../../ui/media-picker';
+import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
-import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, placeArt, referenceUrl, textFieldsFor, toTemplate } from './card-canvas';
+import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, referenceUrl, resizePlan, SIZE_PRESETS, textFieldsFor, toTemplate } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
-type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference'>;
+type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme'>;
 type EditorImage = FabricImage & EditorObject;
 type Kind = 'text' | 'image' | 'shape';
 const DEFAULT_FONT = 'Lilita One';
@@ -24,7 +26,7 @@ const nodeOf = (object: EditorImage): CardNode => ({
 /** Editor do card. Cuida só do desenho: quem usa busca, salva e publica as versões. */
 @Component({
   selector: 'app-fabric-editor',
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, MediaPickerComponent, ModalComponent],
   templateUrl: './fabric-editor.html',
   host: { class: 'flex-1 flex min-h-0 overflow-hidden', '(document:keydown)': 'onKey($event)' },
 })
@@ -34,7 +36,7 @@ export class FabricEditorComponent implements AfterViewInit {
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
 
   readonly template = input.required<CardCanvas | null>();
-  readonly dimensions = input<CanvasSize>(CARD);
+  readonly dimensions = model<CanvasSize>(CARD);
   readonly templateCode = input<string>('elemental_card');
   /** Artes reais para visualizar os campos de imagem. */
   readonly samples = input<Record<string, string | null>>({});
@@ -44,6 +46,11 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly preview = signal(false);
   readonly fonts = signal([DEFAULT_FONT]);
   readonly uploading = signal(false);
+  readonly picking = signal(false);
+  readonly resizing = signal(false);
+  readonly presets = SIZE_PRESETS;
+  readonly mosaicSettings = MOSAIC_SETTINGS;
+  size = { ...CARD, keepRatio: true, mode: 'scale' as 'scale' | 'area' };
   private readonly ready = signal(false);
   /** O Fabric altera os próprios objetos, então a tela é recalculada a cada mudança desta contagem. */
   private readonly revision = signal(0);
@@ -67,7 +74,7 @@ export class FabricEditorComponent implements AfterViewInit {
       kind: kindOf(object),
       isBackground: object.customType === 'background_layer',
       isImageSlot: isImage(object) || object.customType === 'background_layer' || object.customType === 'static_image' || object.customType === 'dynamic_image',
-      name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object),
+      name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object), mosaic: object.mosaicTheme ?? {},
       left: Math.round(object.left), top: Math.round(object.top), width: Math.round(object.getScaledWidth()), height: Math.round(object.getScaledHeight()),
       angle: Math.round(object.angle), opacity: object.opacity, strokeWidth: object.strokeWidth, radius: (object as unknown as Rect).rx ?? 0,
       fill: typeof object.fill === 'string' ? object.fill : '#ffffff', stroke: typeof object.stroke === 'string' ? object.stroke : '',
@@ -84,6 +91,7 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly kindIcon: Record<Kind, LucideIconData> = { text: Type, image: ImageIcon, shape: Shapes };
   readonly Type = Type;
   readonly ImageIcon = ImageIcon;
+  readonly Images = Images;
   readonly Shapes = Shapes;
   readonly PaintBucket = PaintBucket;
   readonly Copy = Copy;
@@ -101,8 +109,8 @@ export class FabricEditorComponent implements AfterViewInit {
     const resize = new ResizeObserver(() => this.fit());
     effect(() => {
       const template = this.template();
-      const size = this.dimensions();
-      if (this.ready()) untracked(() => void this.load(template, size));
+      // Mudar o tamanho não recarrega o modelo: `applySize` ajusta o que está na tela.
+      if (this.ready()) untracked(() => void this.load(template, this.dimensions()));
     });
     effect(() => {
       this.samples();
@@ -343,6 +351,69 @@ export class FabricEditorComponent implements AfterViewInit {
     this.changed();
   }
 
+  openResize() {
+    this.size = { ...this.dimensions(), keepRatio: true, mode: 'scale' };
+    this.resizing.set(true);
+  }
+
+  choosePreset(index: string) {
+    const preset = SIZE_PRESETS[Number(index)];
+    if (index !== '' && preset) this.size = { ...this.size, width: preset.width, height: preset.height, keepRatio: false };
+  }
+
+  changeSide(side: 'width' | 'height', value: number | null) {
+    this.size[side] = value ?? 0;
+    const { width, height } = this.dimensions();
+    if (!this.size.keepRatio || !value) return;
+    if (side === 'width') this.size.height = Math.round((value * height) / width);
+    else this.size.width = Math.round((value * width) / height);
+  }
+
+  get canResize() { return [this.size.width, this.size.height].every((side) => Number.isInteger(side) && side >= 100 && side <= 4096); }
+
+  async applySize() {
+    if (!this.canResize) return;
+    const size = { width: this.size.width, height: this.size.height };
+    const { factor, x, y } = resizePlan(this.dimensions(), size, this.size.mode);
+    this.canvas.discardActiveObject();
+    this.dimensions.set(size);
+    for (const object of this.canvas.getObjects() as EditorObject[]) {
+      if (object.customType === 'background_layer' && !isImage(object)) {
+        object.set({ ...this.center(), ...size, scaleX: 1, scaleY: 1 });
+      } else if (isImage(object) && !object.bindField && imageFitOf(object) !== 'livre') {
+        const place = placeArt(imageFitOf(object), size, object);
+        object.set({ ...this.center(), scaleX: place.width / object.width, scaleY: place.height / object.height });
+      } else {
+        object.set({ left: object.left * factor + x, top: object.top * factor + y });
+        if (object instanceof Textbox) {
+          object.set({ fontSize: Math.max(4, Math.round(object.fontSize * factor)), width: object.width * factor });
+          object.initDimensions();
+        } else object.set({ scaleX: object.scaleX * factor, scaleY: object.scaleY * factor });
+        if (isImage(object) && object.bindField) await this.redrawField(object);
+      }
+      object.setCoords();
+    }
+    this.resizing.set(false);
+    this.fit();
+    this.changed();
+  }
+
+  /** Vazio volta a herdar o valor da temporada ou do bot. */
+  setMosaic(key: keyof MosaicOverrides, value: number | boolean | null) {
+    const object = this.activeObject();
+    if (!object) return;
+    const theme: Record<string, unknown> = { ...object.mosaicTheme };
+    delete theme[key];
+    if (value !== null && value !== false) theme[key] = value;
+    object.set({ mosaicTheme: Object.keys(theme).length ? theme : undefined } as object);
+    this.changed();
+  }
+
+  setColumns(mode: string) {
+    this.setMosaic('autoColumns', mode === 'auto');
+    this.setMosaic('maxColumns', mode === 'fixed' ? 6 : null);
+  }
+
   async upload(event: Event) {
     const field = event.target as HTMLInputElement;
     const file = field.files?.[0];
@@ -352,12 +423,23 @@ export class FabricEditorComponent implements AfterViewInit {
     this.uploading.set(true);
     const asset = await request(this.assets.uploadRenderAsset(file));
     this.uploading.set(false);
-    if (!asset || !this.canvas.getObjects().includes(object)) return;
-    const image = await FabricImage.fromURL(referenceUrl(asset.reference), { crossOrigin: 'anonymous' });
+    if (asset) await this.useAsset(asset.reference, object);
+  }
+
+  async pick(reference: string) {
+    this.picking.set(false);
+    const object = this.activeObject();
+    if (object) await this.useAsset(reference, object);
+  }
+
+  private async useAsset(reference: string, object: EditorObject) {
+    if (!this.canvas.getObjects().includes(object)) return;
+    const image = await FabricImage.fromURL(referenceUrl(reference), { crossOrigin: 'anonymous' }).catch(() => null);
+    if (!image) return toast('error', 'Não foi possível abrir a imagem.');
     if (!this.canvas.getObjects().includes(object)) return;
     const place = object.customType === 'background_layer' ? placeArt('cover', this.dimensions(), image)
       : placeArt('contain', { width: object.getScaledWidth(), height: object.getScaledHeight() }, image);
-    image.set({ scaleX: place.width / image.width, scaleY: place.height / image.height, assetReference: asset.reference } as object);
+    image.set({ scaleX: place.width / image.width, scaleY: place.height / image.height, assetReference: reference } as object);
     this.canvas.setActiveObject(object);
     this.replace(image, null);
   }
@@ -457,7 +539,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const active = this.ready() ? this.activeObject() : undefined;
     // Apagar dentro de um campo ou de um texto em edição não pode excluir a camada.
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement).tagName) || (active instanceof Textbox && active.isEditing);
-    if (!active || typing || this.preview()) return;
+    if (!active || typing || this.preview() || this.picking() || this.resizing()) return;
     const step = event.shiftKey ? 10 : 1;
     const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (event.key === 'Delete' || event.key === 'Backspace') this.remove();

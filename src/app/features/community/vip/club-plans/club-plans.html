@@ -1,0 +1,52 @@
+<section class="panel p-4 space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <div><h2 class="panel-title">Planos</h2><p class="text-xs text-gray-500 mt-1">As cotas de divulgação valem por ciclo, somam todos os grupos oficiais e não acumulam.</p></div>
+    <button type="button" class="btn-ghost" (click)="open()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo plano</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    @for (plan of plans(); track plan.id) {
+      <article class="rounded-xl border border-gray-800/60 bg-[#06040e] p-4 space-y-3" [class.opacity-50]="!plan.isActive">
+        <div class="flex items-start justify-between gap-2">
+          <div><h3 class="text-sm font-bold text-white">{{ plan.name }}</h3><p class="text-[11px] text-gray-500">{{ plan.subscribers }} assinante(s){{ plan.isDefault ? ' · padrão' : '' }}{{ plan.isActive ? '' : ' · fora de venda' }}</p></div>
+          <button type="button" class="btn-icon" [attr.aria-label]="'Editar o plano ' + plan.name" (click)="open(plan)"><lucide-icon [img]="Pencil" class="h-4 w-4"></lucide-icon></button>
+        </div>
+        <p class="text-lg font-bold" [class]="plan.monthlyPrice === null ? 'text-gray-500' : 'text-yellow-500'">{{ plan.monthlyPrice === null ? 'Preço a definir' : (plan.monthlyPrice | currency) }}</p>
+        <dl class="text-xs text-gray-400 space-y-1">
+          <div class="flex justify-between"><dt>Nos grupos</dt><dd class="text-gray-200">{{ plan.groupQuota }}</dd></div>
+          <div class="flex justify-between"><dt>No canal de notícias</dt><dd class="text-gray-200">{{ plan.channelQuota }}</dd></div>
+          <div class="flex justify-between"><dt>Ciclo</dt><dd class="text-gray-200">{{ plan.cycleDays }} dias</dd></div>
+        </dl>
+      </article>
+    } @empty { <p class="col-span-full py-6 text-center text-sm text-gray-500">{{ plans() ? 'Nenhum plano.' : 'Carregando...' }}</p> }
+  </div>
+</section>
+
+@if (editing()) {
+  <app-modal [heading]="editing() === 'new' ? 'Novo plano' : 'Editar plano'" width="max-w-lg" (closed)="editing.set(null)">
+    <form id="plan" class="space-y-5" (ngSubmit)="save()">
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="field-label" for="plan-name">Nome</label><input id="plan-name" name="name" maxlength="60" class="field" [(ngModel)]="form.name"></div>
+        <div><label class="field-label" for="plan-price">Preço por mês (R$)</label><input id="plan-price" name="price" inputmode="decimal" class="field" placeholder="A definir" [(ngModel)]="form.price"></div>
+        <div><label class="field-label" for="plan-group">Divulgações nos grupos</label><input id="plan-group" name="groupQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.groupQuota"></div>
+        <div><label class="field-label" for="plan-channel">Divulgações no canal</label><input id="plan-channel" name="channelQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.channelQuota"></div>
+        <div><label class="field-label" for="plan-cycle">Ciclo (dias)</label><input id="plan-cycle" name="cycleDays" type="number" min="1" max="366" class="field" [(ngModel)]="form.cycleDays"></div>
+      </div>
+      <div class="space-y-3">
+        <h4 class="field-label">Benefícios incluídos</h4>
+        @for (benefit of benefits; track benefit.key) {
+          <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
+            <span class="flex items-center gap-2.5"><lucide-icon [img]="benefit.icon" class="h-4 w-4 text-yellow-500"></lucide-icon>{{ benefit.label }}</span>
+            <app-toggle [label]="benefit.label" color="bg-yellow-500" [(checked)]="form.benefits[benefit.key]"></app-toggle>
+          </div>
+        }
+      </div>
+      @if (editing() !== 'new') {
+        <div class="pt-4 border-t border-gray-800/60 space-y-3 text-sm text-gray-200">
+          @if (!isDefault()) { <div class="flex items-center justify-between gap-3">Disponível para novos pagamentos<app-toggle label="Disponível para novos pagamentos" [(checked)]="form.isActive"></app-toggle></div> }
+          <div class="flex items-center justify-between gap-3"><span>Aplicar a quem já assina<small class="block text-xs text-gray-500">Sem isto, quem já assina mantém o que contratou até o próximo pagamento.</small></span><app-toggle label="Aplicar a quem já assina" [(checked)]="form.applyToCurrent"></app-toggle></div>
+        </div>
+      }
+    </form>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="submit" form="plan" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+  </app-modal>
+}

@@ -1,12 +1,20 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
-  <app-page-header section="Ferramentas" page="Mídias"></app-page-header>
+  <app-page-header section="Ferramentas" page="Mídias">
+    <label class="btn-primary cursor-pointer"><input type="file" multiple class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="busy()" (change)="upload($event)"><lucide-icon [img]="Upload" class="h-4 w-4"></lucide-icon> {{ busy() ? 'Enviando...' : 'Enviar imagens' }}</label>
+  </app-page-header>
+
+  <div class="flex gap-1" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="source() === 'cosmetics'" [class]="source() === 'cosmetics' ? 'btn-primary' : 'btn-ghost'" (click)="show('cosmetics')">Cosméticos</button>
+    <button type="button" role="tab" [attr.aria-selected]="source() === 'uploads'" [class]="source() === 'uploads' ? 'btn-primary' : 'btn-ghost'" (click)="show('uploads')">Enviadas</button>
+  </div>
 
   <div class="panel overflow-hidden">
     <div class="p-4 flex flex-col md:flex-row flex-wrap items-center gap-3 border-b border-gray-800/60">
       <div class="flex-1 w-full min-w-[220px] relative">
         <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span>
-        <input type="search" maxlength="100" aria-label="Buscar cosmético" placeholder="Nome ou ID do jogo" class="field pl-10" [(ngModel)]="search" (ngModelChange)="typed.next()">
+        <input type="search" maxlength="100" [attr.aria-label]="source() === 'uploads' ? 'Buscar imagem' : 'Buscar cosmético'" [placeholder]="source() === 'uploads' ? 'Nome do arquivo' : 'Nome ou ID do jogo'" class="field pl-10" [(ngModel)]="search" (ngModelChange)="typed.next()">
       </div>
+      @if (source() === 'cosmetics') {
       <select aria-label="Família" class="field md:w-56" [ngModel]="family()" (ngModelChange)="selectFamily($event)">
         <option value="">Todas as famílias</option>
         @for (item of filters()?.families; track item.code) { <option [value]="item.code">{{ item.name }} ({{ item.total | number }})</option> }
@@ -24,9 +32,18 @@
       <select aria-label="Imagem" class="field md:w-40" [(ngModel)]="image" (ngModelChange)="load(1)">
         <option value="">Com e sem imagem</option><option value="with">Com imagem</option><option value="without">Sem imagem</option>
       </select>
+      }
     </div>
 
     <ul class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3" [class.opacity-60]="loading()" [attr.aria-busy]="loading()">
+      @if (source() === 'uploads') {
+        @for (item of uploads()?.data; track item.id) {
+          <li class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
+            <a [href]="item.url | assetUrl" target="_blank" rel="noopener"><img [src]="item.url | assetUrl" [alt]="item.fileName" loading="lazy" decoding="async" class="w-full aspect-square object-contain"></a>
+            <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.fileName">{{ item.fileName }}</span><span class="block text-[11px] text-gray-500 truncate">{{ item.width }} × {{ item.height }} · {{ item.createdAt | date:'dd/MM/yy' }}</span></span>
+          </li>
+        } @empty { <li class="col-span-full py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nenhuma imagem enviada.' }}</li> }
+      } @else {
       @for (item of result()?.data; track item.id) {
         <li>
           <button type="button" class="w-full text-left bg-[#06040e] border border-gray-800 hover:border-purple-500 rounded-xl overflow-hidden transition-colors" (click)="open(item.id)">
@@ -43,10 +60,11 @@
           {{ loading() ? 'Carregando...' : filters() && !filters()!.importedAt ? 'O catálogo ainda não foi importado neste banco.' : 'Nenhum cosmético encontrado.' }}
         </li>
       }
+      }
     </ul>
 
     <div class="px-6 py-4 border-t border-gray-800/60 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
-      <span>{{ result()?.pagination?.total ?? 0 | number }} itens @if (filters()?.importedAt; as date) { · catálogo importado em {{ date | date:'dd/MM/yyyy' }} }</span>
+      <span>{{ total | number }} itens @if (source() === 'cosmetics' && filters()?.importedAt; as date) { · catálogo importado em {{ date | date:'dd/MM/yyyy' }} }</span>
       <div class="flex items-center gap-3">
         <button type="button" class="btn-ghost" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">Anterior</button>
         <span>Página {{ page }} de {{ pages }}</span>
@@ -74,6 +92,7 @@
           <figure class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
             <img [src]="picture.url" [alt]="item.name + ', ' + roleName(picture.role)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-40 object-contain">
             <figcaption class="p-2 flex items-center justify-between gap-2 text-xs text-gray-400">{{ roleName(picture.role) }}
+              <button type="button" class="btn-icon ml-auto" title="Salvar na biblioteca" [attr.aria-label]="'Salvar na biblioteca: ' + roleName(picture.role)" [disabled]="busy()" (click)="keep(item.id, picture.role)"><lucide-icon [img]="Upload" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="btn-icon" title="Copiar endereço" [attr.aria-label]="'Copiar endereço: ' + roleName(picture.role)" (click)="copy(picture.url)"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon></button>
             </figcaption>
           </figure>

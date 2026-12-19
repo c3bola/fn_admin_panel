@@ -1,4 +1,4 @@
-import { CardCanvas, fromTemplate, imageFitOf, placeArt, toTemplate } from './card-canvas';
+import { CardCanvas, fromTemplate, imageFitOf, placeArt, resizePlan, toTemplate } from './card-canvas';
 
 const ASSET = 'asset://0b6f1f0e-3c1c-4a57-9d0c-2f3f1f0a1b2c';
 const sample = async () => 'data:image/png;base64,AA==';
@@ -50,5 +50,15 @@ describe('card canvas', () => {
     expect(placeArt('livre', box, art)).toEqual(placeArt('contain', box, art));
     expect(placeArt('stretch', box, art)).toEqual({ x: 0, y: 0, width: 600, height: 900 });
     expect(placeArt('original', box, art)).toEqual({ x: 150, y: 300, width: 300, height: 300 });
+  });
+});
+
+describe('tamanho da tela', () => {
+  it('redimensiona o conteúdo inteiro sem cortar e centraliza a sobra', () => {
+    expect(resizePlan({ width: 600, height: 900 }, { width: 1200, height: 900 }, 'scale')).toEqual({ factor: 1, x: 300, y: 0 });
+    expect(resizePlan({ width: 600, height: 900 }, { width: 1200, height: 1800 }, 'scale')).toEqual({ factor: 2, x: 0, y: 0 });
+  });
+  it('mantém o tamanho do conteúdo ao mudar só a área', () => {
+    expect(resizePlan({ width: 600, height: 900 }, { width: 1200, height: 1000 }, 'area')).toEqual({ factor: 1, x: 300, y: 50 });
   });
 });

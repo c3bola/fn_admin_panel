@@ -2,26 +2,32 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Copy, LucideAngularModule, Search } from 'lucide-angular';
+import { Copy, LucideAngularModule, Search, Upload } from 'lucide-angular';
 import { debounceTime, Subject } from 'rxjs';
-import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService } from '../../../core/api/generated';
+import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService, RenderAssetPage, RenderTemplatesService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { request, toast } from '../../../shared/utils/feedback';
+import { AssetUrlPipe } from '../../../shared/utils/format';
 
 const PAGE_SIZE = 40;
 const ROLES: Record<string, string> = {
   smallIcon: 'Ícone pequeno', icon: 'Ícone', featured: 'Destaque', small: 'Pequena', large: 'Grande', wide: 'Larga', albumArt: 'Capa do álbum',
 };
 
-/** Catálogo de cosméticos. As imagens são carregadas da origem só quando aparecem na tela. */
+/** Biblioteca de imagens enviadas e catálogo de cosméticos. As artes do catálogo vêm da origem só quando aparecem na tela. */
 @Component({
   selector: 'app-media-page',
-  imports: [DatePipe, DecimalPipe, FormsModule, LucideAngularModule, ModalComponent, PageHeaderComponent],
+  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, LucideAngularModule, ModalComponent, PageHeaderComponent],
   templateUrl: './media-page.html',
 })
 export class MediaPageComponent {
   private readonly api = inject(CosmeticsService);
+  private readonly library = inject(RenderTemplatesService);
+  readonly source = signal<'cosmetics' | 'uploads'>('cosmetics');
+  readonly uploads = signal<RenderAssetPage | null>(null);
+  readonly busy = signal(false);
+  readonly Upload = Upload;
   readonly result = signal<CosmeticPage | null>(null);
   readonly filters = signal<CosmeticFilters | null>(null);
   readonly detail = signal<CosmeticDetail | null>(null);
@@ -45,7 +51,8 @@ export class MediaPageComponent {
     void this.load(1);
   }
 
-  get pages() { return Math.max(1, Math.ceil((this.result()?.pagination.total ?? 0) / PAGE_SIZE)); }
+  get total() { return (this.source() === 'uploads' ? this.uploads() : this.result())?.pagination.total ?? 0; }
+  get pages() { return Math.max(1, Math.ceil((this.total ?? 0) / PAGE_SIZE)); }
 
   familyName(code: string) { return this.filters()?.families.find((item) => item.code === code)?.name ?? code; }
   roleName(role: string) { return ROLES[role] ?? role; }
@@ -60,11 +67,44 @@ export class MediaPageComponent {
     this.page = page;
     const current = ++this.lastLoad;
     this.loading.set(true);
+    if (this.source() === 'uploads') {
+      const uploads = await request(this.library.listRenderAssets(this.search.trim() || undefined, page, PAGE_SIZE));
+      if (current !== this.lastLoad) return;
+      this.loading.set(false);
+      if (uploads) this.uploads.set(uploads);
+      return;
+    }
     const result = await request(this.api.searchCosmetics(
       this.search.trim() || undefined, this.family() || undefined, this.type || undefined, this.rarity || undefined, this.image || undefined, page, PAGE_SIZE));
     if (current !== this.lastLoad) return; // Uma busca mais nova já saiu.
     this.loading.set(false);
     if (result) this.result.set(result);
+  }
+
+  show(source: 'cosmetics' | 'uploads') {
+    this.source.set(source);
+    this.search = '';
+    void this.load(1);
+  }
+
+  async upload(event: Event) {
+    const field = event.target as HTMLInputElement;
+    const files = [...field.files ?? []];
+    field.value = '';
+    this.busy.set(true);
+    let saved = 0;
+    for (const file of files) if (await request(this.library.uploadRenderAsset(file))) saved++;
+    this.busy.set(false);
+    if (!saved) return;
+    toast('success', saved === 1 ? 'Imagem enviada.' : `${saved} imagens enviadas.`);
+    this.show('uploads');
+  }
+
+  /** Copia a arte para a biblioteca, de onde os modelos e os conteúdos podem usá-la. */
+  async keep(cosmeticId: number, role: string) {
+    this.busy.set(true);
+    await request(this.library.importCosmeticAsset({ cosmeticId, role }), 'Arte salva na biblioteca.');
+    this.busy.set(false);
   }
 
   async open(id: number) { this.detail.set(await request(this.api.getCosmetic(id)) ?? null); }

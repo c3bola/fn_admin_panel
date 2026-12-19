@@ -1,0 +1,20 @@
+import { Ban, CheckSquare, Gauge, Gift, LucideIconData, Megaphone, Tag, Unlock } from 'lucide-angular';
+import { Promotion, VipBenefitPatch } from '../../../core/api/generated';
+
+export type BenefitKey = VipBenefitPatch['benefitKey'];
+
+/** `isAutomatic`: um bot aplica sozinho. Os demais são combinados que a equipe cumpre à mão. */
+export const BENEFITS: { key: BenefitKey; label: string; icon: LucideIconData; isAutomatic: boolean }[] = [
+  { key: 'divulgacao', label: 'Divulgação', icon: Megaphone, isAutomatic: true },
+  { key: 'votarBan', label: 'Votação de banimento', icon: Ban, isAutomatic: true },
+  { key: 'acoesPromocionais', label: 'Sorteios exclusivos', icon: Gift, isAutomatic: true },
+  { key: 'tagCustomizada', label: 'Tag personalizada', icon: Tag, isAutomatic: true },
+  { key: 'bypassSlowMode', label: 'Sem modo lento', icon: Gauge, isAutomatic: false },
+  { key: 'falarGrupoFechado', label: 'Falar com o grupo fechado', icon: Unlock, isAutomatic: false },
+  { key: 'opinarDecisoes', label: 'Opinar em decisões', icon: CheckSquare, isAutomatic: false },
+];
+
+export const PROMOTION_STATUS: Record<Promotion['status'], string> = {
+  reserved: 'Em andamento', in_review: 'Aguardando a equipe', publishing: 'Publicando', uncertain: 'Conferir no Telegram',
+  consumed: 'Publicada', released: 'Não publicada', rejected: 'Recusada', expired: 'Prazo vencido',
+};

@@ -81,6 +81,17 @@
               @if (config.punishments.preWarnAction === 'silenciar_temp') { <div class="col-span-2"><label class="field-label" for="pre-hours">Duração do silenciamento (horas)</label><input id="pre-hours" type="number" min="1" max="8760" class="field" [(ngModel)]="config.punishments.preWarnTimeHours"></div> }
             </div>
           </section>
+          @if (config.banVote; as banVote) {
+            <section class="panel p-6 space-y-4">
+              <div class="flex items-center justify-between"><h3 class="panel-title">Votação de banimento pelo Clubinho</h3><app-toggle label="Votação de banimento pelo Clubinho" [(checked)]="banVote.status"></app-toggle></div>
+              <p class="text-xs text-gray-500">Um assinante responde a uma mensagem com /ban, a pessoa fica em silêncio e os outros assinantes votam no grupo do Clubinho. O banimento só vale neste grupo, é por tempo indefinido e a revisão é pelo atendimento.</p>
+              <div class="grid grid-cols-2 gap-4">
+                <div><label class="field-label" for="vote-minutes">Prazo (minutos)</label><input id="vote-minutes" type="number" min="1" max="1440" class="field" [disabled]="!banVote.status" [(ngModel)]="banVote.minutes"></div>
+                <div><label class="field-label" for="vote-count">Votos além do pedido</label><input id="vote-count" type="number" min="3" max="50" class="field" [disabled]="!banVote.status" [(ngModel)]="banVote.votes"></div>
+              </div>
+              <p class="text-xs text-gray-500">O bot precisa ser administrador do grupo do Clubinho e poder gerenciar tópicos. Ele cria o tópico das votações no primeiro pedido.</p>
+            </section>
+          }
         </div>
       }
       @case ('permissoes') {

@@ -8,9 +8,14 @@
           </optgroup>
         }
       </select>
+      <div class="flex">
+        <button type="button" class="btn-icon" title="Novo modelo" aria-label="Novo modelo" [disabled]="saving()" (click)="copy('default')"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon></button>
+        <button type="button" class="btn-icon" title="Duplicar modelo" aria-label="Duplicar modelo" [disabled]="saving()" (click)="copy('latest')"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon></button>
+        @if (isCopy()) { <button type="button" class="btn-icon hover:!text-red-400" title="Excluir modelo" aria-label="Excluir modelo" [disabled]="saving()" (click)="remove()"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button> }
+      </div>
     }
     <div class="min-w-0">
-      <p class="text-[11px] text-gray-400 truncate">{{ template() ? (template()!.publishedVersion ? 'Publicado: versão ' + template()!.publishedVersion : 'Não publicado: o bot usa a saída padrão atual') : 'Carregando...' }}</p>
+      <p class="text-[11px] text-gray-400 truncate">{{ template() ? (template()!.publishedVersion ? 'Publicado: versão ' + template()!.publishedVersion : (isCopy() ? 'Não publicado: ainda não pode ser usado por um comando' : 'Não publicado: o bot usa a saída padrão atual')) : 'Carregando...' }}</p>
     </div>
   </div>
   @if (template(); as current) {
@@ -28,10 +33,30 @@
         </select>
       }
       <button type="button" class="btn-ghost" [disabled]="saving()" title="Carregar formato pronto no canvas" (click)="loadDefaultPreset()"><lucide-icon [img]="RotateCcw" class="h-4 w-4"></lucide-icon> Padrão</button>
+      <button type="button" class="btn-ghost" title="Ver a imagem como o bot vai enviar" [disabled]="drawing()" (click)="openPreview()"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> Ver imagem final</button>
       <button type="button" class="btn-ghost" [disabled]="saving() || !editor()?.dirty()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> Salvar</button>
       <button type="button" class="btn-primary" [disabled]="saving() || (version() === current.publishedVersion && !editor()?.dirty())" (click)="publish()"><lucide-icon [img]="Rocket" class="h-4 w-4"></lucide-icon> Publicar</button>
     </div>
   }
 </header>
-@if (template()) { <app-fabric-editor [template]="canvas()" [dimensions]="dimensions()" [templateCode]="templateCode()" [samples]="samples()"></app-fabric-editor> }
+@if (template()) { <app-fabric-editor [template]="canvas()" [(dimensions)]="dimensions" [templateCode]="templateCode()" [samples]="samples()"></app-fabric-editor> }
 @if (missing()) { <p class="m-auto text-sm text-gray-500">Nenhum modelo cadastrado.</p> }
+@if (previewing()) {
+  <app-modal heading="Imagem final" subtitle="Desenhada pelo mesmo serviço do bot, com dados de exemplo" width="max-w-4xl" (closed)="previewing.set(false)">
+    <div class="space-y-4">
+      @if (templateCode() === 'elemental_mosaic') {
+        <div class="flex flex-wrap items-end gap-3">
+          <div><label class="field-label" for="sc-items">Elementais</label><select id="sc-items" class="field" [disabled]="scenario.isSingle" [(ngModel)]="scenario.items">@for (total of [1, 6, 24, 60, 100]; track total) { <option [ngValue]="total">{{ total }}</option> }</select></div>
+          <div><label class="field-label" for="sc-owned">Coletados</label><select id="sc-owned" class="field" [(ngModel)]="scenario.ownedPercent">@for (percent of [0, 60, 100]; track percent) { <option [ngValue]="percent">{{ percent }}%</option> }</select></div>
+          <label class="flex items-center gap-2 text-sm text-gray-300 h-10"><input type="checkbox" class="accent-purple-500" [(ngModel)]="scenario.isSingle"> Um só personagem</label>
+          <button type="button" class="btn-primary" [disabled]="drawing()" (click)="drawPreview()">Desenhar</button>
+        </div>
+      }
+      @if (preview(); as result) {
+        @for (warning of result.warnings; track warning) { <p class="text-sm text-orange-400">{{ warning }}</p> }
+        <img [src]="result.image" alt="Prévia da imagem final" class="max-h-[60vh] mx-auto rounded-lg" [class.opacity-50]="drawing()">
+        <p class="text-xs text-gray-500 text-center">{{ result.width }} × {{ result.height }} px · {{ result.sizeBytes / 1024 | number:'1.0-0' }} KB</p>
+      } @else { <p class="py-16 text-center text-sm text-gray-500">{{ drawing() ? 'Desenhando...' : 'A imagem não foi gerada.' }}</p> }
+    </div>
+  </app-modal>
+}

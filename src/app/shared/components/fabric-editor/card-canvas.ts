@@ -3,16 +3,30 @@ import { assetUrl } from '../../utils/format';
 /** Formato padrão do card individual. Cada modelo pode definir largura e altura próprias. */
 export const CARD = { width: 600, height: 900 };
 export interface CanvasSize { width: number; height: number }
+export const SIZE_PRESETS: (CanvasSize & { label: string })[] = [
+  { label: 'Card', ...CARD }, { label: 'Quadrado', width: 1080, height: 1080 }, { label: 'Retrato', width: 1080, height: 1350 },
+  { label: 'Paisagem', width: 1280, height: 720 }, { label: 'Mosaico', width: 1200, height: 1600 }, { label: 'Mosaico largo', width: 1920, height: 1440 },
+];
+
+/** Ajustes da grade guardados no modelo. O que fica de fora vem da temporada, do bot ou do padrão, nesta ordem. */
+export type MosaicOverrides = Partial<Record<'maxColumns' | 'itemGap' | 'rowGap' | 'categoryGap' | 'spriteScale' | 'missingOpacity' | 'missingDarken' | 'gradientIntensity', number>> & { autoColumns?: boolean };
+/** Os limites são os mesmos da API (`mosaic-theme.ts`). */
+export const MOSAIC_SETTINGS: { key: Exclude<keyof MosaicOverrides, 'autoColumns' | 'maxColumns'>; label: string; min: number; max: number; step: number }[] = [
+  { key: 'itemGap', label: 'Entre cartas', min: 0, max: 100, step: 1 }, { key: 'rowGap', label: 'Entre fileiras', min: 0, max: 200, step: 1 },
+  { key: 'categoryGap', label: 'Entre categorias', min: 0, max: 500, step: 5 }, { key: 'spriteScale', label: 'Tamanho da arte', min: 0.1, max: 2, step: 0.05 },
+  { key: 'missingOpacity', label: 'Opacidade do que falta', min: 0.1, max: 1, step: 0.1 }, { key: 'missingDarken', label: 'Escurecer o que falta', min: 0, max: 100, step: 5 },
+  { key: 'gradientIntensity', label: 'Cor do painel', min: 0, max: 100, step: 5 },
+];
 
 export interface CardNode extends Record<string, unknown> {
-  type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string;
+  type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string; mosaicTheme?: MosaicOverrides;
   left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
 }
 export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
 export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
-export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference'];
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme'];
 
 export interface TextFieldOption { value: string; label: string; sample: string }
 export interface ImageFieldOption { value: string; label: string }
@@ -132,6 +146,12 @@ export function imageBox(node: CardNode, size: CanvasSize = CARD) {
     return { left: size.width / 2, top: size.height / 2, originX: 'center', originY: 'center', width: size.width, height: size.height, scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
   }
   return { width: Math.max(1, (node.width ?? 1) * (node.scaleX ?? 1)), height: Math.max(1, (node.height ?? 1) * (node.scaleY ?? 1)), scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
+}
+
+/** Posição e fator de escala do conteúdo quando a tela muda de tamanho. */
+export function resizePlan(from: CanvasSize, to: CanvasSize, mode: 'scale' | 'area') {
+  const factor = mode === 'scale' ? Math.min(to.width / from.width, to.height / from.height) : 1;
+  return { factor, x: (to.width - from.width * factor) / 2, y: (to.height - from.height * factor) / 2 };
 }
 
 /** Onde a arte fica dentro da caixa, com a mesma conta do worker. */

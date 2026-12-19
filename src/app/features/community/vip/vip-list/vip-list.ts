@@ -1,20 +1,20 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Check, CheckSquare, Clock, Crown, Gauge, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, RefreshCw, Settings, Star, Tag, Unlock } from 'lucide-angular';
-import { CashConfig, CashReport, VipBenefitPatch, VipList, VipMember, VipPayment, VIPsService } from '../../../../core/api/generated';
+import { Check, Clock, Crown, LucideAngularModule, Pencil, Plus, RefreshCw, Settings, Star } from 'lucide-angular';
+import { CashConfig, CashReport, ClubChange, ClubPlan, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../../shared/ui/stat-card';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { AvatarPipe, parseMoney } from '../../../../shared/utils/format';
-
-type BenefitKey = VipBenefitPatch['benefitKey'];
+import { BenefitKey, BENEFITS, PROMOTION_STATUS } from '../club-benefits';
+import { ClubPlansComponent } from '../club-plans/club-plans';
 
 @Component({
   selector: 'app-vip-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
   templateUrl: './vip-list.html',
 })
 export class VipListComponent {
@@ -27,18 +27,17 @@ export class VipListComponent {
   readonly config = signal<CashConfig | null>(null);
   readonly selected = signal<VipMember | null>(null);
   readonly payments = signal<VipPayment[]>([]);
+  readonly usage = signal<VipUsage | null>(null);
+  readonly plans = signal<ClubPlan[] | null>(null);
+  readonly promotions = signal<Promotion[] | null>(null);
+  readonly sellable = computed(() => (this.plans() ?? []).filter((plan) => plan.isActive));
   readonly dialog = signal<'payment' | 'config' | null>(null);
   readonly saving = signal(false);
   readonly syncing = signal(false);
 
-  readonly benefits: { key: BenefitKey; label: string; icon: LucideIconData }[] = [
-    { key: 'acoesPromocionais', label: 'Ações promocionais', icon: Gift },
-    { key: 'tagCustomizada', label: 'Tag personalizada', icon: Tag },
-    { key: 'bypassSlowMode', label: 'Sem modo lento', icon: Gauge },
-    { key: 'falarGrupoFechado', label: 'Falar com o grupo fechado', icon: Unlock },
-    { key: 'opinarDecisoes', label: 'Opinar em decisões', icon: CheckSquare },
-  ];
-  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix' };
+  readonly benefits = BENEFITS;
+  readonly promotionStatus = PROMOTION_STATUS;
+  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null };
   configForm = { baseValue: '', rafflePercent: 0, pixKey: '', pixHolder: '' };
   expiresAt = '';
 
@@ -53,7 +52,19 @@ export class VipListComponent {
 
   constructor() {
     void this.load();
-    void request(this.vips.getVipCashConfig()).then((config) => config && this.config.set(config));
+    void this.loadPlans();
+    void request(this.vips.listPromotions()).then((promotions) => promotions && this.promotions.set(promotions));
+  }
+
+  /** A mensalidade e o preço do plano padrão são o mesmo valor: mudar um atualiza o outro. */
+  async loadPlans() {
+    const [plans, config] = await Promise.all([request(this.vips.listClubPlans()), request(this.vips.getVipCashConfig())]);
+    if (plans) this.plans.set(plans);
+    if (config) this.config.set(config);
+  }
+
+  async plansChanged() {
+    await Promise.all([this.loadPlans(), this.load()]);
   }
 
   async load() {
@@ -65,21 +76,46 @@ export class VipListComponent {
   async open(member: VipMember) {
     this.expiresAt = member.expiresAt;
     this.payments.set([]);
+    this.usage.set(null);
     this.selected.set(member);
-    this.payments.set(await request(this.vips.listVipPayments(member.id)) ?? []);
+    const [payments] = await Promise.all([request(this.vips.listVipPayments(member.id)), this.loadUsage(member)]);
+    if (this.selected()?.id === member.id) this.payments.set(payments ?? []);
+  }
+
+  private async loadUsage(member: VipMember) {
+    const usage = await request(this.vips.getVipUsage(member.id));
+    if (usage && this.selected()?.id === member.id) this.usage.set(usage);
   }
 
   private async refresh(member?: VipMember) {
     if (!member) return;
     this.selected.set(member);
-    await this.load();
+    await Promise.all([this.load(), this.loadPlans(), this.loadUsage(member)]);
   }
 
   newPayment(member?: VipMember) {
-    const value = member?.monthlyAmount || this.config()?.baseValue;
-    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix' };
+    const plan = this.plans()?.find((item) => member ? item.id === member.plan.id : item.isDefault);
+    const value = plan ? plan.monthlyPrice : this.config()?.baseValue;
+    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix', planId: plan?.id ?? null };
     this.selected.set(null);
     this.dialog.set('payment');
+  }
+
+  /** O valor acompanha o plano e os meses; quem registra ainda pode corrigir. */
+  suggestAmount() {
+    const price = this.plans()?.find((plan) => plan.id === this.payment.planId)?.monthlyPrice;
+    this.payment.amount = price ? (price * (this.payment.months || 1)).toFixed(2).replace('.', ',') : '';
+  }
+
+  async changePlan(planId: number) {
+    const member = this.selected()!;
+    const plan = this.plans()!.find((item) => item.id === planId)!;
+    if (!(await confirmAction(`Mudar para o plano ${plan.name}?`, 'Vale agora, sem registrar pagamento. O que já foi usado no ciclo continua contando.', 'Mudar', false))) {
+      // Objeto novo: a lista volta ao plano atual.
+      this.selected.set({ ...member, plan: { ...member.plan } });
+      return;
+    }
+    await this.refresh(await request(this.vips.vipsMemberIdPut(member.id, { planId }), 'Plano alterado.') ?? { ...member, plan: { ...member.plan } });
   }
 
   async syncTelegram() {
@@ -97,11 +133,11 @@ export class VipListComponent {
     const amount = parseMoney(this.payment.amount);
     if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe o ID do Telegram e o valor pago.');
     this.saving.set(true);
-    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod }), 'Pagamento registrado.');
+    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined }), 'Pagamento registrado.');
     this.saving.set(false);
     if (!saved) return;
     this.dialog.set(null);
-    await this.load();
+    await this.plansChanged();
   }
 
   async saveExpiration() {
@@ -119,8 +155,16 @@ export class VipListComponent {
     if (tag !== null) await this.refresh(await request(this.vips.vipsMemberIdPut(member.id, { customTag: tag || null }), 'Tag salva.'));
   }
 
+  changeText(change: ClubChange): string {
+    if (change.kind === 'plan') return `Plano: ${change.item}`;
+    return `${BENEFITS.find((item) => item.key === change.item)?.label ?? change.item}: ${change.isActive ? 'ligado' : 'retirado'}`;
+  }
+
   async setBenefit(benefitKey: BenefitKey, isActive: boolean) {
-    await this.refresh(await request(this.vips.vipsMemberIdBenefitsPatch(this.selected()!.id, { benefitKey, isActive })));
+    const { label } = BENEFITS.find((item) => item.key === benefitKey)!;
+    const reason = isActive ? null : await promptText(`Retirar: ${label}`, { label: 'Motivo (fica no histórico, só para a equipe)', required: false, maxLength: 300, confirm: 'Retirar' });
+    if (!isActive && reason === null) return;
+    await this.refresh(await request(this.vips.vipsMemberIdBenefitsPatch(this.selected()!.id, { benefitKey, isActive, reason: reason || null })));
   }
 
   async cancel() {
@@ -156,8 +200,7 @@ export class VipListComponent {
     }), 'Configuração salva.');
     this.saving.set(false);
     if (!saved) return;
-    this.config.set(saved);
     this.dialog.set(null);
-    await this.load();
+    await this.plansChanged();
   }
 }

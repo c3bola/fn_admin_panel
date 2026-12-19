@@ -1,7 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Atendimento">
     @if (tab() === 'extras') { <button type="button" class="btn-primary" (click)="editExtra()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova resposta</button> }
-    @if (tab() === 'partners') { <button type="button" class="btn-primary" (click)="openPartnerForm()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo parceiro</button> }
   </app-page-header>
 
   <div class="flex gap-6 border-b border-gray-800/60" role="tablist">
@@ -42,21 +41,6 @@
         } @empty { <p class="col-span-full py-12 text-center text-sm text-gray-500">{{ extras() ? 'Nenhuma resposta cadastrada.' : 'Carregando...' }}</p> }
       </div>
     }
-    @case ('partners') {
-      <section class="panel overflow-hidden">
-        <ul class="divide-y divide-gray-800/40">
-          @for (partner of partners(); track partner.id) {
-            <li class="p-4 flex flex-wrap items-center gap-4">
-              <img [src]="partner.user | avatar" alt="" class="h-9 w-9 rounded-full">
-              <div class="flex-1 min-w-0"><p class="text-sm font-bold text-gray-200 truncate">{{ partner.name }}</p><p class="text-xs text-gray-500 truncate">{{ partner.user.name }} · {{ partner.posts }} divulgações{{ partner.description ? ' · ' + partner.description : '' }}</p></div>
-              <button type="button" class="btn-ghost" (click)="openPartnerPosts(partner)"><lucide-icon [img]="List" class="h-4 w-4"></lucide-icon> Divulgações</button>
-              @if (partner.inviteLink) { <a class="btn-icon" [href]="partner.inviteLink" target="_blank" rel="noopener" aria-label="Abrir link do parceiro"><lucide-icon [img]="ExternalLink" class="h-4 w-4"></lucide-icon></a> }
-              <button type="button" class="btn-danger" (click)="removePartner(partner)">Remover</button>
-            </li>
-          } @empty { <li class="py-12 text-center text-sm text-gray-500">{{ partners() ? 'Nenhum parceiro cadastrado.' : 'Carregando...' }}</li> }
-        </ul>
-      </section>
-    }
   }
 </div>
 
@@ -96,33 +80,5 @@
       <p class="text-[11px] text-gray-500" ngNonBindable>Variáveis: {{user}}, {{username}}, {{userid}}, {{%}} e {{button:Texto|https://link}}.</p>
     </form>
     <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="submit" form="extra" class="btn-primary" [disabled]="!canSaveExtra">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
-  </app-modal>
-}
-
-@if (addingPartner()) {
-  <app-modal heading="Novo parceiro" subtitle="Autoriza o usuário a divulgar com /divulgar nos grupos" width="max-w-md" (closed)="addingPartner.set(false)">
-    <form id="partner" class="space-y-4" (ngSubmit)="savePartner()">
-      <div><label class="field-label" for="p-id">ID do Telegram</label><input id="p-id" name="telegramId" inputmode="numeric" class="field" placeholder="123456789" [(ngModel)]="partnerForm.telegramId"></div>
-      <div><label class="field-label" for="p-name">Nome da parceria</label><input id="p-name" name="name" maxlength="100" class="field" placeholder="Canal ou projeto parceiro" [(ngModel)]="partnerForm.name"></div>
-      <div><label class="field-label" for="p-desc">Descrição (opcional)</label><textarea id="p-desc" name="description" rows="2" maxlength="500" class="field resize-none" [(ngModel)]="partnerForm.description"></textarea></div>
-      <div><label class="field-label" for="p-link">Link de convite (opcional)</label><input id="p-link" name="inviteLink" maxlength="255" class="field" placeholder="https://t.me/..." [(ngModel)]="partnerForm.inviteLink"></div>
-    </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="addingPartner.set(false)">Cancelar</button><button type="submit" form="partner" class="btn-primary" [disabled]="!canSavePartner">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
-  </app-modal>
-}
-
-@if (partnerPosts(); as current) {
-  <app-modal [heading]="'Divulgações · ' + current.partner.name" [subtitle]="current.partner.user.name" width="max-w-lg" (closed)="partnerPosts.set(null)">
-    <ul class="divide-y divide-gray-800/60 max-h-[50vh] overflow-y-auto custom-scrollbar text-sm">
-      @for (post of current.posts; track post.id) {
-        <li class="py-3 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="font-bold text-gray-200 truncate">{{ post.groupName }}</p>
-            <p class="text-xs text-gray-500 font-mono">Chat {{ post.chatId }} · msg #{{ post.messageId }}</p>
-          </div>
-          <time class="text-xs text-gray-500 shrink-0">{{ post.createdAt | date:'short' }}</time>
-        </li>
-      } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ current.posts ? 'Nenhuma divulgação registrada.' : 'Carregando...' }}</li> }
-    </ul>
   </app-modal>
 }

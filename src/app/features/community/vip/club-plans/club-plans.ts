@@ -1,0 +1,74 @@
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule, Pencil, Plus } from 'lucide-angular';
+import { ClubPlan, VipBenefits, VIPsService } from '../../../../core/api/generated';
+import { ModalComponent } from '../../../../shared/ui/modal';
+import { ToggleComponent } from '../../../../shared/ui/toggle';
+import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
+import { parseMoney } from '../../../../shared/utils/format';
+import { BENEFITS } from '../club-benefits';
+
+@Component({
+  selector: 'app-club-plans',
+  imports: [CurrencyPipe, FormsModule, LucideAngularModule, ModalComponent, ToggleComponent],
+  templateUrl: './club-plans.html',
+  host: { class: 'block' },
+})
+export class ClubPlansComponent {
+  private readonly api = inject(VIPsService);
+  readonly plans = input.required<ClubPlan[] | null>();
+  readonly changed = output<void>();
+  readonly benefits = BENEFITS;
+  readonly editing = signal<ClubPlan | 'new' | null>(null);
+  readonly saving = signal(false);
+  form = this.emptyForm();
+
+  readonly Pencil = Pencil;
+  readonly Plus = Plus;
+
+  private emptyForm() {
+    return {
+      name: '', price: '', groupQuota: 0, channelQuota: 0, cycleDays: 30, isActive: true, applyToCurrent: false,
+      benefits: Object.fromEntries(BENEFITS.map(({ key }) => [key, true])) as unknown as VipBenefits,
+    };
+  }
+
+  isDefault(): boolean {
+    const plan = this.editing();
+    return plan !== 'new' && Boolean(plan?.isDefault);
+  }
+
+  subscribers(): number {
+    const plan = this.editing();
+    return plan && plan !== 'new' ? plan.subscribers : 0;
+  }
+
+  open(plan?: ClubPlan) {
+    this.form = plan ? {
+      name: plan.name, price: plan.monthlyPrice === null ? '' : plan.monthlyPrice.toFixed(2).replace('.', ','), groupQuota: plan.groupQuota,
+      channelQuota: plan.channelQuota, cycleDays: plan.cycleDays, isActive: plan.isActive, applyToCurrent: false, benefits: { ...plan.benefits },
+    } : this.emptyForm();
+    this.editing.set(plan ?? 'new');
+  }
+
+  async save() {
+    const plan = this.editing();
+    if (!plan || this.saving()) return;
+    const { name, price, groupQuota, channelQuota, cycleDays, benefits, isActive, applyToCurrent } = this.form;
+    const monthlyPrice = price.trim() ? parseMoney(price) : null;
+    if (!name.trim()) return toast('warning', 'Informe o nome do plano.');
+    if (price.trim() && monthlyPrice === null) return toast('warning', 'Informe um preço válido ou deixe em branco.');
+    if (this.isDefault() && monthlyPrice === null) return toast('warning', 'O plano padrão precisa de um preço.');
+    if (![groupQuota, channelQuota, cycleDays].every((value) => Number.isInteger(value) && value >= 0) || cycleDays < 1) return toast('warning', 'Use números inteiros nas cotas e no ciclo.');
+    if (applyToCurrent && this.subscribers() && !(await confirmAction(
+      `Aplicar a ${this.subscribers()} assinante(s)?`, 'As novas cotas e benefícios passam a valer agora para quem já assina. O que já foi usado no ciclo continua contando.', 'Aplicar', false))) return;
+    const body = { name: name.trim(), monthlyPrice, groupQuota, channelQuota, cycleDays, benefits };
+    this.saving.set(true);
+    const saved = await request(plan === 'new' ? this.api.createClubPlan(body) : this.api.updateClubPlan(plan.id, { ...body, isActive, applyToCurrent }), 'Plano salvo.');
+    this.saving.set(false);
+    if (!saved) return;
+    this.editing.set(null);
+    this.changed.emit();
+  }
+}

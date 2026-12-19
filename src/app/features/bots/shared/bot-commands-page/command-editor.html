@@ -143,9 +143,9 @@
                   <label class="field-label" for="c-fabric">Modelo do Fabric.js</label>
                   <select id="c-fabric" class="field" [(ngModel)]="data.fabricTemplateCode">
                     <option value="">Selecione um modelo...</option>
-                    @for (tpl of templates(); track tpl.id) {
+                    @for (tpl of compatibleTemplates(); track tpl.id) {
                       <option [value]="tpl.code">
-                        {{ tpl.name }} ({{ tpl.code }}){{ tpl.publishedVersion ? ' · v' + tpl.publishedVersion + ' publicada' : ' · não publicado' }}
+                        {{ tpl.name }}{{ tpl.publishedVersion ? ' · v' + tpl.publishedVersion + ' publicada' : ' · não publicado' }}
                       </option>
                     }
                   </select>

@@ -23,7 +23,7 @@
     <div class="overflow-x-auto custom-scrollbar">
       <table class="w-full text-left text-sm text-gray-300 whitespace-nowrap">
         <thead class="bg-[#06040e] text-[10px] uppercase text-gray-500 tracking-wider">
-          <tr><th class="px-6 py-4">Membro</th><th class="px-6 py-4">Valor mensal</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Vencimento</th><th class="px-6 py-4">Benefícios</th><th class="px-6 py-4"></th></tr>
+          <tr><th class="px-6 py-4">Membro</th><th class="px-6 py-4">Plano</th><th class="px-6 py-4">Valor mensal</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Vencimento</th><th class="px-6 py-4">Benefícios</th><th class="px-6 py-4"></th></tr>
         </thead>
         <tbody class="divide-y divide-gray-800/40">
           @for (member of shown(); track member.id) {
@@ -34,6 +34,7 @@
                   <div><p class="text-sm font-bold text-gray-200">{{ member.name }}</p><p class="text-[11px] text-gray-500">{{ member.username ?? member.telegramId }}{{ member.customTag ? ' · ' + member.customTag : '' }}</p></div>
                 </div>
               </td>
+              <td class="px-6 py-3 text-xs text-gray-200">{{ member.plan.name }}</td>
               <td class="px-6 py-3 font-bold text-yellow-500">{{ member.monthlyAmount | currency }}</td>
               <td class="px-6 py-3 text-xs font-medium" [class]="member.status === 'Ativo' ? 'text-green-400' : member.status === 'Expirando' ? 'text-orange-400' : 'text-gray-500'">{{ member.status }}</td>
               <td class="px-6 py-3 text-xs text-gray-400">{{ member.expiresAt | date:'shortDate' }}</td>
@@ -46,10 +47,27 @@
               </td>
               <td class="px-6 py-3 text-right"><button type="button" class="btn-ghost" (click)="open(member)"><lucide-icon [img]="Pencil" class="h-3.5 w-3.5"></lucide-icon> Gerenciar</button></td>
             </tr>
-          } @empty { <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">{{ !list() ? 'Carregando...' : showFormer() ? 'Ninguém deixou de assinar.' : 'Nenhuma assinatura vigente.' }}</td></tr> }
+          } @empty { <tr><td colspan="7" class="px-6 py-12 text-center text-gray-500">{{ !list() ? 'Carregando...' : showFormer() ? 'Ninguém deixou de assinar.' : 'Nenhuma assinatura vigente.' }}</td></tr> }
         </tbody>
       </table>
     </div>
+  </section>
+
+  <app-club-plans [plans]="plans()" (changed)="plansChanged()"></app-club-plans>
+
+  <section class="panel overflow-hidden">
+    <h2 class="panel-title p-4 border-b border-gray-800/60">Divulgações recentes</h2>
+    <ul class="divide-y divide-gray-800/40 max-h-96 overflow-y-auto custom-scrollbar">
+      @for (item of promotions(); track item.id) {
+        <li class="px-6 py-3 flex items-center gap-4 text-sm">
+          <img [src]="item.user | avatar" alt="" class="h-8 w-8 rounded-full">
+          <div class="flex-1 min-w-0"><p class="font-bold text-gray-200 truncate">{{ item.user.name }} <span class="font-normal text-gray-500">· {{ item.kind === 'channel' ? 'Canal de notícias' : item.groupName }} · {{ item.createdAt | date:'short' }}</span></p>
+            <p class="text-xs text-gray-500 truncate">{{ item.caption }}</p>
+            @if (item.reason) { <p class="text-xs text-orange-400 truncate">{{ item.reason }}</p> }</div>
+          <span class="badge shrink-0" [class]="item.status === 'consumed' ? 'bg-green-500/10 text-green-400' : item.status === 'in_review' || item.status === 'uncertain' ? 'bg-orange-500/10 text-orange-400' : 'bg-gray-700/40 text-gray-400'">{{ promotionStatus[item.status] }}</span>
+        </li>
+      } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ promotions() ? 'Nenhuma divulgação ainda.' : 'Carregando...' }}</li> }
+    </ul>
   </section>
 
   <section class="panel overflow-hidden">
@@ -85,20 +103,32 @@
         <div class="flex-1"><label class="field-label" for="vip-expires">Vencimento</label><input id="vip-expires" type="date" class="field" [(ngModel)]="expiresAt" [disabled]="member.status === 'Inativo'"></div>
         <button type="button" class="btn-primary" [disabled]="saving() || !expiresAt || expiresAt === member.expiresAt" (click)="saveExpiration()">Alterar</button>
       </div>
+      <div><label class="field-label" for="vip-plan">Plano</label>
+        <select id="vip-plan" class="field" [disabled]="member.status === 'Inativo' || saving()" [ngModel]="member.plan.id" (ngModelChange)="changePlan($event)">
+          @for (plan of plans(); track plan.id) { @if (plan.isActive || plan.id === member.plan.id) { <option [ngValue]="plan.id">{{ plan.name }}</option> } }
+        </select>
+      </div>
+      @if (usage()?.rights; as rights) {
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl bg-[#06040e] p-3"><p class="text-xs text-gray-500">Divulgações nos grupos</p><p class="font-bold text-white">{{ rights.group.available }} de {{ rights.group.limit }} livres</p></div>
+          <div class="rounded-xl bg-[#06040e] p-3"><p class="text-xs text-gray-500">No canal de notícias</p><p class="font-bold text-white">{{ rights.channel.available }} de {{ rights.channel.limit }} livres</p></div>
+          <p class="col-span-2 text-xs text-gray-500">O saldo volta em {{ rights.renewsAt | date:'shortDate' }}.</p>
+        </div>
+      }
       <div class="flex items-center justify-between gap-3 text-sm">
         <span class="text-gray-400">Tag: <strong class="text-white">{{ member.customTag || 'nenhuma' }}</strong></span>
         <button type="button" class="btn-ghost" (click)="editTag()">Editar tag</button>
       </div>
       <div class="space-y-3">
-        <div><h4 class="field-label">Benefícios</h4><p class="text-[11px] text-gray-500">Só a tag é controlada pelo bot. Os demais servem de referência para a equipe.</p></div>
+        <div><h4 class="field-label">Benefícios</h4><p class="text-[11px] text-gray-500">Os automáticos são aplicados pelos bots. Os de controle interno só servem de referência para a equipe.</p></div>
         @for (benefit of benefits; track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
             <span class="flex items-center gap-2.5">
               <lucide-icon [img]="benefit.icon" class="h-4 w-4 text-yellow-500"></lucide-icon>
               <span>{{ benefit.label }}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded" [class]="benefit.key === 'tagCustomizada' ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.key === 'tagCustomizada' ? 'Automático no Telegram' : 'Controle interno' }}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>
             </span>
-            <app-toggle [label]="benefit.label" color="bg-yellow-500" [checked]="member.benefits[benefit.key]" (checkedChange)="setBenefit(benefit.key, $event)"></app-toggle>
+            <app-toggle [label]="benefit.label" color="bg-yellow-500" [disabled]="member.status === 'Inativo'" [checked]="member.benefits[benefit.key]" (checkedChange)="setBenefit(benefit.key, $event)"></app-toggle>
           </div>
         }
       </div>
@@ -106,10 +136,30 @@
         <h4 class="field-label">Pagamentos</h4>
         <ul class="divide-y divide-gray-800/60 text-xs max-h-40 overflow-y-auto custom-scrollbar">
           @for (item of payments(); track item.id) {
-            <li class="py-2 flex justify-between gap-3"><span class="text-gray-400">{{ item.paidAt | date:'shortDate' }} · até {{ item.endDate | date:'shortDate' }}</span><strong class="text-gray-200">{{ item.amount | currency }}</strong></li>
+            <li class="py-2 flex justify-between gap-3"><span class="text-gray-400">{{ item.paidAt | date:'shortDate' }} · até {{ item.endDate | date:'shortDate' }}{{ item.planName ? ' · ' + item.planName : '' }}</span><strong class="text-gray-200">{{ item.amount | currency }}</strong></li>
           } @empty { <li class="py-2 text-gray-500">Nenhum pagamento.</li> }
         </ul>
       </div>
+      @if (usage()?.promotions?.length) {
+        <div>
+          <h4 class="field-label">Divulgações</h4>
+          <ul class="divide-y divide-gray-800/60 text-xs max-h-40 overflow-y-auto custom-scrollbar">
+            @for (item of usage()!.promotions; track item.id) {
+              <li class="py-2 flex justify-between gap-3"><span class="text-gray-400 truncate">{{ item.createdAt | date:'short' }} · {{ item.kind === 'channel' ? 'Canal de notícias' : item.groupName }}</span><span class="text-gray-200 shrink-0">{{ promotionStatus[item.status] }}</span></li>
+            }
+          </ul>
+        </div>
+      }
+      @if (usage()?.changes?.length) {
+        <div>
+          <h4 class="field-label">Alterações</h4>
+          <ul class="divide-y divide-gray-800/60 text-xs max-h-40 overflow-y-auto custom-scrollbar">
+            @for (change of usage()!.changes; track change.id) {
+              <li class="py-2 text-gray-400">{{ change.createdAt | date:'short' }} · {{ changeText(change) }}{{ change.changedBy ? ' · por ' + change.changedBy : '' }}@if (change.reason) { <span class="block text-gray-500">{{ change.reason }}</span> }</li>
+            }
+          </ul>
+        </div>
+      }
     </div>
     <div footer class="flex justify-between gap-2">
       <button type="button" class="btn-danger" [disabled]="saving() || member.status === 'Inativo'" (click)="cancel()">Cancelar assinatura</button>
@@ -122,8 +172,9 @@
   <app-modal heading="Registrar pagamento" subtitle="Cada mês soma 30 dias à assinatura" width="max-w-md" (closed)="dialog.set(null)">
     <form id="payment" class="grid grid-cols-2 gap-4" (ngSubmit)="savePayment()">
       <div class="col-span-2"><label class="field-label" for="pay-user">ID do Telegram</label><input id="pay-user" name="telegramId" type="number" min="1" class="field" [(ngModel)]="payment.telegramId"></div>
+      <div class="col-span-2"><label class="field-label" for="pay-plan">Plano</label><select id="pay-plan" name="planId" class="field" [(ngModel)]="payment.planId" (ngModelChange)="suggestAmount()">@for (plan of sellable(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}{{ plan.monthlyPrice === null ? ' (preço a definir)' : '' }}</option> }</select></div>
       <div><label class="field-label" for="pay-amount">Valor pago (R$)</label><input id="pay-amount" name="amount" inputmode="decimal" class="field" [(ngModel)]="payment.amount"></div>
-      <div><label class="field-label" for="pay-months">Meses</label><input id="pay-months" name="months" type="number" min="1" max="24" class="field" [(ngModel)]="payment.months"></div>
+      <div><label class="field-label" for="pay-months">Meses</label><input id="pay-months" name="months" type="number" min="1" max="24" class="field" [(ngModel)]="payment.months" (ngModelChange)="suggestAmount()"></div>
       <div class="col-span-2"><label class="field-label" for="pay-method">Forma de pagamento</label><select id="pay-method" name="method" class="field" [(ngModel)]="payment.paymentMethod"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="cortesia">Cortesia</option></select></div>
     </form>
     <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="payment" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Registrando...' : 'Registrar' }}</button></div>

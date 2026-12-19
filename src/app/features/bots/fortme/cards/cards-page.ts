@@ -1,18 +1,19 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Rocket, RotateCcw, Save } from 'lucide-angular';
+import { Copy, Image as ImageIcon, LucideAngularModule, Plus, Rocket, RotateCcw, Save, Trash2 } from 'lucide-angular';
 import { version as fabricVersion } from 'fabric';
-import { ContentsService, ContentSummary, ElementalCategory, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
+import { ContentsService, ContentSummary, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
 import { CanvasSize, CARD, CardCanvas } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
-import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
+import { ModalComponent } from '../../../../shared/ui/modal';
+import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { SessionService } from '../../../../core/auth/session.service';
 import { assetUrl } from '../../../../shared/utils/format';
 
 @Component({
   selector: 'app-cards-page',
-  imports: [DatePipe, FormsModule, LucideAngularModule, FabricEditorComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, LucideAngularModule, FabricEditorComponent, ModalComponent],
   templateUrl: './cards-page.html',
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
 })
@@ -39,10 +40,19 @@ export class CardsPageComponent implements OnInit {
   readonly saving = signal(false);
   readonly elementals = signal<ContentSummary[]>([]);
   readonly samples = signal<Record<string, string | null>>({});
-  readonly templateCode = computed(() => this.template()?.code ?? 'elemental_card');
+  readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');
+  readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && item!.code !== item!.baseCode; });
+  readonly previewing = signal(false);
+  readonly drawing = signal(false);
+  readonly preview = signal<RenderPreview | null>(null);
+  scenario = { items: 24, ownedPercent: 60, isSingle: false };
   private categories: ElementalCategory[] = [];
   sampleId = '';
 
+  readonly Copy = Copy;
+  readonly ImageIcon = ImageIcon;
+  readonly Plus = Plus;
+  readonly Trash2 = Trash2;
   readonly Save = Save;
   readonly Rocket = Rocket;
   readonly RotateCcw = RotateCcw;
@@ -146,6 +156,47 @@ export class CardsPageComponent implements OnInit {
       if (detail) this.template.set(detail);
     }
     this.saving.set(false);
+  }
+
+  /** Um modelo novo parte de um existente: é dele que vêm os campos que o bot preenche. */
+  async copy(source: 'latest' | 'default') {
+    const current = this.template();
+    if (!current) return;
+    if (this.editor()?.dirty() && !(await confirmAction('Continuar sem salvar?', 'A cópia usa a última versão salva. As alterações abertas serão perdidas.', 'Continuar'))) return;
+    const name = await promptText(source === 'latest' ? 'Duplicar modelo' : 'Novo modelo', {
+      label: source === 'latest' ? 'Nome da cópia' : `Nome. Começa no formato padrão e recebe os mesmos dados de "${current.name}"`, value: source === 'latest' ? `${current.name} (cópia)`.slice(0, 100) : '', maxLength: 100, confirm: 'Criar' });
+    if (!name) return;
+    this.saving.set(true);
+    const created = await request(this.api.copyRenderTemplate(current.id, { name, source }), 'Modelo criado. Publique e escolha-o na resposta do comando.');
+    this.saving.set(false);
+    if (!created) return;
+    this.editor()?.dirty.set(false);
+    await this.load(created.id);
+  }
+
+  async remove() {
+    const current = this.template()!;
+    if (!(await confirmAction(`Excluir ${current.name}?`, 'Todas as versões deste modelo serão apagadas.', 'Excluir'))) return;
+    if (await request(this.api.deleteRenderTemplate(current.id), 'Modelo excluído.') === undefined) return;
+    this.editor()?.dirty.set(false);
+    await this.load();
+  }
+
+  async openPreview() {
+    this.preview.set(null);
+    this.previewing.set(true);
+    await this.drawPreview();
+  }
+
+  /** O rascunho é desenhado pelo mesmo serviço que faz as imagens do bot. */
+  async drawPreview() {
+    if (this.drawing()) return;
+    this.drawing.set(true);
+    const isMosaic = this.templateCode() === 'elemental_mosaic';
+    const preview = await request(this.api.previewRenderTemplate(this.template()!.id, {
+      ...this.dimensions(), canvas: this.editor()!.exportCanvas(), ...(isMosaic ? { scenario: this.scenario } : {}) }));
+    this.drawing.set(false);
+    if (preview) this.preview.set(preview);
   }
 
   /** Cada salvamento é uma versão nova: a que está no ar não muda até ser trocada. */

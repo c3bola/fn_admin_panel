@@ -76,6 +76,7 @@ function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
     },
     welcome: Object.assign({ status: false, deletePrevious: false }, raw.welcome),
     nightMode: Object.assign({ status: false, start: '23:00', end: '07:00' }, raw.nightMode),
+    banVote: Object.assign({ status: false, minutes: 10, votes: 3 }, raw.banVote),
     buttons: Array.isArray(raw.buttons) ? raw.buttons : [],
     topics: Array.isArray(raw.topics) ? raw.topics : [],
   };

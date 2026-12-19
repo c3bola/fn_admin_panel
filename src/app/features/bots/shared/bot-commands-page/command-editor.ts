@@ -67,6 +67,10 @@ export class CommandEditorComponent implements DoCheck, OnDestroy {
     (this.variant()?.variables ?? []).map((item) => ({ name: item.tag, description: item.name, sample: item.example })));
   readonly defaultFabricCode = computed(() => this.capabilities()?.defaultTemplate ?? null);
 
+  /** Só modelos que recebem os dados deste comando. O que já está escolhido continua na lista. */
+  readonly compatibleTemplates = computed(() => this.templates().filter((item) =>
+    !this.defaultFabricCode() || item.baseCode === this.defaultFabricCode() || item.code === this.form().fabricTemplateCode));
+
   readonly preview = signal<CommandPreview | null>(null);
   readonly previewing = signal(false);
   scenario = '';
