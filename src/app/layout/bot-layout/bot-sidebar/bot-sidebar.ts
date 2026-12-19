@@ -29,8 +29,8 @@ export class BotSidebarComponent {
   readonly ArrowLeft = ArrowLeft;
   readonly menu = computed(() => [
     { path: 'comandos', label: 'Recursos', icon: Puzzle },
-    // Elementais, skins e cards são conteúdos do FortMe.
-    ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Conteúdos', icon: ImageIcon }, { path: 'cards', label: 'Editor de Cards', icon: Layers }] : []),
+    // Skins e modelos visuais do FortMe (Elementais, Categorias e Temporadas ficam no menu Elementário).
+    ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Skins e Mídias', icon: ImageIcon }, { path: 'cards', label: 'Cards e Mosaico', icon: Layers }] : []),
     { path: 'configuracoes', label: 'Configurações', icon: Settings },
   ]);
   readonly Home = Home;

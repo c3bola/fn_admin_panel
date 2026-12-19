@@ -49,8 +49,11 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'garden.stats', label: 'Resumo do Jardim', sample: '18/18 · 10 dominados · 12 ajudas' },
   ],
   elemental_mosaic: [
-    { value: 'mosaic.title', label: 'Título do mosaico', sample: 'MINHA COLEÇÃO ELEMENTAL' },
-    { value: 'mosaic.subtitle', label: 'Subtítulo', sample: 'Temporada ativa · FortMeBot' },
+    { value: 'mosaic.title', label: 'Título do mosaico', sample: 'COLEÇÃO DE ELEMENTAIS' },
+    { value: 'mosaic.subtitle', label: 'Subtítulo', sample: 'Temporada ativa · Colecionador' },
+    { value: 'mosaic.progress', label: 'Progresso (X/Y)', sample: '12/24 · 50%' },
+    { value: 'mosaic.user', label: 'Nome do colecionador', sample: 'Colecionador' },
+    { value: 'mosaic.season', label: 'Temporada atual', sample: 'Temporada Atual (C7S1)' },
   ],
 };
 
@@ -59,7 +62,7 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   fortme_skin: [{ value: 'skin.image', label: 'Arte da skin' }],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
-  elemental_mosaic: [],
+  elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
 };
 
 export const textFieldsFor = (templateCode?: string | null): TextFieldOption[] =>
@@ -104,6 +107,17 @@ export async function fromTemplate(
     if (node.objects) result.objects = await Promise.all(node.objects.map(convert));
     // Modelos antigos chamavam a categoria de raridade.
     if (result.bindField === 'elemental.rarity') result.bindField = 'elemental.category';
+    if (result.bindField === 'mosaic.grid' || result.customType === 'mosaic_grid') {
+      const box = imageBox(node, size);
+      return {
+        ...result,
+        type: 'Image',
+        customType: 'mosaic_grid',
+        bindField: 'mosaic.grid',
+        ...box,
+        src: await sample({ ...result, bindField: 'mosaic.grid', customType: 'mosaic_grid' }, box.width, box.height),
+      };
+    }
     if (!isImage(node)) return result;
     if (!node.bindField) return { ...result, assetReference: node.src, src: referenceUrl(node.src ?? ''), crossOrigin: 'anonymous' };
     const box = imageBox(node, size);

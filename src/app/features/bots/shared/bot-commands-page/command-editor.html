@@ -1,35 +1,269 @@
-<app-modal [heading]="command().commandTrigger" [subtitle]="command().isCustom ? 'Comando criado no painel' : 'Comando do próprio bot'" width="max-w-4xl" (closed)="closed.emit()">
+<app-modal [heading]="command().commandTrigger" [subtitle]="command().isCustom ? 'Comando criado no painel' : 'Comando do bot · personalize texto, imagem (fixa ou Fabric) e botões'" width="max-w-4xl" (closed)="closed.emit()">
   @let data = form();
   <div class="flex gap-6 border-b border-gray-800/60 mb-6" role="tablist">
-    @for (item of tabs(); track item.id) { <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)" class="pb-3 text-sm font-bold border-b-2" [class]="tab() === item.id ? 'text-purple-400 border-purple-500' : 'text-gray-500 border-transparent hover:text-gray-300'">{{ item.label }}</button> }
+    @for (item of tabs; track item.id) {
+      <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)"
+              class="pb-3 text-sm font-bold border-b-2 transition-colors"
+              [class]="tab() === item.id ? 'text-purple-400 border-purple-500' : 'text-gray-500 border-transparent hover:text-gray-300'">
+        {{ item.label }}
+      </button>
+    }
   </div>
 
   @switch (tab()) {
     @case ('geral') {
       <div class="space-y-5 max-w-2xl">
         <div class="flex items-center justify-between text-sm text-gray-300">Comando ativo <app-toggle label="Comando ativo" color="bg-green-600" [(checked)]="data.isActive"></app-toggle></div>
-        @if (command().isCustom) { <div><label class="field-label" for="c-trigger">Comando</label><input id="c-trigger" maxlength="50" class="field" [(ngModel)]="data.commandTrigger"></div> }
+        @if (command().isCustom) {
+          <div><label class="field-label" for="c-trigger">Comando</label><input id="c-trigger" maxlength="50" class="field" [(ngModel)]="data.commandTrigger"></div>
+        }
         <div><label class="field-label" for="c-description">Descrição</label><input id="c-description" maxlength="255" class="field" [(ngModel)]="data.description"></div>
         <div>
           <label class="field-label" for="c-alias">Apelidos</label>
-          <form class="flex gap-2" (ngSubmit)="addAlias()"><input id="c-alias" name="alias" maxlength="50" class="field" placeholder="/outronome" [(ngModel)]="alias"><button type="submit" class="btn-ghost" [disabled]="!alias.trim()">Adicionar</button></form>
-          <div class="flex flex-wrap gap-2 mt-3">@for (item of data.aliases; track item) { <span class="flex items-center gap-1 pl-3 pr-1 py-1 bg-[#06040e] border border-gray-800 rounded-lg text-xs font-mono">{{ item }}<button type="button" class="btn-icon !p-1" [attr.aria-label]="'Remover ' + item" (click)="data.aliases.splice($index, 1)"><lucide-icon [img]="X" class="h-3 w-3"></lucide-icon></button></span> }</div>
+          <form class="flex gap-2" (ngSubmit)="addAlias()">
+            <input id="c-alias" name="alias" maxlength="50" class="field" placeholder="/outronome" [(ngModel)]="alias">
+            <button type="submit" class="btn-ghost" [disabled]="!alias.trim()">Adicionar</button>
+          </form>
+          <div class="flex flex-wrap gap-2 mt-3">
+            @for (item of data.aliases; track item) {
+              <span class="flex items-center gap-1 pl-3 pr-1 py-1 bg-[#06040e] border border-gray-800 rounded-lg text-xs font-mono">
+                {{ item }}
+                <button type="button" class="btn-icon !p-1" [attr.aria-label]="'Remover ' + item" (click)="data.aliases.splice($index, 1)">
+                  <lucide-icon [img]="X" class="h-3 w-3"></lucide-icon>
+                </button>
+              </span>
+            }
+          </div>
         </div>
-        @if (!command().isCustom) { <p class="text-xs text-gray-500">A resposta deste comando é montada pelo bot. Para atender por outro nome, adicione um apelido.</p> }
       </div>
     }
+
     @case ('resposta') {
-      <div class="space-y-5">
-        <app-message-editor [(text)]="data.text" [variables]="templateVariables()" [image]="data.mediaUrl" [maxLength]="data.mediaUrl ? 1024 : 4096"></app-message-editor>
-        <div class="max-w-sm"><span class="field-label">Imagem</span><app-image-input [(url)]="data.mediaUrl"></app-image-input></div>
+      <div class="space-y-6">
+        <!-- 1. TEXTO -->
+        <section class="bg-[#06040e] border border-gray-800/80 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">Texto da resposta</h3>
+              <p class="text-xs text-gray-500">
+                @if (command().isCustom) {
+                  Mensagem ou legenda enviada quando o comando é chamado.
+                } @else {
+                  Deixe vazio para usar o texto automático do bot. Preencha para personalizar (use <code class="text-purple-300">{{ '{{default}}' }}</code> para incluir o texto padrão).
+                }
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-gray-300 shrink-0">
+              <span>{{ data.textEnabled ? 'Ativo' : 'Desativado' }}</span>
+              <app-toggle label="Ativar texto" color="bg-purple-600" [(checked)]="data.textEnabled"></app-toggle>
+            </div>
+          </div>
+
+          @if (data.textEnabled) {
+            <app-message-editor
+              [(text)]="data.text"
+              [variables]="templateVariables()"
+              [image]="data.imageEnabled && data.imageMode === 'fixed' ? data.mediaUrl : null"
+              [maxLength]="data.imageEnabled ? 1024 : 4096">
+            </app-message-editor>
+          } @else {
+            <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2.5">
+              O texto/legenda está desativado para este comando. Quando houver imagem, ela será enviada sem legenda.
+            </p>
+          }
+        </section>
+
+        <!-- 2. IMAGEM -->
+        <section class="bg-[#06040e] border border-gray-800/80 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">Imagem</h3>
+              <p class="text-xs text-gray-500">
+                Escolha entre o modelo criado no <strong>Editor Fabric</strong> ou uma <strong>imagem fixa</strong> enviada no painel.
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-gray-300 shrink-0">
+              <span>{{ data.imageEnabled ? 'Ativa' : 'Desativada' }}</span>
+              <app-toggle label="Ativar imagem" color="bg-purple-600" [(checked)]="data.imageEnabled"></app-toggle>
+            </div>
+          </div>
+
+          @if (data.imageEnabled) {
+            @if (!command().isCustom) {
+              <div class="grid sm:grid-cols-3 gap-2.5">
+                <button type="button" (click)="data.imageMode = 'default'"
+                        class="p-3 rounded-xl border text-left transition-colors"
+                        [class]="data.imageMode === 'default' ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0c0817] border-gray-800 text-gray-400 hover:border-gray-700'">
+                  <span class="block text-xs font-bold">Padrão do bot</span>
+                  <span class="block text-[11px] text-gray-400 mt-0.5">
+                    {{ defaultFabricCode() ? 'Usa o modelo Fabric padrão (' + defaultFabricCode() + ')' : 'Segue o comportamento padrão' }}
+                  </span>
+                </button>
+                <button type="button" (click)="data.imageMode = 'fabric'"
+                        class="p-3 rounded-xl border text-left transition-colors"
+                        [class]="data.imageMode === 'fabric' ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0c0817] border-gray-800 text-gray-400 hover:border-gray-700'">
+                  <span class="block text-xs font-bold">Modelo do Fabric</span>
+                  <span class="block text-[11px] text-gray-400 mt-0.5">Vincular um card ou mosaico criado no Fabric</span>
+                </button>
+                <button type="button" (click)="data.imageMode = 'fixed'"
+                        class="p-3 rounded-xl border text-left transition-colors"
+                        [class]="data.imageMode === 'fixed' ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0c0817] border-gray-800 text-gray-400 hover:border-gray-700'">
+                  <span class="block text-xs font-bold">Imagem fixa</span>
+                  <span class="block text-[11px] text-gray-400 mt-0.5">Enviar sempre uma imagem estática</span>
+                </button>
+              </div>
+            }
+
+            @if (!command().isCustom && data.imageMode === 'fabric') {
+              <div class="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+                <div>
+                  <label class="field-label" for="c-fabric">Modelo do Fabric.js</label>
+                  <select id="c-fabric" class="field" [(ngModel)]="data.fabricTemplateCode">
+                    <option value="">Selecione um modelo...</option>
+                    @for (tpl of templates(); track tpl.id) {
+                      <option [value]="tpl.code">
+                        {{ tpl.name }} ({{ tpl.code }}){{ tpl.publishedVersion ? ' · v' + tpl.publishedVersion + ' publicada' : ' · não publicado' }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <a [routerLink]="['/bots', botId(), 'cards']" (click)="closed.emit()" class="btn-ghost flex items-center gap-2 whitespace-nowrap">
+                  <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Abrir Editor Fabric
+                  <lucide-icon [img]="ExternalLink" class="h-3.5 w-3.5"></lucide-icon>
+                </a>
+              </div>
+              <p class="text-[11px] text-gray-500">
+                O bot renderiza o modelo publicado no Editor Fabric (cards e mosaico) usando os dados dinâmicos deste comando.
+              </p>
+            }
+
+            @if (command().isCustom || data.imageMode === 'fixed') {
+              <div class="max-w-sm">
+                <span class="field-label">Imagem fixa</span>
+                <app-image-input [(url)]="data.mediaUrl"></app-image-input>
+              </div>
+            }
+          } @else {
+            <p class="text-xs text-gray-400 bg-white/[0.02] border border-gray-800 rounded-xl px-3.5 py-2.5">
+              Imagem desativada: o comando responderá apenas em texto.
+            </p>
+          }
+        </section>
+
+        <!-- 3. BOTÕES -->
+        <section class="bg-[#06040e] border border-gray-800/80 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">Botões (Inline Keyboard)</h3>
+              <p class="text-xs text-gray-500">
+                Configure botões de <strong>Callback</strong> ou <strong>Link externo</strong>, linha e cor (quando suportado pelo Telegram).
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-gray-300 shrink-0">
+              <span>{{ data.buttonsEnabled ? 'Ativos' : 'Desativados' }}</span>
+              <app-toggle label="Ativar botões" color="bg-purple-600" [(checked)]="data.buttonsEnabled"></app-toggle>
+            </div>
+          </div>
+
+          @if (data.buttonsEnabled) {
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              @if (!command().isCustom) {
+                <div class="flex items-center gap-2 text-xs">
+                  <label class="text-gray-400" for="c-btn-mode">Comportamento:</label>
+                  <select id="c-btn-mode" class="field !py-1.5 !w-auto text-xs" [(ngModel)]="data.buttonsMode">
+                    <option value="append">Manter botões do bot + adicionar estes</option>
+                    <option value="replace">Substituir pelos botões abaixo</option>
+                  </select>
+                </div>
+              } @else {
+                <span class="text-xs text-gray-500">Botões com a mesma linha aparecem lado a lado.</span>
+              }
+              <button type="button" class="btn-ghost text-xs !py-1.5 !px-3" (click)="addButton()">
+                <lucide-icon [img]="Plus" class="h-3.5 w-3.5"></lucide-icon> Adicionar botão
+              </button>
+            </div>
+
+            @if (data.buttons.length) {
+              <div class="space-y-2.5">
+                @for (btn of data.buttons; track $index) {
+                  <div class="grid md:grid-cols-[1.2fr_140px_1.4fr_150px_76px_auto] gap-2.5 items-end bg-[#0c0817] border border-gray-800/80 rounded-xl p-3">
+                    <div>
+                      <label class="field-label !text-[10px]" [for]="'btn-text-' + $index">Texto</label>
+                      <input [id]="'btn-text-' + $index" maxlength="64" class="field !py-1.5 text-xs" placeholder="Ex: Abrir Elementário" [(ngModel)]="btn.text">
+                    </div>
+                    <div>
+                      <label class="field-label !text-[10px]" [for]="'btn-type-' + $index">Tipo</label>
+                      <select [id]="'btn-type-' + $index" class="field !py-1.5 text-xs" [(ngModel)]="btn.type">
+                        <option value="callback">Callback</option>
+                        <option value="url">Link externo</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label !text-[10px]" [for]="'btn-val-' + $index">{{ btn.type === 'url' ? 'URL (https://...)' : 'Callback data' }}</label>
+                      <input [id]="'btn-val-' + $index" [attr.maxlength]="btn.type === 'callback' ? 64 : 512" class="field !py-1.5 text-xs font-mono"
+                             [placeholder]="btn.type === 'url' ? 'https://elementario.fnbr.com' : 'el_updatemosaic'"
+                             [(ngModel)]="btn.value">
+                    </div>
+                    <div>
+                      <label class="field-label !text-[10px]" [for]="'btn-color-' + $index">Cor</label>
+                      <div class="flex items-center gap-1.5">
+                        <span class="h-3 w-3 rounded-full shrink-0" [class]="colorDot(btn.color)"></span>
+                        <select [id]="'btn-color-' + $index" class="field !py-1.5 text-xs flex-1" [(ngModel)]="btn.color">
+                          @for (opt of buttonColors; track opt.value) {
+                            <option [value]="opt.value">{{ opt.label }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="field-label !text-[10px]" [for]="'btn-row-' + $index">Linha</label>
+                      <input [id]="'btn-row-' + $index" type="number" min="1" max="20" class="field !py-1.5 text-xs" [(ngModel)]="btn.row">
+                    </div>
+                    <button type="button" class="btn-icon hover:!text-red-400 !p-2" aria-label="Remover botão" (click)="removeButton($index)">
+                      <lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-xs text-gray-500 text-center py-4 border border-dashed border-gray-800 rounded-xl">
+                @if (command().isCustom) {
+                  Nenhum botão configurado. Clique em "Adicionar botão" para incluir ações ou links.
+                } @else {
+                  Nenhum botão extra configurado — o comando usará apenas os botões padrão do bot.
+                }
+              </p>
+            }
+          } @else {
+            <p class="text-xs text-gray-400 bg-white/[0.02] border border-gray-800 rounded-xl px-3.5 py-2.5">
+              Botões desativados: o comando responderá sem teclado inline.
+            </p>
+          }
+        </section>
       </div>
     }
+
     @case ('permissoes') {
       <div class="space-y-5 max-w-2xl">
-        <div><label class="field-label" for="c-access">Quem pode usar</label><select id="c-access" class="field" [(ngModel)]="data.accessLevel"><option value="community">Todos</option><option value="club">Assinantes do Clubinho</option><option value="admin">Administradores do bot</option></select></div>
-        <fieldset><legend class="field-label">Grupos</legend>
+        <div>
+          <label class="field-label" for="c-access">Quem pode usar</label>
+          <select id="c-access" class="field" [(ngModel)]="data.accessLevel">
+            <option value="community">Todos</option>
+            <option value="club">Assinantes do Clubinho</option>
+            <option value="admin">Administradores do bot</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend class="field-label">Grupos</legend>
           <p class="text-xs text-gray-500 mb-3">{{ data.groupIds.length ? 'Só responde nos grupos marcados.' : 'Nenhum marcado: responde em todos os grupos.' }}</p>
-          <div class="grid md:grid-cols-2 gap-2">@for (group of groups(); track group.id) { <label class="flex items-center gap-3 p-3 bg-[#06040e] border rounded-lg cursor-pointer text-sm" [class]="data.groupIds.includes(group.id) ? 'border-purple-500' : 'border-gray-800'"><input type="checkbox" class="accent-purple-600" [checked]="data.groupIds.includes(group.id)" (change)="toggleGroup(group.id)"><span class="truncate">{{ group.name }}</span></label> }</div>
+          <div class="grid md:grid-cols-2 gap-2">
+            @for (group of groups(); track group.id) {
+              <label class="flex items-center gap-3 p-3 bg-[#06040e] border rounded-lg cursor-pointer text-sm" [class]="data.groupIds.includes(group.id) ? 'border-purple-500' : 'border-gray-800'">
+                <input type="checkbox" class="accent-purple-600" [checked]="data.groupIds.includes(group.id)" (change)="toggleGroup(group.id)">
+                <span class="truncate">{{ group.name }}</span>
+              </label>
+            }
+          </div>
         </fieldset>
       </div>
     }

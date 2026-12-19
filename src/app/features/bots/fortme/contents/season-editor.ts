@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ContentsService, ElementalSeason, SeasonMosaicConfig } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -35,10 +36,10 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
 
 @Component({
   selector: 'app-season-editor',
-  imports: [FormsModule, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
+  imports: [FormsModule, RouterLink, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
   template: `
     @let item = form();
-    <app-modal [heading]="item.name + ' (' + item.code + ')'" subtitle="Configurações da temporada e formato do mosaico no site e no bot" width="max-w-4xl" (closed)="closed.emit()">
+    <app-modal [heading]="item.name + ' (' + item.code + ')'" subtitle="Dados exibidos no site Elementário e formato do mosaico da coleção no site" width="max-w-4xl" (closed)="closed.emit()">
       <div class="space-y-5">
         <div class="flex gap-2 border-b border-gray-800/60 pb-3">
           <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors"
@@ -46,22 +47,65 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
                   (click)="tab.set('info')">Dados da temporada</button>
           <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors"
                   [class]="tab() === 'mosaic' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5'"
-                  (click)="tab.set('mosaic')">Formato do mosaico</button>
+                  (click)="tab.set('mosaic')">Mosaico do site</button>
         </div>
 
         @if (tab() === 'info') {
-          <div class="grid md:grid-cols-[220px_1fr] gap-6">
-            <div class="space-y-4">
-              <div><span class="field-label">Imagem do cartão no site</span><app-image-input height="h-40" [(url)]="item.imageUrl"></app-image-input><p class="mt-1 text-xs text-gray-500">Sem imagem, o cartão mostra alguns elementais sobre a cor.</p></div>
-              <label class="flex items-center gap-3 text-sm text-gray-300"><input type="color" class="h-8 w-10 bg-transparent cursor-pointer" [ngModel]="item.themeColor || '#7c3aed'" (ngModelChange)="item.themeColor = $event"> Cor da temporada</label>
-            </div>
-            <div class="space-y-4">
-              <div><label class="field-label" for="se-name">Nome</label><input id="se-name" maxlength="100" class="field" [(ngModel)]="item.name"></div>
-              <div class="grid grid-cols-2 gap-4">
-                <div><label class="field-label" for="se-chapter">Capítulo</label><input id="se-chapter" type="number" min="0" class="field" [(ngModel)]="item.chapter"></div>
-                <div><label class="field-label" for="se-number">Temporada</label><input id="se-number" type="number" min="0" class="field" [(ngModel)]="item.seasonNumber"></div>
+          <div class="grid lg:grid-cols-[1fr_290px] gap-6 items-start">
+            <div class="grid md:grid-cols-[200px_1fr] gap-5">
+              <div class="space-y-4">
+                <div>
+                  <span class="field-label">Imagem do cartão no site</span>
+                  <app-image-input height="h-40" [(url)]="item.imageUrl"></app-image-input>
+                  <p class="mt-1 text-xs text-gray-500">Sem imagem, o cartão mostra artes de elementais sobre a cor.</p>
+                </div>
+                <label class="flex items-center gap-3 text-sm text-gray-300">
+                  <input type="color" class="h-8 w-10 bg-transparent cursor-pointer" [ngModel]="item.themeColor || '#7c3aed'" (ngModelChange)="item.themeColor = $event">
+                  <span>Cor da temporada <span class="text-xs text-gray-500 font-mono">{{ item.themeColor || '#7c3aed' }}</span></span>
+                </label>
               </div>
-              <div><label class="field-label" for="se-description">Descrição no site</label><textarea id="se-description" rows="3" maxlength="500" class="field resize-none" [(ngModel)]="item.description"></textarea></div>
+              <div class="space-y-4">
+                <div><label class="field-label" for="se-name">Nome</label><input id="se-name" maxlength="100" class="field" [(ngModel)]="item.name"></div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div><label class="field-label" for="se-chapter">Capítulo</label><input id="se-chapter" type="number" min="0" class="field" [(ngModel)]="item.chapter"></div>
+                  <div><label class="field-label" for="se-number">Temporada</label><input id="se-number" type="number" min="0" class="field" [(ngModel)]="item.seasonNumber"></div>
+                </div>
+                <div>
+                  <label class="field-label" for="se-description">Descrição no site</label>
+                  <textarea id="se-description" rows="4" maxlength="500" class="field resize-none"
+                            placeholder="Texto exibido no topo da página da temporada no Elementário..."
+                            [(ngModel)]="item.description"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prévia ao vivo de como a temporada é exibida no site Elementário -->
+            <div class="space-y-3">
+              <span class="field-label !mb-0">Prévia no site Elementário</span>
+
+              <div class="rounded-2xl overflow-hidden relative border border-white/10 p-4 min-h-[124px] flex flex-col justify-end"
+                   [style.background]="'linear-gradient(135deg, ' + (item.themeColor || '#7c3aed') + ', #110d36)'">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl | assetUrl" alt="" class="absolute inset-0 w-full h-full object-cover">
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+                }
+                <div class="relative z-10">
+                  <span class="block text-[10px] uppercase tracking-wider font-bold text-purple-200">{{ seasonPeriod() }}</span>
+                  <h3 class="text-base font-extrabold text-white truncate">{{ item.name.trim() || 'Nome da temporada' }}</h3>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-gray-800 bg-[#0b071b] p-4 space-y-2">
+                <p class="text-[10px] uppercase tracking-widest font-bold text-purple-400">Fortnite</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-lg font-extrabold text-white leading-tight">{{ item.name.trim() || 'Nome da temporada' }}</h4>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" [style.background]="item.themeColor || '#7c3aed'">{{ seasonPeriod() }}</span>
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                  {{ item.description?.trim() || ('Colecione todos os elementais de ' + (item.name.trim() || item.code) + ' e suas variantes.') }}
+                </p>
+                <p class="text-[11px] text-gray-500 pt-1">{{ item.availableVariants }} variações liberadas</p>
+              </div>
             </div>
           </div>
         } @else {
@@ -138,10 +182,10 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
               </div>
             </div>
 
-            <!-- Pré-visualização ao vivo do mosaico -->
-            <div class="space-y-2">
+            <!-- Pré-visualização ao vivo do mosaico do site -->
+            <div class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="field-label !mb-0">Prévia do mosaico</span>
+                <span class="field-label !mb-0">Prévia no site</span>
                 <button type="button" class="text-[11px] text-purple-400 hover:text-purple-300" (click)="resetMosaic()">Restaurar padrão</button>
               </div>
               <div class="rounded-2xl border border-gray-800 overflow-hidden p-3 space-y-2.5 relative"
@@ -202,7 +246,10 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
                   }
                 </div>
               </div>
-              <p class="text-[11px] text-gray-500">Aplicado ao gerar a imagem da coleção desta temporada no site Elementário e como ajuste de temporada no mosaico do bot.</p>
+              <p class="text-[11px] text-gray-500">
+                Usado ao gerar a imagem da coleção no <strong>site Elementário</strong>. O mosaico do <strong>FortMeBot</strong> usa o modelo do
+                <a routerLink="/bots/fortme/cards" (click)="closed.emit()" class="text-purple-400 hover:underline">Editor Fabric</a>.
+              </p>
             </div>
           </div>
         }
@@ -237,6 +284,11 @@ export class SeasonEditorComponent {
   ];
   readonly previewCols = computed(() => Math.min(6, Math.max(3, this.form().mosaicConfig.columns ?? 4)));
   readonly previewGap = computed(() => Math.max(3, Math.round(this.form().mosaicConfig.gap / 3)));
+  readonly seasonPeriod = computed(() => {
+    const { chapter, seasonNumber, code } = this.form();
+    const parts = [chapter != null ? `Capítulo ${chapter}` : '', seasonNumber != null ? `Temporada ${seasonNumber}` : ''].filter(Boolean);
+    return parts.join(' · ') || code;
+  });
 
   resetMosaic() {
     this.form.update((current) => ({ ...current, mosaicConfig: { ...DEFAULT_MOSAIC_FORM } }));

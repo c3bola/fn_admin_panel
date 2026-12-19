@@ -171,6 +171,54 @@ export class FabricEditorComponent implements AfterViewInit {
     element.width = Math.max(1, Math.round(width));
     element.height = Math.max(1, Math.round(height));
     const context = element.getContext('2d')!;
+    if (node.bindField === 'mosaic.grid') {
+      context.fillStyle = 'rgba(139, 92, 246, 0.14)';
+      context.fillRect(0, 0, element.width, element.height);
+      context.strokeStyle = 'rgba(168, 85, 247, 0.85)';
+      context.lineWidth = 3;
+      context.setLineDash([12, 8]);
+      context.strokeRect(2, 2, Math.max(1, element.width - 4), Math.max(1, element.height - 4));
+      context.setLineDash([]);
+      const pad = 18;
+      const bandGap = 14;
+      const bandHeight = Math.max(40, (element.height - pad * 2 - bandGap) / 2);
+      const colors = ['#1E90FF', '#FFD700'];
+      const labels = ['BÁSICO · 4/6', 'DOURADO · 3/6'];
+      colors.forEach((color, bandIdx) => {
+        const by = pad + bandIdx * (bandHeight + bandGap);
+        context.fillStyle = `${color}28`;
+        context.strokeStyle = `${color}aa`;
+        context.lineWidth = 2;
+        context.fillRect(pad, by, element.width - pad * 2, bandHeight);
+        context.strokeRect(pad, by, element.width - pad * 2, bandHeight);
+        context.fillStyle = '#ffffff';
+        context.font = `bold ${Math.max(12, Math.min(20, Math.round(bandHeight * 0.16)))}px sans-serif`;
+        context.textAlign = 'left';
+        context.fillText(labels[bandIdx], pad + 14, by + bandHeight / 2 + 6);
+        const infoW = Math.min(180, element.width * 0.24);
+        const cols = 6;
+        const gap = 10;
+        const cardAreaW = element.width - pad * 2 - infoW - 14;
+        const cardSize = Math.max(16, Math.min(bandHeight - 20, (cardAreaW - gap * (cols - 1)) / cols));
+        for (let i = 0; i < cols; i++) {
+          const cx = pad + infoW + i * (cardSize + gap);
+          const cy = by + (bandHeight - cardSize) / 2;
+          context.fillStyle = i < 4 ? `${color}45` : 'rgba(20, 20, 42, 0.7)';
+          context.strokeStyle = i < 4 ? color : '#334155';
+          context.lineWidth = 1.5;
+          context.fillRect(cx, cy, cardSize, cardSize);
+          context.strokeRect(cx, cy, cardSize, cardSize);
+        }
+      });
+      context.fillStyle = 'rgba(11, 7, 22, 0.85)';
+      const badgeW = Math.min(element.width - 20, 340);
+      context.fillRect((element.width - badgeW) / 2, element.height / 2 - 18, badgeW, 36);
+      context.fillStyle = '#e9d5ff';
+      context.font = 'bold 14px sans-serif';
+      context.textAlign = 'center';
+      context.fillText('ÁREA DOS ELEMENTAIS (MOSAICO)', element.width / 2, element.height / 2 + 5);
+      return element;
+    }
     const url = this.samples()[node.bindField!];
     const art = url ? await loadArt(url) : null;
     if (art) {
@@ -229,7 +277,9 @@ export class FabricEditorComponent implements AfterViewInit {
   async addImage() {
     const firstField = this.imageFields()[0];
     if (firstField) {
-      this.add(await this.fieldImage(firstField.value, { width: 400, height: 400 }, {}), { customName: firstField.label, customType: 'dynamic_image' });
+      const isMosaicGrid = firstField.value === 'mosaic.grid';
+      const box = isMosaicGrid ? { width: Math.round(this.dimensions().width * 0.88), height: Math.round(this.dimensions().height * 0.68) } : { width: 400, height: 400 };
+      this.add(await this.fieldImage(firstField.value, box, isMosaicGrid ? { customType: 'mosaic_grid' } : {}), { customName: firstField.label, customType: isMosaicGrid ? 'mosaic_grid' : 'dynamic_image' });
     } else {
       this.add(new Rect({ ...this.center(), width: 400, height: 400, fill: '#1f1147', strokeWidth: 0 }), { customName: 'Imagem fixa', customType: 'static_image', bindField: null });
     }

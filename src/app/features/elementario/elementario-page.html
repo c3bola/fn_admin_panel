@@ -8,31 +8,44 @@
         <h1 class="text-2xl font-extrabold tracking-tight text-white">Gestão do Elementário</h1>
       </div>
       <p class="mt-1 text-sm text-gray-400">
-        Temporadas, formato do mosaico da coleção, liberação em massa multi-temporada, ativações programadas, calendário e notícias do site.
+        Central única do site Elementário e do módulo de elementais do FortMeBot: catálogo, categorias, temporadas, liberações, capas do jardim e calendário.
       </p>
     </div>
 
-    <div class="flex flex-wrap gap-3 text-xs">
+    <div class="flex flex-wrap items-center gap-2.5 text-xs">
       <div class="panel px-3.5 py-2 flex items-center gap-2">
         <span class="text-gray-500">Atual:</span>
         <span class="font-bold text-green-400">{{ activeSeason()?.code || 'Nenhuma' }}</span>
       </div>
       <div class="panel px-3.5 py-2 flex items-center gap-2">
+        <span class="text-gray-500">Elementais:</span>
+        <span class="font-bold text-white">{{ contents().length }}</span>
+      </div>
+      <div class="panel px-3.5 py-2 flex items-center gap-2">
         <span class="text-gray-500">Temporadas:</span>
         <span class="font-bold text-white">{{ seasons().length }}</span>
       </div>
-      <div class="panel px-3.5 py-2 flex items-center gap-2">
-        <span class="text-gray-500">Agendados:</span>
-        <span class="font-bold text-amber-400">{{ pendingSchedulesCount() }}</span>
-      </div>
+      <a routerLink="/bots/fortme/cards" class="btn-ghost text-xs !py-2 !px-3 flex items-center gap-1.5">
+        <lucide-icon [img]="Palette" class="h-3.5 w-3.5 text-purple-400"></lucide-icon> Cards e Mosaico (Fabric)
+      </a>
     </div>
   </header>
 
   <nav class="flex flex-wrap gap-2 border-b border-gray-800/60 pb-3" aria-label="Abas do Elementário">
+    <button type="button" (click)="tab.set('elementals')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'elementals' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Sparkles" class="h-4 w-4"></lucide-icon> Elementais
+    </button>
+    <button type="button" (click)="tab.set('categories')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'categories' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="Tag" class="h-4 w-4"></lucide-icon> Categorias
+    </button>
     <button type="button" (click)="tab.set('seasons')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'seasons' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Temporadas e Mosaico
+      <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Temporadas
     </button>
     <button type="button" (click)="tab.set('bulk')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
@@ -42,24 +55,103 @@
     <button type="button" (click)="tab.set('schedules')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'schedules' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Ativações Programadas
+      <lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Programadas
       @if (pendingSchedulesCount() > 0) {
         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">{{ pendingSchedulesCount() }}</span>
       }
     </button>
+    <button type="button" (click)="tab.set('covers')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
+            [class]="tab() === 'covers' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
+      <lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> Capas do Jardim
+    </button>
     <button type="button" (click)="tab.set('calendar')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'calendar' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Calendar" class="h-4 w-4"></lucide-icon> Calendário do Site
-    </button>
-    <button type="button" (click)="tab.set('news')"
-            class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
-            [class]="tab() === 'news' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Newspaper" class="h-4 w-4"></lucide-icon> Notícias
+      <lucide-icon [img]="Calendar" class="h-4 w-4"></lucide-icon> Calendário
     </button>
   </nav>
 
   @switch (tab()) {
+    @case ('elementals') {
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[240px] max-w-md">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500">
+              <lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon>
+            </span>
+            <input type="search" aria-label="Buscar elemental" placeholder="Buscar por nome ou categoria..."
+                   class="field pl-10" [ngModel]="elementalSearch()" (ngModelChange)="elementalSearch.set($event)">
+          </div>
+          <button type="button" class="btn-primary" (click)="createElemental()">
+            <lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo elemental
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          @for (item of filteredElementals(); track item.id) {
+            <button type="button" class="panel overflow-hidden text-left hover:border-purple-500/50 transition-colors"
+                    [class.opacity-50]="!item.isActive" (click)="openElemental(item)">
+              <div class="aspect-square bg-[#06040e] flex items-center justify-center text-xs text-gray-600">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl | assetUrl" alt="" loading="lazy" class="h-full w-full object-contain">
+                } @else {
+                  <span>{{ item.hasTelegramMedia ? 'Só no Telegram' : 'Sem imagem' }}</span>
+                }
+              </div>
+              <div class="p-3">
+                <h2 class="text-sm font-bold text-white truncate">{{ item.name }}</h2>
+                <p class="text-[11px] text-gray-500 truncate">{{ item.category || 'Sem categoria' }}</p>
+                <div class="mt-1.5 flex items-center justify-between gap-1 text-[10px]">
+                  <span class="text-gray-500">{{ item.variationCount }} var.</span>
+                  @if (!item.isActive) { <span class="badge bg-gray-700/40 text-gray-400">Desativado</span> }
+                </div>
+              </div>
+            </button>
+          } @empty {
+            <p class="col-span-full py-12 text-center text-sm text-gray-500">
+              {{ loading() ? 'Carregando elementais...' : 'Nenhum elemental encontrado.' }}
+            </p>
+          }
+        </div>
+      </div>
+    }
+
+    @case ('categories') {
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-gray-400">O fundo e as cores de cada categoria entram nos cards do Fabric, no mosaico do bot e no site Elementário.</p>
+          <button type="button" class="btn-primary" (click)="createCategory()">
+            <lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova categoria
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          @for (item of categories(); track item.id) {
+            <button type="button" class="panel overflow-hidden text-left hover:border-purple-500/50 transition-colors"
+                    [class.opacity-50]="!item.isActive" (click)="editingCategory.set(item)">
+              <div class="h-32 flex items-center justify-center text-xs text-gray-400" [style.background-color]="item.cardColor || '#1e1b4b'">
+                @if (item.backgroundUrl) {
+                  <img [src]="item.backgroundUrl | assetUrl" alt="" class="h-full w-full object-cover">
+                } @else {
+                  <span>Sem fundo</span>
+                }
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-bold text-white truncate">{{ item.name }}</h2>
+                  @if (!item.isActive) { <span class="badge bg-gray-700/40 text-gray-400">Inativa</span> }
+                </div>
+                <p class="text-xs text-gray-500 truncate mt-0.5">{{ item.description || item.code }}</p>
+              </div>
+            </button>
+          } @empty {
+            <p class="col-span-full text-sm text-gray-500 py-8 text-center">Nenhuma categoria cadastrada.</p>
+          }
+        </div>
+      </div>
+    }
+
     @case ('seasons') {
       <app-elemental-seasons [seasons]="seasons()" (changed)="reloadAll()"></app-elemental-seasons>
     }
@@ -308,12 +400,19 @@
       </div>
     }
 
+    @case ('covers') {
+      <app-elemental-covers></app-elemental-covers>
+    }
+
     @case ('calendar') {
       <app-elemental-calendar [contents]="contents()"></app-elemental-calendar>
     }
-
-    @case ('news') {
-      <app-elemental-news></app-elemental-news>
-    }
   }
 </div>
+
+@if (editingElemental(); as item) {
+  <app-elemental-editor [elemental]="item" [categories]="categories()" [season]="activeSeason()" (saved)="savedCatalog()" (closed)="editingElemental.set(null)"></app-elemental-editor>
+}
+@if (editingCategory(); as item) {
+  <app-category-editor [category]="item" (saved)="savedCatalog()" (closed)="editingCategory.set(null)"></app-category-editor>
+}

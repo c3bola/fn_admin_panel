@@ -1,21 +1,40 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Calendar, Clock, Layers, LucideAngularModule, Newspaper, Play, Sparkles, Trash2, Zap } from 'lucide-angular';
+import { RouterLink } from '@angular/router';
+import {
+  Calendar,
+  Clock,
+  Image as ImageIcon,
+  Layers,
+  LucideAngularModule,
+  Palette,
+  Play,
+  Plus,
+  Search,
+  Sparkles,
+  Tag,
+  Trash2,
+  Zap,
+} from 'lucide-angular';
 import {
   ContentsService,
   ContentSummary,
+  Elemental,
   ElementalActivationSchedule,
+  ElementalCategory,
   ElementalSeason,
   ElementalVariantOption,
 } from '../../core/api/generated';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../shared/utils/format';
 import { CalendarComponent } from '../bots/fortme/contents/calendar';
-import { NewsComponent } from '../bots/fortme/contents/news';
+import { CategoryEditorComponent } from '../bots/fortme/contents/category-editor';
+import { CoversComponent } from '../bots/fortme/contents/covers';
+import { ElementalEditorComponent } from '../bots/fortme/contents/elemental-editor';
 import { SeasonsComponent } from '../bots/fortme/contents/seasons';
 
-type ElementarioTab = 'seasons' | 'bulk' | 'schedules' | 'calendar' | 'news';
+type ElementarioTab = 'elementals' | 'categories' | 'seasons' | 'bulk' | 'schedules' | 'covers' | 'calendar';
 
 function defaultScheduleDateTime(): string {
   const target = new Date(Date.now() + 60 * 60 * 1000);
@@ -28,11 +47,14 @@ function defaultScheduleDateTime(): string {
   imports: [
     DatePipe,
     FormsModule,
+    RouterLink,
     LucideAngularModule,
     AssetUrlPipe,
+    ElementalEditorComponent,
+    CategoryEditorComponent,
     SeasonsComponent,
+    CoversComponent,
     CalendarComponent,
-    NewsComponent,
   ],
   templateUrl: './elementario-page.html',
 })
@@ -41,19 +63,29 @@ export class ElementarioPageComponent {
 
   readonly Sparkles = Sparkles;
   readonly Layers = Layers;
+  readonly Tag = Tag;
   readonly Zap = Zap;
   readonly Clock = Clock;
+  readonly ImageIcon = ImageIcon;
   readonly Calendar = Calendar;
-  readonly Newspaper = Newspaper;
+  readonly Palette = Palette;
   readonly Play = Play;
+  readonly Plus = Plus;
+  readonly Search = Search;
   readonly Trash2 = Trash2;
 
-  readonly tab = signal<ElementarioTab>('seasons');
+  readonly tab = signal<ElementarioTab>('elementals');
   readonly loading = signal(true);
   readonly seasons = signal<ElementalSeason[]>([]);
   readonly contents = signal<ContentSummary[]>([]);
+  readonly categories = signal<ElementalCategory[]>([]);
   readonly variants = signal<ElementalVariantOption[]>([]);
   readonly schedules = signal<ElementalActivationSchedule[]>([]);
+
+  // Gestão de Elementais e Categorias
+  readonly elementalSearch = signal('');
+  readonly editingElemental = signal<Elemental | null>(null);
+  readonly editingCategory = signal<ElementalCategory | null>(null);
 
   // Ativação em massa
   readonly bulkSeasonIds = signal<number[]>([]);
@@ -76,6 +108,11 @@ export class ElementarioPageComponent {
   readonly activeSeason = computed(() => this.seasons().find((s) => s.isActive) ?? null);
   readonly pendingSchedulesCount = computed(() => this.schedules().filter((s) => s.status === 'pending').length);
   readonly categoryNames = computed(() => [...new Set(this.variants().map((v) => v.categoryName))]);
+
+  readonly filteredElementals = computed(() => {
+    const q = this.elementalSearch().trim().toLowerCase();
+    return this.contents().filter((item) => !q || `${item.name} ${item.category ?? ''}`.toLowerCase().includes(q));
+  });
 
   readonly filteredBulkVariants = computed(() => {
     const q = this.bulkSearch().trim().toLowerCase();
@@ -101,14 +138,16 @@ export class ElementarioPageComponent {
 
   async reloadAll(): Promise<void> {
     this.loading.set(true);
-    const [seasons, contents, variants, schedules] = await Promise.all([
+    const [seasons, contents, categories, variants, schedules] = await Promise.all([
       request(this.api.listElementalSeasons()),
       request(this.api.listContents('elemental')),
+      request(this.api.listElementalCategories()),
       request(this.api.listAllElementalVariants()),
       request(this.api.listElementalActivationSchedules()),
     ]);
     this.seasons.set(seasons ?? []);
     this.contents.set(contents ?? []);
+    this.categories.set(categories ?? []);
     this.variants.set(variants ?? []);
     this.schedules.set(schedules ?? []);
 
@@ -119,6 +158,26 @@ export class ElementarioPageComponent {
       if (!this.schedSeasonIds().length) this.schedSeasonIds.set([active.id]);
     }
     this.loading.set(false);
+  }
+
+  // --- Elementais e Categorias ---
+  createElemental(): void {
+    this.editingElemental.set({ name: '', description: '', isActive: true, variants: [] });
+  }
+
+  async openElemental(item: ContentSummary): Promise<void> {
+    const detail = await request(this.api.getElemental(Number(item.id)));
+    if (detail) this.editingElemental.set(detail);
+  }
+
+  createCategory(): void {
+    this.editingCategory.set({ code: '', name: '', displayOrder: this.categories().length + 1, isActive: true });
+  }
+
+  savedCatalog(): void {
+    this.editingElemental.set(null);
+    this.editingCategory.set(null);
+    void this.reloadAll();
   }
 
   // --- Helpers de seleção ---

@@ -32,7 +32,7 @@
   } @empty { <p class="py-12 text-center text-sm text-gray-500">{{ modules() ? 'Nenhum recurso encontrado.' : 'Carregando...' }}</p> }
 </div>
 
-@if (editing(); as command) { <app-command-editor [command]="command" [groups]="groups()" [variables]="variables()" (closed)="editing.set(null)" (saved)="saved($event)" (deleted)="deleted($event)"></app-command-editor> }
+@if (editing(); as command) { <app-command-editor [botId]="botId()" [command]="command" [groups]="groups()" [variables]="variables()" (closed)="editing.set(null)" (saved)="saved($event)" (deleted)="deleted($event)"></app-command-editor> }
 
 @if (creating(); as target) {
   <app-modal [heading]="target === 'module' ? 'Novo módulo' : 'Novo comando em ' + target.name" subtitle="O bot responde com o texto e a imagem definidos no painel" width="max-w-lg" (closed)="creating.set(null)">
