@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ArrowLeft, Home, Image as ImageIcon, Layers, LucideAngularModule, Puzzle, Settings } from 'lucide-angular';
+import { ArrowLeft, Home, Image as ImageIcon, LucideAngularModule, Puzzle, ScrollText, Settings, ShieldCheck } from 'lucide-angular';
 import { SessionService } from '../../../core/auth/session.service';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { iconByName, themeClasses } from '../../../shared/utils/icons';
@@ -29,8 +29,10 @@ export class BotSidebarComponent {
   readonly ArrowLeft = ArrowLeft;
   readonly menu = computed(() => [
     { path: 'comandos', label: 'Recursos', icon: Puzzle },
-    // Skins e modelos visuais do FortMe (Elementais, Categorias e Temporadas ficam no menu Elementário).
-    ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Skins e Mídias', icon: ImageIcon }, { path: 'cards', label: 'Cards e Mosaico', icon: Layers }] : []),
+    // Skins do FortMe (os modelos de imagem ficam em Ferramentas; Elementais, Categorias e Temporadas ficam no menu Elementário).
+    ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Skins e Mídias', icon: ImageIcon }] : []),
+    { path: 'permissoes', label: 'Permissões', icon: ShieldCheck },
+    { path: 'logs', label: 'Logs', icon: ScrollText },
     { path: 'configuracoes', label: 'Configurações', icon: Settings },
   ]);
   readonly Home = Home;

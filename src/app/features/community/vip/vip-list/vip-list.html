@@ -6,15 +6,18 @@
   </app-page-header>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <app-stat-card [icon]="Crown" label="Já assinaram" [value]="list()?.stats?.total" color="yellow"></app-stat-card>
-    <app-stat-card [icon]="Check" label="Ativos" [value]="list()?.stats?.active" color="green"></app-stat-card>
+    <app-stat-card [icon]="Crown" label="Membros do Clubinho" [value]="list()?.stats?.total" color="yellow"></app-stat-card>
+    <app-stat-card [icon]="Check" label="Ex-assinantes" [value]="list()?.stats?.former" color="purple"></app-stat-card>
     <app-stat-card [icon]="Clock" label="Perto de vencer" [value]="list()?.stats?.expiring" color="orange"></app-stat-card>
     <app-stat-card [icon]="Star" label="Receita mensal" [value]="list()?.stats?.revenue | currency" color="blue"></app-stat-card>
   </div>
 
   <section class="panel overflow-hidden">
     <div class="p-4 border-b border-gray-800/60 flex items-center justify-between gap-3">
-      <h2 class="panel-title">Assinantes</h2>
+      <div class="flex gap-1" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="!showFormer()" [class]="showFormer() ? 'btn-ghost' : 'btn-primary'" (click)="showFormer.set(false)">Assinantes</button>
+        <button type="button" role="tab" [attr.aria-selected]="showFormer()" [class]="showFormer() ? 'btn-primary' : 'btn-ghost'" (click)="showFormer.set(true)">Ex-assinantes</button>
+      </div>
       @if (config()) { <span class="text-xs text-gray-500">{{ config()!.pixKey ? 'Chave PIX cadastrada' : 'Nenhuma chave PIX cadastrada' }}</span> }
     </div>
     <div class="overflow-x-auto custom-scrollbar">
@@ -23,7 +26,7 @@
           <tr><th class="px-6 py-4">Membro</th><th class="px-6 py-4">Valor mensal</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Vencimento</th><th class="px-6 py-4">Benefícios</th><th class="px-6 py-4"></th></tr>
         </thead>
         <tbody class="divide-y divide-gray-800/40">
-          @for (member of list()?.data; track member.id) {
+          @for (member of shown(); track member.id) {
             <tr class="hover:bg-white/[0.02]">
               <td class="px-6 py-3">
                 <div class="flex items-center gap-3">
@@ -43,7 +46,7 @@
               </td>
               <td class="px-6 py-3 text-right"><button type="button" class="btn-ghost" (click)="open(member)"><lucide-icon [img]="Pencil" class="h-3.5 w-3.5"></lucide-icon> Gerenciar</button></td>
             </tr>
-          } @empty { <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">{{ list() ? 'Ninguém assinou ainda.' : 'Carregando...' }}</td></tr> }
+          } @empty { <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">{{ !list() ? 'Carregando...' : showFormer() ? 'Ninguém deixou de assinar.' : 'Nenhuma assinatura vigente.' }}</td></tr> }
         </tbody>
       </table>
     </div>

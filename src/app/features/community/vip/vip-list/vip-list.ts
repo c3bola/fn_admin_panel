@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Check, CheckSquare, Clock, Crown, Gauge, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, RefreshCw, Settings, Star, Tag, Unlock } from 'lucide-angular';
 import { CashConfig, CashReport, VipBenefitPatch, VipList, VipMember, VipPayment, VIPsService } from '../../../../core/api/generated';
@@ -20,6 +20,9 @@ type BenefitKey = VipBenefitPatch['benefitKey'];
 export class VipListComponent {
   private readonly vips = inject(VIPsService);
   readonly list = signal<VipList | null>(null);
+  /** Quem deixou de assinar não é membro do Clubinho: fica numa lista à parte, para renovar ou ver o histórico. */
+  readonly showFormer = signal(false);
+  readonly shown = computed(() => (this.list()?.data ?? []).filter((member) => (member.status === 'Inativo') === this.showFormer()));
   readonly cash = signal<CashReport | null>(null);
   readonly config = signal<CashConfig | null>(null);
   readonly selected = signal<VipMember | null>(null);

@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChevronRight, LucideAngularModule, Plus, Search, Trash2 } from 'lucide-angular';
-import { Command, DynamicVariable, GroupsService, GroupSummary, Module, ResourcesService } from '../../../../core/api/generated';
+import { Command, GroupsService, GroupSummary, Module, ResourcesService } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -26,7 +26,6 @@ export class BotCommandsPageComponent {
   readonly modules = signal<Module[] | null>(null);
   readonly commands = signal<Command[]>([]);
   readonly groups = signal<GroupSummary[]>([]);
-  readonly variables = signal<DynamicVariable[]>([]);
   readonly search = signal('');
   readonly sections = computed(() => {
     const text = this.search().trim().toLowerCase();
@@ -54,7 +53,6 @@ export class BotCommandsPageComponent {
 
   constructor() {
     void request(inject(GroupsService).groupsGet()).then((groups) => this.groups.set((groups ?? []).filter((group) => group.type !== 'channel')));
-    void request(this.api.dynamicVariablesGet('command')).then((variables) => this.variables.set(variables ?? []));
     effect(() => void this.load(this.botId()));
   }
 

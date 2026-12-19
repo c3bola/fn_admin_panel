@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, Rocket, RotateCcw, Save } from 'lucide-angular';
 import { version as fabricVersion } from 'fabric';
@@ -7,6 +7,7 @@ import { ContentsService, ContentSummary, ElementalCategory, RenderTemplate, Ren
 import { CanvasSize, CARD, CardCanvas } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
+import { SessionService } from '../../../../core/auth/session.service';
 import { assetUrl } from '../../../../shared/utils/format';
 
 @Component({
@@ -15,12 +16,21 @@ import { assetUrl } from '../../../../shared/utils/format';
   templateUrl: './cards-page.html',
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
 })
-export class CardsPageComponent {
+export class CardsPageComponent implements OnInit {
+  /** Vêm do endereço: `?bot=fortme&modelo=garden_cover`. */
+  readonly bot = input<string>();
+  readonly modelo = input<string>();
+  private readonly session = inject(SessionService);
   private readonly api = inject(RenderTemplatesService);
   private readonly contents = inject(ContentsService);
   readonly editor = viewChild(FabricEditorComponent);
 
   readonly templates = signal<RenderTemplate[]>([]);
+  readonly library = computed(() => {
+    const groups = new Map<string, RenderTemplate[]>();
+    for (const item of this.templates()) groups.set(item.botId, [...(groups.get(item.botId) ?? []), item]);
+    return [...groups].map(([id, items]) => ({ id, name: this.session.botsAccess().find((bot) => bot.id === id)?.name ?? id, items }));
+  });
   readonly template = signal<RenderTemplateDetail | null>(null);
   readonly canvas = signal<CardCanvas | null>(null);
   readonly dimensions = signal<CanvasSize>(CARD);
@@ -37,13 +47,13 @@ export class CardsPageComponent {
   readonly Rocket = Rocket;
   readonly RotateCcw = RotateCcw;
 
-  constructor() {
+  ngOnInit() {
     void this.load();
     void this.loadSamples();
   }
 
   private async load(preferredId?: string) {
-    const templates = await request(this.api.listRenderTemplates('fortme'));
+    const templates = await request(this.api.listRenderTemplates());
     if (!templates) return;
     this.templates.set(templates);
     if (!templates.length) {
@@ -51,9 +61,12 @@ export class CardsPageComponent {
       return;
     }
     this.missing.set(false);
+    const bot = this.bot();
+    const own = bot ? templates.filter((item) => item.botId === bot) : templates;
     const summary = templates.find((item) => item.id === preferredId)
-      ?? templates.find((item) => item.code === 'elemental_card')
-      ?? templates[0];
+      ?? own.find((item) => item.code === this.modelo())
+      ?? own.find((item) => item.code === 'elemental_card')
+      ?? own[0] ?? templates[0];
     await this.openTemplate(summary.id);
   }
 

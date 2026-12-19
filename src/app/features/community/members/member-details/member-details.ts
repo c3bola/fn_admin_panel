@@ -54,7 +54,7 @@ export class MemberDetailsComponent {
   readonly event = (type: TimelineEvent['type']) => EVENTS[type] ?? EVENTS['command'];
   readonly themeClasses = themeClasses;
   readonly actionLabel: Record<string, string> = { warn: 'Advertência', mute: 'Silenciamento', ban: 'Banimento' };
-  readonly actionStatus: Record<string, string> = { active: 'Ativa', revoked: 'Retirada', expired: 'Encerrada' };
+  readonly actionStatus: Record<string, string> = { active: 'Ativa', revoked: 'Retirada', expired: 'Encerrada', failed: 'Não aplicada' };
   newNote = '';
 
   readonly AlertTriangle = AlertTriangle;

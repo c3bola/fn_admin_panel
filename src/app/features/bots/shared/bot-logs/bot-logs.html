@@ -1,0 +1,59 @@
+<div class="p-6 max-w-[1400px] mx-auto space-y-6">
+  <app-page-header section="Gestão" page="Logs">
+    <a [routerLink]="['/bots', botId(), 'configuracoes']" class="btn-ghost"><lucide-icon [img]="Settings" class="h-4 w-4"></lucide-icon> Configurar destinos</a>
+  </app-page-header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <app-stat-card [icon]="Send" label="Entregues em 7 dias" [value]="list()?.week?.delivered" color="green"></app-stat-card>
+    <app-stat-card [icon]="Send" label="Falharam em 7 dias" [value]="list()?.week?.failed" color="red"></app-stat-card>
+    <app-stat-card [icon]="Send" label="Sem destino em 7 dias" [value]="list()?.week?.noChannel" color="yellow"></app-stat-card>
+  </div>
+
+  <div class="grid xl:grid-cols-[1fr_380px] gap-6 items-start">
+    <section class="panel overflow-hidden">
+      <div class="p-4 border-b border-gray-800/60 flex flex-wrap items-center gap-3">
+        <h2 class="panel-title flex-1">Acontecimentos</h2>
+        <select aria-label="Assunto" class="field !w-52" [(ngModel)]="kind" (ngModelChange)="load()">
+          <option value="">Todos os assuntos</option>
+          @for (item of kinds; track item.purpose) { <option [value]="item.purpose.slice(4)">{{ item.label }}</option> }
+        </select>
+        <select aria-label="Entrega" class="field !w-44" [(ngModel)]="delivery" (ngModelChange)="load()">
+          <option value="">Todas as entregas</option><option value="delivered">Entregues</option><option value="failed">Falharam</option><option value="no_channel">Sem destino</option>
+        </select>
+      </div>
+      <ul class="divide-y divide-gray-800/40" [class.opacity-60]="loading()">
+        @for (event of events(); track event.id) {
+          <li class="px-5 py-3 text-sm">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              <span class="badge bg-purple-500/10 text-purple-300">{{ event.kind }}</span>
+              @if (outcomeLabel[event.outcome]) { <span [class]="event.outcome === 'failed' ? 'text-red-400' : 'text-gray-400'">{{ outcomeLabel[event.outcome] }}</span> }
+              <span [class]="deliveryLabel[event.delivery].color">{{ deliveryLabel[event.delivery].text }}</span>
+              <time class="ml-auto text-gray-500">{{ event.createdAt | date:'short' }}</time>
+            </div>
+            <p class="mt-1 text-gray-300 break-words">{{ event.summary }}</p>
+            @if (event.groupName || event.actorName || event.targetName) {
+              <p class="text-xs text-gray-500">{{ event.groupName }}{{ event.actorName ? ' · por ' + event.actorName : '' }}{{ event.targetName ? ' · ' + event.targetName : '' }}</p>
+            }
+            @if (event.deliveryError) { <p class="text-xs text-red-400">{{ event.deliveryError }}</p> }
+          </li>
+        } @empty { <li class="px-6 py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nada registrado.' }}</li> }
+      </ul>
+      @if (hasMore()) { <div class="p-4 text-center border-t border-gray-800/60"><button type="button" class="btn-ghost" [disabled]="loading()" (click)="load(true)">Carregar mais</button></div> }
+    </section>
+
+    <section class="panel overflow-hidden">
+      <h2 class="panel-title p-4 border-b border-gray-800/60">Destinos</h2>
+      <ul class="divide-y divide-gray-800/40">
+        @for (item of list()?.destinations; track item.purpose) {
+          <li class="px-4 py-3 flex items-center gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-gray-200">{{ item.label }}</p>
+              <p class="text-[11px]" [class]="destinationLabel[item.status].color">{{ destinationLabel[item.status].text }}<span class="text-gray-500">{{ item.threadId ? ' · tópico ' + item.threadId : '' }}</span></p>
+            </div>
+            <button type="button" class="btn-ghost" [disabled]="item.status === 'missing' || testing() !== null" [attr.aria-label]="'Testar ' + item.label" (click)="test(item)">{{ testing() === item.purpose ? 'Enviando...' : 'Testar' }}</button>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

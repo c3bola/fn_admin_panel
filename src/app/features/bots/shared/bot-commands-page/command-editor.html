@@ -1,4 +1,4 @@
-<app-modal [heading]="command().commandTrigger" [subtitle]="command().isCustom ? 'Comando criado no painel' : 'Comando do bot · personalize texto, imagem (fixa ou Fabric) e botões'" width="max-w-4xl" (closed)="closed.emit()">
+<app-modal [heading]="command().commandTrigger" [subtitle]="command().isCustom ? 'Comando criado no painel' : 'Comando do bot · personalize texto, imagem (fixa ou Fabric) e botões'" width="max-w-6xl" (closed)="closed.emit()">
   @let data = form();
   <div class="flex gap-6 border-b border-gray-800/60 mb-6" role="tablist">
     @for (item of tabs; track item.id) {
@@ -39,7 +39,19 @@
     }
 
     @case ('resposta') {
-      <div class="space-y-6">
+      @if (capabilities(); as accepts) {
+      @if (!accepts.variants.length) {
+        <p class="text-sm text-gray-400 bg-[#06040e] border border-gray-800 rounded-2xl p-5">A resposta deste comando é escrita pelo bot e ainda não pode ser personalizada. Estado, descrição, apelidos e permissões funcionam normalmente.</p>
+      } @else {
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="space-y-6 min-w-0">
+        @if (accepts.variants.length > 1) {
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Situação">
+            @for (item of accepts.variants; track item.code) {
+              <button type="button" class="btn-ghost" [class.!border-purple-500]="variantCode() === item.code" [attr.aria-pressed]="variantCode() === item.code" (click)="selectVariant(item.code)">{{ item.name }}</button>
+            }
+          </div>
+        }
         <!-- 1. TEXTO -->
         <section class="bg-[#06040e] border border-gray-800/80 rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between gap-4">
@@ -61,11 +73,22 @@
 
           @if (data.textEnabled) {
             <app-message-editor
-              [(text)]="data.text"
+              [(text)]="data.texts[variantCode()]"
+              [preview]="false"
               [variables]="templateVariables()"
-              [image]="data.imageEnabled && data.imageMode === 'fixed' ? data.mediaUrl : null"
-              [maxLength]="data.imageEnabled ? 1024 : 4096">
+              [maxLength]="4096">
             </app-message-editor>
+            @if (accepts.rows) {
+              <div>
+                <label class="field-label" for="c-row">Linha de cada temporada</label>
+                <input id="c-row" maxlength="255" class="field font-mono text-xs" [placeholder]="rowDefault" [(ngModel)]="data.rowText">
+                <p class="text-[11px] text-gray-500 mt-1">Aceita {{ rowVariables }}. Vazio usa a linha padrão.</p>
+              </div>
+            }
+            @if (variant()?.defaultText; as native) {
+              @if (data.texts[variantCode()]) { <button type="button" class="btn-ghost" (click)="data.texts[variantCode()] = ''">Voltar ao texto padrão</button> }
+              @else { <button type="button" class="btn-ghost" (click)="data.texts[variantCode()] = native">Editar a partir do texto padrão</button> }
+            }
           } @else {
             <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2.5">
               O texto/legenda está desativado para este comando. Quando houver imagem, ela será enviada sem legenda.
@@ -99,12 +122,12 @@
                     {{ defaultFabricCode() ? 'Usa o modelo Fabric padrão (' + defaultFabricCode() + ')' : 'Segue o comportamento padrão' }}
                   </span>
                 </button>
-                <button type="button" (click)="data.imageMode = 'fabric'"
+                @if (accepts.fabric) { <button type="button" (click)="data.imageMode = 'fabric'"
                         class="p-3 rounded-xl border text-left transition-colors"
                         [class]="data.imageMode === 'fabric' ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0c0817] border-gray-800 text-gray-400 hover:border-gray-700'">
                   <span class="block text-xs font-bold">Modelo do Fabric</span>
                   <span class="block text-[11px] text-gray-400 mt-0.5">Vincular um card ou mosaico criado no Fabric</span>
-                </button>
+                </button> }
                 <button type="button" (click)="data.imageMode = 'fixed'"
                         class="p-3 rounded-xl border text-left transition-colors"
                         [class]="data.imageMode === 'fixed' ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0c0817] border-gray-800 text-gray-400 hover:border-gray-700'">
@@ -114,7 +137,7 @@
               </div>
             }
 
-            @if (!command().isCustom && data.imageMode === 'fabric') {
+            @if (accepts.fabric && data.imageMode === 'fabric') {
               <div class="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
                 <div>
                   <label class="field-label" for="c-fabric">Modelo do Fabric.js</label>
@@ -127,7 +150,7 @@
                     }
                   </select>
                 </div>
-                <a [routerLink]="['/bots', botId(), 'cards']" (click)="closed.emit()" class="btn-ghost flex items-center gap-2 whitespace-nowrap">
+                <a [routerLink]="['/ferramentas/fabric']" [queryParams]="{ bot: botId() }" (click)="closed.emit()" class="btn-ghost flex items-center gap-2 whitespace-nowrap">
                   <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Abrir Editor Fabric
                   <lucide-icon [img]="ExternalLink" class="h-3.5 w-3.5"></lucide-icon>
                 </a>
@@ -241,6 +264,28 @@
           }
         </section>
       </div>
+      <aside class="space-y-4 lg:sticky lg:top-0 self-start">
+        <h3 class="text-sm font-bold text-white">Prévia</h3>
+        @if (variant(); as current) {
+          @if (current.scenarios.length > 1) {
+            <div><label class="field-label" for="c-scenario">Situação de exemplo</label>
+              <select id="c-scenario" class="field" [(ngModel)]="scenario"><option value="">{{ current.scenarios[0].name }}</option>
+                @for (item of current.scenarios.slice(1); track item.code) { <option [value]="item.code">{{ item.name }}</option> }
+              </select></div>
+          }
+        }
+        @if (groups().length) {
+          <div><label class="field-label" for="c-preview-group">Grupo</label>
+            <select id="c-preview-group" class="field" [(ngModel)]="previewGroupId"><option value="">Qualquer grupo</option>
+              @for (group of groups(); track group.id) { <option [value]="group.id">{{ group.name }}</option> }
+            </select></div>
+        }
+        <app-command-preview [botId]="botId()" [preview]="preview()" [loading]="previewing()"></app-command-preview>
+        <p class="text-[11px] text-gray-500">Usa dados de exemplo. Nada é enviado nem contado.</p>
+      </aside>
+      </div>
+      }
+      } @else { <p class="text-sm text-gray-500">Carregando...</p> }
     }
 
     @case ('permissoes') {
@@ -248,14 +293,15 @@
         <div>
           <label class="field-label" for="c-access">Quem pode usar</label>
           <select id="c-access" class="field" [(ngModel)]="data.accessLevel">
-            <option value="community">Todos</option>
-            <option value="club">Assinantes do Clubinho</option>
+            @if (command().minAccessLevel === 'community') { <option value="community">Todos</option> }
+            @if (command().minAccessLevel !== 'admin') { <option value="club">Assinantes do Clubinho</option> }
             <option value="admin">Administradores do bot</option>
           </select>
+          @if (command().minAccessLevel === 'admin') { <p class="text-xs text-gray-500 mt-1">Este comando age sobre outras pessoas ou sobre o grupo e fica sempre restrito à equipe.</p> }
         </div>
         <fieldset>
           <legend class="field-label">Grupos</legend>
-          <p class="text-xs text-gray-500 mb-3">{{ data.groupIds.length ? 'Só responde nos grupos marcados.' : 'Nenhum marcado: responde em todos os grupos.' }}</p>
+          <p class="text-xs text-gray-500 mb-3">{{ data.groupIds.length ? 'Só responde nos grupos marcados.' : 'Nenhum marcado: responde em todos os grupos.' }} Para avisos e exceções por grupo, use Permissões.</p>
           <div class="grid md:grid-cols-2 gap-2">
             @for (group of groups(); track group.id) {
               <label class="flex items-center gap-3 p-3 bg-[#06040e] border rounded-lg cursor-pointer text-sm" [class]="data.groupIds.includes(group.id) ? 'border-purple-500' : 'border-gray-800'">

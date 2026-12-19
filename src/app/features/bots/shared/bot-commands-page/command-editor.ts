@@ -1,12 +1,13 @@
-import { Component, computed, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, DoCheck, effect, inject, input, linkedSignal, OnDestroy, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ExternalLink, Layers, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
 import {
   Command,
+  CommandCapabilities,
+  CommandPreview,
   CommandResponseButton,
   CommandResponseConfig,
-  DynamicVariable,
   GroupSummary,
   RenderTemplate,
   RenderTemplatesService,
@@ -17,6 +18,7 @@ import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
+import { CommandPreviewComponent } from './command-preview';
 
 interface EditableButton {
   text: string;
@@ -26,32 +28,18 @@ interface EditableButton {
   row: number;
 }
 
-const DEFAULT_FABRIC_BY_TRIGGER: Record<string, string> = {
-  '/sprite': 'elemental_card',
-  '/elementais': 'elemental_card',
-  '/ajuda': 'elemental_card',
-  '/colecao': 'elemental_mosaic',
-  '/faltam': 'elemental_mosaic',
-  '/jardim': 'garden_cover',
-  '/fortme': 'fortme_skin',
-  '/fortgirl': 'fortme_skin',
-  '/jonesyme': 'fortme_skin',
-  '/tryhardme': 'tryhardme_card',
-};
-
 @Component({
   selector: 'app-command-editor',
-  imports: [FormsModule, RouterLink, LucideAngularModule, ImageInputComponent, MessageEditorComponent, ModalComponent, ToggleComponent],
+  imports: [FormsModule, RouterLink, LucideAngularModule, ImageInputComponent, MessageEditorComponent, ModalComponent, ToggleComponent, CommandPreviewComponent],
   templateUrl: './command-editor.html',
 })
-export class CommandEditorComponent {
+export class CommandEditorComponent implements DoCheck, OnDestroy {
   private readonly api = inject(ResourcesService);
   private readonly renderApi = inject(RenderTemplatesService);
 
   readonly botId = input.required<string>();
   readonly command = input.required<Command>();
   readonly groups = input.required<GroupSummary[]>();
-  readonly variables = input.required<DynamicVariable[]>();
   readonly closed = output<void>();
   readonly saved = output<Command>();
   readonly deleted = output<Command>();
@@ -71,16 +59,20 @@ export class CommandEditorComponent {
     { value: 'danger', label: 'Vermelho (alerta)', dot: 'bg-red-500' },
   ];
 
-  readonly templateVariables = computed(() => {
-    const base = this.variables().map((item) => ({ name: item.tag, description: item.description ?? item.name, sample: item.examplePreview ?? '' }));
-    if (this.command().isCustom) return base;
-    return [
-      { name: 'default', description: 'Texto automático gerado pelo bot para este comando', sample: 'Texto padrão do comando' },
-      ...base,
-    ];
-  });
+  /** O que o bot usa de fato neste comando. O editor não oferece o que seria ignorado. */
+  readonly capabilities = signal<CommandCapabilities | null>(null);
+  readonly variantCode = signal('main');
+  readonly variant = computed(() => this.capabilities()?.variants.find((item) => item.code === this.variantCode()) ?? null);
+  readonly templateVariables = computed(() =>
+    (this.variant()?.variables ?? []).map((item) => ({ name: item.tag, description: item.name, sample: item.example })));
+  readonly defaultFabricCode = computed(() => this.capabilities()?.defaultTemplate ?? null);
 
-  readonly defaultFabricCode = computed(() => DEFAULT_FABRIC_BY_TRIGGER[this.command().commandTrigger] ?? null);
+  readonly preview = signal<CommandPreview | null>(null);
+  readonly previewing = signal(false);
+  scenario = '';
+  previewGroupId = '';
+  private lastDraft = '';
+  private timer?: ReturnType<typeof setTimeout>;
 
   /** Cópia de trabalho: fechar sem salvar não altera a lista. */
   readonly form = linkedSignal(() => {
@@ -105,10 +97,11 @@ export class CommandEditorComponent {
       accessLevel: command.accessLevel,
       groupIds: [...command.authorizedGroupIds],
       textEnabled: cfg.textEnabled ?? true,
-      text: cfg.text ?? '',
+      texts: { ...cfg.variants, main: cfg.text ?? '' } as Record<string, string>,
+      rowText: cfg.rowText ?? '',
       imageEnabled: cfg.imageEnabled ?? (command.isCustom ? Boolean(cfg.mediaUrl) : true),
       imageMode: defaultImageMode,
-      fabricTemplateCode: cfg.fabricTemplateCode ?? DEFAULT_FABRIC_BY_TRIGGER[command.commandTrigger] ?? '',
+      fabricTemplateCode: cfg.fabricTemplateCode ?? '',
       mediaUrl: cfg.mediaUrl as string | null | undefined,
       buttonsEnabled: cfg.buttonsEnabled ?? true,
       buttonsMode: (cfg.buttonsMode ?? 'append') as CommandResponseConfig.ButtonsModeEnum,
@@ -116,6 +109,8 @@ export class CommandEditorComponent {
     };
   });
 
+  readonly rowDefault = '{{medal}} {{season_code}}: {{bar}} {{owned}}/{{total}}';
+  readonly rowVariables = '{{medal}}, {{season_code}}, {{season_name}}, {{bar}}, {{owned}}, {{total}} e {{dominated}}';
   readonly saving = signal(false);
   alias = '';
 
@@ -127,10 +122,43 @@ export class CommandEditorComponent {
 
   constructor() {
     effect(() => {
+      const { id } = this.command();
+      void request(this.api.getCommandCapabilities(id)).then((capabilities) => this.capabilities.set(capabilities ?? null));
+    });
+    effect(() => {
       const botId = this.botId();
       if (!botId) return;
       void request(this.renderApi.listRenderTemplates(botId)).then((list) => this.templates.set(list ?? []));
     });
+  }
+
+  /** Os campos são editados no próprio objeto do formulário: a cada interação se confere se o rascunho mudou. */
+  ngDoCheck() {
+    if (this.tab() !== 'resposta' || !this.capabilities()?.variants.length) return;
+    const draft = JSON.stringify([this.responseConfig(), this.variantCode(), this.scenario, this.previewGroupId]);
+    if (draft === this.lastDraft) return;
+    this.lastDraft = draft;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.loadPreview(draft), 400);
+  }
+
+  ngOnDestroy() { clearTimeout(this.timer); }
+
+  private async loadPreview(draft: string) {
+    this.previewing.set(true);
+    const preview = await request(this.api.previewCommand(this.command().id, {
+      responseConfig: this.responseConfig(), variant: this.variantCode(),
+      ...(this.scenario ? { scenario: this.scenario } : {}), ...(this.previewGroupId ? { groupId: this.previewGroupId } : {}),
+    }));
+    // Uma resposta atrasada não substitui a prévia do texto mais novo.
+    if (draft !== this.lastDraft) return;
+    this.previewing.set(false);
+    if (preview) this.preview.set(preview);
+  }
+
+  selectVariant(code: string) {
+    this.variantCode.set(code);
+    this.scenario = '';
   }
 
   addAlias() {
@@ -166,11 +194,36 @@ export class CommandEditorComponent {
     return this.buttonColors.find((item) => item.value === color)?.dot ?? 'bg-gray-400';
   }
 
+  /** Botões ainda incompletos ficam fora da prévia; ao salvar, eles são cobrados. */
+  private validButtons(): CommandResponseButton[] {
+    return this.form().buttons.filter((item) => item.text.trim() && item.value.trim()).map((item) => ({
+      text: item.text.trim(), type: item.type, value: item.value.trim(), color: item.color,
+      row: Math.max(0, Math.min(20, Math.round((Number(item.row) || 1) - 1))),
+    }));
+  }
+
+  private responseConfig(): CommandResponseConfig {
+    const form = this.form();
+    const imageMode: CommandResponseConfig.ImageModeEnum = this.command().isCustom ? 'fixed' : form.imageMode;
+    const { main, ...others } = form.texts;
+    const variants = Object.fromEntries(Object.entries(others).map(([code, text]) => [code, text.trim()]).filter(([, text]) => text));
+    return {
+      textEnabled: form.textEnabled,
+      text: main?.trim() || null,
+      ...(Object.keys(variants).length ? { variants } : {}),
+      ...(form.rowText.trim() ? { rowText: form.rowText.trim() } : {}),
+      imageEnabled: form.imageEnabled,
+      imageMode,
+      fabricTemplateCode: imageMode === 'fabric' ? (form.fabricTemplateCode || null) : null,
+      mediaUrl: imageMode === 'fixed' ? (form.mediaUrl ?? null) : null,
+      buttonsEnabled: form.buttonsEnabled,
+      buttonsMode: form.buttonsMode,
+      buttons: this.validButtons(),
+    };
+  }
+
   private buildResponseConfig(): CommandResponseConfig | null {
     const form = this.form();
-    const command = this.command();
-
-    const buttons: CommandResponseButton[] = [];
     for (const item of form.buttons) {
       const text = item.text.trim();
       const value = item.value.trim();
@@ -183,17 +236,10 @@ export class CommandEditorComponent {
         toast('warning', `O link do botão "${text}" precisa começar com http:// ou https://.`);
         return null;
       }
-      if (item.type === 'callback' && value.length > 64) {
-        toast('warning', `O callback do botão "${text}" passa do limite de 64 caracteres do Telegram.`);
+      if (item.type === 'callback' && new TextEncoder().encode(value).length > 64) {
+        toast('warning', `O callback do botão "${text}" passa de 64 bytes, o limite do Telegram (letras com acento contam mais).`);
         return null;
       }
-      buttons.push({
-        text,
-        type: item.type,
-        value,
-        color: item.color,
-        row: Math.max(0, Math.min(20, Math.round((Number(item.row) || 1) - 1))),
-      });
     }
 
     if (form.imageEnabled && form.imageMode === 'fabric' && !form.fabricTemplateCode) {
@@ -201,18 +247,7 @@ export class CommandEditorComponent {
       return null;
     }
 
-    const imageMode: CommandResponseConfig.ImageModeEnum = command.isCustom ? 'fixed' : form.imageMode;
-    return {
-      textEnabled: form.textEnabled,
-      text: form.text.trim() || null,
-      imageEnabled: form.imageEnabled,
-      imageMode,
-      fabricTemplateCode: imageMode === 'fabric' ? (form.fabricTemplateCode || null) : null,
-      mediaUrl: imageMode === 'fixed' ? (form.mediaUrl ?? null) : null,
-      buttonsEnabled: form.buttonsEnabled,
-      buttonsMode: form.buttonsMode,
-      buttons,
-    };
+    return this.responseConfig();
   }
 
   async save() {
@@ -227,12 +262,16 @@ export class CommandEditorComponent {
       isActive: form.isActive,
       aliases: form.aliases,
       ...(command.isCustom ? { commandTrigger: form.commandTrigger.trim() } : {}),
-      responseConfig,
+      ...(this.capabilities()?.variants.length ? { responseConfig } : {}),
+      expectedUpdatedAt: command.updatedAt,
     }));
-    const saved = updated && await request(
-      this.api.commandsCommandIdPermissionsPut(command.id, { accessLevel: form.accessLevel, authorizedGroupIds: form.groupIds }),
-      'Comando salvo.',
-    );
+    // Só regrava as permissões quando mudaram: editar o texto não pode reabrir um acesso alterado por outra pessoa.
+    const groupIds = [...form.groupIds].sort().join();
+    const permissionsChanged = form.accessLevel !== command.accessLevel || groupIds !== [...command.authorizedGroupIds].sort().join();
+    const saved = updated && (permissionsChanged
+      ? await request(this.api.commandsCommandIdPermissionsPut(command.id, { accessLevel: form.accessLevel, authorizedGroupIds: form.groupIds }), 'Comando salvo.')
+      : updated);
+    if (saved && !permissionsChanged) toast('success', 'Comando salvo.');
     this.saving.set(false);
     if (saved) this.saved.emit(saved);
   }

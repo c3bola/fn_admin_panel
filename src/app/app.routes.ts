@@ -1,4 +1,5 @@
-import { CanDeactivateFn, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanDeactivateFn, Router, Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { confirmAction } from './shared/utils/feedback';
 
@@ -28,6 +29,9 @@ export const routes: Routes = [
       { path: 'announcements', loadComponent: () => import('./features/community/announcements/announcements-list/announcements-list').then((m) => m.AnnouncementsListComponent) },
       { path: 'giveaways', loadComponent: () => import('./features/community/giveaways/giveaways-list/giveaways-list').then((m) => m.GiveawaysListComponent) },
       { path: 'support', loadComponent: () => import('./features/community/support/support').then((m) => m.SupportComponent) },
+      { path: 'ferramentas', redirectTo: 'ferramentas/fabric', pathMatch: 'full' },
+      { path: 'ferramentas/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortme/cards/cards-page').then((m) => m.CardsPageComponent) },
+      { path: 'ferramentas/midias', loadComponent: () => import('./features/tools/media/media-page').then((m) => m.MediaPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
     ],
   },
@@ -38,9 +42,11 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/bot-dashboard/bot-dashboard').then((m) => m.BotDashboardComponent) },
       { path: 'comandos', loadComponent: () => import('./features/bots/shared/bot-commands-page/bot-commands-page').then((m) => m.BotCommandsPageComponent) },
+      { path: 'permissoes', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/shared/bot-permissions/bot-permissions').then((m) => m.BotPermissionsComponent) },
+      { path: 'logs', loadComponent: () => import('./features/bots/shared/bot-logs/bot-logs').then((m) => m.BotLogsComponent) },
       { path: 'configuracoes', loadComponent: () => import('./features/bots/shared/bot-settings/bot-settings').then((m) => m.BotSettingsComponent) },
       { path: 'conteudo', loadComponent: () => import('./features/bots/fortme/contents/contents-page').then((m) => m.ContentsPageComponent) },
-      { path: 'cards', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortme/cards/cards-page').then((m) => m.CardsPageComponent) },
+      { path: 'cards', redirectTo: ({ params }) => inject(Router).createUrlTree(['/ferramentas/fabric'], { queryParams: { bot: params['botId'] } }) },
     ],
   },
   { path: '**', redirectTo: '' },

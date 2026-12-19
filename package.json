@@ -6,9 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "clean:api": "rimraf src/app/core/api/generated",
-    "pregenerate:api": "npm run clean:api",
-    "generate:api": "openapi-generator-cli generate -i ../fnbr-api/src/openapi/v1/openapi/dist/openapi.yaml -g typescript-angular -o src/app/core/api/generated",
+    "generate:api": "node scripts/generate-api.mjs",
     "test": "ng test"
   },
   "private": true,

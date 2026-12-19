@@ -9,7 +9,7 @@ import { escapeHtml, isHttpUrl, previewTemplate, TemplateVariable } from '../uti
   selector: 'app-message-editor',
   imports: [LucideAngularModule, AssetUrlPipe],
   template: `
-    <div class="grid gap-4 lg:grid-cols-[1fr_260px]">
+    <div class="grid gap-4" [class]="preview() ? 'lg:grid-cols-[1fr_260px]' : ''">
       <div class="border border-gray-800 rounded-xl overflow-hidden bg-[#06040e] focus-within:border-purple-500 transition-colors">
         <div class="flex flex-wrap items-center gap-1 p-1.5 border-b border-gray-800">
           @for (tool of tools; track tool.tag) {
@@ -28,14 +28,14 @@ import { escapeHtml, isHttpUrl, previewTemplate, TemplateVariable } from '../uti
           </div>
         }
       </div>
-      <div>
+      @if (preview()) { <div>
         <span class="field-label">Prévia</span>
         <div class="bg-[#212121] rounded-xl overflow-hidden border border-[#303030] text-[13px]">
           @if (image()) { <img [src]="image() | assetUrl" alt="" class="w-full max-h-48 object-cover"> }
-          <p class="p-3 break-words [&_a]:text-[#8774e1] [&_code]:font-mono [&_code]:text-[#8774e1]" [innerHTML]="preview().html || 'Sem texto'"></p>
+          <p class="p-3 break-words [&_a]:text-[#8774e1] [&_code]:font-mono [&_code]:text-[#8774e1]" [innerHTML]="rendered().html || 'Sem texto'"></p>
         </div>
-        @for (button of preview().buttons; track $index) { <p class="mt-1 bg-[#8774e1]/30 text-center font-medium py-2 rounded-lg text-xs truncate px-2" [title]="button.url">{{ button.text }}</p> }
-      </div>
+        @for (button of rendered().buttons; track $index) { <p class="mt-1 bg-[#8774e1]/30 text-center font-medium py-2 rounded-lg text-xs truncate px-2" [title]="button.url">{{ button.text }}</p> }
+      </div> }
     </div>`,
 })
 export class MessageEditorComponent {
@@ -46,7 +46,9 @@ export class MessageEditorComponent {
   readonly buttons = input(true);
   readonly image = input<string | null | undefined>(null);
   readonly maxLength = input(4096);
-  readonly preview = computed(() => previewTemplate(this.text(), this.variables()));
+  /** Desligada quando a tela já mostra a mensagem completa. */
+  readonly preview = input(true);
+  readonly rendered = computed(() => previewTemplate(this.text(), this.variables()));
   readonly tag = (name: string) => `{{${name}}}`;
   readonly tools = [
     { tag: 'b', label: 'Negrito', icon: Bold }, { tag: 'i', label: 'Itálico', icon: Italic }, { tag: 'u', label: 'Sublinhado', icon: Underline },

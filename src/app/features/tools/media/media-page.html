@@ -1,0 +1,84 @@
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+  <app-page-header section="Ferramentas" page="Mídias"></app-page-header>
+
+  <div class="panel overflow-hidden">
+    <div class="p-4 flex flex-col md:flex-row flex-wrap items-center gap-3 border-b border-gray-800/60">
+      <div class="flex-1 w-full min-w-[220px] relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span>
+        <input type="search" maxlength="100" aria-label="Buscar cosmético" placeholder="Nome ou ID do jogo" class="field pl-10" [(ngModel)]="search" (ngModelChange)="typed.next()">
+      </div>
+      <select aria-label="Família" class="field md:w-56" [ngModel]="family()" (ngModelChange)="selectFamily($event)">
+        <option value="">Todas as famílias</option>
+        @for (item of filters()?.families; track item.code) { <option [value]="item.code">{{ item.name }} ({{ item.total | number }})</option> }
+      </select>
+      @if (types().length) {
+        <select aria-label="Tipo" class="field md:w-44" [(ngModel)]="type" (ngModelChange)="load(1)">
+          <option value="">Todos os tipos</option>
+          @for (item of types(); track item.code) { <option [value]="item.code">{{ item.name }}</option> }
+        </select>
+      }
+      <select aria-label="Raridade" class="field md:w-48" [(ngModel)]="rarity" (ngModelChange)="load(1)">
+        <option value="">Todas as raridades</option>
+        @for (item of filters()?.rarities; track item.code) { <option [value]="item.code">{{ item.name }}</option> }
+      </select>
+      <select aria-label="Imagem" class="field md:w-40" [(ngModel)]="image" (ngModelChange)="load(1)">
+        <option value="">Com e sem imagem</option><option value="with">Com imagem</option><option value="without">Sem imagem</option>
+      </select>
+    </div>
+
+    <ul class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3" [class.opacity-60]="loading()" [attr.aria-busy]="loading()">
+      @for (item of result()?.data; track item.id) {
+        <li>
+          <button type="button" class="w-full text-left bg-[#06040e] border border-gray-800 hover:border-purple-500 rounded-xl overflow-hidden transition-colors" (click)="open(item.id)">
+            @if (item.thumbnailUrl) { <img [src]="item.thumbnailUrl" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full aspect-square object-contain"> }
+            @else { <span class="w-full aspect-square flex items-center justify-center text-xs text-gray-600">Sem imagem</span> }
+            <span class="block p-2">
+              <span class="block text-xs font-bold text-gray-200 truncate" [title]="item.name">{{ item.name }}</span>
+              <span class="block text-[11px] text-gray-500 truncate">{{ item.type ?? familyName(item.family) }}</span>
+            </span>
+          </button>
+        </li>
+      } @empty {
+        <li class="col-span-full py-12 text-center text-sm text-gray-500">
+          {{ loading() ? 'Carregando...' : filters() && !filters()!.importedAt ? 'O catálogo ainda não foi importado neste banco.' : 'Nenhum cosmético encontrado.' }}
+        </li>
+      }
+    </ul>
+
+    <div class="px-6 py-4 border-t border-gray-800/60 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
+      <span>{{ result()?.pagination?.total ?? 0 | number }} itens @if (filters()?.importedAt; as date) { · catálogo importado em {{ date | date:'dd/MM/yyyy' }} }</span>
+      <div class="flex items-center gap-3">
+        <button type="button" class="btn-ghost" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">Anterior</button>
+        <span>Página {{ page }} de {{ pages }}</span>
+        <button type="button" class="btn-ghost" [disabled]="page >= pages || loading()" (click)="load(page + 1)">Próxima</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (detail(); as item) {
+  <app-modal [heading]="item.name" [subtitle]="item.gameId" width="max-w-3xl" (closed)="detail.set(null)">
+    <div class="space-y-5">
+      @if (item.description) { <p class="text-sm text-gray-300">{{ item.description }}</p> }
+      <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+        <div><dt class="field-label">Família</dt><dd>{{ familyName(item.family) }}</dd></div>
+        <div><dt class="field-label">Tipo</dt><dd>{{ item.type ?? 'Não informado' }}</dd></div>
+        <div><dt class="field-label">Raridade</dt><dd>{{ item.rarity ?? 'Não informada' }}</dd></div>
+        @if (item.series) { <div><dt class="field-label">Série</dt><dd>{{ item.series }}</dd></div> }
+        @if (item.set) { <div><dt class="field-label">Conjunto</dt><dd>{{ item.set }}</dd></div> }
+        @if (item.introSeason) { <div><dt class="field-label">Introdução</dt><dd>{{ item.introChapter ? 'Capítulo ' + item.introChapter + ' · ' : '' }}Temporada {{ item.introSeason }}</dd></div> }
+        @if (item.parent; as parent) { <div><dt class="field-label">Versão de</dt><dd><button type="button" class="text-purple-400 hover:underline" (click)="open(parent.id)">{{ parent.name }}</button></dd></div> }
+      </dl>
+      <div class="grid sm:grid-cols-3 gap-4">
+        @for (picture of item.images; track picture.role) {
+          <figure class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
+            <img [src]="picture.url" [alt]="item.name + ', ' + roleName(picture.role)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-40 object-contain">
+            <figcaption class="p-2 flex items-center justify-between gap-2 text-xs text-gray-400">{{ roleName(picture.role) }}
+              <button type="button" class="btn-icon" title="Copiar endereço" [attr.aria-label]="'Copiar endereço: ' + roleName(picture.role)" (click)="copy(picture.url)"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon></button>
+            </figcaption>
+          </figure>
+        } @empty { <p class="text-sm text-gray-500 sm:col-span-3">A origem não tem imagem para este item.</p> }
+      </div>
+    </div>
+  </app-modal>
+}

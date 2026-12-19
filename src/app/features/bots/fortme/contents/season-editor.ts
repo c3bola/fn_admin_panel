@@ -7,6 +7,9 @@ import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { request } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../../shared/utils/format';
+import { SeasonThemeComponent } from './season-theme';
+
+export type SeasonEditorTab = 'info' | 'mosaic' | 'theme';
 
 export const DEFAULT_MOSAIC_FORM: Required<SeasonMosaicConfig> = {
   layout: 'grid',
@@ -36,7 +39,7 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
 
 @Component({
   selector: 'app-season-editor',
-  imports: [FormsModule, RouterLink, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
+  imports: [FormsModule, RouterLink, AssetUrlPipe, ImageInputComponent, ModalComponent, SeasonThemeComponent, ToggleComponent],
   template: `
     @let item = form();
     <app-modal [heading]="item.name + ' (' + item.code + ')'" subtitle="Dados exibidos no site Elementário e formato do mosaico da coleção no site" width="max-w-4xl" (closed)="closed.emit()">
@@ -48,6 +51,9 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
           <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors"
                   [class]="tab() === 'mosaic' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5'"
                   (click)="tab.set('mosaic')">Mosaico do site</button>
+          <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                  [class]="tab() === 'theme' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5'"
+                  (click)="tab.set('theme')">Tema do site</button>
         </div>
 
         @if (tab() === 'info') {
@@ -108,6 +114,8 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
               </div>
             </div>
           </div>
+        } @else if (tab() === 'theme') {
+          <app-season-theme [season]="season()"></app-season-theme>
         } @else {
           <div class="grid lg:grid-cols-[1fr_290px] gap-6 items-start">
             <div class="space-y-4">
@@ -248,22 +256,24 @@ function mergeMosaic(raw?: SeasonMosaicConfig | null): Required<SeasonMosaicConf
               </div>
               <p class="text-[11px] text-gray-500">
                 Usado ao gerar a imagem da coleção no <strong>site Elementário</strong>. O mosaico do <strong>FortMeBot</strong> usa o modelo do
-                <a routerLink="/bots/fortme/cards" (click)="closed.emit()" class="text-purple-400 hover:underline">Editor Fabric</a>.
+                <a routerLink="/ferramentas/fabric" (click)="closed.emit()" class="text-purple-400 hover:underline">Editor Fabric</a>.
               </p>
             </div>
           </div>
         }
       </div>
       <div footer class="flex justify-end gap-2">
-        <button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button>
-        <button type="button" class="btn-primary" [disabled]="saving() || !item.name.trim()" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button>
+        <button type="button" class="btn-ghost" (click)="closed.emit()">{{ tab() === 'theme' ? 'Fechar' : 'Cancelar' }}</button>
+        @if (tab() !== 'theme') {
+          <button type="button" class="btn-primary" [disabled]="saving() || !item.name.trim()" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button>
+        }
       </div>
     </app-modal>`,
 })
 export class SeasonEditorComponent {
   private readonly api = inject(ContentsService);
   readonly season = input.required<ElementalSeason>();
-  readonly initialTab = input<'info' | 'mosaic'>('info');
+  readonly initialTab = input<SeasonEditorTab>('info');
   readonly saved = output<void>();
   readonly closed = output<void>();
   readonly tab = linkedSignal(() => this.initialTab());

@@ -2,8 +2,10 @@
   <div class="flex items-center gap-3 min-w-0">
     @if (templates().length) {
       <select #templateSelect aria-label="Modelo de imagem" class="field !w-72" (change)="selectTemplate(templateSelect)">
-        @for (item of templates(); track item.id) {
-          <option [value]="item.id" [selected]="item.id === template()?.id">{{ item.name }}</option>
+        @for (group of library(); track group.id) {
+          <optgroup [label]="group.name">
+            @for (item of group.items; track item.id) { <option [value]="item.id" [selected]="item.id === template()?.id">{{ item.name }}{{ item.publishedVersion ? '' : ' (não publicado)' }}</option> }
+          </optgroup>
         }
       </select>
     }
@@ -32,4 +34,4 @@
   }
 </header>
 @if (template()) { <app-fabric-editor [template]="canvas()" [dimensions]="dimensions()" [templateCode]="templateCode()" [samples]="samples()"></app-fabric-editor> }
-@if (missing()) { <p class="m-auto text-sm text-gray-500">Nenhum modelo encontrado para este bot.</p> }
+@if (missing()) { <p class="m-auto text-sm text-gray-500">Nenhum modelo cadastrado.</p> }

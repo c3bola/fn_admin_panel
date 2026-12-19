@@ -6,7 +6,7 @@ import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../../shared/utils/format';
-import { SeasonEditorComponent } from './season-editor';
+import { SeasonEditorComponent, SeasonEditorTab } from './season-editor';
 
 function formatSeasonPeriod(season: { chapter?: number | null; seasonNumber?: number | null; code?: string | null }): string {
   const parts = [
@@ -67,6 +67,7 @@ function formatSeasonPeriod(season: { chapter?: number | null; seasonNumber?: nu
             <div class="flex flex-wrap sm:flex-col gap-1.5 shrink-0">
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5" (click)="openVariants(season)">Elementais</button>
+                <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5" (click)="openEditor(season, 'theme')">Tema</button>
                 <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5" (click)="openEditor(season, 'mosaic')">Mosaico</button>
                 <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5" (click)="openEditor(season, 'info')">Editar</button>
               </div>
@@ -176,7 +177,7 @@ export class SeasonsComponent {
   readonly seasons = input.required<ElementalSeason[]>();
   readonly changed = output<void>();
   readonly saving = signal(false);
-  readonly editing = signal<{ season: ElementalSeason; tab: 'info' | 'mosaic' } | null>(null);
+  readonly editing = signal<{ season: ElementalSeason; tab: SeasonEditorTab } | null>(null);
   readonly managing = signal<ElementalSeason | null>(null);
   readonly variants = signal<SeasonVariantItem[] | null>(null);
   readonly variantSearch = signal('');
@@ -205,7 +206,7 @@ export class SeasonsComponent {
     return formatSeasonPeriod(season);
   }
 
-  openEditor(season: ElementalSeason, tab: 'info' | 'mosaic') {
+  openEditor(season: ElementalSeason, tab: SeasonEditorTab) {
     this.editing.set({ season, tab });
   }
 

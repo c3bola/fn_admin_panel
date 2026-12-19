@@ -1,12 +1,12 @@
 import {
-  Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Layers, LayoutDashboard, LucideIconData, Map,
+  Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Images, Layers, LayoutDashboard, LucideIconData, Map,
   Megaphone, MessageSquare, Mic, Moon, Music, Settings, Shield, ShieldAlert, Shirt, ShoppingCart, Sparkles, Star, Sword, Swords, Target, Terminal,
   Trophy, Tv, UserCheck, Users, Zap,
 } from 'lucide-angular';
 
 /** Ícones que podem vir do banco pelo nome. Importar o pacote inteiro somaria centenas de KB ao carregamento. */
 const ICONS: Record<string, LucideIconData> = {
-  Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Layers, LayoutDashboard, Map,
+  Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Images, Layers, LayoutDashboard, Map,
   Megaphone, MessageSquare, Mic, Moon, Music, Settings, Shield, ShieldAlert, Shirt, ShoppingCart, Sparkles, Star, Sword, Swords, Target, Terminal,
   Trophy, Tv, UserCheck, Users, Zap,
 };

@@ -1,61 +1,28 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus, Save, Trash2, UserPlus } from 'lucide-angular';
+import { Router } from '@angular/router';
+import { Copy, LucideAngularModule, Plus, Save, Trash2, UserPlus } from 'lucide-angular';
 import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
 import { AvatarPipe } from '../../../../shared/utils/format';
+import { BotCopyComponent } from './bot-copy';
 
 interface ChannelPreset {
   purpose: string;
   label: string;
 }
 
-const CHANNEL_PRESETS: Record<string, ChannelPreset[]> = {
-  guardaoi: [
-    { purpose: 'rules', label: 'Canal de regras' },
-    { purpose: 'log:boas-vindas', label: 'Log · Boas-vindas' },
-    { purpose: 'log:ban', label: 'Log · Banimentos' },
-    { purpose: 'log:liberacao', label: 'Log · Liberações' },
-    { purpose: 'log:warn', label: 'Log · Advertências' },
-    { purpose: 'log:mute', label: 'Log · Silenciamentos' },
-    { purpose: 'log:deteccao', label: 'Log · Detecção automática' },
-    { purpose: 'log:erro', label: 'Log · Erros' },
-    { purpose: 'log:configuracao', label: 'Log · Configurações' },
-    { purpose: 'log:rotinas', label: 'Log · Rotinas' },
-    { purpose: 'log:divulgacao', label: 'Log · Divulgações' },
-    { purpose: 'log:clubinho', label: 'Log · Clubinho VIP' },
-    { purpose: 'log:extra', label: 'Log · Mensagens #extra' },
-    { purpose: 'ticket:denuncia', label: 'Ticket · Denúncias' },
-    { purpose: 'ticket:reclamacao', label: 'Ticket · Reclamações' },
-    { purpose: 'ticket:elogio', label: 'Ticket · Elogios' },
-    { purpose: 'ticket:sugestao', label: 'Ticket · Sugestões' },
-    { purpose: 'ticket:parceria', label: 'Ticket · Parcerias' },
-    { purpose: 'ticket:duvida', label: 'Ticket · Dúvidas' },
-    { purpose: 'ticket:adms', label: 'Ticket · Falar com ADMs' },
-  ],
-  sorteio: [
-    { purpose: 'log:settings', label: 'Log · Configurações' },
-    { purpose: 'log:basic', label: 'Log · Comandos básicos' },
-    { purpose: 'log:raffle', label: 'Log · Sorteios' },
-    { purpose: 'log:subscription', label: 'Log · Assinaturas VIP' },
-    { purpose: 'log:admin', label: 'Log · Administração' },
-    { purpose: 'log:erro', label: 'Log · Erros' },
-  ],
-  fortme: [
-    { purpose: 'log', label: 'Log · Geral' },
-  ],
-};
-
 @Component({
   selector: 'app-bot-settings',
-  imports: [FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe],
+  imports: [BotCopyComponent, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe],
   templateUrl: './bot-settings.html',
 })
 export class BotSettingsComponent {
   private readonly api = inject(BotsService);
   private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
   readonly botId = input.required<string>();
   readonly bot = signal<BotDetail | null>(null);
   readonly admins = signal<BotAdmin[]>([]);
@@ -65,13 +32,17 @@ export class BotSettingsComponent {
   readonly saving = signal(false);
   readonly savingChannel = signal(false);
   readonly isOwner = computed(() => Boolean(this.session.currentUser()?.is_owner));
-  readonly channelPresets = computed<ChannelPreset[]>(() => CHANNEL_PRESETS[this.botId()] ?? [{ purpose: 'log', label: 'Log · Geral' }]);
+  readonly copying = signal(false);
+  readonly activating = signal(false);
+  readonly isNewCopy = computed(() => Boolean(this.bot()?.sourceBotId) && this.bot()?.status === 'offline');
+  readonly channelPresets = signal<ChannelPreset[]>([]);
 
   form: { name: string; status: BotDetail['status'] } = { name: '', status: 'online' };
   newAdmin = this.emptyAdmin();
   newChannel = this.emptyChannel();
   readonly roleLabel: Record<BotAdmin['role'], string> = { owner: 'Dono', admin: 'Administrador', moderator: 'Moderador' };
 
+  readonly Copy = Copy;
   readonly Plus = Plus;
   readonly Save = Save;
   readonly Trash2 = Trash2;
@@ -89,17 +60,19 @@ export class BotSettingsComponent {
     this.bot.set(null);
     this.admins.set([]);
     this.channels.set([]);
-    const [bot, admins, channels] = await Promise.all([
+    const [bot, admins, channels, logs] = await Promise.all([
       request(this.api.getBot(botId)),
       request(this.api.listBotAdmins(botId)),
       request(this.api.listBotChannels(botId)),
+      request(this.api.listBotEvents(botId)),
     ]);
     if (botId !== this.botId() || !bot) return;
     this.form = { name: bot.name, status: bot.status };
     this.bot.set(bot);
     this.admins.set(admins ?? []);
     this.channels.set(channels ?? []);
-    this.newChannel = { ...this.emptyChannel(), purpose: (CHANNEL_PRESETS[botId] ?? [{ purpose: 'log' }])[0].purpose };
+    this.channelPresets.set(logs?.destinations ?? []);
+    this.newChannel = { ...this.emptyChannel(), purpose: logs?.destinations[0]?.purpose ?? 'log' };
   }
 
   async save() {
@@ -110,6 +83,23 @@ export class BotSettingsComponent {
       this.bot.set(bot);
       void this.session.refresh();
     }
+  }
+
+  opened(bot: BotDetail) {
+    this.copying.set(false);
+    void this.session.refresh();
+    void this.router.navigate(['/bots', bot.id, 'configuracoes']);
+  }
+
+  async activate() {
+    if (!(await confirmAction(`Ativar ${this.bot()?.name}?`, 'O bot passa a responder nos grupos em que estiver.', 'Ativar', false))) return;
+    this.activating.set(true);
+    const bot = await request(this.api.activateBot(this.botId()), 'Bot ativado.');
+    this.activating.set(false);
+    if (!bot) return;
+    this.form = { name: bot.name, status: bot.status };
+    this.bot.set(bot);
+    void this.session.refresh();
   }
 
   get canAdd() { return /^\d{1,15}$/.test(this.newAdmin.telegramId.trim()); }

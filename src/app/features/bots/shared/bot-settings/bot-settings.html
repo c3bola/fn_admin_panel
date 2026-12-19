@@ -1,12 +1,20 @@
 <div class="p-6 max-w-[1000px] mx-auto space-y-6">
-  <app-page-header [section]="bot()?.name ?? 'Bot'" page="Configurações"><button type="button" class="btn-primary" [disabled]="!bot() || saving() || !form.name.trim()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Salvando...' : 'Salvar' }}</button></app-page-header>
+  <app-page-header [section]="bot()?.name ?? 'Bot'" page="Configurações">@if (isOwner() && bot()) { <button type="button" class="btn-ghost" (click)="copying.set(true)"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon> Copiar bot</button> }<button type="button" class="btn-primary" [disabled]="!bot() || saving() || !form.name.trim()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Salvando...' : 'Salvar' }}</button></app-page-header>
+
+  @if (copying() && bot(); as source) { <app-bot-copy [source]="source" (created)="opened($event)" (closed)="copying.set(false)"></app-bot-copy> }
 
   @if (bot(); as bot) {
+    @if (isNewCopy()) {
+      <section class="panel p-6 flex flex-wrap items-center gap-4 border-amber-500/40">
+        <div class="flex-1 min-w-64"><h2 class="panel-title">Cópia desligada</h2><p class="text-xs text-gray-400 mt-1">Vincule os canais de destino e coloque o bot nos grupos. Ao ativar, o gateway registra o endereço dele no Telegram; se algo falhar, ele continua desligado.</p></div>
+        <button type="button" class="btn-primary" [disabled]="!isOwner() || activating()" (click)="activate()">{{ activating() ? 'Ativando...' : 'Ativar bot' }}</button>
+      </section>
+    }
     <section class="panel p-6 grid md:grid-cols-2 gap-5">
       <div><label class="field-label" for="bot-name">Nome no painel</label><input id="bot-name" maxlength="100" class="field" [(ngModel)]="form.name"></div>
       <div><span class="field-label">Usuário no Telegram</span><p class="py-2 text-sm text-gray-300">{{ bot.username || 'Não informado' }}</p></div>
-      <div><label class="field-label" for="bot-status">Status</label><select id="bot-status" class="field" [(ngModel)]="form.status"><option value="online">Online</option><option value="maintenance">Em manutenção</option><option value="offline">Desligado</option></select>
-        <p class="text-[11px] text-gray-500 mt-1">A mudança entre Online, Manutenção e Desligado vale imediatamente nos bots já carregados no gateway. Para ativar um bot novo que iniciou desligado, reinicie o gateway.</p></div>
+      <div><label class="field-label" for="bot-status">Status</label><select id="bot-status" class="field" [disabled]="isNewCopy()" [(ngModel)]="form.status"><option value="online">Online</option><option value="maintenance">Em manutenção</option><option value="offline">Desligado</option></select>
+        <p class="text-[11px] text-gray-500 mt-1">A mudança entre Online, Manutenção e Desligado vale imediatamente nos bots já carregados no gateway. Um bot que estava desligado quando o gateway iniciou só volta depois de reiniciar o gateway.</p></div>
       <div><span class="field-label">Grupos ativos</span><p class="py-2 text-sm text-gray-300">{{ bot.activeGroups }}</p></div>
     </section>
 

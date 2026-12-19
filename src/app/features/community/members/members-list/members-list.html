@@ -4,7 +4,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <app-stat-card [icon]="Users" label="Total de membros" [value]="result()?.stats?.total | number"></app-stat-card>
     <app-stat-card [icon]="CheckCircle" label="Ativos hoje" [value]="result()?.stats?.activeToday | number" color="green"></app-stat-card>
-    <app-stat-card [icon]="Star" label="Membros VIP" [value]="result()?.stats?.vip | number" color="yellow"></app-stat-card>
+    <app-stat-card [icon]="Star" label="No Clubinho" [value]="result()?.stats?.vip | number" color="yellow"></app-stat-card>
     <app-stat-card [icon]="Ban" label="Banidos" [value]="result()?.stats?.banned | number" color="red"></app-stat-card>
   </div>
 
@@ -54,7 +54,7 @@
               </td>
               <td class="px-6 py-3">
                 <div class="flex flex-wrap gap-1 max-w-[260px]">
-                  @for (item of member.registrations; track $index) { <span class="px-1.5 py-0.5 bg-[#06040e] border border-gray-800 rounded text-[10px] text-gray-400">{{ item.name }}</span> }
+                  @for (item of member.registrations; track item.id) { <span class="px-1.5 py-0.5 bg-[#06040e] border rounded text-[10px]" [class]="item.isVip ? 'border-yellow-500/40 text-yellow-400' : 'border-gray-800 text-gray-400'">{{ item.name }}</span> } @empty { <span class="text-[11px] text-gray-600">Nenhum grupo</span> }
                 </div>
               </td>
               <td class="px-6 py-3 text-xs" [class]="member.warns ? 'text-yellow-400 font-bold' : 'text-gray-500'">{{ member.warns }}</td>
