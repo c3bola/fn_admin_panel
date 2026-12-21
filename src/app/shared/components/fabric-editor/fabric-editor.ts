@@ -8,13 +8,14 @@ import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
-import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, referenceUrl, resizePlan, SIZE_PRESETS, textFieldsFor, toTemplate } from './card-canvas';
+import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, textFieldsFor, toTemplate } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
-type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme'>;
+type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor'>;
 type EditorImage = FabricImage & EditorObject;
 type Kind = 'text' | 'image' | 'shape';
-const DEFAULT_FONT = 'Lilita One';
+/** A Burbank é comercial e pode não estar instalada: sem ela, a Lilita One é a padrão, como no worker. */
+const [BURBANK, FREE_FONT] = ['Burbank', 'Lilita One'];
 const CENTER = { left: CARD.width / 2, top: CARD.height / 2, originX: 'center' as const, originY: 'center' as const };
 
 const isImage = (object: unknown): object is EditorImage => object instanceof FabricImage;
@@ -40,11 +41,13 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly templateCode = input<string>('elemental_card');
   /** Artes reais para visualizar os campos de imagem. */
   readonly samples = input<Record<string, string | null>>({});
+  /** Raridade mostrada na tela, nos modelos que mudam conforme ela. */
+  readonly rarity = model('CreatorCollabSeries');
 
   readonly dirty = signal(false);
   readonly zoom = signal(100);
   readonly preview = signal(false);
-  readonly fonts = signal([DEFAULT_FONT]);
+  readonly fonts = signal([FREE_FONT]);
   readonly uploading = signal(false);
   readonly picking = signal(false);
   readonly resizing = signal(false);
@@ -54,6 +57,8 @@ export class FabricEditorComponent implements AfterViewInit {
   private readonly ready = signal(false);
   /** O Fabric altera os próprios objetos, então a tela é recalculada a cada mudança desta contagem. */
   private readonly revision = signal(0);
+  /** Camadas ocultadas no olho. A visibilidade do Fabric depende também da raridade em exibição. */
+  private readonly hidden = new WeakSet<EditorObject>();
   private canvas!: Canvas;
   private lastLoad = 0;
 
@@ -61,8 +66,8 @@ export class FabricEditorComponent implements AfterViewInit {
     this.revision();
     if (!this.ready()) return [];
     const active = this.canvas.getActiveObject();
-    return (this.canvas.getObjects() as EditorObject[]).map((object) => ({
-      object, name: object.customName || 'Camada', kind: kindOf(object), visible: object.visible, locked: !object.selectable, selected: object === active,
+    return (this.canvas.getObjects() as EditorObject[]).filter((object) => this.isInRarity(object)).map((object) => ({
+      object, name: object.customName || 'Camada', kind: kindOf(object), visible: !this.hidden.has(object), locked: !object.selectable, selected: object === active,
     })).reverse();
   });
   readonly selected = computed(() => {
@@ -74,7 +79,7 @@ export class FabricEditorComponent implements AfterViewInit {
       kind: kindOf(object),
       isBackground: object.customType === 'background_layer',
       isImageSlot: isImage(object) || object.customType === 'background_layer' || object.customType === 'static_image' || object.customType === 'dynamic_image',
-      name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object), mosaic: object.mosaicTheme ?? {},
+      name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object), mosaic: object.mosaicTheme ?? {}, showFor: object.showFor ?? [],
       left: Math.round(object.left), top: Math.round(object.top), width: Math.round(object.getScaledWidth()), height: Math.round(object.getScaledHeight()),
       angle: Math.round(object.angle), opacity: object.opacity, strokeWidth: object.strokeWidth, radius: (object as unknown as Rect).rx ?? 0,
       fill: typeof object.fill === 'string' ? object.fill : '#ffffff', stroke: typeof object.stroke === 'string' ? object.stroke : '',
@@ -84,6 +89,7 @@ export class FabricEditorComponent implements AfterViewInit {
 
   readonly textFields = computed(() => textFieldsFor(this.templateCode()));
   readonly imageFields = computed(() => imageFieldsFor(this.templateCode()));
+  readonly rarities = computed(() => raritiesFor(this.templateCode()));
   readonly positions = [
     { id: 'tl', label: 'Alto, à esquerda' }, { id: 'tc', label: 'Alto, no centro' }, { id: 'tr', label: 'Alto, à direita' },
     { id: 'ml', label: 'Meio, à esquerda' }, { id: 'mc', label: 'Centro do card' }, { id: 'mr', label: 'Meio, à direita' },
@@ -116,6 +122,10 @@ export class FabricEditorComponent implements AfterViewInit {
       this.samples();
       if (this.ready()) untracked(() => void this.redrawFields());
     });
+    effect(() => {
+      this.rarity();
+      if (this.ready()) untracked(() => this.showRarity());
+    });
     effect(() => { if (this.ready()) resize.observe(this.stage().nativeElement); });
     inject(DestroyRef).onDestroy(() => {
       resize.disconnect();
@@ -127,8 +137,8 @@ export class FabricEditorComponent implements AfterViewInit {
   async ngAfterViewInit() {
     // O Fabric mede o texto ao criar o objeto: a fonte precisa estar carregada antes.
     const [, burbank] = await Promise.all([
-      document.fonts.load(`20px "${DEFAULT_FONT}"`).catch(() => []), document.fonts.load('20px "Burbank"').catch(() => [])]);
-    if (burbank.length) this.fonts.set([DEFAULT_FONT, 'Burbank']);
+      document.fonts.load(`20px "${FREE_FONT}"`).catch(() => []), document.fonts.load(`20px "${BURBANK}"`).catch(() => [])]);
+    if (burbank.length) this.fonts.set([BURBANK, FREE_FONT]);
     this.canvas = new Canvas(this.canvasElement().nativeElement, { ...this.dimensions(), preserveObjectStacking: true });
     this.canvas.on('selection:created', () => this.refresh());
     this.canvas.on('selection:updated', () => this.refresh());
@@ -141,7 +151,32 @@ export class FabricEditorComponent implements AfterViewInit {
   /** JSON pronto para virar uma versão do modelo. */
   exportCanvas(): CardCanvas {
     this.canvas.discardActiveObject(); // Objetos em seleção múltipla guardam posição relativa a ela.
-    return toTemplate(this.canvas.toObject(CUSTOM_PROPERTIES) as CardCanvas);
+    const objects = this.canvas.getObjects() as EditorObject[];
+    for (const object of objects) object.visible = !this.hidden.has(object);
+    const content = toTemplate(this.canvas.toObject(CUSTOM_PROPERTIES) as CardCanvas);
+    this.showRarity();
+    return content;
+  }
+
+  private isInRarity(object: EditorObject) { return !this.rarities().length || showsFor(object, this.rarity()); }
+
+  /** Deixa na tela só as camadas da raridade escolhida. */
+  private showRarity() {
+    for (const object of this.canvas.getObjects() as EditorObject[]) object.visible = !this.hidden.has(object) && this.isInRarity(object);
+    const active = this.activeObject();
+    if (active && !this.isInRarity(active)) this.canvas.discardActiveObject();
+    this.canvas.requestRenderAll();
+    this.refresh();
+  }
+
+  /** Sem nenhuma raridade marcada, a camada volta a aparecer em todas. */
+  toggleRarity(value: string, checked: boolean) {
+    const object = this.activeObject();
+    if (!object) return;
+    const chosen = (object.showFor ?? []).filter((item) => item !== value).concat(checked ? value : []);
+    object.set({ showFor: chosen.length ? chosen : undefined } as object);
+    // Continua na tela para poder marcar outras; some ao trocar a raridade em exibição.
+    this.changed();
   }
 
   private activeObject() { return this.canvas.getActiveObject() as EditorObject | undefined; }
@@ -167,7 +202,9 @@ export class FabricEditorComponent implements AfterViewInit {
     if (content) {
       await this.canvas.loadFromJSON(content).catch(() => toast('error', 'O navegador não conseguiu abrir este modelo.'));
       if (current !== this.lastLoad) return;
+      for (const object of this.canvas.getObjects() as EditorObject[]) if (!object.visible) this.hidden.add(object);
     }
+    this.showRarity();
     this.fit();
     this.refresh();
     this.dirty.set(false);
@@ -279,7 +316,7 @@ export class FabricEditorComponent implements AfterViewInit {
   }
 
   addText() {
-    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: DEFAULT_FONT, fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
+    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: this.fonts()[0], fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
   }
 
   async addImage() {
@@ -451,7 +488,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const isBackground = current.customType === 'background_layer';
     const center = current.getCenterPoint();
     object.set({
-      ...this.center(), ...(isBackground ? {} : { left: center.x, top: center.y }), angle: current.angle, opacity: current.opacity, customName: current.customName, bindField: field, imageFit: current.imageFit,
+      ...this.center(), ...(isBackground ? {} : { left: center.x, top: center.y }), angle: current.angle, opacity: current.opacity, customName: current.customName, bindField: field, imageFit: current.imageFit, showFor: current.showFor,
       customType: isBackground ? 'background_layer' : field ? 'dynamic_image' : 'static_image',
     } as object);
     this.canvas.remove(current);
@@ -487,7 +524,8 @@ export class FabricEditorComponent implements AfterViewInit {
   }
 
   toggleVisible(object: EditorObject) {
-    object.set({ visible: !object.visible });
+    if (!this.hidden.delete(object)) this.hidden.add(object);
+    object.set({ visible: !this.hidden.has(object) });
     this.changed();
   }
 

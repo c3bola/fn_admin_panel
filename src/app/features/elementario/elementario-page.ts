@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import {
   Calendar,
   Clock,
+  Heart,
   Image as ImageIcon,
   Layers,
   LucideAngularModule,
@@ -12,6 +13,7 @@ import {
   Play,
   Plus,
   Search,
+  Shirt,
   Sparkles,
   Tag,
   Trash2,
@@ -33,8 +35,10 @@ import { CategoryEditorComponent } from '../bots/fortme/contents/category-editor
 import { CoversComponent } from '../bots/fortme/contents/covers';
 import { ElementalEditorComponent } from '../bots/fortme/contents/elemental-editor';
 import { SeasonsComponent } from '../bots/fortme/contents/seasons';
+import { CombosComponent } from './combos';
+import { SupporterCodesComponent } from './supporter-codes';
 
-type ElementarioTab = 'elementals' | 'categories' | 'seasons' | 'bulk' | 'schedules' | 'covers' | 'calendar';
+type ElementarioTab = 'elementals' | 'categories' | 'seasons' | 'bulk' | 'schedules' | 'covers' | 'calendar' | 'supporters' | 'combos';
 
 function defaultScheduleDateTime(): string {
   const target = new Date(Date.now() + 60 * 60 * 1000);
@@ -55,6 +59,8 @@ function defaultScheduleDateTime(): string {
     SeasonsComponent,
     CoversComponent,
     CalendarComponent,
+    CombosComponent,
+    SupporterCodesComponent,
   ],
   templateUrl: './elementario-page.html',
 })
@@ -68,6 +74,8 @@ export class ElementarioPageComponent {
   readonly Clock = Clock;
   readonly ImageIcon = ImageIcon;
   readonly Calendar = Calendar;
+  readonly Heart = Heart;
+  readonly Shirt = Shirt;
   readonly Palette = Palette;
   readonly Play = Play;
   readonly Plus = Plus;

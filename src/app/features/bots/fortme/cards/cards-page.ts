@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Copy, Image as ImageIcon, LucideAngularModule, Plus, Rocket, RotateCcw, Save, Trash2 } from 'lucide-angular';
 import { version as fabricVersion } from 'fabric';
 import { ContentsService, ContentSummary, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
-import { CanvasSize, CARD, CardCanvas } from '../../../../shared/components/fabric-editor/card-canvas';
+import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
@@ -40,6 +40,13 @@ export class CardsPageComponent implements OnInit {
   readonly saving = signal(false);
   readonly elementals = signal<ContentSummary[]>([]);
   readonly samples = signal<Record<string, string | null>>({});
+  readonly rarity = signal('CreatorCollabSeries');
+  /** Os fundos das raridades são servidos pela API e mudam com a raridade em exibição. */
+  readonly editorSamples = computed(() => {
+    const art = (folder: string, extension: string) => assetUrl(`/uploads/rarities/${folder}/${this.rarity()}.${extension}`) || null;
+    const background = art('background', 'jpg');
+    return { ...this.samples(), 'combo.background': background, 'skin.background': background, 'skin.frame': art('frame', 'webp'), 'skin.gradient': art('gradient', 'webp') };
+  });
   readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');
   readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && item!.code !== item!.baseCode; });
   readonly previewing = signal(false);
@@ -111,6 +118,7 @@ export class CardsPageComponent implements OnInit {
     this.samples.update((current) => ({
       ...current,
       'skin.image': assetUrl(firstSkin) || null,
+      'combo.skin': assetUrl(firstSkin) || null,
       'tryhard.image': assetUrl(firstSkin) || null,
       'garden.cover': assetUrl(firstCover) || null,
     }));
@@ -192,9 +200,9 @@ export class CardsPageComponent implements OnInit {
   async drawPreview() {
     if (this.drawing()) return;
     this.drawing.set(true);
-    const isMosaic = this.templateCode() === 'elemental_mosaic';
+    const scenario = this.templateCode() === 'elemental_mosaic' ? this.scenario : raritiesFor(this.templateCode()).length ? { rarity: this.rarity() } : null;
     const preview = await request(this.api.previewRenderTemplate(this.template()!.id, {
-      ...this.dimensions(), canvas: this.editor()!.exportCanvas(), ...(isMosaic ? { scenario: this.scenario } : {}) }));
+      ...this.dimensions(), canvas: this.editor()!.exportCanvas(), ...(scenario ? { scenario } : {}) }));
     this.drawing.set(false);
     if (preview) this.preview.set(preview);
   }

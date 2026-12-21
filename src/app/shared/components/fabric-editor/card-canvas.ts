@@ -20,13 +20,27 @@ export const MOSAIC_SETTINGS: { key: Exclude<keyof MosaicOverrides, 'autoColumns
 
 export interface CardNode extends Record<string, unknown> {
   type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string; mosaicTheme?: MosaicOverrides;
+  /** Raridades em que a camada aparece. Sem a lista, aparece em todas. */
+  showFor?: string[];
   left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
 }
 export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
 export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
-export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme'];
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor'];
+
+/** Raridades com fundo e detalhes próprios, com os códigos da API (`rarity-art.ts`). */
+export const RARITIES = [
+  { value: 'Common', label: 'Comum' }, { value: 'Uncommon', label: 'Incomum' }, { value: 'Rare', label: 'Raro' }, { value: 'Epic', label: 'Épico' },
+  { value: 'Legendary', label: 'Lendário' }, { value: 'CreatorCollabSeries', label: 'Série Ícones' }, { value: 'MarvelSeries', label: 'Série Marvel' },
+  { value: 'DCUSeries', label: 'Série DC' }, { value: 'PlatformSeries', label: 'Série Lendas dos Jogos' }, { value: 'ColumbusSeries', label: 'Série Star Wars' },
+  { value: 'FrozenSeries', label: 'Série Congelada' }, { value: 'LavaSeries', label: 'Série Lava' }, { value: 'ShadowSeries', label: 'Série Sombria' },
+  { value: 'SlurpSeries', label: 'Série Slurp' }, { value: 'CUBESeries', label: 'Série Obscura' },
+];
+/** Só os modelos de skin mudam conforme a raridade. */
+export const raritiesFor = (templateCode?: string | null) => templateCode === 'fortme_skin' || templateCode === 'skin_combo' ? RARITIES : [];
+export const showsFor = (node: Pick<CardNode, 'showFor'>, rarity: string) => !node.showFor?.length || node.showFor.includes(rarity);
 
 export interface TextFieldOption { value: string; label: string; sample: string }
 export interface ImageFieldOption { value: string; label: string }
@@ -50,6 +64,21 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'skin.command', label: 'Título do comando', sample: 'FORTME DO DIA' },
     { value: 'skin.name', label: 'Nome da skin', sample: 'Cavaleiro Negro' },
     { value: 'skin.text', label: 'Legenda', sample: 'Sua skin do dia na comunidade FNBR!' },
+    { value: 'skin.season', label: 'Capítulo e temporada', sample: 'C2\nT8' },
+  ],
+  skin_combo: [
+    { value: 'combo.name', label: 'Nome da skin', sample: 'Ninja' },
+    { value: 'combo.rarity', label: 'Raridade', sample: 'SÉRIE ÍCONES' },
+    { value: 'combo.backpackLabel', label: 'Rótulo do acessório', sample: 'ACESSÓRIO' },
+    { value: 'combo.backpackName', label: 'Nome do acessório', sample: 'Lâminas do Ninja' },
+    { value: 'combo.pickaxeLabel', label: 'Rótulo da picareta', sample: 'PICARETA' },
+    { value: 'combo.pickaxeName', label: 'Nome da picareta', sample: 'Katanas Duplas' },
+    { value: 'combo.gliderLabel', label: 'Rótulo da asa-delta', sample: 'ASA-DELTA' },
+    { value: 'combo.gliderName', label: 'Nome da asa-delta', sample: 'Passageiro Melloso' },
+    { value: 'combo.wrapLabel', label: 'Rótulo do envelopamento', sample: 'ENVELOPAMENTO' },
+    { value: 'combo.wrapName', label: 'Nome do envelopamento', sample: 'Choque Azul' },
+    { value: 'combo.supportLabel', label: 'Chamada do código de apoiador', sample: 'APOIE UM CRIADOR' },
+    { value: 'combo.support', label: 'Código de apoiador', sample: 'C3BOLA' },
   ],
   tryhardme_card: [
     { value: 'tryhard.percentage', label: 'Porcentagem Try Hard', sample: '87% Try Hard' },
@@ -73,7 +102,14 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
 
 const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   elemental_card: IMAGE_FIELDS,
-  fortme_skin: [{ value: 'skin.image', label: 'Arte da skin' }],
+  fortme_skin: [
+    { value: 'skin.image', label: 'Arte da skin' }, { value: 'skin.background', label: 'Fundo da raridade' },
+    { value: 'skin.frame', label: 'Moldura da raridade' }, { value: 'skin.gradient', label: 'Degradê da raridade' },
+  ],
+  skin_combo: [
+    { value: 'combo.skin', label: 'Arte da skin' }, { value: 'combo.background', label: 'Fundo da raridade' }, { value: 'combo.backpack', label: 'Arte do acessório' },
+    { value: 'combo.pickaxe', label: 'Arte da picareta' }, { value: 'combo.glider', label: 'Arte da asa-delta' }, { value: 'combo.wrap', label: 'Arte do envelopamento' },
+  ],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],

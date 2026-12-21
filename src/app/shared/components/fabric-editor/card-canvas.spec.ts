@@ -1,4 +1,4 @@
-import { CardCanvas, fromTemplate, imageFitOf, placeArt, resizePlan, toTemplate } from './card-canvas';
+import { CardCanvas, fromTemplate, imageFitOf, placeArt, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
 
 const ASSET = 'asset://0b6f1f0e-3c1c-4a57-9d0c-2f3f1f0a1b2c';
 const sample = async () => 'data:image/png;base64,AA==';
@@ -60,5 +60,19 @@ describe('tamanho da tela', () => {
   });
   it('mantém o tamanho do conteúdo ao mudar só a área', () => {
     expect(resizePlan({ width: 600, height: 900 }, { width: 1200, height: 1000 }, 'area')).toEqual({ factor: 1, x: 300, y: 50 });
+  });
+});
+
+describe('camadas por raridade', () => {
+  it('sem lista a camada aparece em todas, e a lista vai junto ao salvar', () => {
+    expect(showsFor({}, 'Epic')).toBe(true);
+    expect(showsFor({ showFor: ['Rare'] }, 'Epic')).toBe(false);
+    expect(showsFor({ showFor: ['Rare'] }, 'Rare')).toBe(true);
+    expect(toTemplate({ objects: [{ type: 'Path', showFor: ['Rare'] }] }).objects).toEqual([{ type: 'Path', showFor: ['Rare'] }]);
+  });
+
+  it('só os modelos de skin mudam com a raridade', () => {
+    expect(raritiesFor('skin_combo').length).toBe(15);
+    expect(raritiesFor('elemental_card')).toEqual([]);
   });
 });

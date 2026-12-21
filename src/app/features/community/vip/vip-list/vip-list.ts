@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Check, Clock, Crown, LucideAngularModule, Pencil, Plus, RefreshCw, Settings, Star } from 'lucide-angular';
-import { CashConfig, CashReport, ClubChange, ClubPlan, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
+import { CashConfig, CashReport, ClubChange, ClubPlan, MercadoPagoPixPayment, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../../shared/ui/stat-card';
@@ -30,6 +30,7 @@ export class VipListComponent {
   readonly usage = signal<VipUsage | null>(null);
   readonly plans = signal<ClubPlan[] | null>(null);
   readonly promotions = signal<Promotion[] | null>(null);
+  readonly mpPayments = signal<MercadoPagoPixPayment[] | null>(null);
   readonly sellable = computed(() => (this.plans() ?? []).filter((plan) => plan.isActive));
   readonly dialog = signal<'payment' | 'config' | null>(null);
   readonly saving = signal(false);
@@ -37,6 +38,18 @@ export class VipListComponent {
 
   readonly benefits = BENEFITS;
   readonly promotionStatus = PROMOTION_STATUS;
+  readonly mpStatusLabel: Record<string, string> = {
+    received: 'Recebido',
+    awaiting_choice: 'Aguardando escolha',
+    confirmed: 'Confirmado',
+    awaiting_admin: 'Aguardando ADM',
+    unmatched: 'Não identificado',
+    ambiguous: 'Cadastro ambíguo',
+    ignored: 'Ignorado',
+    refunded: 'Devolvido',
+  };
+  /** Recebimento do Mercado Pago que o registro aberto vai resolver. */
+  readonly settling = signal<MercadoPagoPixPayment | null>(null);
   payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null };
   configForm = { baseValue: '', rafflePercent: 0, pixKey: '', pixHolder: '' };
   expiresAt = '';
@@ -54,6 +67,27 @@ export class VipListComponent {
     void this.load();
     void this.loadPlans();
     void request(this.vips.listPromotions()).then((promotions) => promotions && this.promotions.set(promotions));
+    void this.loadMpPayments();
+  }
+
+  async loadMpPayments() {
+    const payments = await request(this.vips.listMercadoPagoPayments());
+    if (payments) this.mpPayments.set(payments);
+  }
+
+  canSettle(item: MercadoPagoPixPayment): boolean {
+    return !['confirmed', 'ignored', 'refunded'].includes(item.status);
+  }
+
+  settle(item: MercadoPagoPixPayment) {
+    this.newPayment();
+    this.payment = { ...this.payment, telegramId: item.user?.telegramId ?? null, amount: item.amount.toFixed(2).replace('.', ',') };
+    this.settling.set(item);
+  }
+
+  async dismiss(item: MercadoPagoPixPayment) {
+    if (!(await confirmAction('Ignorar este PIX?', 'Use quando o valor não é do Clubinho. Ele sai da fila e continua no histórico.', 'Ignorar'))) return;
+    if (await request(this.vips.dismissMercadoPagoPayment(item.id), 'Pagamento ignorado.')) await this.loadMpPayments();
   }
 
   /** A mensalidade e o preço do plano padrão são o mesmo valor: mudar um atualiza o outro. */
@@ -97,12 +131,14 @@ export class VipListComponent {
     const plan = this.plans()?.find((item) => member ? item.id === member.plan.id : item.isDefault);
     const value = plan ? plan.monthlyPrice : this.config()?.baseValue;
     this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix', planId: plan?.id ?? null };
+    this.settling.set(null);
     this.selected.set(null);
     this.dialog.set('payment');
   }
 
   /** O valor acompanha o plano e os meses; quem registra ainda pode corrigir. */
   suggestAmount() {
+    if (this.settling()) return;
     const price = this.plans()?.find((plan) => plan.id === this.payment.planId)?.monthlyPrice;
     this.payment.amount = price ? (price * (this.payment.months || 1)).toFixed(2).replace('.', ',') : '';
   }
@@ -133,11 +169,11 @@ export class VipListComponent {
     const amount = parseMoney(this.payment.amount);
     if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe o ID do Telegram e o valor pago.');
     this.saving.set(true);
-    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined }), 'Pagamento registrado.');
+    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined, mpPaymentRecordId: this.settling()?.id }), 'Pagamento registrado.');
     this.saving.set(false);
     if (!saved) return;
     this.dialog.set(null);
-    await this.plansChanged();
+    await Promise.all([this.plansChanged(), this.loadMpPayments()]);
   }
 
   async saveExpiration() {
