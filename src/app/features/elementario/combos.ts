@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Combo, ComboPage, ContentsService } from '../../core/api/generated';
@@ -12,7 +12,7 @@ type Status = 'all' | 'published' | 'private' | 'hidden';
 @Component({
   selector: 'app-combos',
   host: { class: 'block space-y-4' },
-  imports: [DatePipe, FormsModule, AssetUrlPipe],
+  imports: [DatePipe, DecimalPipe, FormsModule, AssetUrlPipe],
   template: `
     <p class="text-sm text-gray-500">Todos os combos gerados com /combo. No site aparecem só os publicados por quem é membro do Clubinho.</p>
     <div class="flex flex-wrap gap-3">
@@ -28,7 +28,7 @@ type Status = 'all' | 'published' | 'private' | 'hidden';
           <div class="p-3 flex-1 flex flex-col gap-1">
             <h2 class="text-sm font-bold text-white truncate">{{ item.name }}</h2>
             <p class="text-xs text-gray-400 truncate">{{ item.user.name }}@if (item.user.username) { <span class="text-gray-600"> · &#64;{{ item.user.username }}</span> }</p>
-            <p class="text-[11px] text-gray-500 truncate">{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}{{ item.groupName ? ' · ' + item.groupName : '' }}</p>
+            <p class="text-[11px] text-gray-500 truncate">{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ item.source === 'site' ? 'Site' : (item.groupName || 'Bot') }}@if (item.rating.count) { · ★ {{ item.rating.average | number: '1.1-1' }} ({{ item.rating.count }}) }</p>
             <p class="text-[11px] text-gray-500 line-clamp-2">{{ itemNames(item) }}</p>
             <div class="mt-auto pt-2 flex items-center justify-between gap-2">
               @if (item.hiddenAt) { <span class="badge bg-red-500/10 text-red-400">Ocultado</span> }
