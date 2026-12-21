@@ -12,6 +12,7 @@ const DEFAULT_THEME: SeasonTheme = { preset: 'neon', tagline: null, focus: 70, c
 const PRESETS: { id: SeasonTheme['preset']; name: string; hint: string; colors: string }[] = [
   { id: 'neon', name: 'Assuma o Controle', hint: 'Paisagem digital em neon', colors: 'linear-gradient(120deg, #22d3ee, #a21caf)' },
   { id: 'tesouro', name: 'Caçadores de Tesouro', hint: 'Mapa dourado e mar tropical', colors: 'linear-gradient(120deg, #f5b942, #0e7490)' },
+  { id: 'praia', name: 'No Corre', hint: 'Mar turquesa e pôr do sol', colors: 'linear-gradient(120deg, #ffb07a, #4fc7cc)' },
 ];
 const DEVICES = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 780 } };
 
@@ -25,7 +26,7 @@ const DEVICES = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, h
       <div class="space-y-5">
         <fieldset>
           <legend class="field-label">Conjunto de arte e cores</legend>
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div class="grid sm:grid-cols-3 gap-3">
             @for (preset of presets; track preset.id) {
               <button type="button" class="rounded-xl border p-3 text-left transition-colors" [attr.aria-pressed]="item.preset === preset.id"
                       [class]="item.preset === preset.id ? 'border-purple-500 bg-purple-500/10' : 'border-gray-800 hover:bg-white/5'"

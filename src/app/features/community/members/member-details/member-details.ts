@@ -9,6 +9,7 @@ import { confirmAction, promptText, request } from '../../../../shared/utils/fee
 import { AvatarPipe, RelativeTimePipe } from '../../../../shared/utils/format';
 import { themeClasses } from '../../../../shared/utils/icons';
 import { ModerationDialogComponent } from '../moderation-dialog';
+import { MemberAccessComponent } from './member-access';
 
 const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconData; color: string }> = {
   warn: { icon: AlertTriangle, color: 'yellow' },
@@ -22,7 +23,7 @@ const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconData; color: strin
 
 @Component({
   selector: 'app-member-details',
-  imports: [DatePipe, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe, RelativeTimePipe, ModerationDialogComponent],
+  imports: [DatePipe, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe, RelativeTimePipe, MemberAccessComponent, ModerationDialogComponent],
   templateUrl: './member-details.html',
 })
 export class MemberDetailsComponent {
@@ -124,7 +125,7 @@ export class MemberDetailsComponent {
     const text = role.isOwner
       ? `${member.name} passará a ser SuperAdmin, com acesso total para gerenciar papéis, painel e todos os bots.`
       : role.isAdmin
-        ? `${member.name} passará a ter acesso ao painel.`
+        ? `${member.name} passa a entrar no painel, mas só vê o que você liberar em "Acesso ao painel", nesta mesma página.`
         : `${member.name} ficará com o papel ${role.name}.`;
     if (!(await confirmAction(`Definir como ${role.name}?`, text, 'Alterar papel', role.isAdmin || role.isOwner))) return;
     const updated = await request(this.members.membersMemberIdPatch(member.id, { roleId: role.id }), 'Papel alterado.');

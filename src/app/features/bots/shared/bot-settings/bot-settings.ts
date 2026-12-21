@@ -1,8 +1,10 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Copy, LucideAngularModule, Plus, Save, Trash2, UserPlus } from 'lucide-angular';
-import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary } from '../../../../core/api/generated';
+import { debounceTime, Subject } from 'rxjs';
+import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary, Member, MembersService, NewBotAdmin } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
@@ -23,6 +25,7 @@ export class BotSettingsComponent {
   private readonly api = inject(BotsService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly members = inject(MembersService);
   readonly botId = input.required<string>();
   readonly bot = signal<BotDetail | null>(null);
   readonly admins = signal<BotAdmin[]>([]);
@@ -40,6 +43,9 @@ export class BotSettingsComponent {
   form: { name: string; status: BotDetail['status'] } = { name: '', status: 'online' };
   newAdmin = this.emptyAdmin();
   newChannel = this.emptyChannel();
+  readonly people = signal<Member[]>([]);
+  readonly adding = signal(false);
+  readonly typed = new Subject<string>();
   readonly roleLabel: Record<BotAdmin['role'], string> = { owner: 'Dono', admin: 'Administrador', moderator: 'Moderador' };
 
   readonly Copy = Copy;
@@ -50,10 +56,11 @@ export class BotSettingsComponent {
 
   constructor() {
     void request(inject(GroupsService).groupsGet()).then((groups) => this.allChats.set(groups ?? []));
+    this.typed.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe((text) => void this.findPeople(text));
     effect(() => void this.load(this.botId()));
   }
 
-  private emptyAdmin() { return { telegramId: '', role: 'moderator' as BotAdmin['role'], groupId: '' }; }
+  private emptyAdmin() { return { person: '', role: 'moderator' as BotAdmin['role'], groupId: '' }; }
   private emptyChannel() { return { purpose: '', customPurpose: '', chatId: '', threadId: '' }; }
 
   private async load(botId: string) {
@@ -102,13 +109,37 @@ export class BotSettingsComponent {
     void this.session.refresh();
   }
 
-  get canAdd() { return /^\d{1,15}$/.test(this.newAdmin.telegramId.trim()); }
+  /** Aceita o ID do Telegram ou o @usuário. */
+  private get newPerson(): Pick<NewBotAdmin, 'telegramId' | 'username'> | null {
+    const text = this.newAdmin.person.trim();
+    if (/^\d{1,15}$/.test(text)) return { telegramId: Number(text) };
+    return /^@[A-Za-z0-9_]{4,32}$/.test(text) ? { username: text.slice(1) } : null;
+  }
+
+  get canAdd() { return Boolean(this.newPerson) && !this.adding(); }
+
+  private async findPeople(text: string) {
+    const search = text.trim().replace(/^@/, '');
+    if (search.length < 2 || /^\d+$/.test(search)) return this.people.set([]);
+    const result = await request(this.members.membersGet(search, undefined, undefined, undefined, 1, 6));
+    if (this.newAdmin.person === text) this.people.set((result?.data ?? []).filter((person) => person.telegramId));
+  }
+
+  choose(person: Member) {
+    this.newAdmin.person = String(person.telegramId);
+    this.people.set([]);
+  }
 
   async add() {
-    const { telegramId, role, groupId } = this.newAdmin;
-    const added = await request(this.api.addBotAdmin(this.botId(), { telegramId: Number(telegramId), role, groupId: groupId || null }), 'Acesso concedido.');
+    const person = this.newPerson;
+    if (!person) return;
+    const { role, groupId } = this.newAdmin;
+    this.adding.set(true);
+    const added = await request(this.api.addBotAdmin(this.botId(), { ...person, role, groupId: groupId || null }), 'Acesso concedido.');
+    this.adding.set(false);
     if (!added) return;
     this.newAdmin = this.emptyAdmin();
+    this.people.set([]);
     this.admins.update((admins) => [...admins.filter((admin) => admin.id !== added.id), added]);
   }
 

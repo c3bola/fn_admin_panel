@@ -5,7 +5,7 @@ import { provideRouter, Router, UrlTree } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 import { errorInterceptor } from '../interceptors/error.interceptor';
-import { authGuard } from './auth.guard';
+import { accessGuard, authGuard } from './auth.guard';
 import { SessionService } from './session.service';
 
 describe('session', () => {
@@ -52,5 +52,28 @@ describe('session', () => {
     await loads;
     expect(session.currentUser()?.name).toBe('Ana');
     expect(session.botsAccess().map((bot) => bot.id)).toEqual(['fortme']);
+  });
+
+  it('opens only what was granted, and everything for the owner', async () => {
+    const open = async (url: string) => {
+      const result = await TestBed.runInInjectionContext(() => accessGuard({} as never, { url } as never));
+      return result === true || String(result);
+    };
+    const enter = async (context: object) => {
+      session.start('token');
+      const loaded = session.load();
+      backend.expectOne(`${environment.apiUrl}/auth/me`).flush(context);
+      await loaded;
+    };
+    const navigation = [{ section: 'COMUNIDADE', items: [{ route: '/groups' }, { route: '/vip' }] }];
+    await enter({ user: { name: 'Ana', is_owner: false }, bots_access: [{ id: 'fortme' }], navigation });
+    expect(await open('/groups/1?aba=regras')).toBe(true);
+    expect(await open('/bots/fortme/logs')).toBe(true);
+    expect(await open('/members')).toBe('/groups');
+    expect(await open('/bots/guardaoi')).toBe('/groups');
+    await enter({ user: { name: 'Bia', is_owner: false }, bots_access: [], navigation: [] });
+    expect(await open('/dashboard')).toBe('/sem-acesso');
+    await enter({ user: { name: 'Dona', is_owner: true }, bots_access: [], navigation: [] });
+    expect(await open('/members/1')).toBe(true);
   });
 });

@@ -113,7 +113,11 @@
             <div class="flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-300">
               <span class="flex items-center gap-3"><app-toggle label="Enviar boas-vindas" [(checked)]="config.welcome.status"></app-toggle> Enviar boas-vindas</span>
               <span class="flex items-center gap-3"><app-toggle label="Apagar a anterior" [(checked)]="config.welcome.deletePrevious"></app-toggle> Apagar a anterior ao enviar uma nova</span>
+              <span class="flex items-center gap-3"><app-toggle label="Apagar o aviso do Telegram" [checked]="config.welcome.deleteNative ?? true" (checkedChange)="config.welcome.deleteNative = $event"></app-toggle> Apagar o aviso de entrada do Telegram</span>
             </div>
+            <div class="max-w-xs"><span class="field-label">Imagem das boas-vindas (opcional)</span>
+              @if (config.welcome.media && !isImageUrl(config.welcome.media)) { <p class="mb-2 text-xs text-gray-400">Há uma mídia guardada no Telegram. <button type="button" class="text-red-400 font-semibold" (click)="config.welcome.media = ''">Remover</button></p> }
+              <app-image-input height="h-32" fit="object-contain" [url]="isImageUrl(config.welcome.media) ? config.welcome.media : null" (urlChange)="setWelcomeImage($event)"></app-image-input></div>
           }
           <app-message-editor [label]="message().label" [variables]="message().variables" [buttons]="message().buttons" [text]="config.messages[message().key]" (textChange)="setMessage($event)"></app-message-editor>
           <p class="text-xs text-gray-500">{{ message().key === 'warn' || message().key === 'ban' ? 'Enviada no grupo quando alguém é punido.' : 'Vazia: o bot não envia nada.' }}</p>

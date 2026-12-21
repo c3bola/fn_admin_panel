@@ -19,13 +19,19 @@
     </section>
 
     <section class="panel p-6 space-y-5">
-      <div><h2 class="panel-title">Quem administra pelo Telegram</h2><p class="text-xs text-gray-500 mt-1">Administradores do painel já têm acesso a todos os bots.</p></div>
+      <div><h2 class="panel-title">Quem administra pelo Telegram</h2><p class="text-xs text-gray-500 mt-1">Administradores do painel já comandam todos os bots no Telegram. Banir direto é só do SuperAdmin.</p></div>
       <form class="grid md:grid-cols-[1fr_160px_1fr_auto] gap-3 items-end" (ngSubmit)="add()">
-        <div><label class="field-label" for="admin-id">ID do Telegram</label><input id="admin-id" name="telegramId" inputmode="numeric" class="field" [(ngModel)]="newAdmin.telegramId"></div>
+        <div class="relative"><label class="field-label" for="admin-id">Nome, @usuário ou ID do Telegram</label><input id="admin-id" name="person" autocomplete="off" class="field" placeholder="Digite para procurar" [(ngModel)]="newAdmin.person" (ngModelChange)="typed.next($event)">
+          @if (people().length) {
+            <ul class="absolute z-10 inset-x-0 top-full mt-1 bg-[#130d24] border border-gray-800 rounded-lg overflow-hidden shadow-2xl">
+              @for (person of people(); track person.id) { <li><button type="button" class="w-full px-3 py-2 flex items-center gap-3 text-left text-sm hover:bg-white/5" (click)="choose(person)"><img [src]="person | avatar" alt="" class="h-7 w-7 rounded-full"><span class="min-w-0"><span class="block font-bold text-gray-200 truncate">{{ person.name }}</span><span class="block text-[11px] text-gray-500 truncate">{{ person.username ?? '' }} ID {{ person.telegramId }}</span></span></button></li> }
+            </ul>
+          }</div>
         <div><label class="field-label" for="admin-role">Papel</label><select id="admin-role" name="role" class="field" [(ngModel)]="newAdmin.role"><option value="moderator">Moderador</option><option value="admin">Administrador</option>@if (isOwner()) { <option value="owner">Dono</option> }</select></div>
         <div><label class="field-label" for="admin-group">Onde</label><select id="admin-group" name="groupId" class="field" [(ngModel)]="newAdmin.groupId"><option value="">Todos os grupos</option>@for (group of groups(); track group.id) { <option [value]="group.id">{{ group.name }}</option> }</select></div>
-        <button type="submit" class="btn-ghost" [disabled]="!canAdd"><lucide-icon [img]="UserPlus" class="h-4 w-4"></lucide-icon> Adicionar</button>
+        <button type="submit" class="btn-ghost" [disabled]="!canAdd"><lucide-icon [img]="UserPlus" class="h-4 w-4"></lucide-icon> {{ adding() ? 'Adicionando...' : 'Adicionar' }}</button>
       </form>
+      <p class="text-xs text-gray-500">Quem ainda não aparece na busca precisa mandar /start para o bot uma vez, ou ser cadastrado pelo ID.</p>
       <ul class="divide-y divide-gray-800/40">
         @for (admin of admins(); track admin.id) {
           <li class="py-3 flex items-center gap-4"><img [src]="admin.user | avatar" alt="" class="h-9 w-9 rounded-full object-cover"><div class="flex-1 min-w-0"><p class="text-sm font-bold truncate">{{ admin.user.name }}</p><p class="text-xs text-gray-500">{{ admin.groupName || 'Todos os grupos' }}</p></div><span class="badge bg-purple-600/20 text-purple-300">{{ roleLabel[admin.role] }}</span>@if (admin.role !== 'owner' || isOwner()) { <button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover acesso" (click)="remove(admin)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button> }</li>

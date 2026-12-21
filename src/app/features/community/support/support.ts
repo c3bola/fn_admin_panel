@@ -3,16 +3,17 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, Pencil, Plus, Send, Trash2 } from 'lucide-angular';
 import { MessageExtra, SupportService, Ticket, TicketDetail } from '../../../core/api/generated';
+import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { confirmAction, request } from '../../../shared/utils/feedback';
-import { AvatarPipe } from '../../../shared/utils/format';
+import { AvatarPipe, isImageUrl } from '../../../shared/utils/format';
 
 const KEYWORD_RE = /^[\p{L}\p{N}_-]{1,50}$/u;
 
 @Component({
   selector: 'app-support',
-  imports: [DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ModalComponent, PageHeaderComponent],
+  imports: [DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent],
   templateUrl: './support.html',
 })
 export class SupportComponent {
@@ -27,7 +28,8 @@ export class SupportComponent {
   readonly statusLabel: Record<Ticket['status'], string> = { open: 'Aguardando', in_progress: 'Em atendimento', closed: 'Encerrado' };
   readonly statusClass: Record<Ticket['status'], string> = { open: 'bg-orange-500/10 text-orange-400', in_progress: 'bg-blue-500/10 text-blue-400', closed: 'bg-gray-700/40 text-gray-400' };
   status: Ticket['status'] | '' = '';
-  form = { keyword: '', text: '' };
+  readonly mediaLabel: Record<string, string> = { photo: 'Foto', video: 'Vídeo', animation: 'GIF', sticker: 'Figurinha', document: 'Arquivo', audio: 'Áudio', voice: 'Mensagem de voz' };
+  form = { keyword: '', text: '', image: null as string | null | undefined, keepsTelegram: false };
   replyText = '';
 
   readonly Plus = Plus;
@@ -80,8 +82,15 @@ export class SupportComponent {
   }
 
   editExtra(extra?: MessageExtra) {
-    this.form = { keyword: extra?.keyword ?? '', text: extra?.text ?? '' };
+    this.form = { keyword: extra?.keyword ?? '', text: extra?.text ?? '', ...this.mediaOf(extra) };
     this.editing.set({ isNew: !extra, extra: extra ?? null });
+  }
+
+  /** A mídia é uma imagem da biblioteca (endereço) ou um arquivo que só existe no Telegram (identificador). */
+  private mediaOf(extra?: MessageExtra) {
+    const file = extra?.telegramFileId ?? null;
+    const isImage = isImageUrl(file);
+    return { image: isImage ? file : null, keepsTelegram: Boolean(file) && !isImage };
   }
 
   get normalizedKeyword() {
@@ -92,7 +101,7 @@ export class SupportComponent {
     const current = this.editing();
     if (!current || this.saving()) return false;
     const validKey = current.isNew ? KEYWORD_RE.test(this.normalizedKeyword) : Boolean(this.normalizedKeyword);
-    return validKey && Boolean(this.form.text.trim() || current.extra?.mediaType);
+    return validKey && Boolean(this.form.text.trim() || this.form.image || this.form.keepsTelegram);
   }
 
   async saveExtra() {
@@ -100,8 +109,9 @@ export class SupportComponent {
     const extra = this.editing()!.extra;
     const keyword = this.normalizedKeyword;
     this.saving.set(true);
-    // A mídia só pode ser trocada pelo Telegram; aqui ela é mantida.
-    const saved = await request(this.api.saveExtra(keyword, { text: this.form.text.trim() || null, mediaType: extra?.mediaType ?? null, telegramFileId: extra?.telegramFileId ?? null }), 'Resposta salva.');
+    const media = this.form.image ? { mediaType: 'photo' as const, telegramFileId: this.form.image }
+      : this.form.keepsTelegram ? { mediaType: extra!.mediaType, telegramFileId: extra!.telegramFileId } : { mediaType: null, telegramFileId: null };
+    const saved = await request(this.api.saveExtra(keyword, { text: this.form.text.trim() || null, ...media }), 'Resposta salva.');
     this.saving.set(false);
     if (!saved) return;
     this.editing.set(null);

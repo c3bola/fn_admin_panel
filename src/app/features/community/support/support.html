@@ -29,14 +29,14 @@
       </section>
     }
     @case ('extras') {
-      <p class="text-sm text-gray-400">Quando alguém escreve <code class="text-purple-400">#palavra</code> no grupo, o GuardaOi responde com o texto salvo. Mídias são cadastradas pelo próprio Telegram.</p>
+      <p class="text-sm text-gray-400">Quando alguém escreve <code class="text-purple-400">#palavra</code> no grupo, o GuardaOi responde com o texto salvo. Imagens são enviadas aqui; vídeos, GIFs e figurinhas, pelo Telegram, respondendo ao arquivo com <code class="text-purple-400">/extra palavra</code>.</p>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         @for (extra of extras(); track extra.keyword) {
           <article class="panel p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-purple-400">#{{ extra.keyword }}</h3>
               <div class="flex"><button type="button" class="btn-icon" aria-label="Editar resposta" (click)="editExtra(extra)"><lucide-icon [img]="Pencil" class="h-4 w-4"></lucide-icon></button><button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir resposta" (click)="deleteExtra(extra)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></div></div>
             <p class="text-xs text-gray-400 whitespace-pre-line line-clamp-5">{{ extra.text || 'Sem texto' }}</p>
-            @if (extra.mediaType) { <span class="badge bg-blue-500/10 text-blue-400 self-start mt-auto">Com mídia</span> }
+            @if (extra.mediaType) { <span class="badge bg-blue-500/10 text-blue-400 self-start mt-auto">{{ mediaLabel[extra.mediaType] ?? 'Com mídia' }}</span> }
           </article>
         } @empty { <p class="col-span-full py-12 text-center text-sm text-gray-500">{{ extras() ? 'Nenhuma resposta cadastrada.' : 'Carregando...' }}</p> }
       </div>
@@ -77,6 +77,12 @@
         </div>
       }
       <div><label class="field-label" for="e-text">Texto</label><textarea id="e-text" name="text" rows="8" maxlength="4096" class="field resize-none" [(ngModel)]="form.text"></textarea></div>
+      <div><span class="field-label">Imagem (opcional)</span>
+        @if (form.keepsTelegram && !form.image) {
+          <p class="mb-2 flex items-center justify-between gap-3 bg-[#06040e] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-300">{{ mediaLabel[current.extra!.mediaType!] }} guardada no Telegram <button type="button" class="text-red-400 hover:text-red-300 font-semibold" (click)="form.keepsTelegram = false">Remover</button></p>
+        }
+        <app-image-input height="h-36" fit="object-contain" [label]="form.keepsTelegram ? 'Trocar por uma imagem' : 'Clique para enviar uma imagem'" [(url)]="form.image"></app-image-input>
+      </div>
       <p class="text-[11px] text-gray-500" ngNonBindable>Variáveis: {{user}}, {{username}}, {{userid}}, {{%}} e {{button:Texto|https://link}}.</p>
     </form>
     <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="submit" form="extra" class="btn-primary" [disabled]="!canSaveExtra">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>

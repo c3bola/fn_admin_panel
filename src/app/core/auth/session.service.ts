@@ -18,6 +18,17 @@ export class SessionService {
     .map((section) => ({ ...section, items: (section.items ?? []).filter((item) => item.route?.startsWith('/') && !item.route.includes('/bots/')) }))
     .filter((section) => section.items.length > 0));
 
+  /** Primeira tela liberada: é para onde vai quem abre um endereço que não é dele. */
+  readonly home = computed(() => this.navigation()[0]?.items[0]?.route ?? this.botsAccess().map((bot) => `/bots/${bot.id}`)[0] ?? '/sem-acesso');
+
+  /** SuperAdmin abre tudo; os demais, só as seções do próprio menu e os bots liberados. */
+  canOpen(url: string): boolean {
+    if (this.currentUser()?.is_owner) return true;
+    const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
+    const allowed = [...this.navigation().flatMap((section) => section.items.map((item) => item.route!)), ...this.botsAccess().map((bot) => `/bots/${bot.id}`)];
+    return allowed.some((route) => path === route || path.startsWith(`${route}/`));
+  }
+
   get token(): string | null { return localStorage.getItem(TOKEN_KEY); }
 
   start(token: string): void {

@@ -39,6 +39,8 @@
     </section>
   }
 
+  @if (isOwner() && member()?.role === 'Admin') { <app-member-access [member]="member()!"></app-member-access> }
+
   <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <section class="panel p-6 xl:col-span-2">
       <h3 class="panel-title flex items-center gap-2 mb-6"><lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Histórico</h3>
@@ -67,12 +69,15 @@
                 <span class="font-bold text-gray-200">{{ actionLabel[action.type] }}</span>
                 <span [class]="action.status === 'active' ? 'text-red-400' : 'text-gray-500'">{{ actionStatus[action.status] }}</span>
               </div>
-              <p class="text-gray-400 mt-1">{{ action.reason || 'Sem motivo informado' }}</p>
+              @if (action.isLegacy) { <span class="badge bg-gray-700/40 text-gray-400 mt-1" title="Registro trazido do bot antigo. Não prova que a punição ainda vale no Telegram.">Histórico do bot antigo</span> }
+              <p class="text-gray-400 mt-1 whitespace-pre-line break-words">{{ action.reason || 'Sem motivo informado' }}</p>
               <p class="text-[11px] text-gray-500 mt-1">{{ action.groupName ?? 'Todos os grupos' }} · {{ action.createdAt | date:'short' }}{{ action.moderator ? ' · ' + action.moderator : '' }}{{ action.expiresAt ? ' · até ' + (action.expiresAt | date:'short') : '' }}</p>
               <div class="mt-2 flex items-center gap-4">
                 <button type="button" class="flex items-center gap-1 text-gray-400 hover:text-white font-semibold" (click)="editReason(action)"><lucide-icon [img]="Pencil" class="h-3 w-3"></lucide-icon> Editar motivo</button>
                 @if (action.status === 'active') {
                   <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Retirar</button>
+                } @else if (action.isLegacy && action.status === 'expired' && action.type !== 'warn') {
+                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" title="Libera a pessoa no Telegram, caso a punição antiga ainda valha lá" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Liberar no Telegram</button>
                 }
               </div>
             </li>

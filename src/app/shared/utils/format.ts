@@ -9,6 +9,9 @@ export function assetUrl(url: string | null | undefined, fallback = ''): string 
   return url.startsWith('/') ? `${API_ORIGIN}${url}` : url;
 }
 
+/** Mídias configuradas nos bots são o endereço de uma imagem ou o identificador de um arquivo guardado no Telegram. */
+export const isImageUrl = (media: string | null | undefined): boolean => /^(https?:\/)?\//i.test(media ?? '');
+
 /** Avatar com as iniciais, gerado aqui: um serviço externo receberia o nome dos membros. */
 export function avatarUrl(person: { name?: string | null; username?: string | null; avatar?: string | null; avatar_url?: string | null } | null | undefined): string {
   const image = person?.avatar ?? person?.avatar_url;

@@ -2,8 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule, Send, Settings } from 'lucide-angular';
+import { LucideAngularModule, Pencil, Send, Settings } from 'lucide-angular';
 import { BotEvent, BotEventDestination, BotEventList, BotsService } from '../../../../core/api/generated';
+import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
+import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../../shared/ui/stat-card';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
@@ -13,7 +15,7 @@ const PAGE_SIZE = 50;
 /** O que o bot fez e se o aviso chegou ao tópico da equipe. */
 @Component({
   selector: 'app-bot-logs',
-  imports: [DatePipe, FormsModule, RouterLink, LucideAngularModule, PageHeaderComponent, StatCardComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideAngularModule, MessageEditorComponent, ModalComponent, PageHeaderComponent, StatCardComponent],
   templateUrl: './bot-logs.html',
 })
 export class BotLogsComponent {
@@ -38,6 +40,9 @@ export class BotLogsComponent {
   };
   readonly Send = Send;
   readonly Settings = Settings;
+  readonly Pencil = Pencil;
+  readonly editing = signal<{ event: BotEvent; html: string } | null>(null);
+  readonly saving = signal(false);
 
   constructor() {
     effect(() => {
@@ -62,6 +67,22 @@ export class BotLogsComponent {
     this.list.set(list);
     this.events.set(more ? [...this.events(), ...list.events] : list.events);
     this.hasMore.set(list.events.length === PAGE_SIZE);
+  }
+
+  edit(event: BotEvent) { this.editing.set({ event, html: event.messageHtml ?? '' }); }
+
+  setText(html: string) { this.editing.update((current) => current && { ...current, html }); }
+
+  /** A API só guarda o texto novo depois que o Telegram aceita a edição. */
+  async saveText() {
+    const current = this.editing();
+    if (!current?.html.trim() || this.saving()) return;
+    this.saving.set(true);
+    const updated = await request(this.api.editBotEvent(this.botId(), current.event.id, { messageHtml: current.html.trim() }), 'Mensagem do log atualizada.');
+    this.saving.set(false);
+    if (!updated) return;
+    this.events.update((events) => events.map((event) => event.id === updated.id ? updated : event));
+    this.editing.set(null);
   }
 
   async test(destination: BotEventDestination) {

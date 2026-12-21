@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Lock, LockOpen, LucideAngularModule, Save, ShieldAlert, Trash2 } from 'lucide-angular';
 import { AvailableChannel, BlacklistItem, GroupDetail, GroupsService, MemberPermissions, ModerationBotStatus, ModerationConfig } from '../../../../core/api/generated';
+import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
-import { AssetUrlPipe } from '../../../../shared/utils/format';
+import { AssetUrlPipe, isImageUrl } from '../../../../shared/utils/format';
 import { isHttpUrl, TemplateVariable } from '../../../../shared/utils/telegram';
 import { GroupForm, GroupFormComponent } from '../group-form';
 
@@ -74,7 +75,7 @@ function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
       open: msgs.open ?? '',
       close: msgs.close ?? '',
     },
-    welcome: Object.assign({ status: false, deletePrevious: false }, raw.welcome),
+    welcome: Object.assign({ status: false, deletePrevious: false, deleteNative: true, mediaType: 'photo' as const, media: '' }, raw.welcome),
     nightMode: Object.assign({ status: false, start: '23:00', end: '07:00' }, raw.nightMode),
     banVote: Object.assign({ status: false, minutes: 10, votes: 3 }, raw.banVote),
     buttons: Array.isArray(raw.buttons) ? raw.buttons : [],
@@ -84,7 +85,7 @@ function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
 
 @Component({
   selector: 'app-group-details',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, GroupFormComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, GroupFormComponent, ImageInputComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
   templateUrl: './group-details.html',
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
 })
@@ -239,6 +240,12 @@ export class GroupDetailsComponent {
     const name = this.group()!.name;
     if (!(await confirmAction(`Excluir ${name}?`, 'O grupo sai do painel e os bots deixam de atendê-lo. O histórico é mantido.', 'Excluir'))) return;
     if (await request(this.api.groupsGroupIdDelete(this.id()), 'Grupo excluído.') !== undefined) await this.router.navigate(['/groups']);
+  }
+
+  readonly isImageUrl = isImageUrl;
+
+  setWelcomeImage(url: string | null | undefined) {
+    Object.assign(this.config()!.welcome, { media: url ?? '', mediaType: 'photo' });
   }
 
   setMessage(text: string) { this.config()!.messages[this.message().key] = text; }

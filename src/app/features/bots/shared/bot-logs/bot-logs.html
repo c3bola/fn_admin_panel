@@ -34,6 +34,12 @@
             @if (event.groupName || event.actorName || event.targetName) {
               <p class="text-xs text-gray-500">{{ event.groupName }}{{ event.actorName ? ' · por ' + event.actorName : '' }}{{ event.targetName ? ' · ' + event.targetName : '' }}</p>
             }
+            @if (event.isEditable) {
+              <p class="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-gray-500">
+                <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="edit(event)"><lucide-icon [img]="Pencil" class="h-3 w-3"></lucide-icon> Editar mensagem</button>
+                @if (event.editedAt) { <span>Editada {{ event.editedBy ? 'por ' + event.editedBy + ' ' : '' }}em {{ event.editedAt | date:'short' }}</span> }
+              </p>
+            }
             @if (event.deliveryError) { <p class="text-xs text-red-400">{{ event.deliveryError }}</p> }
           </li>
         } @empty { <li class="px-6 py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nada registrado.' }}</li> }
@@ -57,3 +63,10 @@
     </section>
   </div>
 </div>
+
+@if (editing(); as current) {
+  <app-modal heading="Editar mensagem do log" subtitle="A mensagem é alterada no Telegram, no mesmo tópico." width="max-w-3xl" (closed)="editing.set(null)">
+    <app-message-editor label="Mensagem do log" [buttons]="false" [text]="current.html" (textChange)="setText($event)"></app-message-editor>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !current.html.trim()" (click)="saveText()">{{ saving() ? 'Salvando...' : 'Salvar no Telegram' }}</button></div>
+  </app-modal>
+}

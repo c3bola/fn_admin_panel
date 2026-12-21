@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanDeactivateFn, Router, Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guard';
+import { accessGuard, authGuard } from './core/auth/auth.guard';
 import { confirmAction } from './shared/utils/feedback';
 
 export interface HasUnsavedChanges {
@@ -14,9 +14,11 @@ const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (component
 
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then((m) => m.LoginComponent) },
+  { path: 'sem-acesso', canActivate: [authGuard], loadComponent: () => import('./features/auth/no-access/no-access').then((m) => m.NoAccessComponent) },
   {
     path: '',
     canActivate: [authGuard],
+    canActivateChild: [accessGuard],
     loadComponent: () => import('./layout/global-layout/global-layout').then((m) => m.GlobalLayoutComponent),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -38,6 +40,7 @@ export const routes: Routes = [
   {
     path: 'bots/:botId',
     canActivate: [authGuard],
+    canActivateChild: [accessGuard],
     loadComponent: () => import('./layout/bot-layout/bot-layout').then((m) => m.BotLayoutComponent),
     children: [
       { path: '', loadComponent: () => import('./features/bot-dashboard/bot-dashboard').then((m) => m.BotDashboardComponent) },
