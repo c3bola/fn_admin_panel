@@ -8,10 +8,10 @@ import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
-import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, textFieldsFor, toTemplate } from './card-canvas';
+import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
-type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor'>;
+type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode'>;
 type EditorImage = FabricImage & EditorObject;
 type Kind = 'text' | 'image' | 'shape';
 /** A Burbank é comercial e pode não estar instalada: sem ela, a Lilita One é a padrão, como no worker. */
@@ -41,6 +41,9 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly templateCode = input<string>('elemental_card');
   /** Artes reais para visualizar os campos de imagem. */
   readonly samples = input<Record<string, string | null>>({});
+  /** Códigos cadastrados, para a camada do código de apoiador com um código fixo. */
+  readonly supportCodes = input<{ code: string; ownerName: string }[]>([]);
+  readonly supportModes = SUPPORT_MODES;
   /** Raridade mostrada na tela, nos modelos que mudam conforme ela. */
   readonly rarity = model('CreatorCollabSeries');
 
@@ -80,6 +83,7 @@ export class FabricEditorComponent implements AfterViewInit {
       isBackground: object.customType === 'background_layer',
       isImageSlot: isImage(object) || object.customType === 'background_layer' || object.customType === 'static_image' || object.customType === 'dynamic_image',
       name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object), mosaic: object.mosaicTheme ?? {}, showFor: object.showFor ?? [],
+      isSupport: SUPPORT_FIELDS.includes(object.bindField ?? ''), supportMode: object.supportMode ?? 'first', supportCode: object.supportCode ?? '',
       left: Math.round(object.left), top: Math.round(object.top), width: Math.round(object.getScaledWidth()), height: Math.round(object.getScaledHeight()),
       angle: Math.round(object.angle), opacity: object.opacity, strokeWidth: object.strokeWidth, radius: (object as unknown as Rect).rx ?? 0,
       fill: typeof object.fill === 'string' ? object.fill : '#ffffff', stroke: typeof object.stroke === 'string' ? object.stroke : '',
@@ -176,6 +180,16 @@ export class FabricEditorComponent implements AfterViewInit {
     const chosen = (object.showFor ?? []).filter((item) => item !== value).concat(checked ? value : []);
     object.set({ showFor: chosen.length ? chosen : undefined } as object);
     // Continua na tela para poder marcar outras; some ao trocar a raridade em exibição.
+    this.changed();
+  }
+
+  /** Modo da camada do código de apoiador. O texto da tela é só a amostra: quem escreve o código é a API. */
+  setSupport(mode: SupportMode, code?: string) {
+    const object = this.activeObject();
+    if (!object) return;
+    const fixed = mode === 'fixed' ? code || object.supportCode || this.supportCodes()[0]?.code : undefined;
+    object.set({ supportMode: mode === 'first' ? undefined : mode, supportCode: fixed } as object);
+    if (fixed) (object as unknown as Textbox).set({ text: fixed.toUpperCase() });
     this.changed();
   }
 

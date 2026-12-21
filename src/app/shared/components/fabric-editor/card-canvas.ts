@@ -22,13 +22,25 @@ export interface CardNode extends Record<string, unknown> {
   type?: string; src?: string; bindField?: string | null; customType?: string; customName?: string; imageFit?: ImageFit; assetReference?: string; mosaicTheme?: MosaicOverrides;
   /** Raridades em que a camada aparece. Sem a lista, aparece em todas. */
   showFor?: string[];
+  /** Camada do código de apoiador: o primeiro da ordem, um fixo, um sorteado a cada imagem ou todos. */
+  supportMode?: SupportMode; supportCode?: string;
   left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
 }
 export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
 export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
-export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor'];
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor', 'supportMode', 'supportCode'];
+
+export type SupportMode = 'first' | 'fixed' | 'random' | 'all';
+/** Campos que recebem o código de apoiador. A API lê o modo da camada ao montar a imagem. */
+export const SUPPORT_FIELDS = ['combo.support'];
+export const SUPPORT_MODES: { value: SupportMode; label: string; hint: string }[] = [
+  { value: 'first', label: 'O primeiro da ordem', hint: 'O primeiro código liberado para as imagens no grupo.' },
+  { value: 'fixed', label: 'Um código fixo', hint: 'Sempre o código escolhido, em qualquer grupo.' },
+  { value: 'random', label: 'Um sorteado', hint: 'Um dos códigos liberados no grupo, sorteado a cada imagem.' },
+  { value: 'all', label: 'Todos', hint: 'Todos os liberados no grupo, separados por ·. Deixe espaço na camada.' },
+];
 
 /** Raridades com fundo e detalhes próprios, com os códigos da API (`rarity-art.ts`). */
 export const RARITIES = [

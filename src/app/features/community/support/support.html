@@ -49,10 +49,11 @@
     <ul class="space-y-3 max-h-[45vh] overflow-y-auto custom-scrollbar pr-1">
       @for (message of item.messages; track message.id) {
         <li class="max-w-[80%] rounded-xl px-4 py-2 text-sm" [class]="message.fromStaff ? 'ml-auto bg-purple-600/20' : 'bg-[#06040e]'">
-          <p class="text-[11px] text-gray-500">{{ message.author }} · {{ message.createdAt | date:'short' }}</p><p class="whitespace-pre-line">{{ message.text || '[mídia]' }}</p>
+          <p class="text-[11px] text-gray-500">{{ message.author }} · {{ message.createdAt | date:'short' }} · {{ message.place === 'group' ? 'no grupo de atendimento' : 'pelo privado' }}</p><p class="whitespace-pre-line">{{ message.text || '[mídia]' }}</p>
         </li>
       } @empty { <li class="text-sm text-gray-500">Nenhuma mensagem registrada.</li> }
     </ul>
+    <p class="mt-2 text-[11px] text-gray-500">Do grupo de atendimento entram as mensagens enviadas entre a entrada da pessoa (a boas-vindas do bot) e a saída dela ou o fim do ticket.</p>
     @if (item.ticket.status !== 'closed') {
       <form class="mt-4 pt-4 border-t border-gray-800/60 flex gap-2 items-end" (ngSubmit)="sendReply()">
         <textarea name="replyText" rows="2" maxlength="4000" aria-label="Responder ao usuário" class="field flex-1 resize-none" placeholder="Escreva uma resposta para enviar pelo bot no Telegram..." [(ngModel)]="replyText"></textarea>

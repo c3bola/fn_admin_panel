@@ -3,13 +3,14 @@ import { Component, computed, inject, input, OnInit, signal, viewChild } from '@
 import { FormsModule } from '@angular/forms';
 import { Copy, Image as ImageIcon, LucideAngularModule, Plus, Rocket, RotateCcw, Save, Trash2 } from 'lucide-angular';
 import { version as fabricVersion } from 'fabric';
-import { ContentsService, ContentSummary, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
+import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
 import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { SessionService } from '../../../../core/auth/session.service';
 import { assetUrl } from '../../../../shared/utils/format';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-cards-page',
@@ -41,6 +42,7 @@ export class CardsPageComponent implements OnInit {
   readonly elementals = signal<ContentSummary[]>([]);
   readonly samples = signal<Record<string, string | null>>({});
   readonly rarity = signal('CreatorCollabSeries');
+  readonly supportCodes = signal<SupporterCode[]>([]);
   /** Os fundos das raridades são servidos pela API e mudam com a raridade em exibição. */
   readonly editorSamples = computed(() => {
     const art = (folder: string, extension: string) => assetUrl(`/uploads/rarities/${folder}/${this.rarity()}.${extension}`) || null;
@@ -67,6 +69,8 @@ export class CardsPageComponent implements OnInit {
   ngOnInit() {
     void this.load();
     void this.loadSamples();
+    // Só para a camada do código de apoiador com um código fixo; sem acesso aos códigos, a lista fica vazia.
+    firstValueFrom(this.contents.listSupporterCodes()).then((codes) => this.supportCodes.set(codes.filter((code) => code.isActive)), () => undefined);
   }
 
   private async load(preferredId?: string) {

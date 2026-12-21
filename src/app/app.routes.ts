@@ -34,6 +34,7 @@ export const routes: Routes = [
       { path: 'ferramentas', redirectTo: 'ferramentas/fabric', pathMatch: 'full' },
       { path: 'ferramentas/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortme/cards/cards-page').then((m) => m.CardsPageComponent) },
       { path: 'ferramentas/midias', loadComponent: () => import('./features/tools/media/media-page').then((m) => m.MediaPageComponent) },
+      { path: 'apoiadores', loadComponent: () => import('./features/community/supporter-codes/supporter-codes-page').then((m) => m.SupporterCodesPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
     ],
   },

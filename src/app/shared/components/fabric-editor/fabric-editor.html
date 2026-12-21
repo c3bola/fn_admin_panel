@@ -106,6 +106,17 @@
         <span class="field-label">Alinhar no card</span>
         <div class="grid grid-cols-3 gap-1 w-24">@for (position of positions; track position.id) { <button type="button" class="h-7 rounded bg-[#06040e] border border-gray-800 hover:border-purple-500" [title]="position.label" [attr.aria-label]="position.label" (click)="align(position.id)"></button> }</div>
       </div>
+      @if (item.isSupport) {
+        <div class="rounded-xl border border-gray-800 p-3 space-y-2">
+          <label class="field-label" for="layer-support-mode">Código de apoiador</label>
+          <select id="layer-support-mode" class="field" [ngModel]="item.supportMode" (ngModelChange)="setSupport($event)">@for (option of supportModes; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select>
+          @if (item.supportMode === 'fixed') {
+            <select aria-label="Código fixo" class="field" [ngModel]="item.supportCode" (ngModelChange)="setSupport('fixed', $event)">@for (code of supportCodes(); track code.code) { <option [value]="code.code">{{ code.code }} · {{ code.ownerName }}</option> }</select>
+          }
+          @for (option of supportModes; track option.value) { @if (option.value === item.supportMode) { <p class="text-[11px] text-gray-500">{{ option.hint }}</p> } }
+          <p class="text-[11px] text-gray-500">Em quais grupos cada código vale é definido em Comunidade, Códigos de apoiador.</p>
+        </div>
+      }
       @if (rarities().length) {
         <details class="rounded-xl border border-gray-800 p-3">
           <summary class="field-label !mb-0 cursor-pointer">Aparece em: {{ item.showFor.length ? (item.showFor.length === 1 ? '1 raridade' : item.showFor.length + ' raridades') : 'todas' }}</summary>
