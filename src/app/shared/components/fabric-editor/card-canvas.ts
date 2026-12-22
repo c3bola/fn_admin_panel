@@ -36,10 +36,10 @@ export type SupportMode = 'first' | 'fixed' | 'random' | 'all';
 /** Campos que recebem o código de apoiador. A API lê o modo da camada ao montar a imagem. */
 export const SUPPORT_FIELDS = ['combo.support'];
 export const SUPPORT_MODES: { value: SupportMode; label: string; hint: string }[] = [
-  { value: 'first', label: 'O primeiro da ordem', hint: 'O primeiro código liberado para as imagens no grupo.' },
-  { value: 'fixed', label: 'Um código fixo', hint: 'Sempre o código escolhido, em qualquer grupo.' },
-  { value: 'random', label: 'Um sorteado', hint: 'Um dos códigos liberados no grupo, sorteado a cada imagem.' },
-  { value: 'all', label: 'Todos', hint: 'Todos os liberados no grupo, separados por ·. Deixe espaço na camada.' },
+  { value: 'first', label: 'Como em Códigos de apoiador', hint: 'Segue a regra de "Imagens dos bots" na página Códigos de apoiador (Comunidade). Os outros modos valem só para este modelo.' },
+  { value: 'fixed', label: 'Só neste modelo: um fixo', hint: 'Sempre o código escolhido, em qualquer grupo.' },
+  { value: 'random', label: 'Só neste modelo: um sorteado', hint: 'Um dos códigos ativos liberados no grupo, sorteado a cada imagem.' },
+  { value: 'all', label: 'Só neste modelo: todos', hint: 'Todos os ativos liberados no grupo, separados por ·. Deixe espaço na camada.' },
 ];
 
 /** Raridades com fundo e detalhes próprios, com os códigos da API (`rarity-art.ts`). */
