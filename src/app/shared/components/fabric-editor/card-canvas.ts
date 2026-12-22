@@ -24,13 +24,15 @@ export interface CardNode extends Record<string, unknown> {
   showFor?: string[];
   /** Camada do código de apoiador: o primeiro da ordem, um fixo, um sorteado a cada imagem ou todos. */
   supportMode?: SupportMode; supportCode?: string;
+  /** Campo do qual a camada depende: sem ele, a camada sai da imagem junto (ex.: arcos de um item do combo). */
+  showIf?: string;
   left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
 }
 export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
 export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
-export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor', 'supportMode', 'supportCode'];
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor', 'showIf', 'supportMode', 'supportCode'];
 
 export type SupportMode = 'first' | 'fixed' | 'random' | 'all';
 /** Campos que recebem o código de apoiador. A API lê o modo da camada ao montar a imagem. */
@@ -89,6 +91,8 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'combo.gliderName', label: 'Nome da asa-delta', sample: 'Passageiro Melloso' },
     { value: 'combo.wrapLabel', label: 'Rótulo do envelopamento', sample: 'ENVELOPAMENTO' },
     { value: 'combo.wrapName', label: 'Nome do envelopamento', sample: 'Choque Azul' },
+    { value: 'combo.petLabel', label: 'Rótulo do mascote', sample: 'MASCOTE' },
+    { value: 'combo.petName', label: 'Nome do mascote', sample: 'Ossinho' },
     { value: 'combo.supportLabel', label: 'Chamada do código de apoiador', sample: 'APOIE UM CRIADOR' },
     { value: 'combo.support', label: 'Código de apoiador', sample: 'C3BOLA' },
   ],
@@ -121,6 +125,7 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   skin_combo: [
     { value: 'combo.skin', label: 'Arte da skin' }, { value: 'combo.background', label: 'Fundo da raridade' }, { value: 'combo.backpack', label: 'Arte do acessório' },
     { value: 'combo.pickaxe', label: 'Arte da picareta' }, { value: 'combo.glider', label: 'Arte da asa-delta' }, { value: 'combo.wrap', label: 'Arte do envelopamento' },
+    { value: 'combo.pet', label: 'Arte do mascote' },
   ],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
