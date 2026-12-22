@@ -1,6 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Atendimento">
-    @if (tab() === 'extras') { <button type="button" class="btn-primary" (click)="editExtra()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova resposta</button> }
+    @if (tab() === 'extras') { <button type="button" class="btn-primary" (click)="editExtra()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova resposta</button> }
   </app-page-header>
 
   <div class="flex gap-6 border-b border-gray-800/60" role="tablist">
@@ -34,7 +34,7 @@
         @for (extra of extras(); track extra.keyword) {
           <article class="panel p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-purple-400">#{{ extra.keyword }}</h3>
-              <div class="flex"><button type="button" class="btn-icon" aria-label="Editar resposta" (click)="editExtra(extra)"><lucide-icon [img]="Pencil" class="h-4 w-4"></lucide-icon></button><button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir resposta" (click)="deleteExtra(extra)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></div></div>
+              <div class="flex"><button type="button" class="btn-icon" aria-label="Editar resposta" (click)="editExtra(extra)"><svg [lucideIcon]="Pencil" class="h-4 w-4"></svg></button><button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir resposta" (click)="deleteExtra(extra)"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button></div></div>
             <p class="text-xs text-gray-400 whitespace-pre-line line-clamp-5">{{ extra.text || 'Sem texto' }}</p>
             @if (extra.mediaType) { <span class="badge bg-blue-500/10 text-blue-400 self-start mt-auto">{{ mediaLabel[extra.mediaType] ?? 'Com mídia' }}</span> }
           </article>
@@ -57,7 +57,7 @@
     @if (item.ticket.status !== 'closed') {
       <form class="mt-4 pt-4 border-t border-gray-800/60 flex gap-2 items-end" (ngSubmit)="sendReply()">
         <textarea name="replyText" rows="2" maxlength="4000" aria-label="Responder ao usuário" class="field flex-1 resize-none" placeholder="Escreva uma resposta para enviar pelo bot no Telegram..." [(ngModel)]="replyText"></textarea>
-        <button type="submit" class="btn-primary shrink-0" [disabled]="saving() || !replyText.trim()"><lucide-icon [img]="Send" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Enviando...' : 'Responder' }}</button>
+        <button type="submit" class="btn-primary shrink-0" [disabled]="saving() || !replyText.trim()"><svg [lucideIcon]="Send" class="h-4 w-4"></svg> {{ saving() ? 'Enviando...' : 'Responder' }}</button>
       </form>
     }
     <div footer class="flex justify-between items-center gap-3">

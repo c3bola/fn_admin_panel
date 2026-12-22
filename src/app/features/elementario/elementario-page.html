@@ -3,7 +3,7 @@
     <div>
       <div class="flex items-center gap-2.5">
         <span class="p-2 rounded-xl bg-purple-600/20 text-purple-400">
-          <lucide-icon [img]="Sparkles" class="h-5 w-5"></lucide-icon>
+          <svg [lucideIcon]="Sparkles" class="h-5 w-5"></svg>
         </span>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">Gestão do Elementário</h1>
       </div>
@@ -26,7 +26,7 @@
         <span class="font-bold text-white">{{ seasons().length }}</span>
       </div>
       <a routerLink="/ferramentas/fabric" class="btn-ghost text-xs !py-2 !px-3 flex items-center gap-1.5">
-        <lucide-icon [img]="Palette" class="h-3.5 w-3.5 text-purple-400"></lucide-icon> Cards e Mosaico (Fabric)
+        <svg [lucideIcon]="Palette" class="h-3.5 w-3.5 text-purple-400"></svg> Cards e Mosaico (Fabric)
       </a>
     </div>
   </header>
@@ -35,27 +35,27 @@
     <button type="button" (click)="tab.set('elementals')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'elementals' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Sparkles" class="h-4 w-4"></lucide-icon> Elementais
+      <svg [lucideIcon]="Sparkles" class="h-4 w-4"></svg> Elementais
     </button>
     <button type="button" (click)="tab.set('categories')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'categories' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Tag" class="h-4 w-4"></lucide-icon> Categorias
+      <svg [lucideIcon]="Tag" class="h-4 w-4"></svg> Categorias
     </button>
     <button type="button" (click)="tab.set('seasons')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'seasons' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Temporadas
+      <svg [lucideIcon]="Layers" class="h-4 w-4"></svg> Temporadas
     </button>
     <button type="button" (click)="tab.set('bulk')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'bulk' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Zap" class="h-4 w-4"></lucide-icon> Ativação em Massa
+      <svg [lucideIcon]="Zap" class="h-4 w-4"></svg> Ativação em Massa
     </button>
     <button type="button" (click)="tab.set('schedules')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'schedules' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Programadas
+      <svg [lucideIcon]="Clock" class="h-4 w-4"></svg> Programadas
       @if (pendingSchedulesCount() > 0) {
         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">{{ pendingSchedulesCount() }}</span>
       }
@@ -63,22 +63,22 @@
     <button type="button" (click)="tab.set('covers')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'covers' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> Capas do Jardim
+      <svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> Capas do Jardim
     </button>
     <button type="button" (click)="tab.set('calendar')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'calendar' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Calendar" class="h-4 w-4"></lucide-icon> Calendário
+      <svg [lucideIcon]="Calendar" class="h-4 w-4"></svg> Calendário
     </button>
     <button type="button" (click)="tab.set('supporters')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'supporters' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Heart" class="h-4 w-4"></lucide-icon> Apoiadores
+      <svg [lucideIcon]="Heart" class="h-4 w-4"></svg> Apoiadores
     </button>
     <button type="button" (click)="tab.set('combos')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'combos' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
-      <lucide-icon [img]="Shirt" class="h-4 w-4"></lucide-icon> Combos
+      <svg [lucideIcon]="Shirt" class="h-4 w-4"></svg> Combos
     </button>
   </nav>
 
@@ -91,13 +91,13 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="relative flex-1 min-w-[240px] max-w-md">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500">
-              <lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon>
+              <svg [lucideIcon]="Search" class="h-4 w-4"></svg>
             </span>
             <input type="search" aria-label="Buscar elemental" placeholder="Buscar por nome ou categoria..."
                    class="field pl-10" [ngModel]="elementalSearch()" (ngModelChange)="elementalSearch.set($event)">
           </div>
           <button type="button" class="btn-primary" (click)="createElemental()">
-            <lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo elemental
+            <svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo elemental
           </button>
         </div>
 
@@ -135,7 +135,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-gray-400">O fundo e as cores de cada categoria entram nos cards do Fabric, no mosaico do bot e no site Elementário.</p>
           <button type="button" class="btn-primary" (click)="createCategory()">
-            <lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova categoria
+            <svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova categoria
           </button>
         </div>
 
@@ -376,12 +376,12 @@
                     <button type="button" class="btn-ghost text-xs !py-1.5 !px-2.5 flex items-center gap-1"
                             [disabled]="schedBusyId() === item.id"
                             (click)="executeNow(item)">
-                      <lucide-icon [img]="Play" class="h-3.5 w-3.5"></lucide-icon> Executar agora
+                      <svg [lucideIcon]="Play" class="h-3.5 w-3.5"></svg> Executar agora
                     </button>
                     <button type="button" class="btn-danger text-xs !py-1.5 !px-2.5 flex items-center gap-1"
                             [disabled]="schedBusyId() === item.id"
                             (click)="cancelSchedule(item)">
-                      <lucide-icon [img]="Trash2" class="h-3.5 w-3.5"></lucide-icon> Cancelar
+                      <svg [lucideIcon]="Trash2" class="h-3.5 w-3.5"></svg> Cancelar
                     </button>
                   </div>
                 }

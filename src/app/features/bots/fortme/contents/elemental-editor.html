@@ -2,7 +2,7 @@
 <app-modal [heading]="item.id ? item.name : 'Novo elemental'" width="max-w-4xl" (closed)="close()">
   <div class="space-y-6">
     <div class="grid md:grid-cols-[180px_1fr] gap-6">
-      <div><span class="field-label">Imagem principal</span><app-image-input height="h-44" fit="object-contain" [(url)]="item.imageUrl"></app-image-input>@if (hasAsset()) { <button type="button" class="mt-2 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-400" (click)="deleteAsset()"><lucide-icon [img]="ImageOff" class="h-3.5 w-3.5"></lucide-icon> Excluir asset</button> }</div>
+      <div><span class="field-label">Imagem principal</span><app-image-input height="h-44" fit="object-contain" [(url)]="item.imageUrl"></app-image-input>@if (hasAsset()) { <button type="button" class="mt-2 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-400" (click)="deleteAsset()"><svg [lucideIcon]="ImageOff" class="h-3.5 w-3.5"></svg> Excluir asset</button> }</div>
       <div class="space-y-4">
         <div><label class="field-label" for="e-name">Nome</label><input id="e-name" maxlength="100" class="field" [(ngModel)]="item.name"></div>
         <div><label class="field-label" for="e-description">Descrição</label><textarea id="e-description" rows="3" maxlength="1000" class="field resize-none" [(ngModel)]="item.description"></textarea></div>
@@ -15,9 +15,9 @@
     </div>
     @for (variant of item.variants; track variant.categoryId) {
       <section class="bg-[#06040e] border border-gray-800 rounded-xl p-4 grid md:grid-cols-[130px_1fr] gap-4" [class.opacity-60]="variant.isActive === false">
-        <div><app-image-input height="h-32" fit="object-contain" label="Arte da variação" [(url)]="variant.imageUrl"></app-image-input>@if (variant.id && hasAsset(variant.id)) { <button type="button" class="mt-2 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-400" (click)="deleteAsset(variant.id)"><lucide-icon [img]="ImageOff" class="h-3.5 w-3.5"></lucide-icon> Excluir asset</button> }</div>
+        <div><app-image-input height="h-32" fit="object-contain" label="Arte da variação" [(url)]="variant.imageUrl"></app-image-input>@if (variant.id && hasAsset(variant.id)) { <button type="button" class="mt-2 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-400" (click)="deleteAsset(variant.id)"><svg [lucideIcon]="ImageOff" class="h-3.5 w-3.5"></svg> Excluir asset</button> }</div>
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-4"><span class="badge bg-purple-600/20 text-purple-300">{{ categoryName(variant.categoryId) }}</span><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover variação" (click)="removeVariant($index)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button></div>
+          <div class="flex items-center justify-between gap-4"><span class="badge bg-purple-600/20 text-purple-300">{{ categoryName(variant.categoryId) }}</span><button type="button" class="btn-icon hover:!text-red-400" aria-label="Remover variação" (click)="removeVariant($index)"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button></div>
           <div class="grid sm:grid-cols-2 gap-3">
             <div><label class="field-label" [for]="'v-name' + $index">Nome</label><input [id]="'v-name' + $index" maxlength="150" class="field" [(ngModel)]="variant.name"></div>
             <div><label class="field-label" [for]="'v-rarity' + $index">Raridade</label><select [id]="'v-rarity' + $index" class="field" [(ngModel)]="variant.rarity"><option [ngValue]="null">Sem raridade</option>@for (option of rarities; track option.id) { <option [ngValue]="option.id">{{ option.label }}</option> }</select></div>

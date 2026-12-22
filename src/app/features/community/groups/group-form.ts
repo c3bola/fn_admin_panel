@@ -1,6 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { GroupMode, GroupsService } from '../../../core/api/generated';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ToggleComponent } from '../../../shared/ui/toggle';
@@ -19,7 +19,7 @@ export const emptyGroupForm = (): GroupForm => ({
 /** Dados de um grupo ou canal, usados no cadastro e na edição. Altera o objeto recebido. */
 @Component({
   selector: 'app-group-form',
-  imports: [FormsModule, LucideAngularModule, ImageInputComponent, ToggleComponent],
+  imports: [FormsModule, LucideDynamicIcon, ImageInputComponent, ToggleComponent],
   template: `
     @let form = group();
     <div class="grid md:grid-cols-2 gap-4">
@@ -36,7 +36,7 @@ export const emptyGroupForm = (): GroupForm => ({
       <div class="md:col-span-2"><span class="field-label">Ícone</span>
         <div class="flex flex-wrap gap-1.5">
           @for (name of icons; track name) {
-            <button type="button" class="p-2 rounded-lg border transition-colors" [attr.aria-label]="name" [attr.aria-pressed]="form.iconName === name" [class]="form.iconName === name ? 'border-purple-500 bg-purple-600/20 text-purple-300' : 'border-gray-800 text-gray-500 hover:text-white'" (click)="form.iconName = name"><lucide-icon [img]="iconByName(name)" class="h-4 w-4"></lucide-icon></button>
+            <button type="button" class="p-2 rounded-lg border transition-colors" [attr.aria-label]="name" [attr.aria-pressed]="form.iconName === name" [class]="form.iconName === name ? 'border-purple-500 bg-purple-600/20 text-purple-300' : 'border-gray-800 text-gray-500 hover:text-white'" (click)="form.iconName = name"><svg [lucideIcon]="iconByName(name)" class="h-4 w-4"></svg></button>
           }
         </div></div>
       <div><label class="field-label" for="group-color">Cor</label><input id="group-color" type="color" class="h-9 w-20 bg-transparent cursor-pointer" [(ngModel)]="form.themeColor"></div>

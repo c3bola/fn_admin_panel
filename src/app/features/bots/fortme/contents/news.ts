@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
 import { ContentsService, ElementalNews } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -20,10 +20,10 @@ const toLocal = (value?: string | null) => value ? new Date(new Date(value).getT
 @Component({
   selector: 'app-elemental-news',
   host: { class: 'block space-y-4' },
-  imports: [DatePipe, FormsModule, LucideAngularModule, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
   template: `
     <div class="flex items-center justify-between gap-4"><p class="text-sm text-gray-500">Aparecem no site do Elementário e nas notificações de quem tem conta nele.</p>
-      <button type="button" class="btn-primary shrink-0" (click)="selected.set({ title: '', category: 'elementario', isPublished: true })"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Nova notícia</button></div>
+      <button type="button" class="btn-primary shrink-0" (click)="selected.set({ title: '', category: 'elementario', isPublished: true })"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova notícia</button></div>
     <ul class="panel divide-y divide-gray-800/40">
       @for (item of news(); track item.id) {
         <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" (click)="selected.set(item)">

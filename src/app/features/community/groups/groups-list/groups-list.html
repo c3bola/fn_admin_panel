@@ -1,10 +1,10 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Grupos e canais">
-    <button type="button" class="btn-primary" (click)="openForm()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Adicionar</button>
+    <button type="button" class="btn-primary" (click)="openForm()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Adicionar</button>
   </app-page-header>
 
   <div class="panel p-4 flex flex-col md:flex-row gap-3">
-    <div class="flex-1 relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span><input type="search" aria-label="Buscar grupo" placeholder="Buscar" class="field pl-10" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
+    <div class="flex-1 relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><svg [lucideIcon]="Search" class="h-4 w-4"></svg></span><input type="search" aria-label="Buscar grupo" placeholder="Buscar" class="field pl-10" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
     <select aria-label="Assunto" class="field md:w-56" [ngModel]="mode()" (ngModelChange)="mode.set($event)"><option value="">Todos os assuntos</option>@for (item of modes(); track item) { <option>{{ item }}</option> }</select>
     <select aria-label="Ordem" class="field md:w-48" [ngModel]="sort()" (ngModelChange)="sort.set($event)"><option value="members">Mais membros</option><option value="name">Nome</option></select>
   </div>
@@ -20,11 +20,11 @@
             <div class="flex flex-col p-4 flex-1 min-w-0">
               <div class="flex items-start justify-between gap-2"><h3 class="text-base font-bold text-white truncate">{{ group.name }}</h3>@if (group.isVip) { <span class="badge bg-yellow-500/10 text-yellow-400">VIP</span> }</div>
               <p class="text-xs text-gray-500 line-clamp-2 mt-1">{{ group.description || 'Sem descrição.' }}</p>
-              <p class="mt-auto flex items-center gap-1.5 text-[11px] font-bold" [style.color]="group.themeColor || '#9333ea'"><lucide-icon [img]="iconByName(group.iconName, 'Users')" class="h-3.5 w-3.5"></lucide-icon> {{ group.mode }}{{ group.type === 'channel' ? ' · Canal' : '' }}</p>
+              <p class="mt-auto flex items-center gap-1.5 text-[11px] font-bold" [style.color]="group.themeColor || '#9333ea'"><svg [lucideIcon]="iconByName(group.iconName, 'Users')" class="h-3.5 w-3.5"></svg> {{ group.mode }}{{ group.type === 'channel' ? ' · Canal' : '' }}</p>
               <div class="flex items-center justify-between text-[11px] text-gray-500 mt-2">
                 <span>{{ group.memberCount | number }} membros</span>
-                @if (group.moderatorBot; as bot) { <span class="flex items-center gap-1" [class]="themeClasses(bot.themeColor).text"><lucide-icon [img]="iconByName(bot.iconName, 'Bot')" class="h-3 w-3"></lucide-icon> {{ bot.name }}</span> }
-                @else if (group.type !== 'channel') { <span class="flex items-center gap-1"><lucide-icon [img]="ShieldAlert" class="h-3 w-3"></lucide-icon> Sem moderação</span> }
+                @if (group.moderatorBot; as bot) { <span class="flex items-center gap-1" [class]="themeClasses(bot.themeColor).text"><svg [lucideIcon]="iconByName(bot.iconName, 'Bot')" class="h-3 w-3"></svg> {{ bot.name }}</span> }
+                @else if (group.type !== 'channel') { <span class="flex items-center gap-1"><svg [lucideIcon]="ShieldAlert" class="h-3 w-3"></svg> Sem moderação</span> }
               </div>
             </div>
           </a>

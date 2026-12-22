@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Lock, LockOpen, LucideAngularModule, Save, ShieldAlert, Trash2 } from 'lucide-angular';
+import { LucideLock as Lock, LucideLockOpen as LockOpen, LucideDynamicIcon, LucideSave as Save, LucideShieldAlert as ShieldAlert, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { AvailableChannel, BlacklistItem, GroupDetail, GroupsService, MemberPermissions, ModerationBotStatus, ModerationConfig } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
@@ -85,7 +85,7 @@ function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
 
 @Component({
   selector: 'app-group-details',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, GroupFormComponent, ImageInputComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideDynamicIcon, AssetUrlPipe, GroupFormComponent, ImageInputComponent, MessageEditorComponent, PageHeaderComponent, ToggleComponent],
   templateUrl: './group-details.html',
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
 })

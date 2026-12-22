@@ -1,6 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header section="Ferramentas" page="Mídias">
-    <label class="btn-primary cursor-pointer"><input type="file" multiple class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="busy()" (change)="upload($event)"><lucide-icon [img]="Upload" class="h-4 w-4"></lucide-icon> {{ busy() ? 'Enviando...' : 'Enviar imagens' }}</label>
+    <label class="btn-primary cursor-pointer"><input type="file" multiple class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="busy()" (change)="upload($event)"><svg [lucideIcon]="Upload" class="h-4 w-4"></svg> {{ busy() ? 'Enviando...' : 'Enviar imagens' }}</label>
   </app-page-header>
 
   <div class="flex gap-1" role="tablist">
@@ -11,7 +11,7 @@
   <div class="panel overflow-hidden">
     <div class="p-4 flex flex-col md:flex-row flex-wrap items-center gap-3 border-b border-gray-800/60">
       <div class="flex-1 w-full min-w-[220px] relative">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span>
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><svg [lucideIcon]="Search" class="h-4 w-4"></svg></span>
         <input type="search" maxlength="100" [attr.aria-label]="source() === 'uploads' ? 'Buscar imagem' : 'Buscar cosmético'" [placeholder]="source() === 'uploads' ? 'Nome do arquivo' : 'Nome ou ID do jogo'" class="field pl-10" [(ngModel)]="search" (ngModelChange)="typed.next()">
       </div>
       @if (source() === 'cosmetics') {
@@ -92,8 +92,8 @@
           <figure class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
             <img [src]="picture.url" [alt]="item.name + ', ' + roleName(picture.role)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-40 object-contain">
             <figcaption class="p-2 flex items-center justify-between gap-2 text-xs text-gray-400">{{ roleName(picture.role) }}
-              <button type="button" class="btn-icon ml-auto" title="Salvar na biblioteca" [attr.aria-label]="'Salvar na biblioteca: ' + roleName(picture.role)" [disabled]="busy()" (click)="keep(item.id, picture.role)"><lucide-icon [img]="Upload" class="h-4 w-4"></lucide-icon></button>
-              <button type="button" class="btn-icon" title="Copiar endereço" [attr.aria-label]="'Copiar endereço: ' + roleName(picture.role)" (click)="copy(picture.url)"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon></button>
+              <button type="button" class="btn-icon ml-auto" title="Salvar na biblioteca" [attr.aria-label]="'Salvar na biblioteca: ' + roleName(picture.role)" [disabled]="busy()" (click)="keep(item.id, picture.role)"><svg [lucideIcon]="Upload" class="h-4 w-4"></svg></button>
+              <button type="button" class="btn-icon" title="Copiar endereço" [attr.aria-label]="'Copiar endereço: ' + roleName(picture.role)" (click)="copy(picture.url)"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button>
             </figcaption>
           </figure>
         } @empty { <p class="text-sm text-gray-500 sm:col-span-3">A origem não tem imagem para este item.</p> }

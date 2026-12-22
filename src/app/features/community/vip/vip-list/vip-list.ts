@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Check, Clock, Crown, LucideAngularModule, Pencil, Plus, RefreshCw, Settings, Star } from 'lucide-angular';
+import { LucideCheck as Check, LucideClock as Clock, LucideCrown as Crown, LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus, LucideRefreshCw as RefreshCw, LucideSettings as Settings, LucideStar as Star } from '@lucide/angular';
 import { CashConfig, CashReport, ClubChange, ClubPlan, MercadoPagoPixPayment, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -14,7 +14,7 @@ import { ClubPlansComponent } from '../club-plans/club-plans';
 
 @Component({
   selector: 'app-vip-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, LucideDynamicIcon, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
   templateUrl: './vip-list.html',
 })
 export class VipListComponent {

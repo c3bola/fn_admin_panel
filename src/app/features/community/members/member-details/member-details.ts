@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AlertTriangle, Ban, Clock, Crown, FileText, Gift, LucideAngularModule, LucideIconData, Pencil, Plus, ShieldAlert, Terminal, Trash2, Undo2, Users, VolumeX } from 'lucide-angular';
+import { LucideAlertTriangle as AlertTriangle, LucideBan as Ban, LucideClock as Clock, LucideCrown as Crown, LucideFileText as FileText, LucideGift as Gift, LucideDynamicIcon, LucideIconInput, LucidePencil as Pencil, LucidePlus as Plus, LucideShieldAlert as ShieldAlert, LucideTerminal as Terminal, LucideTrash2 as Trash2, LucideUndo2 as Undo2, LucideUsers as Users, LucideVolumeX as VolumeX } from '@lucide/angular';
 import { Member, MembersService, ModerationRecord, ModerationRequest, Role, StaffNote, TimelineEvent } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -11,7 +11,7 @@ import { themeClasses } from '../../../../shared/utils/icons';
 import { ModerationDialogComponent } from '../moderation-dialog';
 import { MemberAccessComponent } from './member-access';
 
-const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconData; color: string }> = {
+const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconInput; color: string }> = {
   warn: { icon: AlertTriangle, color: 'yellow' },
   mute: { icon: VolumeX, color: 'orange' },
   ban: { icon: Ban, color: 'red' },
@@ -23,7 +23,7 @@ const EVENTS: Record<TimelineEvent['type'], { icon: LucideIconData; color: strin
 
 @Component({
   selector: 'app-member-details',
-  imports: [DatePipe, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe, RelativeTimePipe, MemberAccessComponent, ModerationDialogComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, PageHeaderComponent, AvatarPipe, RelativeTimePipe, MemberAccessComponent, ModerationDialogComponent],
   templateUrl: './member-details.html',
 })
 export class MemberDetailsComponent {

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Calendar, Crown, Gift, LucideAngularModule, Plus, Search, Send, Trophy, Users } from 'lucide-angular';
+import { LucideCalendar as Calendar, LucideCrown as Crown, LucideGift as Gift, LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideSend as Send, LucideTrophy as Trophy, LucideUsers as Users } from '@lucide/angular';
 import { Giveaway, GiveawaysService, GroupsService, GroupSummary } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -18,7 +18,7 @@ const emptyForm = () => ({
 
 @Component({
   selector: 'app-giveaways-list',
-  imports: [DatePipe, FormsModule, LucideAngularModule, AssetUrlPipe, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent, ToggleComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, AssetUrlPipe, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent, ToggleComponent],
   templateUrl: './giveaways-list.html',
 })
 export class GiveawaysListComponent {

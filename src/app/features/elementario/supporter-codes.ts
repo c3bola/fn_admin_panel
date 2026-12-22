@@ -1,6 +1,6 @@
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
 import { ContentsService, GroupsService, GroupSummary, SupporterCode, SupporterCodeInput, SupporterPlacement, SupporterPlacementKey } from '../../core/api/generated';
 import { ImageInputComponent } from '../../shared/ui/image-input';
 import { ModalComponent } from '../../shared/ui/modal';
@@ -25,10 +25,10 @@ const MODES: { id: SupporterPlacement.ModeEnum; label: string; hint: string }[] 
 @Component({
   selector: 'app-supporter-codes',
   host: { class: 'block space-y-4' },
-  imports: [FormsModule, LucideAngularModule, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
+  imports: [FormsModule, LucideDynamicIcon, AssetUrlPipe, ImageInputComponent, ModalComponent, ToggleComponent],
   template: `
     <div class="flex items-center justify-between gap-4"><p class="text-sm text-gray-500">Códigos de apoiador da comunidade. A lista de membros do Clubinho na página Apoiadores é montada sozinha, pelas assinaturas ativas.</p>
-      <button type="button" class="btn-primary shrink-0" (click)="create()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo código</button></div>
+      <button type="button" class="btn-primary shrink-0" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo código</button></div>
     <section class="space-y-3" aria-labelledby="sc-where">
       <div><h2 id="sc-where" class="text-sm font-bold text-gray-200">Onde aparecem</h2>
         <p class="text-xs text-gray-500">Cada lugar escolhe quais códigos mostrar. Desativar um código o tira de todos os lugares.</p></div>

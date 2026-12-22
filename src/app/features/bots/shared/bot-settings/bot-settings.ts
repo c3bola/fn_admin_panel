@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Copy, LucideAngularModule, Plus, Save, Trash2, UserPlus } from 'lucide-angular';
+import { LucideCopy as Copy, LucideDynamicIcon, LucidePlus as Plus, LucideSave as Save, LucideTrash2 as Trash2, LucideUserPlus as UserPlus } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
 import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary, Member, MembersService, NewBotAdmin } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
@@ -18,7 +18,7 @@ interface ChannelPreset {
 
 @Component({
   selector: 'app-bot-settings',
-  imports: [BotCopyComponent, FormsModule, LucideAngularModule, PageHeaderComponent, AvatarPipe],
+  imports: [BotCopyComponent, FormsModule, LucideDynamicIcon, PageHeaderComponent, AvatarPipe],
   templateUrl: './bot-settings.html',
 })
 export class BotSettingsComponent {

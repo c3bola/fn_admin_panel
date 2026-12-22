@@ -1,6 +1,6 @@
 <div class="p-6 max-w-[1400px] mx-auto space-y-6">
   <app-page-header section="Gestão" page="Logs">
-    <a [routerLink]="['/bots', botId(), 'configuracoes']" class="btn-ghost"><lucide-icon [img]="Settings" class="h-4 w-4"></lucide-icon> Configurar destinos</a>
+    <a [routerLink]="['/bots', botId(), 'configuracoes']" class="btn-ghost"><svg [lucideIcon]="Settings" class="h-4 w-4"></svg> Configurar destinos</a>
   </app-page-header>
 
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -36,7 +36,7 @@
             }
             @if (event.isEditable) {
               <p class="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-gray-500">
-                <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="edit(event)"><lucide-icon [img]="Pencil" class="h-3 w-3"></lucide-icon> Editar mensagem</button>
+                <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="edit(event)"><svg [lucideIcon]="Pencil" class="h-3 w-3"></svg> Editar mensagem</button>
                 @if (event.editedAt) { <span>Editada {{ event.editedBy ? 'por ' + event.editedBy + ' ' : '' }}em {{ event.editedAt | date:'short' }}</span> }
               </p>
             }

@@ -1,9 +1,7 @@
 import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, model, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Canvas, FabricImage, FabricObject, Rect, Textbox } from 'fabric';
-import {
-  ArrowDown, ArrowUp, Copy, Eye, EyeOff, Image as ImageIcon, Images, Lock, LucideAngularModule, LucideIconData, Maximize, PaintBucket, Play, Shapes, Trash2, Type, Unlock,
-} from 'lucide-angular';
+import { LucideArrowDown as ArrowDown, LucideArrowUp as ArrowUp, LucideCopy as Copy, LucideEye as Eye, LucideEyeOff as EyeOff, LucideImage as ImageIcon, LucideImages as Images, LucideLock as Lock, LucideDynamicIcon, LucideIconInput, LucideMaximize as Maximize, LucidePaintBucket as PaintBucket, LucidePlay as Play, LucideShapes as Shapes, LucideTrash2 as Trash2, LucideType as Type, LucideUnlock as Unlock } from '@lucide/angular';
 import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
@@ -27,7 +25,7 @@ const nodeOf = (object: EditorImage): CardNode => ({
 /** Editor do card. Cuida só do desenho: quem usa busca, salva e publica as versões. */
 @Component({
   selector: 'app-fabric-editor',
-  imports: [FormsModule, LucideAngularModule, MediaPickerComponent, ModalComponent],
+  imports: [FormsModule, LucideDynamicIcon, MediaPickerComponent, ModalComponent],
   templateUrl: './fabric-editor.html',
   host: { class: 'flex-1 flex min-h-0 overflow-hidden', '(document:keydown)': 'onKey($event)' },
 })
@@ -98,7 +96,7 @@ export class FabricEditorComponent implements AfterViewInit {
     { id: 'tl', label: 'Alto, à esquerda' }, { id: 'tc', label: 'Alto, no centro' }, { id: 'tr', label: 'Alto, à direita' },
     { id: 'ml', label: 'Meio, à esquerda' }, { id: 'mc', label: 'Centro do card' }, { id: 'mr', label: 'Meio, à direita' },
     { id: 'bl', label: 'Base, à esquerda' }, { id: 'bc', label: 'Base, no centro' }, { id: 'br', label: 'Base, à direita' }];
-  readonly kindIcon: Record<Kind, LucideIconData> = { text: Type, image: ImageIcon, shape: Shapes };
+  readonly kindIcon: Record<Kind, LucideIconInput> = { text: Type, image: ImageIcon, shape: Shapes };
   readonly Type = Type;
   readonly ImageIcon = ImageIcon;
   readonly Images = Images;

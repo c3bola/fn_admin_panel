@@ -1,24 +1,24 @@
 <div class="w-16 shrink-0 border-r border-gray-800/60 bg-[#0c0817] p-2 flex flex-col gap-2" [class.opacity-40]="preview()" [class.pointer-events-none]="preview()">
-  <button type="button" class="btn-icon !p-3" title="Texto" aria-label="Adicionar texto" (click)="addText()"><lucide-icon [img]="Type" class="h-5 w-5"></lucide-icon></button>
-  <button type="button" class="btn-icon !p-3" title="Imagem" aria-label="Adicionar imagem" (click)="addImage()"><lucide-icon [img]="ImageIcon" class="h-5 w-5"></lucide-icon></button>
-  <button type="button" class="btn-icon !p-3" title="Forma" aria-label="Adicionar forma" (click)="addShape()"><lucide-icon [img]="Shapes" class="h-5 w-5"></lucide-icon></button>
-  <button type="button" class="btn-icon !p-3" title="Fundo do card" aria-label="Editar fundo" (click)="selectBackground()"><lucide-icon [img]="PaintBucket" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3" title="Texto" aria-label="Adicionar texto" (click)="addText()"><svg [lucideIcon]="Type" class="h-5 w-5"></svg></button>
+  <button type="button" class="btn-icon !p-3" title="Imagem" aria-label="Adicionar imagem" (click)="addImage()"><svg [lucideIcon]="ImageIcon" class="h-5 w-5"></svg></button>
+  <button type="button" class="btn-icon !p-3" title="Forma" aria-label="Adicionar forma" (click)="addShape()"><svg [lucideIcon]="Shapes" class="h-5 w-5"></svg></button>
+  <button type="button" class="btn-icon !p-3" title="Fundo do card" aria-label="Editar fundo" (click)="selectBackground()"><svg [lucideIcon]="PaintBucket" class="h-5 w-5"></svg></button>
   <span class="flex-1"></span>
-  <button type="button" class="btn-icon !p-3 disabled:opacity-30" title="Duplicar" aria-label="Duplicar camada" [disabled]="!selected()" (click)="duplicate()"><lucide-icon [img]="Copy" class="h-5 w-5"></lucide-icon></button>
-  <button type="button" class="btn-icon !p-3 hover:!text-red-400 disabled:opacity-30" title="Excluir" aria-label="Excluir camada" [disabled]="!selected()" (click)="remove()"><lucide-icon [img]="Trash2" class="h-5 w-5"></lucide-icon></button>
+  <button type="button" class="btn-icon !p-3 disabled:opacity-30" title="Duplicar" aria-label="Duplicar camada" [disabled]="!selected()" (click)="duplicate()"><svg [lucideIcon]="Copy" class="h-5 w-5"></svg></button>
+  <button type="button" class="btn-icon !p-3 hover:!text-red-400 disabled:opacity-30" title="Excluir" aria-label="Excluir camada" [disabled]="!selected()" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-5 w-5"></svg></button>
 </div>
 
 <div class="flex-1 flex flex-col min-w-0">
   <div class="h-11 shrink-0 border-b border-gray-800/60 px-4 flex items-center justify-between text-xs text-gray-400">
     <div class="flex items-center gap-1">
       <button type="button" class="btn-icon !py-1" aria-label="Diminuir zoom" (click)="setZoom(zoom() - 10)">−</button><span class="w-10 text-center">{{ zoom() }}%</span><button type="button" class="btn-icon !py-1" aria-label="Aumentar zoom" (click)="setZoom(zoom() + 10)">+</button>
-      <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><lucide-icon [img]="Maximize" class="h-3.5 w-3.5"></lucide-icon></button>
+      <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><svg [lucideIcon]="Maximize" class="h-3.5 w-3.5"></svg></button>
     </div>
     <button type="button" class="btn-ghost !py-1" title="Mudar o tamanho" [disabled]="preview()" (click)="openResize()">{{ dimensions().width }} × {{ dimensions().height }} px</button>
     @if (rarities().length) {
       <select aria-label="Raridade em exibição" title="Raridade em exibição" class="field !w-48 !py-1 text-xs" [ngModel]="rarity()" (ngModelChange)="rarity.set($event)">@for (item of rarities(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select>
     }
-    <button type="button" class="btn-ghost !py-1" (click)="togglePreview()"><lucide-icon [img]="preview() ? EyeOff : Play" class="h-3.5 w-3.5"></lucide-icon> {{ preview() ? 'Voltar a editar' : 'Pré-visualizar' }}</button>
+    <button type="button" class="btn-ghost !py-1" (click)="togglePreview()"><svg [lucideIcon]="preview() ? EyeOff : Play" class="h-3.5 w-3.5"></svg> {{ preview() ? 'Voltar a editar' : 'Pré-visualizar' }}</button>
   </div>
   <div #stage class="flex-1 min-h-0 overflow-auto custom-scrollbar flex bg-[#06040e]">
     <div class="m-auto rounded-lg shadow-2xl ring-1 ring-gray-800 bg-[repeating-conic-gradient(#161226_0_25%,#0d0a18_0_50%)] bg-[length:24px_24px]"><canvas #canvasElement></canvas></div>
@@ -59,8 +59,8 @@
         </div>
       }
       @if (!item.field && item.isImageSlot) {
-        <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
-        <button type="button" class="btn-ghost w-full" (click)="picking.set(true)"><lucide-icon [img]="Images" class="h-4 w-4"></lucide-icon> Escolher da biblioteca</button>
+        <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
+        <button type="button" class="btn-ghost w-full" (click)="picking.set(true)"><svg [lucideIcon]="Images" class="h-4 w-4"></svg> Escolher da biblioteca</button>
       }
       @if (item.field === 'mosaic.grid') {
         <fieldset class="space-y-3 rounded-xl border border-gray-800 p-3">
@@ -135,11 +135,11 @@
     <ul class="flex-1 overflow-y-auto custom-scrollbar px-2 pb-2 space-y-1">
       @for (layer of layers(); track layer.object) {
         <li class="flex items-center rounded-lg text-xs" [class]="layer.selected ? 'bg-purple-600/20 text-purple-300' : 'text-gray-400 hover:bg-white/5'">
-          <button type="button" class="flex-1 min-w-0 flex items-center gap-2 p-2 text-left" [class.opacity-50]="!layer.visible" (click)="select(layer.object)"><lucide-icon [img]="kindIcon[layer.kind]" class="h-3.5 w-3.5 shrink-0"></lucide-icon><span class="truncate">{{ layer.name }}</span></button>
-          <button type="button" class="btn-icon !p-1" aria-label="Subir camada" [class.invisible]="$first" (click)="move(layer.object, true)"><lucide-icon [img]="ArrowUp" class="h-3 w-3"></lucide-icon></button>
-          <button type="button" class="btn-icon !p-1" aria-label="Descer camada" [class.invisible]="$last" (click)="move(layer.object, false)"><lucide-icon [img]="ArrowDown" class="h-3 w-3"></lucide-icon></button>
-          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.locked ? 'Destravar' : 'Travar'" (click)="toggleLock(layer.object)"><lucide-icon [img]="layer.locked ? Lock : Unlock" class="h-3 w-3"></lucide-icon></button>
-          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.visible ? 'Ocultar' : 'Mostrar'" (click)="toggleVisible(layer.object)"><lucide-icon [img]="layer.visible ? Eye : EyeOff" class="h-3 w-3"></lucide-icon></button>
+          <button type="button" class="flex-1 min-w-0 flex items-center gap-2 p-2 text-left" [class.opacity-50]="!layer.visible" (click)="select(layer.object)"><svg [lucideIcon]="kindIcon[layer.kind]" class="h-3.5 w-3.5 shrink-0"></svg><span class="truncate">{{ layer.name }}</span></button>
+          <button type="button" class="btn-icon !p-1" aria-label="Subir camada" [class.invisible]="$first" (click)="move(layer.object, true)"><svg [lucideIcon]="ArrowUp" class="h-3 w-3"></svg></button>
+          <button type="button" class="btn-icon !p-1" aria-label="Descer camada" [class.invisible]="$last" (click)="move(layer.object, false)"><svg [lucideIcon]="ArrowDown" class="h-3 w-3"></svg></button>
+          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.locked ? 'Destravar' : 'Travar'" (click)="toggleLock(layer.object)"><svg [lucideIcon]="layer.locked ? Lock : Unlock" class="h-3 w-3"></svg></button>
+          <button type="button" class="btn-icon !p-1" [attr.aria-label]="layer.visible ? 'Ocultar' : 'Mostrar'" (click)="toggleVisible(layer.object)"><svg [lucideIcon]="layer.visible ? Eye : EyeOff" class="h-3 w-3"></svg></button>
         </li>
       }
     </ul>

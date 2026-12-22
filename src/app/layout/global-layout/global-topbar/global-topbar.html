@@ -4,7 +4,7 @@
   <!-- Lado Esquerdo: Menu / Hamburguer -->
   <button (click)="layoutService.toggleSidebar()"
     class="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-white/5">
-    <lucide-icon [img]="Menu" class="h-6 w-6"></lucide-icon>
+    <svg [lucideIcon]="Menu" class="h-6 w-6"></svg>
   </button>
 
   <!-- Lado Direito -->
@@ -15,10 +15,9 @@
     <div class="relative">
       <button (click)="toggleBotDropdown($event)"
         class="flex items-center gap-2 hover:bg-white/5 px-3 py-2 rounded-xl transition-colors border border-transparent hover:border-gray-800">
-        <lucide-icon [img]="Bot" class="h-5 w-5 text-purple-400"></lucide-icon>
+        <svg [lucideIcon]="Bot" class="h-5 w-5 text-purple-400"></svg>
         <span class="text-sm font-semibold text-gray-200">{{ activeBot()?.name || 'Selecione um Bot' }}</span>
-        <lucide-icon [img]="ChevronDown" class="h-4 w-4 text-gray-500 transition-transform duration-200"
-          [class.rotate-180]="isBotDropdownOpen()"></lucide-icon>
+        <svg [lucideIcon]="ChevronDown" [class]="'h-4 w-4 text-gray-500 transition-transform duration-200' + (isBotDropdownOpen() ? ' rotate-180' : '')"></svg>
       </button>
 
       <!-- Menu Suspenso de Bots -->
@@ -37,7 +36,7 @@
             <p class="text-[10px] text-gray-500">{{ bot.category }}</p>
           </div>
           @if (activeBot()?.id === bot.id) {
-          <lucide-icon [img]="Check" class="h-4 w-4 text-purple-400"></lucide-icon>
+          <svg [lucideIcon]="Check" class="h-4 w-4 text-purple-400"></svg>
           }
         </button>
         }
@@ -60,7 +59,7 @@
           {{ currentUser()?.name || currentUser()?.username || 'Carregando...' }}
         </span>
         
-        <lucide-icon [img]="ChevronDown" class="h-4 w-4 text-gray-500 transition-transform duration-200" [class.rotate-180]="isProfileDropdownOpen()"></lucide-icon>
+        <svg [lucideIcon]="ChevronDown" [class]="'h-4 w-4 text-gray-500 transition-transform duration-200' + (isProfileDropdownOpen() ? ' rotate-180' : '')"></svg>
       </button>
 
       <!-- Menu Suspenso de Perfil -->
@@ -74,7 +73,7 @@
           <button 
             (click)="logout()"
             class="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors text-left">
-            <lucide-icon [img]="LogOut" class="h-4 w-4 text-red-400"></lucide-icon>
+            <svg [lucideIcon]="LogOut" class="h-4 w-4 text-red-400"></svg>
             <span>Sair do Painel</span>
           </button>
         </div>

@@ -11,7 +11,7 @@
   <!-- Logo com Ícone de Lhama/Estrela -->
   <div class="flex items-center gap-3 p-6 border-b border-gray-800/40">
     <div class="h-10 w-10 bg-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-600/20">
-      <lucide-icon [img]="Sparkles" class="h-6 w-6 text-white"></lucide-icon>
+      <svg [lucideIcon]="Sparkles" class="h-6 w-6 text-white"></svg>
     </div>
     <div>
       <h1 class="text-sm font-bold tracking-wide text-white leading-tight">FORTNITE BRASIL</h1>
@@ -34,10 +34,7 @@
               [routerLinkActiveOptions]="{ exact: true }"
               class="flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white transition-all"
             >
-              <lucide-icon
-                [img]="getIcon(item.icon)"
-                class="h-5 w-5"
-              ></lucide-icon>
+              <svg [lucideIcon]="getIcon(item.icon)" class="h-5 w-5"></svg>
 
               <span class="text-sm font-semibold">
                 {{ item.label }}
@@ -59,8 +56,7 @@
 
             <div [ngClass]="themeClasses(bot.theme_color).bg"
               class="h-7 w-7 rounded-lg flex items-center justify-center shrink-0">
-              <lucide-icon [img]="getIcon(bot.icon)" [ngClass]="themeClasses(bot.theme_color).text"
-                class="h-3.5 w-3.5"></lucide-icon>
+              <svg [lucideIcon]="getIcon(bot.icon)" [class]="'h-3.5 w-3.5 ' + (themeClasses(bot.theme_color).text)"></svg>
             </div>
 
             <div>
@@ -83,7 +79,7 @@
             <li>
               <a [routerLink]="item.route" (click)="layoutService.closeOnMobile()" routerLinkActive="bg-white/10 text-white"
                 class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors text-xs font-medium cursor-pointer">
-                <lucide-icon [img]="getIcon(item.icon)" class="h-4 w-4 text-gray-400"></lucide-icon>
+                <svg [lucideIcon]="getIcon(item.icon)" class="h-4 w-4 text-gray-400"></svg>
                 <span>{{ item.label }}</span>
               </a>
             </li>

@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChevronRight, LucideAngularModule, Plus, Search, Trash2 } from 'lucide-angular';
+import { LucideChevronRight as ChevronRight, LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { Command, GroupsService, GroupSummary, Module, ResourcesService } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -14,7 +14,7 @@ const slug = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 @Component({
   selector: 'app-bot-commands-page',
-  imports: [DecimalPipe, FormsModule, LucideAngularModule, CommandEditorComponent, ModalComponent, PageHeaderComponent],
+  imports: [DecimalPipe, FormsModule, LucideDynamicIcon, CommandEditorComponent, ModalComponent, PageHeaderComponent],
   templateUrl: './bot-commands-page.html',
 })
 export class BotCommandsPageComponent {

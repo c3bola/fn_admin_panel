@@ -12,7 +12,7 @@
     <div class="flex flex-col items-center text-center">
       <!-- Substitua pelo SVG real do Llama depois -->
       <div class="h-16 w-16 mb-4 bg-purple-600 rounded-xl flex items-center justify-center">
-        <lucide-icon [img]="Zap" class="h-8 w-8 text-white"></lucide-icon>
+        <svg [lucideIcon]="Zap" class="h-8 w-8 text-white"></svg>
       </div>
 
       <h1 class="text-2xl font-bold tracking-wide text-white">FORTNITE BRASIL</h1>
@@ -20,7 +20,7 @@
         Painel Administrativo
       </p>
 
-      <lucide-icon [img]="Zap" class="h-5 w-5 mt-4 text-purple-600"></lucide-icon>
+      <svg [lucideIcon]="Zap" class="h-5 w-5 mt-4 text-purple-600"></svg>
     </div>
 
     <!-- Boas-vindas -->
@@ -61,7 +61,7 @@
 
       <!-- Box 1: Acesso Restrito -->
       <div class="flex items-start gap-4 rounded-xl border border-gray-800 bg-white/[0.02] p-4">
-        <lucide-icon [img]="Lock" class="h-5 w-5 shrink-0 text-gray-400"></lucide-icon>
+        <svg [lucideIcon]="Lock" class="h-5 w-5 shrink-0 text-gray-400"></svg>
         <div>
           <h3 class="text-sm font-semibold text-gray-200">Acesso restrito</h3>
           <p class="mt-1 text-xs text-gray-500">Disponível apenas para administradores autorizados.</p>
@@ -70,7 +70,7 @@
 
       <!-- Box 2: Proteção de Dados -->
       <div class="flex items-start gap-4 p-4">
-        <lucide-icon [img]="ShieldCheck" class="h-5 w-5 shrink-0 text-purple-600"></lucide-icon>
+        <svg [lucideIcon]="ShieldCheck" class="h-5 w-5 shrink-0 text-purple-600"></svg>
         <div>
           <h3 class="text-sm font-semibold text-gray-200">Seus dados estão protegidos</h3>
           <p class="mt-1 text-xs text-gray-500">Utilizamos autenticação segura via Telegram.</p>

@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Clock, LucideAngularModule, Megaphone, Pencil, Plus, Search, Send, Trash2, Users } from 'lucide-angular';
+import { LucideClock as Clock, LucideDynamicIcon, LucideMegaphone as Megaphone, LucidePencil as Pencil, LucidePlus as Plus, LucideSearch as Search, LucideSend as Send, LucideTrash2 as Trash2, LucideUsers as Users } from '@lucide/angular';
 import { Announcement, AnnouncementList, AnnouncementsService, GroupsService, GroupSummary } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -22,7 +22,7 @@ const STATUS: Record<Announcement['status'], string> = {
 
 @Component({
   selector: 'app-announcements-list',
-  imports: [DatePipe, DecimalPipe, FormsModule, LucideAngularModule, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
   templateUrl: './announcements-list.html',
 })
 export class AnnouncementsListComponent {

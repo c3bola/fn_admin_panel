@@ -9,9 +9,9 @@
         }
       </select>
       <div class="flex">
-        <button type="button" class="btn-icon" title="Novo modelo" aria-label="Novo modelo" [disabled]="saving()" (click)="copy('default')"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon></button>
-        <button type="button" class="btn-icon" title="Duplicar modelo" aria-label="Duplicar modelo" [disabled]="saving()" (click)="copy('latest')"><lucide-icon [img]="Copy" class="h-4 w-4"></lucide-icon></button>
-        @if (isCopy()) { <button type="button" class="btn-icon hover:!text-red-400" title="Excluir modelo" aria-label="Excluir modelo" [disabled]="saving()" (click)="remove()"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button> }
+        <button type="button" class="btn-icon" title="Novo modelo" aria-label="Novo modelo" [disabled]="saving()" (click)="copy('default')"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg></button>
+        <button type="button" class="btn-icon" title="Duplicar modelo" aria-label="Duplicar modelo" [disabled]="saving()" (click)="copy('latest')"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button>
+        @if (isCopy()) { <button type="button" class="btn-icon hover:!text-red-400" title="Excluir modelo" aria-label="Excluir modelo" [disabled]="saving()" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button> }
       </div>
     }
     <div class="min-w-0">
@@ -32,10 +32,10 @@
           }
         </select>
       }
-      <button type="button" class="btn-ghost" [disabled]="saving()" title="Carregar formato pronto no canvas" (click)="loadDefaultPreset()"><lucide-icon [img]="RotateCcw" class="h-4 w-4"></lucide-icon> Padrão</button>
-      <button type="button" class="btn-ghost" title="Ver a imagem como o bot vai enviar" [disabled]="drawing()" (click)="openPreview()"><lucide-icon [img]="ImageIcon" class="h-4 w-4"></lucide-icon> Ver imagem final</button>
-      <button type="button" class="btn-ghost" [disabled]="saving() || !editor()?.dirty()" (click)="save()"><lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> Salvar</button>
-      <button type="button" class="btn-primary" [disabled]="saving() || (version() === current.publishedVersion && !editor()?.dirty())" (click)="publish()"><lucide-icon [img]="Rocket" class="h-4 w-4"></lucide-icon> Publicar</button>
+      <button type="button" class="btn-ghost" [disabled]="saving()" title="Carregar formato pronto no canvas" (click)="loadDefaultPreset()"><svg [lucideIcon]="RotateCcw" class="h-4 w-4"></svg> Padrão</button>
+      <button type="button" class="btn-ghost" title="Ver a imagem como o bot vai enviar" [disabled]="drawing()" (click)="openPreview()"><svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> Ver imagem final</button>
+      <button type="button" class="btn-ghost" [disabled]="saving() || !editor()?.dirty()" (click)="save()"><svg [lucideIcon]="Save" class="h-4 w-4"></svg> Salvar</button>
+      <button type="button" class="btn-primary" [disabled]="saving() || (version() === current.publishedVersion && !editor()?.dirty())" (click)="publish()"><svg [lucideIcon]="Rocket" class="h-4 w-4"></svg> Publicar</button>
     </div>
   }
 </header>

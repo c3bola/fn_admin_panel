@@ -1,10 +1,10 @@
-import { Ban, CheckSquare, Gauge, Gift, LucideIconData, Megaphone, Tag, Unlock } from 'lucide-angular';
+import { LucideBan as Ban, LucideCheckSquare as CheckSquare, LucideGauge as Gauge, LucideGift as Gift, LucideIconInput, LucideMegaphone as Megaphone, LucideTag as Tag, LucideUnlock as Unlock } from '@lucide/angular';
 import { Promotion, VipBenefitPatch } from '../../../core/api/generated';
 
 export type BenefitKey = VipBenefitPatch['benefitKey'];
 
 /** `isAutomatic`: um bot aplica sozinho. Os demais são combinados que a equipe cumpre à mão. */
-export const BENEFITS: { key: BenefitKey; label: string; icon: LucideIconData; isAutomatic: boolean }[] = [
+export const BENEFITS: { key: BenefitKey; label: string; icon: LucideIconInput; isAutomatic: boolean }[] = [
   { key: 'divulgacao', label: 'Divulgação', icon: Megaphone, isAutomatic: true },
   { key: 'votarBan', label: 'Votação de banimento', icon: Ban, isAutomatic: true },
   { key: 'acoesPromocionais', label: 'Sorteios exclusivos', icon: Gift, isAutomatic: true },

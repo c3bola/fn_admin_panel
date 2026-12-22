@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Pencil, Plus } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus } from '@lucide/angular';
 import { ClubPlan, VipBenefits, VIPsService } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
@@ -11,7 +11,7 @@ import { BENEFITS } from '../club-benefits';
 
 @Component({
   selector: 'app-club-plans',
-  imports: [CurrencyPipe, FormsModule, LucideAngularModule, ModalComponent, ToggleComponent],
+  imports: [CurrencyPipe, FormsModule, LucideDynamicIcon, ModalComponent, ToggleComponent],
   templateUrl: './club-plans.html',
   host: { class: 'block' },
 })

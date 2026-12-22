@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AlertTriangle, Ban, CheckCircle, ChevronRight, Crown, LucideAngularModule, Search, Shield, Star, Users, VolumeX } from 'lucide-angular';
+import { LucideAlertTriangle as AlertTriangle, LucideBan as Ban, LucideCheckCircle as CheckCircle, LucideChevronRight as ChevronRight, LucideCrown as Crown, LucideDynamicIcon, LucideSearch as Search, LucideShield as Shield, LucideStar as Star, LucideUsers as Users, LucideVolumeX as VolumeX } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
 import { GroupsService, GroupSummary, Member, MemberPage, MembersService, ModerationRequest } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -16,7 +16,7 @@ const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-members-list',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideAngularModule, PageHeaderComponent, StatCardComponent, AvatarPipe, RelativeTimePipe, ModerationDialogComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, AvatarPipe, RelativeTimePipe, ModerationDialogComponent],
   templateUrl: './members-list.html',
 })
 export class MembersListComponent {

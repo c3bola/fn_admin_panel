@@ -1,17 +1,17 @@
 <div class="p-6 max-w-[1400px] mx-auto space-y-6">
   <app-page-header section="Gestão" page="Permissões">
     <button type="button" class="btn-ghost" [disabled]="syncing() || !groups()?.length" (click)="sync()">
-      <lucide-icon [img]="RefreshCw" class="h-4 w-4" [class.animate-spin]="syncing()"></lucide-icon> {{ syncing() ? 'Conferindo...' : 'Conferir no Telegram' }}
+      <svg [lucideIcon]="RefreshCw" [class]="'h-4 w-4' + (syncing() ? ' animate-spin' : '')"></svg> {{ syncing() ? 'Conferindo...' : 'Conferir no Telegram' }}
     </button>
     <button type="button" class="btn-primary" [disabled]="!hasUnsavedChanges() || saving()" (click)="save()">
-      <lucide-icon [img]="Save" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Salvando...' : hasUnsavedChanges() ? 'Salvar ' + draft().size + ' alteração(ões)' : 'Salvar' }}
+      <svg [lucideIcon]="Save" class="h-4 w-4"></svg> {{ saving() ? 'Salvando...' : hasUnsavedChanges() ? 'Salvar ' + draft().size + ' alteração(ões)' : 'Salvar' }}
     </button>
   </app-page-header>
 
   <div class="grid lg:grid-cols-[320px_1fr] gap-6 items-start">
     <aside class="panel p-4 space-y-5">
       <div class="relative">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-4 w-4"></lucide-icon></span>
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><svg [lucideIcon]="Search" class="h-4 w-4"></svg></span>
         <input type="search" aria-label="Buscar grupo" placeholder="Buscar grupo" class="field pl-10" [ngModel]="search()" (ngModelChange)="search.set($event)">
       </div>
       @for (section of sections(); track section.title) {
@@ -45,14 +45,14 @@
             @if (group.missingRights.length) { <p class="text-xs text-yellow-400 mt-1">Falta ao bot o direito de: {{ rights(group) }}.</p> }
             @if (group.error) { <p class="text-xs text-orange-400 mt-1">Última conferência falhou: {{ group.error }}</p> }
           </div>
-          <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="sync(group.id)"><lucide-icon [img]="RefreshCw" class="h-4 w-4"></lucide-icon> Conferir este grupo</button>
+          <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="sync(group.id)"><svg [lucideIcon]="RefreshCw" class="h-4 w-4"></svg> Conferir este grupo</button>
         </section>
 
         @for (module of matrix()?.modules; track module.id) {
           @let moduleRule = rule('module', module);
           <section class="panel overflow-hidden">
             <div class="p-4 border-b border-gray-800/60 flex flex-wrap items-center gap-3">
-              <lucide-icon [img]="iconByName(module.icon)" class="h-5 w-5 text-purple-400"></lucide-icon>
+              <svg [lucideIcon]="iconByName(module.icon)" class="h-5 w-5 text-purple-400"></svg>
               <h3 class="flex-1 min-w-0 text-sm font-bold text-white truncate">{{ module.name }}@if (module.status !== 'active') { <span class="text-xs text-yellow-400 font-normal"> · {{ module.status === 'testing' ? 'em teste' : 'desligado' }}</span> }</h3>
               <select class="field !w-56" [attr.aria-label]="'Módulo ' + module.name" [ngModel]="moduleRule.state" (ngModelChange)="change('module', module, { state: $event })">
                 <option value="inherit">Segue cada comando</option><option value="block">Bloquear o módulo</option>
@@ -77,7 +77,7 @@
                     </div>
                     <span class="text-xs w-48" [class]="result.allowed ? 'text-green-400' : 'text-red-400'">{{ result.label }}</span>
                     @if (command.isLocked) {
-                      <span class="w-56 text-xs text-gray-500 flex items-center gap-2"><lucide-icon [img]="Lock" class="h-3.5 w-3.5"></lucide-icon> Mostra só o ID de quem pergunta</span>
+                      <span class="w-56 text-xs text-gray-500 flex items-center gap-2"><svg [lucideIcon]="Lock" class="h-3.5 w-3.5"></svg> Mostra só o ID de quem pergunta</span>
                     } @else {
                       <select class="field !w-56" [attr.aria-label]="'Comando ' + command.trigger" [disabled]="moduleRule.state === 'block'" [ngModel]="commandRule.state" (ngModelChange)="change('command', command, { state: $event })">
                         <option value="inherit">Herdar ({{ command.inheritedAllowed ? 'liberado' : 'bloqueado' }})</option><option value="allow">Liberar neste grupo</option><option value="block">Bloquear neste grupo</option>

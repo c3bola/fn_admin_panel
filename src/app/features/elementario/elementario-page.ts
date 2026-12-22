@@ -2,23 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import {
-  Calendar,
-  Clock,
-  Heart,
-  Image as ImageIcon,
-  Layers,
-  LucideAngularModule,
-  Palette,
-  Play,
-  Plus,
-  Search,
-  Shirt,
-  Sparkles,
-  Tag,
-  Trash2,
-  Zap,
-} from 'lucide-angular';
+import { LucideCalendar as Calendar, LucideClock as Clock, LucideHeart as Heart, LucideImage as ImageIcon, LucideLayers as Layers, LucideDynamicIcon, LucidePalette as Palette, LucidePlay as Play, LucidePlus as Plus, LucideSearch as Search, LucideShirt as Shirt, LucideSparkles as Sparkles, LucideTag as Tag, LucideTrash2 as Trash2, LucideZap as Zap } from '@lucide/angular';
 import {
   ContentsService,
   ContentSummary,
@@ -52,7 +36,7 @@ function defaultScheduleDateTime(): string {
     DatePipe,
     FormsModule,
     RouterLink,
-    LucideAngularModule,
+    LucideDynamicIcon,
     AssetUrlPipe,
     ElementalEditorComponent,
     CategoryEditorComponent,

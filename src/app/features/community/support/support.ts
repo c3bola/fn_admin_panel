@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Pencil, Plus, Send, Trash2 } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus, LucideSend as Send, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { MessageExtra, SupportService, Ticket, TicketDetail } from '../../../core/api/generated';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ModalComponent } from '../../../shared/ui/modal';
@@ -13,7 +13,7 @@ const KEYWORD_RE = /^[\p{L}\p{N}_-]{1,50}$/u;
 
 @Component({
   selector: 'app-support',
-  imports: [DatePipe, FormsModule, LucideAngularModule, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent],
   templateUrl: './support.html',
 })
 export class SupportComponent {

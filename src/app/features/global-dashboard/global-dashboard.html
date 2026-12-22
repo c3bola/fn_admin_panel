@@ -28,7 +28,7 @@
           <li>
             <a [routerLink]="['/bots', bot.botId]" class="flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-white/5 transition-colors">
               <span class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0" [class]="themeClasses(bot.themeColor).bg">
-                <lucide-icon [img]="iconByName(bot.icon, 'Bot')" class="h-4 w-4" [class]="themeClasses(bot.themeColor).text"></lucide-icon>
+                <svg [lucideIcon]="iconByName(bot.icon, 'Bot')" [class]="'h-4 w-4 ' + (themeClasses(bot.themeColor).text)"></svg>
               </span>
               <span class="flex-1 min-w-0">
                 <span class="block text-sm font-bold text-gray-200 truncate">{{ bot.name }}</span>
@@ -49,7 +49,7 @@
         @for (item of data()?.recentActivity; track $index) {
           <li class="flex items-start gap-3">
             <span class="h-8 w-8 rounded-lg flex items-center justify-center shrink-0" [class]="themeClasses(activity(item.type).color).bg">
-              <lucide-icon [img]="activity(item.type).icon" class="h-4 w-4" [class]="themeClasses(activity(item.type).color).text"></lucide-icon>
+              <svg [lucideIcon]="activity(item.type).icon" [class]="'h-4 w-4 ' + (themeClasses(activity(item.type).color).text)"></svg>
             </span>
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-gray-200 truncate">{{ item.title }}</p>
@@ -66,7 +66,7 @@
       <div class="grid grid-cols-2 gap-3">
         @for (item of shortcuts; track item.route) {
           <a [routerLink]="item.route" class="flex flex-col items-center gap-2 p-4 bg-[#06040e] border border-gray-800 hover:border-purple-500/50 rounded-xl transition-colors">
-            <lucide-icon [img]="item.icon" class="h-5 w-5" [class]="themeClasses(item.color).text"></lucide-icon>
+            <svg [lucideIcon]="item.icon" [class]="'h-5 w-5 ' + (themeClasses(item.color).text)"></svg>
             <span class="text-xs font-semibold text-gray-300">{{ item.label }}</span>
           </a>
         }

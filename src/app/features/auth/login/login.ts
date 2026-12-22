@@ -1,6 +1,6 @@
 import { Component, inject, NgZone, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Lock, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
+import { LucideLock as Lock, LucideDynamicIcon, LucideShieldCheck as ShieldCheck, LucideZap as Zap } from '@lucide/angular';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/api/generated';
@@ -47,7 +47,7 @@ function loadTelegramLoginScript(): Promise<void> {
 
 @Component({
   selector: 'app-login',
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './login.html',
 })
 export class LoginComponent implements OnInit {

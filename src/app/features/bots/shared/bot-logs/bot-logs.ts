@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule, Pencil, Send, Settings } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePencil as Pencil, LucideSend as Send, LucideSettings as Settings } from '@lucide/angular';
 import { BotEvent, BotEventDestination, BotEventList, BotsService } from '../../../../core/api/generated';
 import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -15,7 +15,7 @@ const PAGE_SIZE = 50;
 /** O que o bot fez e se o aviso chegou ao tópico da equipe. */
 @Component({
   selector: 'app-bot-logs',
-  imports: [DatePipe, FormsModule, RouterLink, LucideAngularModule, MessageEditorComponent, ModalComponent, PageHeaderComponent, StatCardComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, MessageEditorComponent, ModalComponent, PageHeaderComponent, StatCardComponent],
   templateUrl: './bot-logs.html',
 })
 export class BotLogsComponent {

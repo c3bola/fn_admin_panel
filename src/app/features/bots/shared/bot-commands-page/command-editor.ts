@@ -1,7 +1,7 @@
 import { Component, computed, DoCheck, effect, inject, input, linkedSignal, OnDestroy, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ExternalLink, Layers, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
+import { LucideExternalLink as ExternalLink, LucideLayers as Layers, LucideDynamicIcon, LucidePlus as Plus, LucideTrash2 as Trash2, LucideX as X } from '@lucide/angular';
 import {
   Command,
   CommandCapabilities,
@@ -30,7 +30,7 @@ interface EditableButton {
 
 @Component({
   selector: 'app-command-editor',
-  imports: [FormsModule, RouterLink, LucideAngularModule, ImageInputComponent, MessageEditorComponent, ModalComponent, ToggleComponent, CommandPreviewComponent],
+  imports: [FormsModule, RouterLink, LucideDynamicIcon, ImageInputComponent, MessageEditorComponent, ModalComponent, ToggleComponent, CommandPreviewComponent],
   templateUrl: './command-editor.html',
 })
 export class CommandEditorComponent implements DoCheck, OnDestroy {

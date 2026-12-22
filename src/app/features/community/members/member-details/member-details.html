@@ -25,9 +25,9 @@
       </div>
       <div class="flex flex-col gap-2 w-full md:w-48">
         @if (canModerate()) {
-          <button type="button" class="btn-ghost" (click)="moderating.set('warn')"><lucide-icon [img]="AlertTriangle" class="h-4 w-4"></lucide-icon> Advertir</button>
-          <button type="button" class="btn-ghost" (click)="moderating.set('mute')"><lucide-icon [img]="VolumeX" class="h-4 w-4"></lucide-icon> Silenciar</button>
-          <button type="button" class="btn-danger" (click)="moderating.set('ban')"><lucide-icon [img]="Ban" class="h-4 w-4"></lucide-icon> Banir</button>
+          <button type="button" class="btn-ghost" (click)="moderating.set('warn')"><svg [lucideIcon]="AlertTriangle" class="h-4 w-4"></svg> Advertir</button>
+          <button type="button" class="btn-ghost" (click)="moderating.set('mute')"><svg [lucideIcon]="VolumeX" class="h-4 w-4"></svg> Silenciar</button>
+          <button type="button" class="btn-danger" (click)="moderating.set('ban')"><svg [lucideIcon]="Ban" class="h-4 w-4"></svg> Banir</button>
         }
         @if (canChangeRole()) {
           <select #roleSelect class="field" aria-label="Alterar papel" (change)="changeRole(roleSelect)">
@@ -43,12 +43,12 @@
 
   <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <section class="panel p-6 xl:col-span-2">
-      <h3 class="panel-title flex items-center gap-2 mb-6"><lucide-icon [img]="Clock" class="h-4 w-4"></lucide-icon> Histórico</h3>
+      <h3 class="panel-title flex items-center gap-2 mb-6"><svg [lucideIcon]="Clock" class="h-4 w-4"></svg> Histórico</h3>
       <ol class="space-y-5">
         @for (item of timeline(); track item.id) {
           <li class="flex gap-4">
             <span class="h-8 w-8 rounded-full flex items-center justify-center shrink-0" [class]="themeClasses(event(item.type).color).bg">
-              <lucide-icon [img]="event(item.type).icon" class="h-4 w-4" [class]="themeClasses(event(item.type).color).text"></lucide-icon>
+              <svg [lucideIcon]="event(item.type).icon" [class]="'h-4 w-4 ' + (themeClasses(event(item.type).color).text)"></svg>
             </span>
             <div class="flex-1 min-w-0">
               <div class="flex justify-between gap-3"><h4 class="text-sm font-bold text-gray-200">{{ item.title }}</h4><time class="text-[11px] text-gray-500 shrink-0">{{ item.date | date:'short' }}</time></div>
@@ -61,7 +61,7 @@
 
     <div class="space-y-6">
       <section class="panel p-5">
-        <h3 class="panel-title flex items-center gap-2 mb-4"><lucide-icon [img]="ShieldAlert" class="h-4 w-4"></lucide-icon> Punições</h3>
+        <h3 class="panel-title flex items-center gap-2 mb-4"><svg [lucideIcon]="ShieldAlert" class="h-4 w-4"></svg> Punições</h3>
         <ul class="space-y-3 max-h-[320px] overflow-y-auto custom-scrollbar">
           @for (action of actions(); track action.id) {
             <li class="bg-[#06040e] border border-gray-800 rounded-lg p-3 text-xs">
@@ -73,11 +73,11 @@
               <p class="text-gray-400 mt-1 whitespace-pre-line break-words">{{ action.reason || 'Sem motivo informado' }}</p>
               <p class="text-[11px] text-gray-500 mt-1">{{ action.groupName ?? 'Todos os grupos' }} · {{ action.createdAt | date:'short' }}{{ action.moderator ? ' · ' + action.moderator : '' }}{{ action.expiresAt ? ' · até ' + (action.expiresAt | date:'short') : '' }}</p>
               <div class="mt-2 flex items-center gap-4">
-                <button type="button" class="flex items-center gap-1 text-gray-400 hover:text-white font-semibold" (click)="editReason(action)"><lucide-icon [img]="Pencil" class="h-3 w-3"></lucide-icon> Editar motivo</button>
+                <button type="button" class="flex items-center gap-1 text-gray-400 hover:text-white font-semibold" (click)="editReason(action)"><svg [lucideIcon]="Pencil" class="h-3 w-3"></svg> Editar motivo</button>
                 @if (action.status === 'active') {
-                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Retirar</button>
+                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" (click)="revoke(action)"><svg [lucideIcon]="Undo2" class="h-3 w-3"></svg> Retirar</button>
                 } @else if (action.isLegacy && action.status === 'expired' && action.type !== 'warn') {
-                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" title="Libera a pessoa no Telegram, caso a punição antiga ainda valha lá" (click)="revoke(action)"><lucide-icon [img]="Undo2" class="h-3 w-3"></lucide-icon> Liberar no Telegram</button>
+                  <button type="button" class="flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold" title="Libera a pessoa no Telegram, caso a punição antiga ainda valha lá" (click)="revoke(action)"><svg [lucideIcon]="Undo2" class="h-3 w-3"></svg> Liberar no Telegram</button>
                 }
               </div>
             </li>
@@ -86,17 +86,17 @@
       </section>
 
       <section class="panel p-5">
-        <h3 class="panel-title flex items-center gap-2 mb-4"><lucide-icon [img]="FileText" class="h-4 w-4"></lucide-icon> Observações da equipe</h3>
+        <h3 class="panel-title flex items-center gap-2 mb-4"><svg [lucideIcon]="FileText" class="h-4 w-4"></svg> Observações da equipe</h3>
         <form (ngSubmit)="addNote()" class="mb-4">
           <textarea name="note" rows="3" maxlength="2000" aria-label="Nova observação" class="field resize-none mb-2" placeholder="Visível apenas no painel" [(ngModel)]="newNote"></textarea>
-          <button type="submit" class="btn-primary w-full" [disabled]="savingNote() || !newNote.trim()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> {{ savingNote() ? 'Salvando...' : 'Salvar observação' }}</button>
+          <button type="submit" class="btn-primary w-full" [disabled]="savingNote() || !newNote.trim()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> {{ savingNote() ? 'Salvando...' : 'Salvar observação' }}</button>
         </form>
         <ul class="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar">
           @for (note of notes(); track note.id) {
             <li class="bg-[#06040e] border border-gray-800 rounded-lg p-3">
               <div class="flex justify-between items-center mb-1 text-[11px]">
                 <span class="font-bold text-blue-400">{{ note.author }}</span>
-                <span class="flex items-center gap-1 text-gray-500">{{ note.date | date:'short' }}<button type="button" class="btn-icon !p-1 hover:!text-red-400" aria-label="Apagar observação" (click)="deleteNote(note)"><lucide-icon [img]="Trash2" class="h-3 w-3"></lucide-icon></button></span>
+                <span class="flex items-center gap-1 text-gray-500">{{ note.date | date:'short' }}<button type="button" class="btn-icon !p-1 hover:!text-red-400" aria-label="Apagar observação" (click)="deleteNote(note)"><svg [lucideIcon]="Trash2" class="h-3 w-3"></svg></button></span>
               </div>
               <p class="text-xs text-gray-300 whitespace-pre-line">{{ note.text }}</p>
             </li>

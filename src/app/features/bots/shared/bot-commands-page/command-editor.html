@@ -29,7 +29,7 @@
               <span class="flex items-center gap-1 pl-3 pr-1 py-1 bg-[#06040e] border border-gray-800 rounded-lg text-xs font-mono">
                 {{ item }}
                 <button type="button" class="btn-icon !p-1" [attr.aria-label]="'Remover ' + item" (click)="data.aliases.splice($index, 1)">
-                  <lucide-icon [img]="X" class="h-3 w-3"></lucide-icon>
+                  <svg [lucideIcon]="X" class="h-3 w-3"></svg>
                 </button>
               </span>
             }
@@ -151,8 +151,8 @@
                   </select>
                 </div>
                 <a [routerLink]="['/ferramentas/fabric']" [queryParams]="{ bot: botId() }" (click)="closed.emit()" class="btn-ghost flex items-center gap-2 whitespace-nowrap">
-                  <lucide-icon [img]="Layers" class="h-4 w-4"></lucide-icon> Abrir Editor Fabric
-                  <lucide-icon [img]="ExternalLink" class="h-3.5 w-3.5"></lucide-icon>
+                  <svg [lucideIcon]="Layers" class="h-4 w-4"></svg> Abrir Editor Fabric
+                  <svg [lucideIcon]="ExternalLink" class="h-3.5 w-3.5"></svg>
                 </a>
               </div>
               <p class="text-[11px] text-gray-500">
@@ -202,7 +202,7 @@
                 <span class="text-xs text-gray-500">Botões com a mesma linha aparecem lado a lado.</span>
               }
               <button type="button" class="btn-ghost text-xs !py-1.5 !px-3" (click)="addButton()">
-                <lucide-icon [img]="Plus" class="h-3.5 w-3.5"></lucide-icon> Adicionar botão
+                <svg [lucideIcon]="Plus" class="h-3.5 w-3.5"></svg> Adicionar botão
               </button>
             </div>
 
@@ -243,7 +243,7 @@
                       <input [id]="'btn-row-' + $index" type="number" min="1" max="20" class="field !py-1.5 text-xs" [(ngModel)]="btn.row">
                     </div>
                     <button type="button" class="btn-icon hover:!text-red-400 !p-2" aria-label="Remover botão" (click)="removeButton($index)">
-                      <lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon>
+                      <svg [lucideIcon]="Trash2" class="h-4 w-4"></svg>
                     </button>
                   </div>
                 }
@@ -316,7 +316,7 @@
   }
 
   <div footer class="flex justify-between gap-2">
-    <div>@if (command().isCustom) { <button type="button" class="btn-danger" (click)="remove()"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon> Excluir</button> }</div>
+    <div>@if (command().isCustom) { <button type="button" class="btn-danger" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg> Excluir</button> }</div>
     <div class="flex gap-2"><button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving()" (click)="save()">Salvar</button></div>
   </div>
 </app-modal>

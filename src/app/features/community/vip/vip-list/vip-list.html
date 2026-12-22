@@ -1,8 +1,8 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Clubinho VIP">
-    <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="syncTelegram()"><lucide-icon [img]="RefreshCw" class="h-4 w-4" [class.animate-spin]="syncing()"></lucide-icon> {{ syncing() ? 'Sincronizando...' : 'Sincronizar no Telegram' }}</button>
-    <button type="button" class="btn-ghost" [disabled]="!config()" (click)="openConfig()"><lucide-icon [img]="Settings" class="h-4 w-4"></lucide-icon> Valores e PIX</button>
-    <button type="button" class="btn-primary" (click)="newPayment()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Registrar pagamento</button>
+    <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="syncTelegram()"><svg [lucideIcon]="RefreshCw" [class]="'h-4 w-4' + (syncing() ? ' animate-spin' : '')"></svg> {{ syncing() ? 'Sincronizando...' : 'Sincronizar no Telegram' }}</button>
+    <button type="button" class="btn-ghost" [disabled]="!config()" (click)="openConfig()"><svg [lucideIcon]="Settings" class="h-4 w-4"></svg> Valores e PIX</button>
+    <button type="button" class="btn-primary" (click)="newPayment()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Registrar pagamento</button>
   </app-page-header>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -41,11 +41,11 @@
               <td class="px-6 py-3">
                 <div class="flex items-center gap-2">
                   @for (benefit of benefits; track benefit.key) {
-                    <span [title]="benefit.label + (member.benefits[benefit.key] ? '' : ' (desligado)')"><lucide-icon [img]="benefit.icon" class="h-4 w-4" [class]="member.benefits[benefit.key] ? 'text-yellow-500' : 'text-gray-700'"></lucide-icon></span>
+                    <span [title]="benefit.label + (member.benefits[benefit.key] ? '' : ' (desligado)')"><svg [lucideIcon]="benefit.icon" [class]="'h-4 w-4 ' + (member.benefits[benefit.key] ? 'text-yellow-500' : 'text-gray-700')"></svg></span>
                   }
                 </div>
               </td>
-              <td class="px-6 py-3 text-right"><button type="button" class="btn-ghost" (click)="open(member)"><lucide-icon [img]="Pencil" class="h-3.5 w-3.5"></lucide-icon> Gerenciar</button></td>
+              <td class="px-6 py-3 text-right"><button type="button" class="btn-ghost" (click)="open(member)"><svg [lucideIcon]="Pencil" class="h-3.5 w-3.5"></svg> Gerenciar</button></td>
             </tr>
           } @empty { <tr><td colspan="7" class="px-6 py-12 text-center text-gray-500">{{ !list() ? 'Carregando...' : showFormer() ? 'Ninguém deixou de assinar.' : 'Nenhuma assinatura vigente.' }}</td></tr> }
         </tbody>
@@ -160,7 +160,7 @@
         @for (benefit of benefits; track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
             <span class="flex items-center gap-2.5">
-              <lucide-icon [img]="benefit.icon" class="h-4 w-4 text-yellow-500"></lucide-icon>
+              <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500"></svg>
               <span>{{ benefit.label }}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>
             </span>

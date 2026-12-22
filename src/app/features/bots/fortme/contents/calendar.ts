@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
 import { ContentsService, ContentSummary, ElementalEvent } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
@@ -13,10 +13,10 @@ const KINDS: { id: ElementalEvent.KindEnum; label: string }[] = [
 @Component({
   selector: 'app-elemental-calendar',
   host: { class: 'block space-y-4' },
-  imports: [DatePipe, FormsModule, LucideAngularModule, ModalComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, ModalComponent],
   template: `
     <div class="flex items-center justify-between gap-4"><p class="text-sm text-gray-500">Lançamentos, retornos e eventos do site. O calendário só avisa: para liberar um elemental, use a aba Elementais.</p>
-      <button type="button" class="btn-primary shrink-0" (click)="selected.set({ title: '', kind: 'lancamento', startsOn: '', elementalIds: [] })"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo evento</button></div>
+      <button type="button" class="btn-primary shrink-0" (click)="selected.set({ title: '', kind: 'lancamento', startsOn: '', elementalIds: [] })"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo evento</button></div>
     <ul class="panel divide-y divide-gray-800/40">
       @for (item of events(); track item.id) {
         <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" (click)="selected.set(item)">

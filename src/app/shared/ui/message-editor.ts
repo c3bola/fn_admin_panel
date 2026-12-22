@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, input, model, viewChild } from '@angular/core';
-import { Bold, Code, Italic, Link, LucideAngularModule, RectangleHorizontal, Strikethrough, Underline } from 'lucide-angular';
+import { LucideBold as Bold, LucideCode as Code, LucideItalic as Italic, LucideLink as Link, LucideDynamicIcon, LucideRectangleHorizontal as RectangleHorizontal, LucideStrikethrough as Strikethrough, LucideUnderline as Underline } from '@lucide/angular';
 import { promptText, toast } from '../utils/feedback';
 import { AssetUrlPipe } from '../utils/format';
 import { escapeHtml, isHttpUrl, previewTemplate, TemplateVariable } from '../utils/telegram';
@@ -7,16 +7,16 @@ import { escapeHtml, isHttpUrl, previewTemplate, TemplateVariable } from '../uti
 /** Editor das mensagens enviadas pelos bots, no HTML aceito pelo Telegram, com prévia ao lado. */
 @Component({
   selector: 'app-message-editor',
-  imports: [LucideAngularModule, AssetUrlPipe],
+  imports: [LucideDynamicIcon, AssetUrlPipe],
   template: `
     <div class="grid gap-4" [class]="preview() ? 'lg:grid-cols-[1fr_260px]' : ''">
       <div class="border border-gray-800 rounded-xl overflow-hidden bg-[#06040e] focus-within:border-purple-500 transition-colors">
         <div class="flex flex-wrap items-center gap-1 p-1.5 border-b border-gray-800">
           @for (tool of tools; track tool.tag) {
-            <button type="button" class="btn-icon !p-1.5" [title]="tool.label" [attr.aria-label]="tool.label" (click)="wrap('<' + tool.tag + '>', '</' + tool.tag + '>')"><lucide-icon [img]="tool.icon" class="h-4 w-4"></lucide-icon></button>
+            <button type="button" class="btn-icon !p-1.5" [title]="tool.label" [attr.aria-label]="tool.label" (click)="wrap('<' + tool.tag + '>', '</' + tool.tag + '>')"><svg [lucideIcon]="tool.icon" class="h-4 w-4"></svg></button>
           }
-          <button type="button" class="btn-icon !p-1.5" title="Link" aria-label="Link" (click)="addLink()"><lucide-icon [img]="Link" class="h-4 w-4"></lucide-icon></button>
-          @if (buttons()) { <button type="button" class="btn-icon !p-1.5 flex items-center gap-1 text-xs" title="Botão abaixo da mensagem" (click)="addButton()"><lucide-icon [img]="RectangleHorizontal" class="h-4 w-4"></lucide-icon> Botão</button> }
+          <button type="button" class="btn-icon !p-1.5" title="Link" aria-label="Link" (click)="addLink()"><svg [lucideIcon]="Link" class="h-4 w-4"></svg></button>
+          @if (buttons()) { <button type="button" class="btn-icon !p-1.5 flex items-center gap-1 text-xs" title="Botão abaixo da mensagem" (click)="addButton()"><svg [lucideIcon]="RectangleHorizontal" class="h-4 w-4"></svg> Botão</button> }
         </div>
         <textarea #area class="w-full bg-transparent p-4 text-sm text-white focus:outline-none resize-y min-h-[180px] block" [attr.aria-label]="label()" [placeholder]="placeholder()" [attr.maxlength]="maxLength()"
           [value]="text()" (input)="text.set(area.value)"></textarea>

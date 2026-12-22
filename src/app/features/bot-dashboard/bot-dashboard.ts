@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Activity, LucideAngularModule, Monitor, Puzzle, Settings, Users, Zap } from 'lucide-angular';
+import { LucideActivity as Activity, LucideDynamicIcon, LucideMonitor as Monitor, LucidePuzzle as Puzzle, LucideSettings as Settings, LucideUsers as Users, LucideZap as Zap } from '@lucide/angular';
 import { BotDashboard, BotsService } from '../../core/api/generated';
 import { SessionService } from '../../core/auth/session.service';
 import { DailyChartComponent } from '../../shared/ui/daily-chart';
@@ -13,7 +13,7 @@ import { themeClasses } from '../../shared/utils/icons';
 
 @Component({
   selector: 'app-bot-dashboard',
-  imports: [DecimalPipe, RouterLink, LucideAngularModule, StatCardComponent, DailyChartComponent, PageHeaderComponent, AvatarPipe],
+  imports: [DecimalPipe, RouterLink, LucideDynamicIcon, StatCardComponent, DailyChartComponent, PageHeaderComponent, AvatarPipe],
   templateUrl: './bot-dashboard.html',
 })
 export class BotDashboardComponent {

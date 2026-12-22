@@ -1,17 +1,17 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { KeyRound, LucideAngularModule } from 'lucide-angular';
+import { LucideKeyRound as KeyRound, LucideDynamicIcon } from '@lucide/angular';
 import { Member, MembersService, PanelAccess } from '../../../../core/api/generated';
 import { request } from '../../../../shared/utils/feedback';
 
 /** O que um administrador pode abrir no painel, liberado item a item pelo SuperAdmin. */
 @Component({
   selector: 'app-member-access',
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   template: `
     <section class="panel p-6 space-y-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 class="panel-title flex items-center gap-2"><lucide-icon [img]="KeyRound" class="h-4 w-4"></lucide-icon> Acesso ao painel</h3>
+          <h3 class="panel-title flex items-center gap-2"><svg [lucideIcon]="KeyRound" class="h-4 w-4"></svg> Acesso ao painel</h3>
           <p class="text-xs text-gray-500 mt-1">{{ member().name }} só vê e altera o que estiver marcado aqui. O papel sozinho não libera nenhuma tela.</p>
         </div>
         <button type="button" class="btn-primary" [disabled]="!access() || saving()" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar acesso' }}</button>

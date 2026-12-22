@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ImageOff, LucideAngularModule, Trash2 } from 'lucide-angular';
+import { LucideImageOff as ImageOff, LucideDynamicIcon, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { ContentsService, Elemental, ElementalCategory, ElementalSeason } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -9,7 +9,7 @@ import { confirmAction, request } from '../../../../shared/utils/feedback';
 
 @Component({
   selector: 'app-elemental-editor',
-  imports: [FormsModule, LucideAngularModule, ImageInputComponent, ModalComponent, ToggleComponent],
+  imports: [FormsModule, LucideDynamicIcon, ImageInputComponent, ModalComponent, ToggleComponent],
   templateUrl: './elemental-editor.html',
 })
 export class ElementalEditorComponent {

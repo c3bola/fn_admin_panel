@@ -5,7 +5,7 @@ import { ApplicationConfig, DEFAULT_CURRENCY_CODE, LOCALE_ID } from '@angular/co
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
-import { provideApi } from './core/api/generated';
+import { provideApi } from './core/api/generated/provide-api';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 

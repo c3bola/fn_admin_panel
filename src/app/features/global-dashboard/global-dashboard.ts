@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AlertTriangle, Ban, Bot, Crown, Gift, LucideAngularModule, LucideIconData, Megaphone, Monitor, UserPlus, Users, VolumeX, Zap } from 'lucide-angular';
+import { LucideAlertTriangle as AlertTriangle, LucideBan as Ban, LucideBot as Bot, LucideCrown as Crown, LucideGift as Gift, LucideDynamicIcon, LucideIconInput, LucideMegaphone as Megaphone, LucideMonitor as Monitor, LucideUserPlus as UserPlus, LucideUsers as Users, LucideVolumeX as VolumeX, LucideZap as Zap } from '@lucide/angular';
 import { BotsService, Dashboard, RecentActivity } from '../../core/api/generated';
 import { DailyChartComponent } from '../../shared/ui/daily-chart';
 import { StatCardComponent } from '../../shared/ui/stat-card';
@@ -9,7 +9,7 @@ import { request } from '../../shared/utils/feedback';
 import { RelativeTimePipe } from '../../shared/utils/format';
 import { iconByName, themeClasses } from '../../shared/utils/icons';
 
-const ACTIVITY: Record<RecentActivity['type'], { icon: LucideIconData; color: string }> = {
+const ACTIVITY: Record<RecentActivity['type'], { icon: LucideIconInput; color: string }> = {
   ban: { icon: Ban, color: 'red' },
   mute: { icon: VolumeX, color: 'orange' },
   warn: { icon: AlertTriangle, color: 'yellow' },
@@ -20,7 +20,7 @@ const ACTIVITY: Record<RecentActivity['type'], { icon: LucideIconData; color: st
 
 @Component({
   selector: 'app-global-dashboard',
-  imports: [DatePipe, DecimalPipe, RouterLink, LucideAngularModule, StatCardComponent, DailyChartComponent, RelativeTimePipe],
+  imports: [DatePipe, DecimalPipe, RouterLink, LucideDynamicIcon, StatCardComponent, DailyChartComponent, RelativeTimePipe],
   templateUrl: './global-dashboard.html',
 })
 export class GlobalDashboardComponent {

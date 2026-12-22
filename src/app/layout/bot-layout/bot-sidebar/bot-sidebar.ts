@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ArrowLeft, Home, Image as ImageIcon, LucideAngularModule, Puzzle, ScrollText, Settings, ShieldCheck } from 'lucide-angular';
+import { LucideArrowLeft as ArrowLeft, LucideHome as Home, LucideImage as ImageIcon, LucideDynamicIcon, LucidePuzzle as Puzzle, LucideScrollText as ScrollText, LucideSettings as Settings, LucideShieldCheck as ShieldCheck } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { iconByName, themeClasses } from '../../../shared/utils/icons';
@@ -13,7 +13,7 @@ const STATUS: Record<string, { label: string; dot: string; text: string }> = {
 
 @Component({
   selector: 'app-bot-sidebar',
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon],
   templateUrl: './bot-sidebar.html',
 })
 export class BotSidebarComponent {

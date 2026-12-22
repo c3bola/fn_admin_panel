@@ -1,6 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Sorteios">
-    <button type="button" class="btn-primary" (click)="openForm()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo sorteio</button>
+    <button type="button" class="btn-primary" (click)="openForm()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo sorteio</button>
   </app-page-header>
 
   <div class="flex gap-6 border-b border-gray-800/60" role="tablist">
@@ -15,7 +15,7 @@
       <article class="panel overflow-hidden flex flex-col hover:border-pink-500/30 transition-colors">
         <div class="h-40 bg-gray-900 flex items-center justify-center">
           @if (giveaway.imageUrl) { <img [src]="giveaway.imageUrl | assetUrl" alt="" class="w-full h-full object-cover"> }
-          @else { <lucide-icon [img]="Gift" class="h-10 w-10 text-gray-700"></lucide-icon> }
+          @else { <svg [lucideIcon]="Gift" class="h-10 w-10 text-gray-700"></svg> }
         </div>
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex items-start justify-between gap-3 mb-3">
@@ -23,16 +23,16 @@
             @if (giveaway.value) { <span class="text-xs font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded shrink-0">{{ giveaway.value }}</span> }
           </div>
           <ul class="space-y-2 mb-6 text-xs text-gray-400">
-            <li class="flex items-center gap-2"><lucide-icon [img]="Send" class="h-3.5 w-3.5"></lucide-icon> {{ giveaway.groupName }}</li>
-            <li class="flex items-center gap-2"><lucide-icon [img]="Calendar" class="h-3.5 w-3.5"></lucide-icon> {{ giveaway.date ? (giveaway.date | date:'short') : 'Sem data definida' }}</li>
-            <li class="flex items-center gap-2"><lucide-icon [img]="Trophy" class="h-3.5 w-3.5"></lucide-icon> {{ giveaway.winnersCount }} {{ giveaway.winnersCount === 1 ? 'ganhador' : 'ganhadores' }}</li>
-            <li class="flex items-center gap-2"><lucide-icon [img]="Users" class="h-3.5 w-3.5"></lucide-icon> {{ giveaway.participants.length }} participantes{{ giveaway.requiresSubscription ? ' · só assinantes' : '' }}</li>
+            <li class="flex items-center gap-2"><svg [lucideIcon]="Send" class="h-3.5 w-3.5"></svg> {{ giveaway.groupName }}</li>
+            <li class="flex items-center gap-2"><svg [lucideIcon]="Calendar" class="h-3.5 w-3.5"></svg> {{ giveaway.date ? (giveaway.date | date:'short') : 'Sem data definida' }}</li>
+            <li class="flex items-center gap-2"><svg [lucideIcon]="Trophy" class="h-3.5 w-3.5"></svg> {{ giveaway.winnersCount }} {{ giveaway.winnersCount === 1 ? 'ganhador' : 'ganhadores' }}</li>
+            <li class="flex items-center gap-2"><svg [lucideIcon]="Users" class="h-3.5 w-3.5"></svg> {{ giveaway.participants.length }} participantes{{ giveaway.requiresSubscription ? ' · só assinantes' : '' }}</li>
           </ul>
           <button type="button" class="btn-ghost mt-auto" (click)="open(giveaway)">Ver participantes</button>
         </div>
       </article>
     } @empty {
-      <div class="col-span-full py-12 flex flex-col items-center text-gray-500"><lucide-icon [img]="Gift" class="h-12 w-12 mb-3 opacity-20"></lucide-icon><p class="text-sm">{{ giveaways() ? 'Nenhum sorteio aqui.' : 'Carregando...' }}</p></div>
+      <div class="col-span-full py-12 flex flex-col items-center text-gray-500"><svg [lucideIcon]="Gift" class="h-12 w-12 mb-3 opacity-20"></svg><p class="text-sm">{{ giveaways() ? 'Nenhum sorteio aqui.' : 'Carregando...' }}</p></div>
     }
   </div>
 </div>
@@ -71,7 +71,7 @@
     </div>
     <div footer class="flex justify-end gap-2">
       <button type="button" class="btn-ghost" (click)="creating.set(false)">Cancelar</button>
-      <button type="submit" form="giveaway" class="btn-primary" [disabled]="saving() || !form.groupId || !form.title.trim()"><lucide-icon [img]="Send" class="h-4 w-4"></lucide-icon> {{ saving() ? 'Publicando...' : 'Publicar' }}</button>
+      <button type="submit" form="giveaway" class="btn-primary" [disabled]="saving() || !form.groupId || !form.title.trim()"><svg [lucideIcon]="Send" class="h-4 w-4"></svg> {{ saving() ? 'Publicando...' : 'Publicar' }}</button>
     </div>
   </app-modal>
 }
@@ -81,14 +81,14 @@
     @if (giveaway.description) { <p class="text-sm text-gray-300 whitespace-pre-line mb-5">{{ giveaway.description }}</p> }
     <div class="flex items-center justify-between gap-4 mb-3">
       <h4 class="panel-title">Participantes ({{ giveaway.participants.length }})</h4>
-      <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-3.5 w-3.5"></lucide-icon></span><input type="search" aria-label="Buscar participante" placeholder="Buscar" class="field pl-9" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
+      <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><svg [lucideIcon]="Search" class="h-3.5 w-3.5"></svg></span><input type="search" aria-label="Buscar participante" placeholder="Buscar" class="field pl-9" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
     </div>
     <ul class="space-y-2">
       @for (person of participants(); track person.id) {
         <li class="flex items-center gap-3 p-3 bg-[#06040e] border rounded-xl" [class]="person.isWinner ? 'border-yellow-500/50' : 'border-gray-800'">
           <img [src]="person | avatar" alt="" class="h-8 w-8 rounded-full">
           <div class="flex-1 min-w-0"><p class="text-sm font-bold text-gray-200 truncate">{{ person.name }}</p><p class="text-[11px] text-gray-500">{{ person.username ?? person.telegramId }}</p></div>
-          @if (person.isWinner) { <span class="badge bg-yellow-500/10 text-yellow-500"><lucide-icon [img]="Crown" class="h-3 w-3"></lucide-icon> {{ person.position }}º lugar</span> }
+          @if (person.isWinner) { <span class="badge bg-yellow-500/10 text-yellow-500"><svg [lucideIcon]="Crown" class="h-3 w-3"></svg> {{ person.position }}º lugar</span> }
         </li>
       } @empty { <li class="text-sm text-gray-500 py-4 text-center">Ninguém encontrado.</li> }
     </ul>
@@ -97,7 +97,7 @@
       @if (giveaway.status === 'Ativo') {
         <div class="flex gap-2">
           <button type="button" class="btn-danger" [disabled]="saving()" (click)="cancel(giveaway)">Cancelar sorteio</button>
-          <button type="button" class="btn-primary" [disabled]="saving() || !giveaway.participants.length" (click)="draw(giveaway)"><lucide-icon [img]="Trophy" class="h-4 w-4"></lucide-icon> Sortear agora</button>
+          <button type="button" class="btn-primary" [disabled]="saving() || !giveaway.participants.length" (click)="draw(giveaway)"><svg [lucideIcon]="Trophy" class="h-4 w-4"></svg> Sortear agora</button>
         </div>
       }
     </div>

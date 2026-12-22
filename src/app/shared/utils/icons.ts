@@ -1,11 +1,7 @@
-import {
-  Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Images, Layers, LayoutDashboard, LucideIconData, Map,
-  Megaphone, MessageSquare, Mic, Moon, Music, Settings, Shield, ShieldAlert, Shirt, ShoppingCart, Sparkles, Star, Sword, Swords, Target, Terminal,
-  Trophy, Tv, UserCheck, Users, Zap,
-} from 'lucide-angular';
+import { LucideBomb as Bomb, LucideBot as Bot, LucideBox as Box, LucideBus as Bus, LucideCrosshair as Crosshair, LucideCrown as Crown, LucideDiamond as Diamond, LucideFlame as Flame, LucideGamepad2 as Gamepad2, LucideGift as Gift, LucideHandshake as Handshake, LucideHeadphones as Headphones, LucideHeart as Heart, LucideImages as Images, LucideLayers as Layers, LucideLayoutDashboard as LayoutDashboard, LucideIconInput, LucideMap as Map, LucideMegaphone as Megaphone, LucideMessageSquare as MessageSquare, LucideMic as Mic, LucideMoon as Moon, LucideMusic as Music, LucideSettings as Settings, LucideShield as Shield, LucideShieldAlert as ShieldAlert, LucideShirt as Shirt, LucideShoppingCart as ShoppingCart, LucideSparkles as Sparkles, LucideStar as Star, LucideSword as Sword, LucideSwords as Swords, LucideTarget as Target, LucideTerminal as Terminal, LucideTrophy as Trophy, LucideTv as Tv, LucideUserCheck as UserCheck, LucideUsers as Users, LucideZap as Zap } from '@lucide/angular';
 
 /** Ícones que podem vir do banco pelo nome. Importar o pacote inteiro somaria centenas de KB ao carregamento. */
-const ICONS: Record<string, LucideIconData> = {
+const ICONS: Record<string, LucideIconInput> = {
   Bomb, Bot, Box, Bus, Crosshair, Crown, Diamond, Flame, Gamepad2, Gift, Handshake, Headphones, Heart, Images, Layers, LayoutDashboard, Map,
   Megaphone, MessageSquare, Mic, Moon, Music, Settings, Shield, ShieldAlert, Shirt, ShoppingCart, Sparkles, Star, Sword, Swords, Target, Terminal,
   Trophy, Tv, UserCheck, Users, Zap,
@@ -18,7 +14,7 @@ export const RESOURCE_ICONS = [
   'Box', 'Terminal', 'Sparkles', 'Layers', 'Shirt', 'Swords', 'Shield', 'Moon', 'Headphones', 'Handshake', 'Gift', 'Star', 'Trophy', 'Users',
   'MessageSquare', 'Megaphone', 'Crown', 'Flame', 'Zap', 'Settings'];
 
-export function iconByName(name: string | null | undefined, fallback = 'Box'): LucideIconData {
+export function iconByName(name: string | null | undefined, fallback = 'Box'): LucideIconInput {
   return ICONS[name ?? ''] ?? ICONS[fallback];
 }
 

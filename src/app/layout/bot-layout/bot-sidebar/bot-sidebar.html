@@ -5,7 +5,7 @@
   [class.flex]="layoutService.isSidebarOpen()" [class.hidden]="!layoutService.isSidebarOpen()">
   <div class="flex items-center gap-3 p-6 border-b border-gray-800/40">
     <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0" [class]="theme().bg">
-      <lucide-icon [img]="icon()" class="h-5 w-5" [class]="theme().text"></lucide-icon>
+      <svg [lucideIcon]="icon()" [class]="'h-5 w-5 ' + (theme().text)"></svg>
     </div>
     <div class="min-w-0">
       <h1 class="text-sm font-bold tracking-wide text-white leading-tight uppercase truncate">{{ bot()?.name ?? botId() }}</h1>
@@ -15,20 +15,20 @@
 
   <div class="px-4 pt-4 pb-2">
     <a routerLink="/" (click)="layoutService.closeOnMobile()" class="flex items-center gap-2 px-3 py-2 text-xs font-bold text-gray-400 hover:text-white uppercase tracking-wider hover:bg-white/5 rounded-xl transition-colors">
-      <lucide-icon [img]="ArrowLeft" class="h-4 w-4"></lucide-icon> Voltar ao Dashboard
+      <svg [lucideIcon]="ArrowLeft" class="h-4 w-4"></svg> Voltar ao Dashboard
     </a>
   </div>
 
   <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1">
     <a [routerLink]="['/bots', botId()]" (click)="layoutService.closeOnMobile()" routerLinkActive="!text-white bg-purple-900/40 !border-purple-600/30" [routerLinkActiveOptions]="{ exact: true }"
       class="flex items-center gap-3 px-3 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white hover:bg-white/5 transition-all text-sm font-semibold">
-      <lucide-icon [img]="Home" class="h-5 w-5 text-purple-400"></lucide-icon> Visão Geral
+      <svg [lucideIcon]="Home" class="h-5 w-5 text-purple-400"></svg> Visão Geral
     </a>
     <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase pt-5 pb-2 px-2">Gestão</h3>
     @for (item of menu(); track item.path) {
       <a [routerLink]="['/bots', botId(), item.path]" (click)="layoutService.closeOnMobile()" routerLinkActive="!text-white bg-purple-900/40 !border-purple-600/30"
         class="flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent hover:bg-white/5 text-gray-400 hover:text-white transition-all text-sm font-medium">
-        <lucide-icon [img]="item.icon" class="h-5 w-5"></lucide-icon> {{ item.label }}
+        <svg [lucideIcon]="item.icon" class="h-5 w-5"></svg> {{ item.label }}
       </a>
     }
   </nav>

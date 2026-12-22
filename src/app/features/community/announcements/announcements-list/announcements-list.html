@@ -1,6 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Anúncios">
-    <button type="button" class="btn-primary" (click)="open()"><lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> Novo comunicado</button>
+    <button type="button" class="btn-primary" (click)="open()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo comunicado</button>
   </app-page-header>
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -12,7 +12,7 @@
   <section class="panel overflow-hidden">
     <div class="p-4 border-b border-gray-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <h2 class="panel-title">Histórico</h2>
-      <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><lucide-icon [img]="Search" class="h-3.5 w-3.5"></lucide-icon></span><input type="search" aria-label="Buscar comunicado" placeholder="Buscar" class="field pl-9" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
+      <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 flex pointer-events-none text-gray-500"><svg [lucideIcon]="Search" class="h-3.5 w-3.5"></svg></span><input type="search" aria-label="Buscar comunicado" placeholder="Buscar" class="field pl-9" [ngModel]="search()" (ngModelChange)="search.set($event)"></div>
     </div>
     <ul class="divide-y divide-gray-800/40">
       @for (item of visible(); track item.id) {
@@ -26,8 +26,8 @@
             <span>{{ item.date | date:'short' }}</span>
             @if (item.status === 'Enviado' || item.status === 'Enviando') { <span>{{ item.deliveredCount }} de {{ item.targets.length }} entregues@if (item.failedCount) {<strong class="text-red-400"> · {{ item.failedCount }} falharam</strong>}</span> }
             <div class="flex">
-              @if (canEdit(item)) { <button type="button" class="btn-icon" aria-label="Editar comunicado" title="Editar" (click)="open(item)"><lucide-icon [img]="Pencil" class="h-4 w-4"></lucide-icon></button> }
-              <button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir comunicado" title="Excluir" (click)="remove(item)"><lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon></button>
+              @if (canEdit(item)) { <button type="button" class="btn-icon" aria-label="Editar comunicado" title="Editar" (click)="open(item)"><svg [lucideIcon]="Pencil" class="h-4 w-4"></svg></button> }
+              <button type="button" class="btn-icon hover:!text-red-400" aria-label="Excluir comunicado" title="Excluir" (click)="remove(item)"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button>
             </div>
           </div>
         </li>
@@ -62,7 +62,7 @@
     </div>
     <div footer class="flex justify-end gap-2">
       <button type="button" class="btn-ghost" [disabled]="saving() || !isValid" (click)="save(true)">Salvar rascunho</button>
-      <button type="button" class="btn-primary" [disabled]="saving() || !isValid" (click)="save(false)"><lucide-icon [img]="form.schedule ? Clock : Send" class="h-4 w-4"></lucide-icon> {{ form.schedule ? 'Agendar' : 'Enviar agora' }}</button>
+      <button type="button" class="btn-primary" [disabled]="saving() || !isValid" (click)="save(false)"><svg [lucideIcon]="form.schedule ? Clock : Send" class="h-4 w-4"></svg> {{ form.schedule ? 'Agendar' : 'Enviar agora' }}</button>
     </div>
   </app-modal>
 }

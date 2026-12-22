@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AuthService, BotAccess, SessionContext } from '../api/generated';
+import { AuthService } from '../api/generated/api/auth.service';
+import type { BotAccess, SessionContext } from '../api/generated';
 
 const TOKEN_KEY = 'admin_token';
 

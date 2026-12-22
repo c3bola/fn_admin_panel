@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Lock, LucideAngularModule, RefreshCw, Save, Search } from 'lucide-angular';
+import { LucideLock as Lock, LucideDynamicIcon, LucideRefreshCw as RefreshCw, LucideSave as Save, LucideSearch as Search } from '@lucide/angular';
 import { BotGroupCommandRule, BotGroupModuleRule, BotGroupPermissions, BotGroupPolicyInput, BotGroupPresence, BotsService } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
@@ -25,7 +25,7 @@ const REASONS: Record<string, string> = {
 /** O que cada grupo pode usar deste bot. Nada é gravado até salvar. */
 @Component({
   selector: 'app-bot-permissions',
-  imports: [DatePipe, FormsModule, LucideAngularModule, PageHeaderComponent, RelativeTimePipe],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, PageHeaderComponent, RelativeTimePipe],
   templateUrl: './bot-permissions.html',
 })
 export class BotPermissionsComponent {

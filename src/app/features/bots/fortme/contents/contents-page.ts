@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ExternalLink, Layers, LucideAngularModule, Plus, Search, Sparkles } from 'lucide-angular';
+import { LucideExternalLink as ExternalLink, LucideLayers as Layers, LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideSparkles as Sparkles } from '@lucide/angular';
 import { ContentsService, ContentSummary, Skin } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { request } from '../../../../shared/utils/feedback';
@@ -10,7 +10,7 @@ import { SkinEditorComponent } from './skin-editor';
 
 @Component({
   selector: 'app-contents-page',
-  imports: [FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, PageHeaderComponent, SkinEditorComponent],
+  imports: [FormsModule, RouterLink, LucideDynamicIcon, AssetUrlPipe, PageHeaderComponent, SkinEditorComponent],
   templateUrl: './contents-page.html',
 })
 export class ContentsPageComponent {

@@ -1,17 +1,34 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
-import Swal from 'sweetalert2';
+import type SweetAlert2 from 'sweetalert2';
 
 const DIALOG = {
   background: '#130d24', color: '#ffffff', confirmButtonColor: '#9333ea', cancelButtonColor: '#374151', cancelButtonText: 'Cancelar',
   customClass: { popup: 'border border-gray-800 rounded-xl shadow-2xl' },
 };
 
-const toastMixin = Swal.mixin({ ...DIALOG, toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, timerProgressBar: true });
+let swalModule: Promise<typeof SweetAlert2> | undefined;
+let toastInstance: Promise<typeof SweetAlert2> | undefined;
+
+/**
+ * Carrega o entrypoint ESM do SweetAlert2 sob demanda: o campo `browser` do pacote aponta para
+ * o bundle UMD (CommonJS), o que gera bailout de otimização e puxaria a biblioteca para o bundle inicial.
+ */
+function loadSwal(): Promise<typeof SweetAlert2> {
+  swalModule ??= import('sweetalert2/dist/sweetalert2.esm.all.js').then((module) => module.default);
+  return swalModule;
+}
+
+function loadToast(): Promise<typeof SweetAlert2> {
+  toastInstance ??= loadSwal().then((Swal) => Swal.mixin({
+    ...DIALOG, toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, timerProgressBar: true,
+  }));
+  return toastInstance;
+}
 
 export function toast(icon: 'success' | 'error' | 'warning' | 'info', title: string): void {
   // `titleText` não interpreta HTML: a mensagem pode trazer o nome de um grupo ou membro.
-  void toastMixin.fire({ icon, titleText: title });
+  void loadToast().then((toastMixin) => toastMixin.fire({ icon, titleText: title }));
 }
 
 /** A API escreve as mensagens 4xx para o administrador; nos demais erros, um texto genérico. */
@@ -38,6 +55,7 @@ export async function request<T>(source: Observable<T>, success?: string): Promi
 }
 
 export async function confirmAction(title: string, text: string, confirmButtonText: string, danger = true): Promise<boolean> {
+  const Swal = await loadSwal();
   const result = await Swal.fire({
     ...DIALOG, titleText: title, text, confirmButtonText, showCancelButton: true, icon: danger ? 'warning' : 'question',
     confirmButtonColor: danger ? '#ef4444' : DIALOG.confirmButtonColor,
@@ -47,6 +65,7 @@ export async function confirmAction(title: string, text: string, confirmButtonTe
 
 /** Pede um texto curto. Devolve `null` se a pessoa cancelar. */
 export async function promptText(title: string, options: { label?: string; value?: string; placeholder?: string; confirm?: string; required?: boolean; maxLength?: number } = {}): Promise<string | null> {
+  const Swal = await loadSwal();
   const result = await Swal.fire({
     ...DIALOG, titleText: title, input: 'text', inputLabel: options.label, inputValue: options.value ?? '', inputPlaceholder: options.placeholder,
     inputAttributes: { maxlength: String(options.maxLength ?? 255) }, showCancelButton: true, confirmButtonText: options.confirm ?? 'Salvar',

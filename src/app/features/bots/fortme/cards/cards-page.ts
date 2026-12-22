@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Copy, Image as ImageIcon, LucideAngularModule, Plus, Rocket, RotateCcw, Save, Trash2 } from 'lucide-angular';
+import { LucideCopy as Copy, LucideImage as ImageIcon, LucideDynamicIcon, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { version as fabricVersion } from 'fabric';
 import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
 import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
@@ -14,7 +14,7 @@ import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-cards-page',
-  imports: [DatePipe, DecimalPipe, FormsModule, LucideAngularModule, FabricEditorComponent, ModalComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, FabricEditorComponent, ModalComponent],
   templateUrl: './cards-page.html',
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
 })

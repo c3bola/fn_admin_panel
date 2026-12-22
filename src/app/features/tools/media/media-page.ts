@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Copy, LucideAngularModule, Search, Upload } from 'lucide-angular';
+import { LucideCopy as Copy, LucideDynamicIcon, LucideSearch as Search, LucideUpload as Upload } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
 import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService, RenderAssetPage, RenderTemplatesService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
@@ -18,7 +18,7 @@ const ROLES: Record<string, string> = {
 /** Biblioteca de imagens enviadas e catálogo de cosméticos. As artes do catálogo vêm da origem só quando aparecem na tela. */
 @Component({
   selector: 'app-media-page',
-  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, LucideAngularModule, ModalComponent, PageHeaderComponent],
+  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, ModalComponent, PageHeaderComponent],
   templateUrl: './media-page.html',
 })
 export class MediaPageComponent {

@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { Bot, Check, ChevronDown, LogOut, LucideAngularModule, Menu } from 'lucide-angular';
+import { LucideBot as Bot, LucideCheck as Check, LucideChevronDown as ChevronDown, LucideLogOut as LogOut, LucideDynamicIcon, LucideMenu as Menu } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { BotAccess } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
@@ -10,7 +10,7 @@ import { AvatarPipe } from '../../../shared/utils/format';
 
 @Component({
   selector: 'app-global-topbar',
-  imports: [LucideAngularModule, AvatarPipe],
+  imports: [LucideDynamicIcon, AvatarPipe],
   templateUrl: './global-topbar.html',
   host: { '(document:click)': 'closeMenus()' },
 })

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus, Star, Trash2 } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePlus as Plus, LucideStar as Star, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { ContentsService, ElementalCover } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
@@ -10,7 +10,7 @@ import { AssetUrlPipe } from '../../../../shared/utils/format';
 @Component({
   selector: 'app-elemental-covers',
   host: { class: 'block' },
-  imports: [DatePipe, FormsModule, LucideAngularModule, AssetUrlPipe, ImageInputComponent],
+  imports: [DatePipe, FormsModule, LucideDynamicIcon, AssetUrlPipe, ImageInputComponent],
   template: `
     <div class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
       <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -34,13 +34,13 @@ import { AssetUrlPipe } from '../../../../shared/utils/format';
               <div class="mt-auto flex items-center justify-between gap-2">
                 @if (!cover.isDefault) {
                   <button type="button" class="btn-ghost text-xs py-1.5" [disabled]="busy()" (click)="setDefault(cover)">
-                    <lucide-icon [img]="Star" class="h-3.5 w-3.5"></lucide-icon> Definir padrão
+                    <svg [lucideIcon]="Star" class="h-3.5 w-3.5"></svg> Definir padrão
                   </button>
                 } @else {
                   <span class="text-xs text-purple-400 font-semibold">Usada no /jardim</span>
                 }
                 <button type="button" class="btn-icon hover:!text-red-400" [disabled]="busy()" aria-label="Excluir capa" (click)="remove(cover)">
-                  <lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon>
+                  <svg [lucideIcon]="Trash2" class="h-4 w-4"></svg>
                 </button>
               </div>
             </div>
@@ -65,7 +65,7 @@ import { AssetUrlPipe } from '../../../../shared/utils/format';
           <input type="checkbox" name="isDefault" class="accent-purple-600" [(ngModel)]="form.isDefault"> Definir como capa padrão
         </label>
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !form.name.trim() || !form.imageUrl">
-          <lucide-icon [img]="Plus" class="h-4 w-4"></lucide-icon> {{ busy() ? 'Salvando...' : 'Adicionar capa' }}
+          <svg [lucideIcon]="Plus" class="h-4 w-4"></svg> {{ busy() ? 'Salvando...' : 'Adicionar capa' }}
         </button>
       </form>
     </div>`,

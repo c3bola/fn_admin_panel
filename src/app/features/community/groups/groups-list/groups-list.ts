@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideAngularModule, Plus, Search, ShieldAlert } from 'lucide-angular';
+import { LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideShieldAlert as ShieldAlert } from '@lucide/angular';
 import { BotsService, BotSummary, GroupsService, GroupSummary } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -15,7 +15,7 @@ const DEFAULT_COVER = 'assets/image/header/main_header.png';
 
 @Component({
   selector: 'app-groups-list',
-  imports: [DecimalPipe, FormsModule, RouterLink, LucideAngularModule, AssetUrlPipe, GroupFormComponent, ModalComponent, PageHeaderComponent],
+  imports: [DecimalPipe, FormsModule, RouterLink, LucideDynamicIcon, AssetUrlPipe, GroupFormComponent, ModalComponent, PageHeaderComponent],
   templateUrl: './groups-list.html',
 })
 export class GroupsListComponent {
