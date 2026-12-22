@@ -518,8 +518,8 @@ interface SettingsFormState {
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-800/60">
-              <button type="button" class="btn-danger" [disabled]="busy() || ev.liveParticipantsCount > 0"
-                [title]="ev.liveParticipantsCount > 0 ? 'Eventos com votos registrados devem ser arquivados' : 'Excluir evento'"
+              <button type="button" class="btn-danger" [disabled]="busy() || ev.participantsCount > 0 || ev.votesCount > 0"
+                [title]="ev.participantsCount > 0 || ev.votesCount > 0 ? 'Eventos com votos (ao vivo ou históricos) devem ser arquivados' : 'Excluir evento'"
                 (click)="removeEvent()">
                 <svg [lucideIcon]="Trash2" class="h-4 w-4"></svg> Excluir evento
               </button>
