@@ -22,10 +22,23 @@ import { request } from '../../../../shared/utils/feedback';
             <legend class="field-label">{{ section.name }}</legend>
             <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
               @for (item of section.items; track item.code) {
-                <label class="flex items-start gap-3 bg-[#06040e] border border-gray-800 rounded-lg p-3 text-sm cursor-pointer hover:border-gray-700">
-                  <input type="checkbox" class="mt-0.5 accent-purple-600" [checked]="permissions().has(item.code)" (change)="toggle(permissions, item.code)">
-                  <span class="min-w-0"><span class="block font-bold text-gray-200">{{ item.label }}</span><span class="block text-[11px] text-gray-500">{{ item.description }}</span></span>
-                </label>
+                <div class="bg-[#06040e] border border-gray-800 rounded-lg text-sm hover:border-gray-700" [class.col-span-full]="item.children.length > 0">
+                  <label class="flex items-start gap-3 p-3 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 accent-purple-600" [checked]="permissions().has(item.code)" (change)="toggleParent(item)">
+                    <span class="min-w-0"><span class="block font-bold text-gray-200">{{ item.label }}</span><span class="block text-[11px] text-gray-500">{{ item.description }}</span></span>
+                  </label>
+                  @if (item.children.length) {
+                    <div class="border-t border-gray-800 px-3 py-2 grid sm:grid-cols-2 gap-x-4 gap-y-1">
+                      @for (child of item.children; track child.code) {
+                        <label class="flex items-start gap-2.5 py-1 cursor-pointer" [class.opacity-60]="permissions().has(item.code)" [title]="child.description ?? ''">
+                          <input type="checkbox" class="mt-0.5 accent-purple-600" [disabled]="permissions().has(item.code)"
+                                 [checked]="permissions().has(item.code) || permissions().has(child.code)" (change)="toggle(permissions, child.code)">
+                          <span class="text-gray-300">{{ child.label }}</span>
+                        </label>
+                      }
+                    </div>
+                  }
+                </div>
               }
             </div>
           </fieldset>
@@ -50,8 +63,14 @@ export class MemberAccessComponent {
   readonly permissions = signal<ReadonlySet<string>>(new Set());
   readonly bots = signal<ReadonlySet<string>>(new Set());
   readonly saving = signal(false);
-  readonly sections = computed(() => [...new Set(this.access()?.sections.map((item) => item.section))]
-    .map((name) => ({ name, items: this.access()!.sections.filter((item) => item.section === name) })));
+  /** Permissões filhas ficam dentro da mãe: marcar a mãe libera a tela inteira; sem ela, só as partes marcadas. */
+  readonly sections = computed(() => {
+    const all = this.access()?.sections ?? [];
+    const top = all.filter((item) => !item.parent);
+    return [...new Set(top.map((item) => item.section))].map((name) => ({
+      name, items: top.filter((item) => item.section === name).map((item) => ({ ...item, children: all.filter((child) => child.parent === item.code) })),
+    }));
+  });
   readonly KeyRound = KeyRound;
 
   constructor() {
@@ -70,6 +89,13 @@ export class MemberAccessComponent {
 
   toggle(target: typeof this.permissions, id: string) {
     target.update((current) => new Set(current.has(id) ? [...current].filter((item) => item !== id) : [...current, id]));
+  }
+
+  /** Com a mãe marcada as filhas não somam nada, então saem da lista. */
+  toggleParent(item: { code: string; children: { code: string }[] }) {
+    const on = !this.permissions().has(item.code);
+    this.toggle(this.permissions, item.code);
+    if (on) this.permissions.update((current) => new Set([...current].filter((code) => !item.children.some((child) => child.code === code))));
   }
 
   async save() {

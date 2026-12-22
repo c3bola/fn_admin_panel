@@ -66,7 +66,10 @@ describe('session', () => {
       await loaded;
     };
     const navigation = [{ section: 'COMUNIDADE', items: [{ route: '/groups' }, { route: '/vip' }] }];
-    await enter({ user: { name: 'Ana', is_owner: false }, bots_access: [{ id: 'fortme' }], navigation });
+    await enter({ user: { name: 'Ana', is_owner: false }, bots_access: [{ id: 'fortme' }], navigation, permissions: ['groups.view', 'vip.view', 'elementario.covers'] });
+    // Uma permissão filha libera a parte dela, mesmo sem item próprio no menu.
+    expect(session.can('elementario.manage', 'elementario.covers')).toBe(true);
+    expect(session.can('elementario.combos')).toBe(false);
     expect(await open('/groups/1?aba=regras')).toBe(true);
     expect(await open('/bots/fortme/logs')).toBe(true);
     expect(await open('/members')).toBe('/groups');

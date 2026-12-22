@@ -1,6 +1,7 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Clubinho VIP">
     <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="syncTelegram()"><svg [lucideIcon]="RefreshCw" [class]="'h-4 w-4' + (syncing() ? ' animate-spin' : '')"></svg> {{ syncing() ? 'Sincronizando...' : 'Sincronizar no Telegram' }}</button>
+    <a routerLink="/vip/beneficios" class="btn-ghost"><svg [lucideIcon]="Gift" class="h-4 w-4"></svg> Benefícios por plano</a>
     <button type="button" class="btn-ghost" [disabled]="!config()" (click)="openConfig()"><svg [lucideIcon]="Settings" class="h-4 w-4"></svg> Valores e PIX</button>
     <button type="button" class="btn-primary" (click)="newPayment()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Registrar pagamento</button>
   </app-page-header>

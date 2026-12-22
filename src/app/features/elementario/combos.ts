@@ -33,7 +33,7 @@ type Status = 'all' | 'published' | 'private' | 'hidden';
             <div class="mt-auto pt-2 flex items-center justify-between gap-2">
               @if (item.hiddenAt) { <span class="badge bg-red-500/10 text-red-400">Ocultado</span> }
               @else if (!item.publishedAt) { <span class="badge bg-gray-700/40 text-gray-400">Não publicado</span> }
-              @else if (!item.isMember) { <span class="badge bg-amber-500/10 text-amber-400" title="A assinatura terminou: volta ao site se a pessoa renovar.">Fora do Clubinho</span> }
+              @else if (!item.isMember) { <span class="badge bg-amber-500/10 text-amber-400" title="A pessoa não tem agora o benefício Publicar combos (assinatura vencida, punição em vigor ou plano sem ele). Volta ao site quando tiver de novo.">Fora do site</span> }
               @else { <span class="badge bg-green-500/10 text-green-400">No site</span> }
               @if (item.hiddenAt || item.publishedAt) { <button type="button" class="btn-ghost !py-1 !px-2 text-xs" [disabled]="busy() === item.id" (click)="toggle(item)">{{ item.hiddenAt ? 'Mostrar' : 'Ocultar' }}</button> }
             </div>

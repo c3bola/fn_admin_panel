@@ -1,0 +1,68 @@
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+  <app-page-header page="Benefícios" [parent]="{ label: 'Clubinho VIP', link: '/vip' }">
+    <button type="button" class="btn-ghost" [disabled]="!changed().length || saving()" (click)="discard()">Descartar</button>
+    <button type="button" class="btn-primary" [disabled]="!changed().length || saving()" (click)="save()">
+      {{ saving() ? 'Salvando...' : changed().length > 1 ? 'Salvar ' + changed().length + ' planos' : 'Salvar' }}
+    </button>
+  </app-page-header>
+
+  <section class="panel overflow-hidden">
+    <div class="p-4 border-b border-gray-800/60 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="panel-title">Benefícios por plano</h2>
+        <p class="text-xs text-gray-500 mt-1 max-w-2xl">
+          Marque o que cada plano inclui. Os automáticos são aplicados pelos bots e pelo site; os de controle interno só servem de referência para a equipe.
+          Exceções de uma pessoa continuam em Gerenciar assinatura.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 text-sm text-gray-200">
+        <span>Aplicar a quem já assina<small class="block text-xs text-gray-500">Sem isto, vale a partir do próximo pagamento de cada um.</small></span>
+        <app-toggle label="Aplicar a quem já assina" [checked]="applyToCurrent()" (checkedChange)="applyToCurrent.set($event)"></app-toggle>
+      </div>
+    </div>
+    @if (plans(); as plans) {
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="bg-[#06040e] text-[10px] uppercase text-gray-500 tracking-wider">
+            <tr>
+              <th class="px-6 py-4">Benefício</th>
+              @for (plan of plans; track plan.id) {
+                <th class="px-4 py-4 text-center" [class.opacity-50]="!plan.isActive">
+                  <span class="block text-xs normal-case tracking-normal font-bold text-gray-200">{{ plan.name }}</span>
+                  <span class="block normal-case tracking-normal font-normal">{{ plan.subscribers }} assinante(s){{ plan.isActive ? '' : ' · fora de venda' }}</span>
+                </th>
+              }
+              <th class="px-4 py-4 text-center">Todos</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-800/60">
+            @for (benefit of benefits; track benefit.key) {
+              <tr>
+                <td class="px-6 py-3">
+                  <span class="flex items-center gap-2.5">
+                    <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500 shrink-0"></svg>
+                    <span class="text-gray-200">{{ benefit.label }}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>
+                  </span>
+                </td>
+                @for (plan of plans; track plan.id) {
+                  <td class="px-4 py-3">
+                    <div class="flex justify-center rounded-lg py-1" [class]="isChanged(plan, benefit.key) ? 'bg-purple-500/10 ring-1 ring-purple-500/40' : ''" [title]="isChanged(plan, benefit.key) ? 'Alterado, ainda não salvo' : ''">
+                      <app-toggle [label]="benefit.label + ' no plano ' + plan.name" color="bg-yellow-500" [disabled]="saving()"
+                                  [checked]="has(plan.id, benefit.key)" (checkedChange)="set(plan.id, benefit.key, $event)"></app-toggle>
+                    </div>
+                  </td>
+                }
+                <td class="px-4 py-3">
+                  <div class="flex justify-center">
+                    <button type="button" class="btn-ghost !py-1 !px-2 text-xs" [disabled]="saving()" (click)="setAll(benefit.key, !allOn(benefit.key))">{{ allOn(benefit.key) ? 'Tirar de todos' : 'Dar a todos' }}</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <p class="py-10 text-center text-sm text-gray-500">Carregando...</p> }
+  </section>
+</div>

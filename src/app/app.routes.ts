@@ -28,6 +28,7 @@ export const routes: Routes = [
       { path: 'members', loadComponent: () => import('./features/community/members/members-list/members-list').then((m) => m.MembersListComponent) },
       { path: 'members/:id', loadComponent: () => import('./features/community/members/member-details/member-details').then((m) => m.MemberDetailsComponent) },
       { path: 'vip', loadComponent: () => import('./features/community/vip/vip-list/vip-list').then((m) => m.VipListComponent) },
+      { path: 'vip/beneficios', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/community/vip/club-benefits-page/club-benefits-page').then((m) => m.ClubBenefitsPageComponent) },
       { path: 'announcements', loadComponent: () => import('./features/community/announcements/announcements-list/announcements-list').then((m) => m.AnnouncementsListComponent) },
       { path: 'giveaways', loadComponent: () => import('./features/community/giveaways/giveaways-list/giveaways-list').then((m) => m.GiveawaysListComponent) },
       { path: 'support', loadComponent: () => import('./features/community/support/support').then((m) => m.SupportComponent) },

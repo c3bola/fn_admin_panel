@@ -16,23 +16,14 @@ export class SessionService {
   readonly system = computed(() => this.context()?.system ?? null);
   /**
    * Os bots têm seção própria no menu, então os itens que apontam para eles ficam de fora.
-   * Várias permissões podem abrir a mesma tela (as abas do Elementário): o menu mostra a tela uma vez, com o texto antes de " — ".
+   * A API já manda um item por tela: as permissões filhas (abas do Elementário) aparecem como a tela delas.
    */
-  readonly navigation = computed(() => {
-    const seen = new Set<string>();
-    return (this.context()?.navigation ?? [])
-      .map((section) => ({
-        ...section,
-        items: (section.items ?? [])
-          .filter((item) => item.route?.startsWith('/') && !item.route.includes('/bots/') && !seen.has(item.route) && !!seen.add(item.route))
-          .map((item) => ({ ...item, label: item.label?.split(' — ')[0] })),
-      }))
-      .filter((section) => section.items.length > 0);
-  });
+  readonly navigation = computed(() => (this.context()?.navigation ?? [])
+    .map((section) => ({ ...section, items: (section.items ?? []).filter((item) => item.route?.startsWith('/') && !item.route.includes('/bots/')) }))
+    .filter((section) => section.items.length > 0));
 
-  /** Códigos das permissões desta pessoa (o SuperAdmin tem todas). */
-  private readonly granted = computed(() => new Set((this.context()?.navigation ?? [])
-    .flatMap((section) => (section.items ?? []).map((item) => item.permission)).filter((code): code is string => !!code)));
+  /** Códigos das permissões desta pessoa, filhas incluídas (o SuperAdmin tem todas). */
+  private readonly granted = computed(() => new Set(this.context()?.permissions ?? []));
 
   /** Se a pessoa tem alguma destas permissões. */
   can(...codes: string[]): boolean {
