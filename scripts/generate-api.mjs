@@ -14,6 +14,15 @@ if (!contract) {
   console.error(`Contrato não encontrado. Rode "npm run openapi:build" na API. Procurei em:\n${candidates.map((path) => `  ${path}`).join('\n')}`);
   process.exit(1);
 }
+// O gerador roda pelo arquivo do pacote instalado, nunca pelo `npx`: sem o pacote local, o `npx` baixaria e executaria o
+// `openapi-generator-cli` público do registro, que é de terceiros (hoje um marcador que sai com sucesso sem gerar nada).
+const generator = resolve(root, 'node_modules/@openapitools/openapi-generator-cli/main.js');
+if (!existsSync(generator)) {
+  console.error('O gerador não está instalado. Rode "npm ci" no painel.');
+  process.exit(1);
+}
 rmSync(resolve(root, 'src/app/core/api/generated'), { recursive: true, force: true });
-const { status } = spawnSync(`npx openapi-generator-cli generate -i "${contract}" -g typescript-angular -o src/app/core/api/generated`, { cwd: root, stdio: 'inherit', shell: true });
+const { status } = spawnSync(process.execPath,
+  [generator, 'generate', '-i', contract, '-g', 'typescript-angular', '-o', 'src/app/core/api/generated'],
+  { cwd: root, stdio: 'inherit' });
 process.exit(status ?? 1);
