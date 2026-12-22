@@ -1,8 +1,8 @@
-import { Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { debounceTime, Subject } from 'rxjs';
-import { CosmeticsService, KnowledgeImageSource, KnowledgeSeason, KnowledgeService, RenderTemplatesService } from '../../core/api/generated';
+import { AwardsService, CosmeticsService, KnowledgeImageSource, KnowledgeSeason, KnowledgeService, RenderTemplatesService } from '../../core/api/generated';
 import { request } from '../utils/feedback';
 import { assetUrl } from '../utils/format';
 import { ModalComponent } from './modal';
@@ -43,6 +43,15 @@ const SOURCES: { value: Source; label: string; placeholder: string }[] = [
             </select>
           }
         </div>
+        @if (awardsCard() && source() === 'cosmetics') {
+          <fieldset class="flex flex-wrap items-center gap-4 text-sm text-gray-300">
+            <legend class="sr-only">Formato da imagem do cosmético</legend>
+            <label class="flex items-center gap-2"><input type="radio" name="awards-format" [checked]="withCard()" (change)="withCard.set(true)"> Card do FNBR Awards</label>
+            <label class="flex items-center gap-2"><input type="radio" name="awards-format" [checked]="!withCard()" (change)="withCard.set(false)"> Skin pura</label>
+            @if (withCard()) { <span class="text-xs text-gray-500">A arte entra no modelo "Card do FNBR Awards" publicado no Fabric.</span> }
+          </fieldset>
+        }
+        @if (drawing()) { <p class="text-sm text-amber-300" role="status">Desenhando o card, isso leva alguns segundos...</p> }
         <ul class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 min-h-48" [class.opacity-60]="busy()" [attr.aria-busy]="busy()">
           @for (item of options(); track item.id) {
             <li><button type="button" class="w-full text-left bg-[#06040e] border border-gray-800 hover:border-purple-500 rounded-xl overflow-hidden" [disabled]="busy()" (click)="pick(item)">
@@ -59,10 +68,15 @@ const SOURCES: { value: Source; label: string; placeholder: string }[] = [
       </div>
     </app-modal>`,
 })
-export class MediaPickerComponent {
+export class MediaPickerComponent implements OnInit {
   private readonly assets = inject(RenderTemplatesService);
   private readonly cosmetics = inject(CosmeticsService);
   private readonly knowledge = inject(KnowledgeService);
+  private readonly awards = inject(AwardsService);
+  /** No FNBR Awards, um cosmético pode entrar puro ou desenhado no card do evento (o padrão). */
+  readonly awardsCard = input(false);
+  readonly withCard = signal(true);
+  readonly drawing = signal(false);
   readonly picked = output<PickedMedia>();
   readonly closed = output<void>();
   readonly sources = SOURCES;
@@ -81,6 +95,10 @@ export class MediaPickerComponent {
 
   constructor() {
     this.typed.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe(() => this.load(1));
+  }
+
+  ngOnInit() {
+    if (this.awardsCard()) this.source.set('cosmetics');
     void this.load(1);
   }
 
@@ -125,10 +143,15 @@ export class MediaPickerComponent {
     const source = this.source();
     if (source === 'uploads') return this.picked.emit({ url: `/uploads/assets/${item.id}`, reference: `asset://${item.id}` });
     this.busy.set(true);
-    const asset = source === 'cosmetics'
-      ? await request(this.assets.importCosmeticAsset({ cosmeticId: Number(item.id) }))
-      : await request(this.assets.importKnowledgeAsset({ source, id: Number(item.id) }));
+    const card = source === 'cosmetics' && this.awardsCard() && this.withCard();
+    this.drawing.set(card);
+    const asset = card
+      ? await request(this.awards.createAwardCosmeticCard({ cosmeticId: Number(item.id) }))
+      : source === 'cosmetics'
+        ? await request(this.assets.importCosmeticAsset({ cosmeticId: Number(item.id) }))
+        : await request(this.assets.importKnowledgeAsset({ source, id: Number(item.id) }));
     this.busy.set(false);
+    this.drawing.set(false);
     if (asset) this.picked.emit(asset);
   }
 }

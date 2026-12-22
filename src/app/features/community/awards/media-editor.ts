@@ -41,7 +41,7 @@ import { extractYoutubeId, youtubeEmbedUrl } from './awards.helpers';
             <p class="text-xs text-gray-500 flex-1 min-w-56">Cosméticos, temporadas (telas de carregamento), modos, notícias e estandartes. A imagem escolhida é copiada para os nossos arquivos.</p>
           </div>
           @if (picking()) {
-            <app-media-picker (picked)="mediaUrl.set($event.url); picking.set(false)" (closed)="picking.set(false)"></app-media-picker>
+            <app-media-picker [awardsCard]="true" (picked)="mediaUrl.set($event.url); picking.set(false)" (closed)="picking.set(false)"></app-media-picker>
           }
           <div>
             <label class="field-label">Legenda / texto alternativo (opcional)</label>

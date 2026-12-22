@@ -96,6 +96,7 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'combo.supportLabel', label: 'Chamada do código de apoiador', sample: 'APOIE UM CRIADOR' },
     { value: 'combo.support', label: 'Código de apoiador', sample: 'C3BOLA' },
   ],
+  awards_skin: [{ value: 'awards.name', label: 'Nome da skin', sample: 'VALENTIA CAÇA-TESOUROS' }],
   tryhardme_card: [
     { value: 'tryhard.percentage', label: 'Porcentagem Try Hard', sample: '87% Try Hard' },
     { value: 'tryhard.banana', label: 'Porcentagem Embananado', sample: '13% Embananado' },
@@ -127,6 +128,7 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
     { value: 'combo.pickaxe', label: 'Arte da picareta' }, { value: 'combo.glider', label: 'Arte da asa-delta' }, { value: 'combo.wrap', label: 'Arte do envelopamento' },
     { value: 'combo.pet', label: 'Arte do mascote' },
   ],
+  awards_skin: [{ value: 'awards.skin', label: 'Arte da skin' }, { value: 'awards.logo', label: 'Troféu do FNBR Awards' }],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
