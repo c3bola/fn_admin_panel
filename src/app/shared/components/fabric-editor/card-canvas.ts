@@ -144,7 +144,7 @@ const isImage = (node: CardNode) => String(node.type).toLowerCase() === 'image';
 /** Endereço para exibir uma imagem guardada no modelo como `asset://<id>`. */
 export const referenceUrl = (reference: string) => assetUrl(`/uploads/assets/${REFERENCE.exec(reference)?.[1] ?? ''}`);
 
-/** Um campo com arte preenche o card inteiro quando tem ajuste, e só a própria caixa quando é livre. */
+/** Ajuste da arte dentro da caixa da camada. O fundo, cuja caixa é o card inteiro, preenche por padrão. */
 export function imageFitOf(node: Pick<CardNode, 'imageFit' | 'customType'>): ImageFit {
   return node.imageFit ?? (node.customType === 'background_layer' ? 'cover' : 'livre');
 }
@@ -193,9 +193,12 @@ export async function fromTemplate(
   return { ...canvas, objects: await Promise.all((canvas.objects ?? []).map(convert)) };
 }
 
-/** Caixa do campo em pixels do card, com escala 1: assim ela não muda com o tamanho da arte de exemplo. */
+/**
+ * Caixa do campo em pixels do card, com escala 1: assim ela não muda com o tamanho da arte de exemplo.
+ * O ajuste vale dentro da própria caixa; só o fundo ocupa o card inteiro.
+ */
 export function imageBox(node: CardNode, size: CanvasSize = CARD) {
-  if (imageFitOf(node) !== 'livre') {
+  if (node.customType === 'background_layer') {
     return { left: size.width / 2, top: size.height / 2, originX: 'center', originY: 'center', width: size.width, height: size.height, scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
   }
   return { width: Math.max(1, (node.width ?? 1) * (node.scaleX ?? 1)), height: Math.max(1, (node.height ?? 1) * (node.scaleY ?? 1)), scaleX: 1, scaleY: 1, cropX: 0, cropY: 0 };
@@ -207,7 +210,41 @@ export function resizePlan(from: CanvasSize, to: CanvasSize, mode: 'scale' | 'ar
   return { factor, x: (to.width - from.width * factor) / 2, y: (to.height - from.height * factor) / 2 };
 }
 
-/** Onde a arte fica dentro da caixa, com a mesma conta do worker. */
+export interface ArtArea { x: number; y: number; width: number; height: number }
+
+/**
+ * Onde a arte de um campo entra na caixa, com a mesma conta do worker (`fitArt` em image-worker/src/card.ts).
+ * `art` é a parte visível da imagem; o que passa da caixa é recortado, e o desenho fica centrado nela.
+ */
+export function fitArt(fit: ImageFit, box: { width: number; height: number }, art: ArtArea) {
+  const [ratioX, ratioY] = [box.width / art.width, box.height / art.height];
+  const scale = fit === 'cover' ? Math.max(ratioX, ratioY) : fit === 'original' ? 1 : Math.min(ratioX, ratioY);
+  const [scaleX, scaleY] = fit === 'stretch' ? [ratioX, ratioY] : [scale, scale];
+  const width = Math.min(art.width, box.width / scaleX);
+  const height = Math.min(art.height, box.height / scaleY);
+  const [drawnWidth, drawnHeight] = [width * scaleX, height * scaleY];
+  return {
+    source: { x: art.x + (art.width - width) / 2, y: art.y + (art.height - height) / 2, width, height },
+    target: { x: (box.width - drawnWidth) / 2, y: (box.height - drawnHeight) / 2, width: drawnWidth, height: drawnHeight },
+  };
+}
+
+/** Retângulo com pixels visíveis (alfa acima de 8), como no worker. Uma imagem toda transparente fica inteira. */
+export function visibleArea(pixels: Uint8ClampedArray, width: number, height: number): ArtArea {
+  let [left, top, right, bottom] = [width, height, -1, -1];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] <= 8) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  return right < 0 ? { x: 0, y: 0, width, height } : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+/** Onde uma imagem enviada fica dentro da caixa (ou do card), com a mesma conta do worker. */
 export function placeArt(fit: ImageFit, box: { width: number; height: number }, art: { width: number; height: number }) {
   const [ratioX, ratioY] = [box.width / art.width, box.height / art.height];
   const scale = fit === 'cover' ? Math.max(ratioX, ratioY) : fit === 'original' ? 1 : Math.min(ratioX, ratioY);

@@ -21,8 +21,17 @@ import { ElementalEditorComponent } from '../bots/fortme/contents/elemental-edit
 import { SeasonsComponent } from '../bots/fortme/contents/seasons';
 import { CombosComponent } from './combos';
 import { SupporterCodesComponent } from './supporter-codes';
+import { SessionService } from '../../core/auth/session.service';
 
 type ElementarioTab = 'elementals' | 'categories' | 'seasons' | 'bulk' | 'schedules' | 'covers' | 'calendar' | 'supporters' | 'combos';
+
+/** Permissão de cada aba, além de `elementario.manage`, que abre todas. A API confere as mesmas (panel-access.ts). */
+const TAB_PERMISSION: Record<ElementarioTab, string> = {
+  elementals: 'elementario.catalog', categories: 'elementario.catalog', seasons: 'elementario.catalog', bulk: 'elementario.catalog',
+  schedules: 'elementario.catalog', covers: 'elementario.covers', calendar: 'elementario.calendar', supporters: 'supporters.manage',
+  combos: 'elementario.combos',
+};
+const TAB_ORDER = Object.keys(TAB_PERMISSION) as ElementarioTab[];
 
 function defaultScheduleDateTime(): string {
   const target = new Date(Date.now() + 60 * 60 * 1000);
@@ -50,6 +59,7 @@ function defaultScheduleDateTime(): string {
 })
 export class ElementarioPageComponent {
   private readonly api = inject(ContentsService);
+  private readonly session = inject(SessionService);
 
   readonly Sparkles = Sparkles;
   readonly Layers = Layers;
@@ -66,7 +76,9 @@ export class ElementarioPageComponent {
   readonly Search = Search;
   readonly Trash2 = Trash2;
 
-  readonly tab = signal<ElementarioTab>('elementals');
+  /** Só as abas liberadas aparecem, e a primeira delas abre. */
+  readonly canTab = (tab: ElementarioTab) => this.session.can('elementario.manage', TAB_PERMISSION[tab]);
+  readonly tab = signal<ElementarioTab>(TAB_ORDER.find((tab) => this.canTab(tab)) ?? 'elementals');
   readonly loading = signal(true);
   readonly seasons = signal<ElementalSeason[]>([]);
   readonly contents = signal<ContentSummary[]>([]);
@@ -130,12 +142,15 @@ export class ElementarioPageComponent {
 
   async reloadAll(): Promise<void> {
     this.loading.set(true);
+    // Sem a aba do catálogo, a API recusaria estas leituras; o calendário só precisa da lista de elementais.
+    const catalog = this.canTab('elementals');
+    const none = Promise.resolve(null);
     const [seasons, contents, categories, variants, schedules] = await Promise.all([
-      request(this.api.listElementalSeasons()),
-      request(this.api.listContents('elemental')),
-      request(this.api.listElementalCategories()),
-      request(this.api.listAllElementalVariants()),
-      request(this.api.listElementalActivationSchedules()),
+      catalog ? request(this.api.listElementalSeasons()) : none,
+      catalog || this.canTab('calendar') ? request(this.api.listContents('elemental')) : none,
+      catalog ? request(this.api.listElementalCategories()) : none,
+      catalog ? request(this.api.listAllElementalVariants()) : none,
+      catalog ? request(this.api.listElementalActivationSchedules()) : none,
     ]);
     this.seasons.set(seasons ?? []);
     this.contents.set(contents ?? []);

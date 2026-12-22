@@ -6,7 +6,7 @@ import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
-import { CanvasSize, CARD, CardCanvas, CardNode, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate } from './card-canvas';
+import { ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
 type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode'>;
@@ -279,8 +279,11 @@ export class FabricEditorComponent implements AfterViewInit {
     const url = this.samples()[node.bindField!];
     const art = url ? await loadArt(url) : null;
     if (art) {
-      const place = placeArt(imageFitOf(node), element, { width: art.naturalWidth, height: art.naturalHeight });
-      context.drawImage(art, place.x, place.y, place.width, place.height);
+      // Igual ao worker: o ajuste vale dentro da caixa, e as margens transparentes da arte não contam (o fundo usa a arte inteira).
+      const area = node.customType === 'background_layer'
+        ? { x: 0, y: 0, width: art.naturalWidth, height: art.naturalHeight } : artArea(art);
+      const { source, target } = fitArt(imageFitOf(node), element, area);
+      context.drawImage(art, source.x, source.y, source.width, source.height, target.x, target.y, target.width, target.height);
       return element;
     }
     context.fillStyle = node.bindField?.includes('background') || node.bindField?.includes('cover') ? '#1e1b4b' : 'rgba(139, 92, 246, 0.25)';
@@ -603,6 +606,29 @@ export class FabricEditorComponent implements AfterViewInit {
 }
 
 /** Com `anonymous`, o canvas continua podendo ser exportado depois de receber a imagem da API. */
+const artAreas = new WeakMap<HTMLImageElement, ArtArea>();
+
+/** Parte visível da arte de exemplo. Se o navegador não deixar ler os pixels, vale a imagem inteira. */
+function artArea(art: HTMLImageElement): ArtArea {
+  const known = artAreas.get(art);
+  if (known) return known;
+  const whole = { x: 0, y: 0, width: art.naturalWidth, height: art.naturalHeight };
+  let area = whole;
+  try {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [art.naturalWidth, art.naturalHeight];
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (context) {
+      context.drawImage(art, 0, 0);
+      area = visibleArea(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    }
+  } catch {
+    area = whole;
+  }
+  artAreas.set(art, area);
+  return area;
+}
+
 function loadArt(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image();

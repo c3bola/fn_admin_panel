@@ -1,4 +1,4 @@
-import { CardCanvas, fromTemplate, imageFitOf, placeArt, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
+import { CardCanvas, fitArt, fromTemplate, imageBox, imageFitOf, placeArt, visibleArea, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
 
 const ASSET = 'asset://0b6f1f0e-3c1c-4a57-9d0c-2f3f1f0a1b2c';
 const sample = async () => 'data:image/png;base64,AA==';
@@ -33,7 +33,7 @@ describe('card canvas', () => {
     expect(saved.objects![1]).toMatchObject(template.objects![1]);
   });
 
-  it('turns the scale of a bound image into box size and fills the card when it has a fit', async () => {
+  it('turns the scale of a bound image into box size and gives the background the whole card', async () => {
     const opened = await fromTemplate({ objects: [
       { type: 'Image', bindField: 'elemental.sprite', width: 200, height: 100, scaleX: 2, scaleY: 3 },
       { type: 'Image', bindField: 'elemental.background', customType: 'background_layer', width: 50, height: 50 },
@@ -41,6 +41,28 @@ describe('card canvas', () => {
     expect(opened.objects![0]).toMatchObject({ width: 400, height: 300, scaleX: 1, scaleY: 1 });
     expect(opened.objects![1]).toMatchObject({ width: 600, height: 900, left: 300, top: 450 });
     expect(imageFitOf({ customType: 'background_layer' })).toBe('cover');
+  });
+
+  it('keeps the own box of a bound layer whatever the fit: only the background uses the card', () => {
+    for (const imageFit of ['cover', 'contain', 'stretch', 'original'] as const) {
+      expect(imageBox({ type: 'Image', bindField: 'combo.pickaxe', imageFit, width: 100, height: 80, scaleX: 2, scaleY: 1 }))
+        .toMatchObject({ width: 200, height: 80, scaleX: 1, scaleY: 1 });
+    }
+    expect(imageBox({ type: 'Image', customType: 'background_layer', width: 10, height: 10 })).toMatchObject({ width: 600, height: 900 });
+  });
+
+  it('fits the visible part of the art inside the box, cropping what overflows', () => {
+    const box = { width: 200, height: 200 };
+    const art = { x: 450, y: 450, width: 100, height: 50 };
+    expect(fitArt('livre', box, art)).toEqual({ source: art, target: { x: 0, y: 50, width: 200, height: 100 } });
+    expect(fitArt('cover', box, art)).toEqual({ source: { x: 475, y: 450, width: 50, height: 50 }, target: { x: 0, y: 0, width: 200, height: 200 } });
+    expect(fitArt('stretch', box, art).target).toEqual({ x: 0, y: 0, width: 200, height: 200 });
+    expect(fitArt('original', box, art).target).toEqual({ x: 50, y: 75, width: 100, height: 50 });
+    // Só o quadrado opaco conta; uma imagem toda transparente fica inteira.
+    const pixels = new Uint8ClampedArray(10 * 10 * 4);
+    for (const [x, y] of [[3, 4], [6, 7]]) pixels[(y * 10 + x) * 4 + 3] = 255;
+    expect(visibleArea(pixels, 10, 10)).toEqual({ x: 3, y: 4, width: 4, height: 4 });
+    expect(visibleArea(new Uint8ClampedArray(400), 10, 10)).toEqual({ x: 0, y: 0, width: 10, height: 10 });
   });
 
   it('places the art like the worker does', () => {

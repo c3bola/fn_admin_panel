@@ -79,7 +79,11 @@
         <div>
           <label class="field-label" for="layer-fit">Ajuste</label>
           <select id="layer-fit" class="field" [ngModel]="item.fit" (ngModelChange)="setFit($event)">
-            <option value="livre">{{ item.field ? 'Dentro da caixa' : 'Livre' }}</option><option value="cover">Preencher o card</option><option value="contain">Caber no card</option><option value="stretch">Esticar no card</option><option value="original">Tamanho original</option>
+            @if (item.field) {
+              <option value="livre">Dentro da caixa</option><option value="cover">Preencher a caixa</option><option value="contain">Caber na caixa</option><option value="stretch">Esticar na caixa</option><option value="original">Tamanho original</option>
+            } @else {
+              <option value="livre">Livre</option><option value="cover">Preencher o card</option><option value="contain">Caber no card</option><option value="stretch">Esticar no card</option><option value="original">Tamanho original</option>
+            }
           </select>
         </div>
       } @else {

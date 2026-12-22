@@ -14,10 +14,30 @@ export class SessionService {
   readonly currentUser = computed(() => this.context()?.user ?? null);
   readonly botsAccess = computed<BotAccess[]>(() => this.context()?.bots_access ?? []);
   readonly system = computed(() => this.context()?.system ?? null);
-  /** Os bots têm seção própria no menu, então os itens que apontam para eles ficam de fora. */
-  readonly navigation = computed(() => (this.context()?.navigation ?? [])
-    .map((section) => ({ ...section, items: (section.items ?? []).filter((item) => item.route?.startsWith('/') && !item.route.includes('/bots/')) }))
-    .filter((section) => section.items.length > 0));
+  /**
+   * Os bots têm seção própria no menu, então os itens que apontam para eles ficam de fora.
+   * Várias permissões podem abrir a mesma tela (as abas do Elementário): o menu mostra a tela uma vez, com o texto antes de " — ".
+   */
+  readonly navigation = computed(() => {
+    const seen = new Set<string>();
+    return (this.context()?.navigation ?? [])
+      .map((section) => ({
+        ...section,
+        items: (section.items ?? [])
+          .filter((item) => item.route?.startsWith('/') && !item.route.includes('/bots/') && !seen.has(item.route) && !!seen.add(item.route))
+          .map((item) => ({ ...item, label: item.label?.split(' — ')[0] })),
+      }))
+      .filter((section) => section.items.length > 0);
+  });
+
+  /** Códigos das permissões desta pessoa (o SuperAdmin tem todas). */
+  private readonly granted = computed(() => new Set((this.context()?.navigation ?? [])
+    .flatMap((section) => (section.items ?? []).map((item) => item.permission)).filter((code): code is string => !!code)));
+
+  /** Se a pessoa tem alguma destas permissões. */
+  can(...codes: string[]): boolean {
+    return !!this.currentUser()?.is_owner || codes.some((code) => this.granted().has(code));
+  }
 
   /** Primeira tela liberada: é para onde vai quem abre um endereço que não é dele. */
   readonly home = computed(() => this.navigation()[0]?.items[0]?.route ?? this.botsAccess().map((bot) => `/bots/${bot.id}`)[0] ?? '/sem-acesso');

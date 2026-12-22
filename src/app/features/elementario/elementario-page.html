@@ -32,26 +32,35 @@
   </header>
 
   <nav class="flex flex-wrap gap-2 border-b border-gray-800/60 pb-3" aria-label="Abas do Elementário">
+    @if (canTab('elementals')) {
     <button type="button" (click)="tab.set('elementals')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'elementals' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Sparkles" class="h-4 w-4"></svg> Elementais
     </button>
+    }
+    @if (canTab('categories')) {
     <button type="button" (click)="tab.set('categories')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'categories' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Tag" class="h-4 w-4"></svg> Categorias
     </button>
+    }
+    @if (canTab('seasons')) {
     <button type="button" (click)="tab.set('seasons')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'seasons' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Layers" class="h-4 w-4"></svg> Temporadas
     </button>
+    }
+    @if (canTab('bulk')) {
     <button type="button" (click)="tab.set('bulk')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'bulk' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Zap" class="h-4 w-4"></svg> Ativação em Massa
     </button>
+    }
+    @if (canTab('schedules')) {
     <button type="button" (click)="tab.set('schedules')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'schedules' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
@@ -60,26 +69,35 @@
         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">{{ pendingSchedulesCount() }}</span>
       }
     </button>
+    }
+    @if (canTab('covers')) {
     <button type="button" (click)="tab.set('covers')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'covers' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> Capas do Jardim
     </button>
+    }
+    @if (canTab('calendar')) {
     <button type="button" (click)="tab.set('calendar')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'calendar' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Calendar" class="h-4 w-4"></svg> Calendário
     </button>
+    }
+    @if (canTab('supporters')) {
     <button type="button" (click)="tab.set('supporters')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'supporters' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Heart" class="h-4 w-4"></svg> Apoiadores
     </button>
+    }
+    @if (canTab('combos')) {
     <button type="button" (click)="tab.set('combos')"
             class="px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors"
             [class]="tab() === 'combos' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'">
       <svg [lucideIcon]="Shirt" class="h-4 w-4"></svg> Combos
     </button>
+    }
   </nav>
 
   @switch (tab()) {
