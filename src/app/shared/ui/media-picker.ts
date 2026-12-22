@@ -2,19 +2,22 @@ import { Component, computed, DestroyRef, inject, input, OnInit, output, signal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { debounceTime, Subject } from 'rxjs';
-import { AwardsService, CosmeticsService, KnowledgeImageSource, KnowledgeSeason, KnowledgeService, RenderTemplatesService } from '../../core/api/generated';
+import { AwardsService, CosmeticsService, KnowledgeImageSource, KnowledgeSeason, KnowledgeService, RenderAsset, RenderTemplatesService } from '../../core/api/generated';
 import { request } from '../utils/feedback';
 import { assetUrl } from '../utils/format';
 import { ModalComponent } from './modal';
 
 const PAGE_SIZE = 24;
 type Source = 'uploads' | 'cosmetics' | KnowledgeImageSource;
-interface Option { id: string; name: string; detail: string; thumbnail: string | null }
-export interface PickedMedia { url: string; reference: string }
+interface Option { id: string; name: string; detail: string; thumbnail: string | null; asset?: RenderAsset }
+/** A imagem escolhida. `origin` diz se foi enviada, copiada da base de conhecimento ou montada no Fabric. */
+export type PickedMedia = Pick<RenderAsset, 'url' | 'reference' | 'origin' | 'templateName' | 'cosmeticId' | 'cosmeticName'>;
 
-/** Abas do seletor. Tudo que não é "Enviadas" vem da base de conhecimento e é copiado para a biblioteca antes do uso. */
+const ORIGINS: Record<RenderAsset.OriginEnum, string> = { upload: 'Enviada', knowledge: 'Base de conhecimento', fabric: 'Montada no Fabric' };
+
+/** Abas do seletor. Tudo que não é "Biblioteca" vem da base de conhecimento e é copiado para a biblioteca antes do uso. */
 const SOURCES: { value: Source; label: string; placeholder: string }[] = [
-  { value: 'uploads', label: 'Enviadas', placeholder: 'Nome do arquivo' },
+  { value: 'uploads', label: 'Biblioteca', placeholder: 'Nome do arquivo' },
   { value: 'cosmetics', label: 'Cosméticos', placeholder: 'Nome ou ID do jogo' },
   { value: 'seasons', label: 'Temporadas', placeholder: 'Nome da tela de carregamento' },
   { value: 'playlists', label: 'Modos', placeholder: 'Nome do modo' },
@@ -22,7 +25,7 @@ const SOURCES: { value: Source; label: string; placeholder: string }[] = [
   { value: 'banners', label: 'Estandartes', placeholder: 'Nome do estandarte' },
 ];
 
-/** Escolhe uma imagem já enviada ou uma arte da base de conhecimento, que é copiada para a biblioteca antes do uso. */
+/** Escolhe uma imagem da biblioteca ou uma arte da base de conhecimento, que é copiada para a biblioteca antes do uso. */
 @Component({
   selector: 'app-media-picker',
   imports: [FormsModule, ModalComponent],
@@ -56,7 +59,7 @@ const SOURCES: { value: Source; label: string; placeholder: string }[] = [
           @for (item of options(); track item.id) {
             <li><button type="button" class="w-full text-left bg-[#06040e] border border-gray-800 hover:border-purple-500 rounded-xl overflow-hidden" [disabled]="busy()" (click)="pick(item)">
               @if (item.thumbnail) { <img [src]="item.thumbnail" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-full aspect-square object-contain"> }
-              <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.name">{{ item.name }}</span><span class="block text-[11px] text-gray-500 truncate">{{ item.detail }}</span></span>
+              <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.name">{{ item.name }}</span><span class="block text-[11px] truncate" [class]="item.asset?.origin === 'fabric' ? 'text-amber-300' : 'text-gray-500'" [title]="item.detail">{{ item.detail }}</span></span>
             </button></li>
           } @empty { <li class="col-span-full py-12 text-center text-sm text-gray-500">{{ busy() ? 'Carregando...' : 'Nenhuma imagem encontrada.' }}</li> }
         </ul>
@@ -75,6 +78,8 @@ export class MediaPickerComponent implements OnInit {
   private readonly awards = inject(AwardsService);
   /** No FNBR Awards, um cosmético pode entrar puro ou desenhado no card do evento (o padrão). */
   readonly awardsCard = input(false);
+  /** Busca já preenchida ao abrir, como o nome do indicado. */
+  readonly initialSearch = input('');
   readonly withCard = signal(true);
   readonly drawing = signal(false);
   readonly picked = output<PickedMedia>();
@@ -99,6 +104,7 @@ export class MediaPickerComponent implements OnInit {
 
   ngOnInit() {
     if (this.awardsCard()) this.source.set('cosmetics');
+    this.search = this.initialSearch().trim();
     void this.load(1);
   }
 
@@ -121,7 +127,7 @@ export class MediaPickerComponent implements OnInit {
     let total = 0;
     if (source === 'uploads') {
       const result = await request(this.assets.listRenderAssets(search, page, PAGE_SIZE));
-      options = (result?.data ?? []).map((item) => ({ id: item.id, name: item.fileName, detail: `${item.width} × ${item.height}`, thumbnail: assetUrl(item.url) || null }));
+      options = (result?.data ?? []).map((item) => ({ id: item.id, name: item.fileName, detail: describe(item), thumbnail: assetUrl(item.url) || null, asset: item }));
       total = result?.pagination.total ?? 0;
     } else if (source === 'cosmetics') {
       const result = await request(this.cosmetics.searchCosmetics(search, undefined, undefined, undefined, 'with', page, PAGE_SIZE));
@@ -141,7 +147,7 @@ export class MediaPickerComponent implements OnInit {
 
   async pick(item: Option) {
     const source = this.source();
-    if (source === 'uploads') return this.picked.emit({ url: `/uploads/assets/${item.id}`, reference: `asset://${item.id}` });
+    if (source === 'uploads') return this.picked.emit(item.asset ?? { url: `/uploads/assets/${item.id}`, reference: `asset://${item.id}` });
     this.busy.set(true);
     const card = source === 'cosmetics' && this.awardsCard() && this.withCard();
     this.drawing.set(card);
@@ -154,4 +160,10 @@ export class MediaPickerComponent implements OnInit {
     this.drawing.set(false);
     if (asset) this.picked.emit(asset);
   }
+}
+
+/** Origem e tamanho; nas montadas no Fabric, o modelo usado. */
+function describe(asset: RenderAsset): string {
+  const origin = asset.origin === 'fabric' && asset.templateName ? `Fabric · ${asset.templateName}` : ORIGINS[asset.origin ?? 'upload'];
+  return `${origin} · ${asset.width} × ${asset.height}`;
 }

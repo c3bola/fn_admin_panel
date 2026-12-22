@@ -34,6 +34,7 @@ import {
   AwardEventStatus,
   AwardEventUpdateInput,
   AwardMedia,
+  AwardMediaFabric,
   AwardMediaType,
   AwardNominee,
   AwardNomineeCreateInput,
@@ -65,6 +66,7 @@ interface CategoryFormState {
   mediaType: AwardMediaType;
   mediaUrl: string | null;
   mediaCaption: string | null;
+  mediaFabric: AwardMediaFabric | null;
   sortOrder: number;
 }
 
@@ -79,6 +81,7 @@ interface NomineeFormState {
   mediaType: AwardMediaType;
   mediaUrl: string | null;
   mediaCaption: string | null;
+  mediaFabric: AwardMediaFabric | null;
   legacyVotes: number;
   sortOrder: number;
 }
@@ -270,7 +273,11 @@ interface SettingsFormState {
                                 <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px] text-gray-500">
                                   @if (nom.groupLabel) { <span class="px-1.5 py-0.5 rounded bg-white/5 text-gray-300">{{ nom.groupLabel }}</span> }
                                   <span class="font-bold text-purple-300 tabular-nums">{{ nom.totalVotes }} voto(s)</span>
-                                  @if (nom.media.type === 'image') { <span class="text-blue-400">Imagem</span> }
+                                  @if (nom.media.type === 'image') {
+                                    @if (nom.media.fabric) {
+                                      <span class="text-amber-300" [title]="'Montada pelo Fabric: ' + nom.media.fabric.templateName">Card do Fabric{{ fabricOutdated(nom.media.fabric) ? ' · modelo novo' : '' }}</span>
+                                    } @else { <span class="text-blue-400">Imagem</span> }
+                                  }
                                   @if (nom.media.type === 'youtube') { <span class="text-red-400">YouTube</span> }
                                 </div>
                               </div>
@@ -603,7 +610,8 @@ interface SettingsFormState {
           <app-award-media-editor
             [mediaType]="cf.mediaType" (mediaTypeChange)="cf.mediaType = $event"
             [mediaUrl]="cf.mediaUrl" (mediaUrlChange)="cf.mediaUrl = $event"
-            [mediaCaption]="cf.mediaCaption" (mediaCaptionChange)="cf.mediaCaption = $event">
+            [mediaCaption]="cf.mediaCaption" (mediaCaptionChange)="cf.mediaCaption = $event"
+            [mediaFabric]="cf.mediaFabric" (mediaFabricChange)="cf.mediaFabric = $event">
           </app-award-media-editor>
         </form>
         <div footer class="flex justify-end gap-3">
@@ -656,7 +664,9 @@ interface SettingsFormState {
           <app-award-media-editor
             [mediaType]="nf.mediaType" (mediaTypeChange)="nf.mediaType = $event"
             [mediaUrl]="nf.mediaUrl" (mediaUrlChange)="nf.mediaUrl = $event"
-            [mediaCaption]="nf.mediaCaption" (mediaCaptionChange)="nf.mediaCaption = $event">
+            [mediaCaption]="nf.mediaCaption" (mediaCaptionChange)="nf.mediaCaption = $event"
+            [mediaFabric]="nf.mediaFabric" (mediaFabricChange)="nf.mediaFabric = $event"
+            [fabricDefault]="true" [searchHint]="nf.name">
           </app-award-media-editor>
         </form>
         <div footer class="flex justify-end gap-3">
@@ -670,7 +680,7 @@ interface SettingsFormState {
 
     <!-- MODAL PRÉVIA DE MÍDIA -->
     @if (mediaPreview(); as preview) {
-      <app-modal [heading]="preview.title" [subtitle]="preview.media.caption ?? ''" width="max-w-3xl" (closed)="mediaPreview.set(null)">
+      <app-modal [heading]="preview.title" [subtitle]="previewSubtitle(preview.media)" width="max-w-3xl" (closed)="mediaPreview.set(null)">
         @if (preview.media.type === 'image' && preview.media.url) {
           <img [src]="preview.media.url | assetUrl" [alt]="preview.title" class="w-full max-h-[70vh] object-contain rounded-xl bg-black">
         } @else if (preview.media.type === 'youtube' && previewEmbedUrl(); as embed) {
@@ -820,6 +830,16 @@ export class AwardsDetailPageComponent {
     this.mediaPreview.set({ title, media });
   }
 
+  /** O modelo foi publicado de novo depois que o card foi desenhado. */
+  fabricOutdated(fabric: AwardMediaFabric): boolean {
+    return Boolean(fabric.version && fabric.publishedVersion && fabric.version !== fabric.publishedVersion);
+  }
+
+  previewSubtitle(media: AwardMedia): string {
+    const origin = media.fabric ? `Montada pelo Fabric · ${media.fabric.templateName}${media.fabric.cosmeticName ? ` · ${media.fabric.cosmeticName}` : ''}` : '';
+    return [media.caption, origin].filter(Boolean).join(' — ');
+  }
+
   async quickUpdate(patch: AwardEventUpdateInput, message: string): Promise<void> {
     const ev = this.event();
     if (!ev) return;
@@ -891,6 +911,7 @@ export class AwardsDetailPageComponent {
       mediaType: cat.media.type,
       mediaUrl: cat.media.url,
       mediaCaption: cat.media.caption,
+      mediaFabric: cat.media.fabric ?? null,
       sortOrder: cat.sortOrder,
     } : {
       id: null,
@@ -906,6 +927,7 @@ export class AwardsDetailPageComponent {
       mediaType: 'none',
       mediaUrl: null,
       mediaCaption: null,
+      mediaFabric: null,
       sortOrder: ev.categories.length + 1,
     });
   }
@@ -972,6 +994,7 @@ export class AwardsDetailPageComponent {
       mediaType: nom.media.type,
       mediaUrl: nom.media.url,
       mediaCaption: nom.media.caption,
+      mediaFabric: nom.media.fabric ?? null,
       legacyVotes: nom.legacyVotes,
       sortOrder: nom.sortOrder,
     } : {
@@ -985,6 +1008,7 @@ export class AwardsDetailPageComponent {
       mediaType: 'none',
       mediaUrl: null,
       mediaCaption: null,
+      mediaFabric: null,
       legacyVotes: 0,
       sortOrder: cat.nominees.length + 1,
     });

@@ -5,7 +5,7 @@
 
   <div class="flex gap-1" role="tablist">
     <button type="button" role="tab" [attr.aria-selected]="source() === 'cosmetics'" [class]="source() === 'cosmetics' ? 'btn-primary' : 'btn-ghost'" (click)="show('cosmetics')">Cosméticos</button>
-    <button type="button" role="tab" [attr.aria-selected]="source() === 'uploads'" [class]="source() === 'uploads' ? 'btn-primary' : 'btn-ghost'" (click)="show('uploads')">Enviadas</button>
+    <button type="button" role="tab" [attr.aria-selected]="source() === 'uploads'" [class]="source() === 'uploads' ? 'btn-primary' : 'btn-ghost'" (click)="show('uploads')">Biblioteca</button>
   </div>
 
   <div class="panel overflow-hidden">
@@ -40,7 +40,7 @@
         @for (item of uploads()?.data; track item.id) {
           <li class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
             <a [href]="item.url | assetUrl" target="_blank" rel="noopener"><img [src]="item.url | assetUrl" [alt]="item.fileName" loading="lazy" decoding="async" class="w-full aspect-square object-contain"></a>
-            <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.fileName">{{ item.fileName }}</span><span class="block text-[11px] text-gray-500 truncate">{{ item.width }} × {{ item.height }} · {{ item.createdAt | date:'dd/MM/yy' }}</span></span>
+            <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.fileName">{{ item.fileName }}</span>@if (item.origin === 'fabric') { <span class="block text-[11px] text-amber-300 truncate" [title]="'Montada pelo Fabric' + (item.templateName ? ': ' + item.templateName : '')">Fabric{{ item.templateName ? ' · ' + item.templateName : '' }}</span> } @else if (item.origin === 'knowledge') { <span class="block text-[11px] text-sky-300 truncate">Base de conhecimento</span> }<span class="block text-[11px] text-gray-500 truncate">{{ item.width }} × {{ item.height }} · {{ item.createdAt | date:'dd/MM/yy' }}</span></span>
           </li>
         } @empty { <li class="col-span-full py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nenhuma imagem enviada.' }}</li> }
       } @else {
