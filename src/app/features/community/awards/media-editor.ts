@@ -1,15 +1,16 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LucideDynamicIcon, LucideFileText as FileText, LucideImage as ImageIcon, LucideVideo as Video } from '@lucide/angular';
 import type { AwardMediaType } from '../../../core/api/generated';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
+import { MediaPickerComponent } from '../../../shared/ui/media-picker';
 import { extractYoutubeId, youtubeEmbedUrl } from './awards.helpers';
 
 /** Seletor de mídia reutilizado por categorias e indicados: apenas texto, imagem ou vídeo do YouTube. */
 @Component({
   selector: 'app-award-media-editor',
-  imports: [FormsModule, LucideDynamicIcon, ImageInputComponent],
+  imports: [FormsModule, LucideDynamicIcon, ImageInputComponent, MediaPickerComponent],
   template: `
     <div class="space-y-3 rounded-xl border border-gray-800/80 bg-[#080512] p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -32,11 +33,16 @@ import { extractYoutubeId, youtubeEmbedUrl } from './awards.helpers';
 
       @if (mediaType() === 'image') {
         <div class="space-y-3">
-          <app-image-input [url]="mediaUrl()" (urlChange)="mediaUrl.set($event ?? null)" height="h-40" fit="object-contain" label="Enviar imagem ou escolher da biblioteca / cosméticos"></app-image-input>
-          <div>
-            <label class="field-label">Ou cole uma URL de imagem</label>
-            <input type="url" class="field" placeholder="https://... ou /uploads/assets/..." [ngModel]="mediaUrl() ?? ''" (ngModelChange)="mediaUrl.set($event || null)">
+          <app-image-input [url]="mediaUrl()" (urlChange)="mediaUrl.set($event ?? null)" height="h-40" fit="object-contain" label="Enviar imagem ou escolher na biblioteca"></app-image-input>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="btn-ghost !py-1.5 !px-3" (click)="picking.set(true)">
+              <svg [lucideIcon]="ImageIcon" class="h-3.5 w-3.5"></svg> Escolher na base de conhecimento
+            </button>
+            <p class="text-xs text-gray-500 flex-1 min-w-56">Cosméticos, temporadas (telas de carregamento), modos, notícias e estandartes. A imagem escolhida é copiada para os nossos arquivos.</p>
           </div>
+          @if (picking()) {
+            <app-media-picker (picked)="mediaUrl.set($event.url); picking.set(false)" (closed)="picking.set(false)"></app-media-picker>
+          }
           <div>
             <label class="field-label">Legenda / texto alternativo (opcional)</label>
             <input type="text" maxlength="255" class="field" placeholder="Descrição breve exibida abaixo da imagem" [ngModel]="mediaCaption() ?? ''" (ngModelChange)="mediaCaption.set($event || null)">
@@ -73,6 +79,7 @@ export class AwardMediaEditorComponent {
   readonly mediaType = model<AwardMediaType>('none');
   readonly mediaUrl = model<string | null>(null);
   readonly mediaCaption = model<string | null>(null);
+  readonly picking = signal(false);
 
   readonly FileText = FileText;
   readonly ImageIcon = ImageIcon;

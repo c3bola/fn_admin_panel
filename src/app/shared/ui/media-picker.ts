@@ -2,28 +2,46 @@ import { Component, computed, DestroyRef, inject, output, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { debounceTime, Subject } from 'rxjs';
-import { CosmeticsService, RenderTemplatesService } from '../../core/api/generated';
+import { CosmeticsService, KnowledgeImageSource, KnowledgeSeason, KnowledgeService, RenderTemplatesService } from '../../core/api/generated';
 import { request } from '../utils/feedback';
 import { assetUrl } from '../utils/format';
 import { ModalComponent } from './modal';
 
 const PAGE_SIZE = 24;
+type Source = 'uploads' | 'cosmetics' | KnowledgeImageSource;
 interface Option { id: string; name: string; detail: string; thumbnail: string | null }
 export interface PickedMedia { url: string; reference: string }
 
-/** Escolhe uma imagem já enviada ou uma arte do catálogo, que é copiada para a biblioteca antes do uso. */
+/** Abas do seletor. Tudo que não é "Enviadas" vem da base de conhecimento e é copiado para a biblioteca antes do uso. */
+const SOURCES: { value: Source; label: string; placeholder: string }[] = [
+  { value: 'uploads', label: 'Enviadas', placeholder: 'Nome do arquivo' },
+  { value: 'cosmetics', label: 'Cosméticos', placeholder: 'Nome ou ID do jogo' },
+  { value: 'seasons', label: 'Temporadas', placeholder: 'Nome da tela de carregamento' },
+  { value: 'playlists', label: 'Modos', placeholder: 'Nome do modo' },
+  { value: 'news', label: 'Notícias', placeholder: 'Título ou texto' },
+  { value: 'banners', label: 'Estandartes', placeholder: 'Nome do estandarte' },
+];
+
+/** Escolhe uma imagem já enviada ou uma arte da base de conhecimento, que é copiada para a biblioteca antes do uso. */
 @Component({
   selector: 'app-media-picker',
   imports: [FormsModule, ModalComponent],
   template: `
     <app-modal heading="Biblioteca de mídias" width="max-w-4xl" (closed)="closed.emit()">
       <div class="space-y-4">
+        <div class="flex flex-wrap gap-1" role="tablist">
+          @for (tab of sources; track tab.value) {
+            <button type="button" role="tab" [attr.aria-selected]="source() === tab.value" [class]="source() === tab.value ? 'btn-primary' : 'btn-ghost'" (click)="show(tab.value)">{{ tab.label }}</button>
+          }
+        </div>
         <div class="flex flex-wrap gap-3">
-          <div class="flex gap-1" role="tablist">
-            <button type="button" role="tab" [attr.aria-selected]="source() === 'uploads'" [class]="source() === 'uploads' ? 'btn-primary' : 'btn-ghost'" (click)="show('uploads')">Enviadas</button>
-            <button type="button" role="tab" [attr.aria-selected]="source() === 'cosmetics'" [class]="source() === 'cosmetics' ? 'btn-primary' : 'btn-ghost'" (click)="show('cosmetics')">Cosméticos</button>
-          </div>
-          <input type="search" maxlength="100" aria-label="Buscar mídia" class="field flex-1 min-w-48" [placeholder]="source() === 'uploads' ? 'Nome do arquivo' : 'Nome ou ID do jogo'" [(ngModel)]="search" (ngModelChange)="typed.next()">
+          <input type="search" maxlength="100" aria-label="Buscar mídia" class="field flex-1 min-w-48" [placeholder]="placeholder()" [(ngModel)]="search" (ngModelChange)="typed.next()">
+          @if (source() === 'seasons') {
+            <select aria-label="Temporada" class="field sm:w-64" [ngModel]="season()" (ngModelChange)="season.set($event); load(1)">
+              <option value="">Todas as temporadas</option>
+              @for (item of seasons(); track item.label) { <option [value]="item.chapter + '|' + item.season">{{ item.label }} ({{ item.total }})</option> }
+            </select>
+          }
         </div>
         <ul class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 min-h-48" [class.opacity-60]="busy()" [attr.aria-busy]="busy()">
           @for (item of options(); track item.id) {
@@ -44,12 +62,17 @@ export interface PickedMedia { url: string; reference: string }
 export class MediaPickerComponent {
   private readonly assets = inject(RenderTemplatesService);
   private readonly cosmetics = inject(CosmeticsService);
+  private readonly knowledge = inject(KnowledgeService);
   readonly picked = output<PickedMedia>();
   readonly closed = output<void>();
-  readonly source = signal<'uploads' | 'cosmetics'>('uploads');
+  readonly sources = SOURCES;
+  readonly source = signal<Source>('uploads');
+  readonly placeholder = computed(() => SOURCES.find((tab) => tab.value === this.source())?.placeholder ?? '');
   readonly options = signal<Option[]>([]);
   readonly busy = signal(true);
   readonly page = signal(1);
+  readonly seasons = signal<KnowledgeSeason[]>([]);
+  readonly season = signal('');
   private readonly total = signal(0);
   readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
   readonly typed = new Subject<void>();
@@ -61,26 +84,35 @@ export class MediaPickerComponent {
     void this.load(1);
   }
 
-  show(source: 'uploads' | 'cosmetics') {
+  show(source: Source) {
     this.source.set(source);
     this.options.set([]);
+    if (source === 'seasons' && !this.seasons().length) {
+      void request(this.knowledge.listKnowledgeSeasons()).then((list) => this.seasons.set(list ?? []));
+    }
     void this.load(1);
   }
 
   async load(page: number) {
     const current = ++this.lastLoad;
     const search = this.search.trim() || undefined;
+    const source = this.source();
     this.busy.set(true);
     this.page.set(page);
     let options: Option[] = [];
     let total = 0;
-    if (this.source() === 'uploads') {
+    if (source === 'uploads') {
       const result = await request(this.assets.listRenderAssets(search, page, PAGE_SIZE));
       options = (result?.data ?? []).map((item) => ({ id: item.id, name: item.fileName, detail: `${item.width} × ${item.height}`, thumbnail: assetUrl(item.url) || null }));
       total = result?.pagination.total ?? 0;
-    } else {
+    } else if (source === 'cosmetics') {
       const result = await request(this.cosmetics.searchCosmetics(search, undefined, undefined, undefined, 'with', page, PAGE_SIZE));
       options = (result?.data ?? []).map((item) => ({ id: String(item.id), name: item.name, detail: item.type ?? item.family, thumbnail: item.thumbnailUrl }));
+      total = result?.pagination.total ?? 0;
+    } else {
+      const [chapter, season] = source === 'seasons' && this.season() ? this.season().split('|') : [undefined, undefined];
+      const result = await request(this.knowledge.searchKnowledgeImages(source, search, chapter ? Number(chapter) : undefined, season, page, PAGE_SIZE));
+      options = (result?.data ?? []).map((item) => ({ id: item.id, name: item.name, detail: item.detail ?? '', thumbnail: item.thumbnailUrl }));
       total = result?.pagination.total ?? 0;
     }
     if (current !== this.lastLoad) return; // Uma busca mais nova já saiu.
@@ -90,9 +122,12 @@ export class MediaPickerComponent {
   }
 
   async pick(item: Option) {
-    if (this.source() === 'uploads') return this.picked.emit({ url: `/uploads/assets/${item.id}`, reference: `asset://${item.id}` });
+    const source = this.source();
+    if (source === 'uploads') return this.picked.emit({ url: `/uploads/assets/${item.id}`, reference: `asset://${item.id}` });
     this.busy.set(true);
-    const asset = await request(this.assets.importCosmeticAsset({ cosmeticId: Number(item.id) }));
+    const asset = source === 'cosmetics'
+      ? await request(this.assets.importCosmeticAsset({ cosmeticId: Number(item.id) }))
+      : await request(this.assets.importKnowledgeAsset({ source, id: Number(item.id) }));
     this.busy.set(false);
     if (asset) this.picked.emit(asset);
   }
