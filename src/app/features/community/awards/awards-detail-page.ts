@@ -268,12 +268,12 @@ interface SettingsFormState {
                       </div>
                     } @else {
                       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                        @for (nom of cat.nominees; track nom.id) {
+                        @for (nom of pageOf(cat); track nom.id) {
                           <div class="rounded-xl border border-gray-800/80 bg-[#06040e] p-3 flex items-center justify-between gap-3 hover:border-gray-700 transition-colors">
                             <div class="flex items-center gap-3 min-w-0">
                               @if (nom.media.type === 'image' && nom.media.url) {
                                 <button type="button" (click)="openMediaPreview(nom.name, nom.media)" class="h-12 w-12 rounded-lg overflow-hidden border border-gray-700 shrink-0 bg-black">
-                                  <img [src]="nom.media.url | assetUrl" [alt]="nom.name" class="h-full w-full object-cover">
+                                  <img [src]="nom.media.url | assetUrl" [alt]="nom.name" loading="lazy" class="h-full w-full object-cover">
                                 </button>
                               } @else if (nom.media.type === 'youtube' && nom.media.thumbnailUrl) {
                                 <button type="button" (click)="openMediaPreview(nom.name, nom.media)" class="relative h-12 w-16 rounded-lg overflow-hidden border border-red-500/40 shrink-0 bg-black">
@@ -317,6 +317,13 @@ interface SettingsFormState {
                           </div>
                         }
                       </div>
+                      @if (pageCount(cat) > 1) {
+                        <div class="flex items-center justify-center gap-3 mt-4 text-xs text-gray-400">
+                          <button type="button" class="btn-ghost !py-1 !px-3" [disabled]="nomineePage(cat) === 0" (click)="setNomineePage(cat, nomineePage(cat) - 1)">← Anterior</button>
+                          <span>Página {{ nomineePage(cat) + 1 }} de {{ pageCount(cat) }} · {{ cat.nominees.length }} indicados</span>
+                          <button type="button" class="btn-ghost !py-1 !px-3" [disabled]="nomineePage(cat) >= pageCount(cat) - 1" (click)="setNomineePage(cat, nomineePage(cat) + 1)">Próxima →</button>
+                        </div>
+                      }
                     }
                   </div>
                 }
@@ -858,6 +865,27 @@ export class AwardsDetailPageComponent {
 
   sortedNominees(cat: AwardCategory): AwardNominee[] {
     return [...cat.nominees].sort((a, b) => b.totalVotes - a.totalVotes || a.name.localeCompare(b.name, 'pt-BR'));
+  }
+
+  /** Página atual da lista de indicados de cada categoria: as skins do ano passam de centenas, com uma imagem cada. */
+  readonly nomineePages = signal<Record<number, number>>({});
+  private readonly nomineesPerPage = 24;
+
+  pageCount(cat: AwardCategory): number {
+    return Math.max(1, Math.ceil(cat.nominees.length / this.nomineesPerPage));
+  }
+
+  nomineePage(cat: AwardCategory): number {
+    return Math.min(this.nomineePages()[cat.id] ?? 0, this.pageCount(cat) - 1);
+  }
+
+  setNomineePage(cat: AwardCategory, page: number): void {
+    this.nomineePages.update((pages) => ({ ...pages, [cat.id]: page }));
+  }
+
+  pageOf(cat: AwardCategory): AwardNominee[] {
+    const start = this.nomineePage(cat) * this.nomineesPerPage;
+    return cat.nominees.slice(start, start + this.nomineesPerPage);
   }
 
   /** Skins que já têm o card desenhado; as outras aparecem no site assim que o worker terminar. */

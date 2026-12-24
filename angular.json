@@ -21,6 +21,10 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "outputPath": {
+              "base": "dist/fn_admin_panel",
+              "browser": ""
+            },
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -55,6 +59,12 @@
                 }
               ],
               "outputHashing": "all"
+            },
+            "deploy": {
+              "outputPath": {
+                "base": "/home/ubuntu/public_html/dashboard",
+                "browser": ""
+              }
             },
             "development": {
               "optimization": false,
