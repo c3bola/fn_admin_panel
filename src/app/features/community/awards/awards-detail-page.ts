@@ -18,6 +18,7 @@ import {
   LucidePencil as Pencil,
   LucidePlay as Play,
   LucidePlus as Plus,
+  LucideRefreshCw as RefreshCw,
   LucideSearch as Search,
   LucideSettings as Settings,
   LucideStar as Star,
@@ -38,6 +39,7 @@ import {
   AwardMediaType,
   AwardNominee,
   AwardNomineeCreateInput,
+  AwardNomineeSource,
   AwardParticipant,
   AwardsService,
 } from '../../../core/api/generated';
@@ -63,6 +65,7 @@ interface CategoryFormState {
   maxSelections: number | null;
   allowOther: boolean;
   otherLabel: string;
+  nomineeSource: AwardNomineeSource;
   mediaType: AwardMediaType;
   mediaUrl: string | null;
   mediaCaption: string | null;
@@ -210,6 +213,11 @@ interface SettingsFormState {
                         @if (cat.allowOther) {
                           <span class="badge bg-purple-500/15 text-purple-300 border border-purple-500/30">Permite "Outro"</span>
                         }
+                        @if (cat.nomineeSource === 'year_skins') {
+                          <span class="badge bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Sem cadastro: a lista é refeita pelo catálogo a cada 6 horas e cada skin ganha o card do Fabric">
+                            Skins de {{ ev.year }} · automático
+                          </span>
+                        }
                         @if (cat.media.type === 'image') {
                           <span class="badge bg-blue-500/15 text-blue-300"><svg [lucideIcon]="ImageIcon" class="h-3 w-3"></svg> Imagem</span>
                         } @else if (cat.media.type === 'youtube') {
@@ -218,6 +226,9 @@ interface SettingsFormState {
                       </div>
                       <p class="text-xs text-gray-400 mt-1">
                         {{ cat.nominees.length }} indicado(s) · {{ cat.totalVotes }} voto(s) · slug: <code class="text-gray-300">{{ cat.slug }}</code>
+                        @if (cat.nomineeSource === 'year_skins') {
+                          · {{ cardsReady(cat) }} de {{ cat.nominees.length }} cards desenhados
+                        }
                       </p>
                       @if (cat.description) {
                         <p class="text-xs text-gray-500 mt-1">{{ cat.description }}</p>
@@ -226,9 +237,15 @@ interface SettingsFormState {
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button type="button" class="btn-primary !py-1.5 !px-3" (click)="openNomineeModal(cat, null)">
-                      <svg [lucideIcon]="Plus" class="h-3.5 w-3.5"></svg> Novo indicado
-                    </button>
+                    @if (cat.nomineeSource === 'year_skins') {
+                      <button type="button" class="btn-primary !py-1.5 !px-3" [disabled]="busy()" (click)="syncSkins(cat)" title="Refaz a lista com as skins do catálogo e desenha os cards que faltam">
+                        <svg [lucideIcon]="RefreshCw" class="h-3.5 w-3.5"></svg> Atualizar skins
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-primary !py-1.5 !px-3" (click)="openNomineeModal(cat, null)">
+                        <svg [lucideIcon]="Plus" class="h-3.5 w-3.5"></svg> Novo indicado
+                      </button>
+                    }
                     <button type="button" class="btn-ghost !py-1.5 !px-3" (click)="openCategoryModal(cat)">
                       <svg [lucideIcon]="Pencil" class="h-3.5 w-3.5"></svg> Editar
                     </button>
@@ -242,8 +259,12 @@ interface SettingsFormState {
                   <div class="p-4">
                     @if (cat.nominees.length === 0) {
                       <div class="py-6 text-center text-xs text-gray-500">
-                        Nenhum indicado nesta categoria ainda.
-                        <button type="button" class="text-purple-400 hover:underline ml-1" (click)="openNomineeModal(cat, null)">Adicionar indicado</button>
+                        @if (cat.nomineeSource === 'year_skins') {
+                          Nenhuma skin lançada em {{ ev.year }} no catálogo ainda. Confira a base de conhecimento e use "Atualizar skins".
+                        } @else {
+                          Nenhum indicado nesta categoria ainda.
+                          <button type="button" class="text-purple-400 hover:underline ml-1" (click)="openNomineeModal(cat, null)">Adicionar indicado</button>
+                        }
                       </div>
                     } @else {
                       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -272,6 +293,7 @@ interface SettingsFormState {
                                 }
                                 <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px] text-gray-500">
                                   @if (nom.groupLabel) { <span class="px-1.5 py-0.5 rounded bg-white/5 text-gray-300">{{ nom.groupLabel }}</span> }
+                                  @if (nom.season) { <span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200">{{ nom.season }}</span> }
                                   <span class="font-bold text-purple-300 tabular-nums">{{ nom.totalVotes }} voto(s)</span>
                                   @if (nom.media.type === 'image') {
                                     @if (nom.media.fabric) {
@@ -282,14 +304,16 @@ interface SettingsFormState {
                                 </div>
                               </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                              <button type="button" class="btn-icon" (click)="openNomineeModal(cat, nom)" title="Editar indicado">
-                                <svg [lucideIcon]="Pencil" class="h-3.5 w-3.5"></svg>
-                              </button>
-                              <button type="button" class="btn-icon hover:!text-red-400" (click)="removeNominee(nom)" title="Excluir indicado">
-                                <svg [lucideIcon]="Trash2" class="h-3.5 w-3.5"></svg>
-                              </button>
-                            </div>
+                            @if (cat.nomineeSource !== 'year_skins') {
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" class="btn-icon" (click)="openNomineeModal(cat, nom)" title="Editar indicado">
+                                  <svg [lucideIcon]="Pencil" class="h-3.5 w-3.5"></svg>
+                                </button>
+                                <button type="button" class="btn-icon hover:!text-red-400" (click)="removeNominee(nom)" title="Excluir indicado">
+                                  <svg [lucideIcon]="Trash2" class="h-3.5 w-3.5"></svg>
+                                </button>
+                              </div>
+                            }
                           </div>
                         }
                       </div>
@@ -578,6 +602,20 @@ interface SettingsFormState {
             <textarea rows="2" maxlength="2000" class="field" name="c_desc" [(ngModel)]="cf.description" placeholder="Texto opcional exibido no topo da votação desta categoria"></textarea>
           </div>
 
+          <div>
+            <label class="field-label">Indicados</label>
+            <select class="field" name="c_source" [(ngModel)]="cf.nomineeSource">
+              <option value="manual">Cadastrados aqui no painel</option>
+              <option value="year_skins">Todas as skins lançadas no ano do evento (automático, sem cadastro)</option>
+            </select>
+            @if (cf.nomineeSource === 'year_skins') {
+              <p class="text-[11px] text-gray-500 mt-1">
+                A lista vem do catálogo e é refeita a cada 6 horas; cada skin usa o card do FNBR Awards publicado no Fabric.
+                Indicados que já receberam votos nunca são removidos.
+              </p>
+            }
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="field-label">Tipo de seleção</label>
@@ -738,6 +776,7 @@ export class AwardsDetailPageComponent {
   });
 
   readonly Plus = Plus;
+  readonly RefreshCw = RefreshCw;
   readonly Trophy = Trophy;
   readonly Users = Users;
   readonly Award = Award;
@@ -819,6 +858,20 @@ export class AwardsDetailPageComponent {
 
   sortedNominees(cat: AwardCategory): AwardNominee[] {
     return [...cat.nominees].sort((a, b) => b.totalVotes - a.totalVotes || a.name.localeCompare(b.name, 'pt-BR'));
+  }
+
+  /** Skins que já têm o card desenhado; as outras aparecem no site assim que o worker terminar. */
+  cardsReady(cat: AwardCategory): number {
+    return cat.nominees.filter((n) => n.media.type === 'image').length;
+  }
+
+  async syncSkins(cat: AwardCategory): Promise<void> {
+    const ev = this.event();
+    if (!ev) return;
+    this.busy.set(true);
+    const updated = await request(this.api.syncAwardCategorySkins(cat.id), 'Lista de skins atualizada. Os cards que faltam estão sendo desenhados.');
+    this.busy.set(false);
+    if (updated) await this.loadEvent(ev.id);
   }
 
   barWidth(votes: number, participants: number): number {
@@ -908,6 +961,7 @@ export class AwardsDetailPageComponent {
       maxSelections: cat.maxSelections,
       allowOther: cat.allowOther,
       otherLabel: cat.otherLabel ?? '',
+      nomineeSource: cat.nomineeSource,
       mediaType: cat.media.type,
       mediaUrl: cat.media.url,
       mediaCaption: cat.media.caption,
@@ -924,6 +978,7 @@ export class AwardsDetailPageComponent {
       maxSelections: null,
       allowOther: false,
       otherLabel: '',
+      nomineeSource: 'manual',
       mediaType: 'none',
       mediaUrl: null,
       mediaCaption: null,
@@ -952,6 +1007,7 @@ export class AwardsDetailPageComponent {
       maxSelections: cf.selectionMode === 'multiple' && cf.maxSelections ? Number(cf.maxSelections) : null,
       allowOther: cf.allowOther,
       otherLabel: cf.allowOther ? (cf.otherLabel.trim() || null) : null,
+      nomineeSource: cf.nomineeSource,
       mediaType: cf.mediaType,
       mediaUrl: cf.mediaType === 'none' ? null : cf.mediaUrl,
       mediaCaption: cf.mediaType === 'none' ? null : (cf.mediaCaption?.trim() || null),
