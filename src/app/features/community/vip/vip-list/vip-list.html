@@ -54,7 +54,7 @@
     </div>
   </section>
 
-  <app-club-plans [plans]="plans()" (changed)="plansChanged()"></app-club-plans>
+  <app-club-plans [plans]="plans()" [minimum]="config()?.baseValue ?? null" (changed)="plansChanged()"></app-club-plans>
 
   <section class="panel overflow-hidden">
     <h2 class="panel-title p-4 border-b border-gray-800/60">Pagamentos PIX (Mercado Pago)</h2>
@@ -69,6 +69,8 @@
             <p class="text-xs text-gray-500 truncate">
               @if (item.payerName) { Webhook: {{ item.payerName }} }
               @if (item.payerCpf) { · {{ item.payerCpf }} }
+              @if (item.payerBank) { · {{ item.payerBank }} }
+              @if (item.endToEndId) { · Pix {{ item.endToEndId }} }
               @if (item.chosenPlanName && item.chosenMonths) { · {{ item.chosenPlanName }} ({{ item.chosenMonths }} {{ item.chosenMonths === 1 ? 'mês' : 'meses' }}) }
               @if (item.ticketId) { · Ticket #{{ item.ticketId.toUpperCase() }} }
             </p>
@@ -226,9 +228,9 @@
 }
 
 @if (dialog() === 'config') {
-  <app-modal heading="Valores e PIX" subtitle="Usados pelo bot ao cobrar e ao calcular a caixinha" width="max-w-md" (closed)="dialog.set(null)">
+  <app-modal heading="Valores e PIX" subtitle="Piso dos planos, divisão da caixinha e chave que o bot mostra" width="max-w-md" (closed)="dialog.set(null)">
     <form id="cash" class="space-y-4" (ngSubmit)="saveConfig()">
-      <div><label class="field-label" for="cash-base">Mensalidade (R$)</label><input id="cash-base" name="base" inputmode="decimal" class="field" [(ngModel)]="configForm.baseValue"></div>
+      <div><label class="field-label" for="cash-base">Valor mínimo por mês (R$)</label><input id="cash-base" name="base" inputmode="decimal" class="field" [(ngModel)]="configForm.baseValue"><p class="text-[11px] text-gray-500 mt-1">Nenhum plano à venda pode custar menos que isto. O preço de cada plano é definido em Planos.</p></div>
       <div><label class="field-label" for="cash-raffle">Parte dos sorteios (%)</label><input id="cash-raffle" name="raffle" type="number" min="0" max="100" class="field" [(ngModel)]="configForm.rafflePercent"><p class="text-[11px] text-gray-500 mt-1">Os outros {{ 100 - configForm.rafflePercent }}% ficam para a comunidade.</p></div>
       <div><label class="field-label" for="cash-key">Chave PIX</label><input id="cash-key" name="key" class="field" [(ngModel)]="configForm.pixKey"></div>
       <div><label class="field-label" for="cash-holder">Titular</label><input id="cash-holder" name="holder" class="field" [(ngModel)]="configForm.pixHolder"></div>

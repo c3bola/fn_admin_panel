@@ -18,6 +18,7 @@ import { BENEFITS } from '../club-benefits';
 export class ClubPlansComponent {
   private readonly api = inject(VIPsService);
   readonly plans = input.required<ClubPlan[] | null>();
+  readonly minimum = input<number | null>(null);
   readonly changed = output<void>();
   readonly benefits = BENEFITS;
   readonly editing = signal<ClubPlan | 'new' | null>(null);
@@ -60,6 +61,10 @@ export class ClubPlansComponent {
     if (!name.trim()) return toast('warning', 'Informe o nome do plano.');
     if (price.trim() && monthlyPrice === null) return toast('warning', 'Informe um preço válido ou deixe em branco.');
     if (this.isDefault() && monthlyPrice === null) return toast('warning', 'O plano padrão precisa de um preço.');
+    const minimum = this.minimum();
+    if (isActive && minimum !== null && monthlyPrice !== null && monthlyPrice < minimum) {
+      return toast('warning', `O preço não pode ser menor que o valor mínimo (R$ ${minimum.toFixed(2).replace('.', ',')}).`);
+    }
     if (![groupQuota, channelQuota, cycleDays].every((value) => Number.isInteger(value) && value >= 0) || cycleDays < 1) return toast('warning', 'Use números inteiros nas cotas e no ciclo.');
     if (applyToCurrent && this.subscribers() && !(await confirmAction(
       `Aplicar a ${this.subscribers()} assinante(s)?`, 'As novas cotas e benefícios passam a valer agora para quem já assina. O que já foi usado no ciclo continua contando.', 'Aplicar', false))) return;

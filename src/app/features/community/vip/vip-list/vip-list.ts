@@ -92,7 +92,7 @@ export class VipListComponent {
     if (await request(this.vips.dismissMercadoPagoPayment(item.id), 'Pagamento ignorado.')) await this.loadMpPayments();
   }
 
-  /** A mensalidade e o preço do plano padrão são o mesmo valor: mudar um atualiza o outro. */
+  /** O valor mínimo da configuração é o piso do preço dos planos. */
   async loadPlans() {
     const [plans, config] = await Promise.all([request(this.vips.listClubPlans()), request(this.vips.getVipCashConfig())]);
     if (plans) this.plans.set(plans);
@@ -229,7 +229,7 @@ export class VipListComponent {
   async saveConfig() {
     if (this.saving()) return;
     const baseValue = parseMoney(this.configForm.baseValue);
-    if (baseValue === null) return toast('warning', 'Informe um valor de mensalidade válido.');
+    if (baseValue === null) return toast('warning', 'Informe um valor mínimo válido.');
     const rafflePercent = Math.max(0, Math.min(100, Math.round(Number(this.configForm.rafflePercent) || 0)));
     this.saving.set(true);
     const saved = await request(this.vips.updateVipCashConfig({
