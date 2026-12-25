@@ -1,0 +1,28 @@
+<section class="panel overflow-hidden">
+  <div class="p-4 border-b border-gray-800/60"><h2 class="panel-title">Contas vinculadas</h2><p class="text-xs text-gray-500 mt-1">Os Pix que saem destas contas são reconhecidos sozinhos. Uma pessoa pode ter várias.</p></div>
+  <ul class="divide-y divide-gray-800/40 max-h-96 overflow-y-auto custom-scrollbar">
+    @for (account of accounts(); track account.id) {
+      <li class="px-6 py-3 flex items-center gap-4 text-sm">
+        <img [src]="account.user | avatar" alt="" class="h-8 w-8 rounded-full">
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-gray-200 truncate">{{ account.user.name }}</p>
+          <p class="text-xs text-gray-500 truncate">{{ account.label }} · {{ account.paymentCount }} {{ account.paymentCount === 1 ? 'pagamento' : 'pagamentos' }}@if (account.lastPaymentAt) {, último em {{ account.lastPaymentAt | date:'shortDate' }}} · {{ account.linkedBy ? 'vinculada por ' + account.linkedBy : 'confirmada pela pessoa' }}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" class="btn-ghost" (click)="move(account)">Transferir</button>
+          <button type="button" class="btn-ghost" (click)="remove(account)">Desvincular</button>
+        </div>
+      </li>
+    } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ accounts() ? 'Nenhuma conta vinculada. Vincule ao registrar um Pix recebido.' : 'Carregando...' }}</li> }
+  </ul>
+</section>
+
+@if (moving(); as account) {
+  <app-modal heading="Transferir conta" [subtitle]="account.label" width="max-w-md" (closed)="moving.set(null)">
+    <div class="space-y-4">
+      <div><label class="field-label" for="account-person">Passar de {{ account.user.name }} para</label><app-person-picker inputId="account-person" [(telegramId)]="target"></app-person-picker></div>
+      <p class="text-xs text-gray-500">Os Pix em aberto desta conta passam para a nova pessoa, que recebe as opções de plano no privado. Assinaturas já registradas não mudam: corrija em Gerenciar.</p>
+    </div>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="moving.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !target()" (click)="transfer()">{{ saving() ? 'Transferindo...' : 'Transferir' }}</button></div>
+  </app-modal>
+}

@@ -1,25 +1,28 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideCheck as Check, LucideClock as Clock, LucideCrown as Crown, LucideDynamicIcon, LucideGift as Gift, LucidePencil as Pencil, LucidePlus as Plus, LucideRefreshCw as RefreshCw, LucideSettings as Settings, LucideStar as Star } from '@lucide/angular';
 import { CashConfig, CashReport, ClubChange, ClubPlan, MercadoPagoPixPayment, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
+import { PersonPickerComponent } from '../../../../shared/ui/person-picker';
 import { StatCardComponent } from '../../../../shared/ui/stat-card';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { AvatarPipe, parseMoney } from '../../../../shared/utils/format';
 import { BenefitKey, BENEFITS, PROMOTION_STATUS } from '../club-benefits';
 import { ClubPlansComponent } from '../club-plans/club-plans';
+import { PayerAccountsComponent } from '../payer-accounts/payer-accounts';
 
 @Component({
   selector: 'app-vip-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, LucideDynamicIcon, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, LucideDynamicIcon, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, PayerAccountsComponent, PersonPickerComponent, StatCardComponent, ToggleComponent],
   templateUrl: './vip-list.html',
 })
 export class VipListComponent {
   private readonly vips = inject(VIPsService);
+  private readonly accounts = viewChild(PayerAccountsComponent);
   readonly list = signal<VipList | null>(null);
   /** Quem deixou de assinar não é membro do Clubinho: fica numa lista à parte, para renovar ou ver o histórico. */
   readonly showFormer = signal(false);
@@ -51,7 +54,7 @@ export class VipListComponent {
   };
   /** Recebimento do Mercado Pago que o registro aberto vai resolver. */
   readonly settling = signal<MercadoPagoPixPayment | null>(null);
-  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null };
+  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null, linkAccount: false };
   configForm = { baseValue: '', rafflePercent: 0, pixKey: '', pixHolder: '' };
   expiresAt = '';
 
@@ -83,7 +86,7 @@ export class VipListComponent {
 
   settle(item: MercadoPagoPixPayment) {
     this.newPayment();
-    this.payment = { ...this.payment, telegramId: item.user?.telegramId ?? null, amount: item.amount.toFixed(2).replace('.', ',') };
+    this.payment = { ...this.payment, telegramId: item.user?.telegramId ?? null, amount: item.amount.toFixed(2).replace('.', ','), linkAccount: Boolean(item.accountLabel) && !item.accountOwner };
     this.settling.set(item);
   }
 
@@ -132,7 +135,7 @@ export class VipListComponent {
   newPayment(member?: VipMember) {
     const plan = this.plans()?.find((item) => member ? item.id === member.plan.id : item.isDefault);
     const value = plan ? plan.monthlyPrice : this.config()?.baseValue;
-    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix', planId: plan?.id ?? null };
+    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix', planId: plan?.id ?? null, linkAccount: false };
     this.settling.set(null);
     this.selected.set(null);
     this.dialog.set('payment');
@@ -169,13 +172,13 @@ export class VipListComponent {
   async savePayment() {
     if (this.saving()) return;
     const amount = parseMoney(this.payment.amount);
-    if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe o ID do Telegram e o valor pago.');
+    if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe a pessoa e o valor pago.');
     this.saving.set(true);
-    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined, mpPaymentRecordId: this.settling()?.id }), 'Pagamento registrado.');
+    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined, mpPaymentRecordId: this.settling()?.id, linkAccount: this.settling() ? this.payment.linkAccount : undefined }), 'Pagamento registrado.');
     this.saving.set(false);
     if (!saved) return;
     this.dialog.set(null);
-    await Promise.all([this.plansChanged(), this.loadMpPayments()]);
+    await Promise.all([this.plansChanged(), this.loadMpPayments(), this.accounts()?.load()]);
   }
 
   async saveExpiration() {
