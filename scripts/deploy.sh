@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala e publica o painel a partir do que está versionado, direto em /home/ubuntu/public_html/dashboard.
-# O cliente da API é gerado do contrato montado em ../openapi/dist: rode antes o deploy do openapi.
+# O cliente da API é gerado do contrato montado em ../openapi-fnbr/dist: rode antes o deploy do openapi-fnbr.
 # Rode depois de `git pull --ff-only`: este script não atualiza o repositório, porque o bash lê o arquivo enquanto o executa.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

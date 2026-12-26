@@ -1,5 +1,5 @@
 // Gera o cliente da API a partir do contrato. Só refaz quando o contrato ou o gerador mudam; `--force` refaz sempre.
-// O contrato vem de /openapi, a pasta ao lado deste projeto; para outro lugar, defina FNBR_API_CONTRACT com o caminho do openapi.yaml.
+// O contrato vem de /openapi-fnbr, a pasta ao lado deste projeto; para outro lugar, defina FNBR_API_CONTRACT com o caminho do openapi.yaml.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,9 +7,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const contract = process.env.FNBR_API_CONTRACT ? resolve(process.env.FNBR_API_CONTRACT) : resolve(root, '../openapi/dist/openapi.yaml');
+const contract = process.env.FNBR_API_CONTRACT ? resolve(process.env.FNBR_API_CONTRACT) : resolve(root, '../openapi-fnbr/dist/openapi.yaml');
 if (!existsSync(contract)) {
-  console.error(`Contrato não encontrado em ${contract}. Rode "npm ci && npm run build" na pasta openapi.`);
+  console.error(`Contrato não encontrado em ${contract}. Rode "npm ci && npm run build" na pasta openapi-fnbr.`);
   process.exit(1);
 }
 // O gerador roda pelo arquivo do pacote instalado, nunca pelo `npx`: sem o pacote local, o `npx` baixaria e executaria o
