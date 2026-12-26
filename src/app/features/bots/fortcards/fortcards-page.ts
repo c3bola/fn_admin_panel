@@ -41,7 +41,7 @@ const TABS = [
         }
       </nav>
       @switch (tab()) {
-        @case ('cards') { <app-fortcards-cards (changed)="loadSummary()"></app-fortcards-cards> }
+        @case ('cards') { <app-fortcards-cards [review]="summary()?.reviewCards ?? 0" (changed)="loadSummary()"></app-fortcards-cards> }
         @case ('covers') { <app-fortcards-covers></app-fortcards-covers> }
         @case ('quests') { <app-fortcards-quests></app-fortcards-quests> }
         @case ('players') { <app-fortcards-players></app-fortcards-players> }

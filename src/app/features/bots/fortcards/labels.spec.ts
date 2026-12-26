@@ -1,4 +1,4 @@
-import { changedCards, parseTimes, periodOptions, toggled } from './labels';
+import { changedCards, parseTimes, periodOptions, scheduleError, toggled } from './labels';
 
 describe('FortCards', () => {
   it('lê os horários dos cupons e recusa o que não é horário', () => {
@@ -21,6 +21,15 @@ describe('FortCards', () => {
     expect(last.options.map(({ value, label, cards }) => [value, label, cards])).toEqual([
       ['5', 'Capítulo 5 inteiro', 5], ['5/OG', 'Cap. 5 · OG', 2], ['5/1', 'Cap. 5 · Temporada 1', 3]]);
     expect(unknown.options).toEqual([{ value: '0', label: 'Lançamento desconhecido', chapter: 0, cards: 4 }]);
+  });
+
+  it('só aceita agendar para o futuro e com a saída depois da entrada', () => {
+    const now = new Date('2026-12-20T12:00').getTime();
+    expect(scheduleError('2026-12-24T00:00', '2026-12-26T00:00', now)).toBeNull();
+    expect(scheduleError('', '2026-12-26T00:00', now)).toBeNull();
+    expect(scheduleError('', '', now)).toBe('Escolha pelo menos uma data.');
+    expect(scheduleError('2026-12-20T11:59', '', now)).toBe('As datas precisam estar no futuro.');
+    expect(scheduleError('2026-12-24T00:00', '2026-12-24T00:00', now)).toBe('A saída precisa ser depois da entrada.');
   });
 
   it('diz quantos cards mudaram', () => {

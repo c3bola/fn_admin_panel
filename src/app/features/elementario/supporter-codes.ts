@@ -9,8 +9,8 @@ import { confirmAction, request } from '../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../shared/utils/format';
 
 const PLACEMENTS: { id: SupporterPlacementKey; label: string; hint: string }[] = [
-  { id: 'supporters', label: 'Página Apoiadores', hint: 'No agradecimento a quem usa os códigos.' },
-  { id: 'footer', label: 'Rodapé do site', hint: 'Em todas as páginas do Elementário.' },
+  { id: 'supporters', label: 'Página Apoiadores', hint: 'No Elementário e no FortCards, no agradecimento a quem usa os códigos.' },
+  { id: 'footer', label: 'Rodapé dos sites', hint: 'Em todas as páginas do Elementário e do FortCards.' },
   { id: 'combos', label: 'Página Combos', hint: 'No topo da lista de combos.' },
   { id: 'card', label: 'Imagens dos bots', hint: 'Nas artes do Fabric com a camada do código, quando a camada segue esta regra. Códigos restritos a grupos só aparecem neles.' },
 ];

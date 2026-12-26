@@ -1,4 +1,4 @@
-import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSeason, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
+import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSchedule, FortcardsSeason, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
 
 /** Como a skin foi lançada. O /card sorteia as da Loja de Itens e o /estrela, as do Passe de Batalha. */
 export const SOURCES: Record<FortcardsSource, string> = {
@@ -13,6 +13,19 @@ export const CARD_STATUS: Record<FortcardsCardStatus, { label: string; badge: st
   hidden: { label: 'Fora dos pacotinhos', badge: 'bg-gray-700/40 text-gray-400' },
 };
 export const CARD_STATUS_OPTIONS = Object.entries(CARD_STATUS).map(([value, { label }]) => ({ value: value as FortcardsCardStatus, label }));
+
+export const SCHEDULE_STATE: Record<FortcardsSchedule.StateEnum, { label: string; badge: string }> = {
+  waiting: { label: 'Aguardando', badge: 'bg-amber-500/10 text-amber-400' },
+  running: { label: 'No ar', badge: 'bg-green-500/10 text-green-400' },
+  done: { label: 'Encerrado', badge: 'bg-gray-700/40 text-gray-400' },
+};
+
+/** O que falta para as datas de um agendamento valerem, ou `null`. Os valores são os de um `datetime-local`. */
+export function scheduleError(start: string, end: string, now = Date.now()): string | null {
+  if (!start && !end) return 'Escolha pelo menos uma data.';
+  if ([start, end].some((date) => date && new Date(date).getTime() <= now)) return 'As datas precisam estar no futuro.';
+  return start && end && new Date(end) <= new Date(start) ? 'A saída precisa ser depois da entrada.' : null;
+}
 
 export const COINS: Record<FortcardsCoin, string> = { coupon: '🎟 Cupom', star: '⭐️ Estrela', vbuck: '💰 V-Bucks' };
 export const COIN_OPTIONS = Object.entries(COINS).map(([value, label]) => ({ value: value as FortcardsCoin, label }));
