@@ -102,6 +102,9 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'card.season', label: 'Capítulo e temporada', sample: 'C1\nT6' },
     { value: 'card.number', label: 'Número do card', sample: '#123' },
     { value: 'card.source', label: 'Origem', sample: 'Loja de Itens' },
+    { value: 'card.release', label: 'Capítulo e temporada por extenso', sample: 'Capítulo 2, Temp. 3' },
+    { value: 'card.price', label: 'Preço em V-Bucks (só skins da loja)', sample: '1.500' },
+    { value: 'card.seal', label: 'Raridade no selo', sample: 'LENDÁRIO' },
   ],
   fortcards_trade: [
     { value: 'trade.give.name', label: 'Nome da skin (oferece)', sample: 'Ninja' },

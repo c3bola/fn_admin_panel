@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Instala e compila o painel a partir do que está versionado. O cliente da API é gerado do contrato que o build da API
-# acabou de montar (../API-FNBR/src/openapi/v1/openapi/dist/openapi.yaml), então rode depois do deploy da API.
+# Instala e publica o painel a partir do que está versionado, direto em /home/ubuntu/public_html/dashboard.
+# O cliente da API é gerado do contrato montado em ../openapi/dist: rode antes o deploy do openapi.
 # Rode depois de `git pull --ff-only`: este script não atualiza o repositório, porque o bash lê o arquivo enquanto o executa.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,4 +15,4 @@ command -v java >/dev/null || { echo "Java não encontrado: o cliente da API é 
 # Sem --legacy-peer-deps: a árvore do lockfile é válida, e a opção esconderia conflitos de versão.
 npm ci --include=dev --no-audit --no-fund
 npm run generate:api
-npm run build
+npm run build:deploy

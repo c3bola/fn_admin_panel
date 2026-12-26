@@ -4,7 +4,9 @@ import { FortcardsService, FortcardsSettings } from '../../../core/api/generated
 import { request, toast } from '../../../shared/utils/feedback';
 import { parseTimes } from './labels';
 
-type NumberSetting = Exclude<keyof FortcardsSettings, 'freeCouponTimes'>;
+/** O contrato deixa `crewPerMonth` opcional para quem ainda não o conhece; a API sempre responde com ele. */
+type Settings = Required<FortcardsSettings>;
+type NumberSetting = Exclude<keyof Settings, 'freeCouponTimes'>;
 
 const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; max: number }[] = [
   { key: 'startCoupons', label: 'Cupons de boas-vindas', hint: 'Ganhos uma vez, no primeiro contato.', min: 0, max: 100 },
@@ -14,6 +16,7 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
   { key: 'tradeCards', label: 'Cards por troca', hint: 'O máximo de cada lado numa troca direta.', min: 1, max: 5 },
   { key: 'tradeMinutes', label: 'Prazo da troca (minutos)', hint: 'Tempo para a outra pessoa aceitar.', min: 1, max: 1440 },
   { key: 'offerDays', label: 'Prazo da oferta (dias)', hint: 'Tempo que a oferta vale na vitrine.', min: 1, max: 90 },
+  { key: 'crewPerMonth', label: 'Skins do Clube por mês', hint: 'Quantas cada assinante do Clubinho recebe com /clube. A cota não acumula.', min: 1, max: 31 },
 ];
 
 @Component({
@@ -35,7 +38,7 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
 })
 export class FortcardsSettingsComponent {
   private readonly api = inject(FortcardsService);
-  readonly form = signal<FortcardsSettings | null>(null);
+  readonly form = signal<Settings | null>(null);
   readonly saving = signal(false);
   readonly fields = FIELDS;
   times = '';
@@ -44,10 +47,10 @@ export class FortcardsSettingsComponent {
 
   private show(settings: FortcardsSettings) {
     this.times = settings.freeCouponTimes.join(', ');
-    this.form.set({ ...settings });
+    this.form.set({ ...settings, crewPerMonth: settings.crewPerMonth ?? 1 });
   }
 
-  async save(item: FortcardsSettings) {
+  async save(item: Settings) {
     const freeCouponTimes = parseTimes(this.times);
     if (!freeCouponTimes) return toast('warning', 'Escreva os horários como 09:15, separados por vírgula.');
     const wrong = FIELDS.find(({ key, min, max }) => !Number.isInteger(item[key]) || item[key] < min || item[key] > max);
