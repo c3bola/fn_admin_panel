@@ -54,6 +54,7 @@ export const routes: Routes = [
       { path: 'logs', loadComponent: () => import('./features/bots/shared/bot-logs/bot-logs').then((m) => m.BotLogsComponent) },
       { path: 'configuracoes', loadComponent: () => import('./features/bots/shared/bot-settings/bot-settings').then((m) => m.BotSettingsComponent) },
       { path: 'conteudo', loadComponent: () => import('./features/bots/fortme/contents/contents-page').then((m) => m.ContentsPageComponent) },
+      { path: 'colecao', loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
       { path: 'cards', redirectTo: ({ params }) => inject(Router).createUrlTree(['/ferramentas/fabric'], { queryParams: { bot: params['botId'] } }) },
     ],
   },

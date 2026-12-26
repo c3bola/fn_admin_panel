@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideArrowLeft as ArrowLeft, LucideHome as Home, LucideImage as ImageIcon, LucideDynamicIcon, LucidePuzzle as Puzzle, LucideScrollText as ScrollText, LucideSettings as Settings, LucideShieldCheck as ShieldCheck } from '@lucide/angular';
+import { LucideArrowLeft as ArrowLeft, LucideHome as Home, LucideImage as ImageIcon, LucideLayers as Layers, LucideDynamicIcon, LucidePuzzle as Puzzle, LucideScrollText as ScrollText, LucideSettings as Settings, LucideShieldCheck as ShieldCheck } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { iconByName, themeClasses } from '../../../shared/utils/icons';
@@ -31,6 +31,7 @@ export class BotSidebarComponent {
     { path: 'comandos', label: 'Recursos', icon: Puzzle },
     // Skins do FortMe (os modelos de imagem ficam em Ferramentas; Elementais, Categorias e Temporadas ficam no menu Elementário).
     ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Skins e Mídias', icon: ImageIcon }] : []),
+    ...(this.bot()?.category === 'Coleção de Cards' ? [{ path: 'colecao', label: 'Coleção de Cards', icon: Layers }] : []),
     { path: 'permissoes', label: 'Permissões', icon: ShieldCheck },
     { path: 'logs', label: 'Logs', icon: ScrollText },
     { path: 'configuracoes', label: 'Configurações', icon: Settings },

@@ -37,7 +37,9 @@ export class BotSettingsComponent {
   readonly isOwner = computed(() => Boolean(this.session.currentUser()?.is_owner));
   readonly copying = signal(false);
   readonly activating = signal(false);
-  readonly isNewCopy = computed(() => Boolean(this.bot()?.sourceBotId) && this.bot()?.status === 'offline');
+  readonly isCopy = computed(() => Boolean(this.bot()?.sourceBotId));
+  /** Só a ativação registra o endereço do bot no Telegram: vale para as cópias e para o FortCards, que entra no ar pela primeira vez. */
+  readonly needsActivation = computed(() => (this.isCopy() || this.botId() === 'fortcards') && this.bot()?.status === 'offline');
   readonly channelPresets = signal<ChannelPreset[]>([]);
 
   form: { name: string; status: BotDetail['status'] } = { name: '', status: 'online' };

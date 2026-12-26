@@ -95,6 +95,8 @@ describe('camadas por raridade', () => {
 
   it('só os modelos de skin mudam com a raridade', () => {
     expect(raritiesFor('skin_combo').length).toBe(15);
+    expect(raritiesFor('fortcards_card').length).toBe(15);
+    expect(raritiesFor('fortcards_trade')).toEqual([]);
     expect(raritiesFor('elemental_card')).toEqual([]);
   });
 });

@@ -1,0 +1,60 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FortcardsService, FortcardsSettings } from '../../../core/api/generated';
+import { request, toast } from '../../../shared/utils/feedback';
+import { parseTimes } from './labels';
+
+type NumberSetting = Exclude<keyof FortcardsSettings, 'freeCouponTimes'>;
+
+const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; max: number }[] = [
+  { key: 'startCoupons', label: 'Cupons de boas-vindas', hint: 'Ganhos uma vez, no primeiro contato.', min: 0, max: 100 },
+  { key: 'couponLimit', label: 'Limite de cupons', hint: 'Os cupons grátis param de chegar neste saldo.', min: 1, max: 1000 },
+  { key: 'couponsPerStar', label: 'Pacotinhos por estrela', hint: 'Quantos abrir no mesmo dia para ganhar uma estrela.', min: 1, max: 100 },
+  { key: 'starLimit', label: 'Limite de estrelas', hint: 'Com este saldo, abrir pacotinhos não rende outra estrela.', min: 1, max: 100 },
+  { key: 'tradeCards', label: 'Cards por troca', hint: 'O máximo de cada lado numa troca direta.', min: 1, max: 5 },
+  { key: 'tradeMinutes', label: 'Prazo da troca (minutos)', hint: 'Tempo para a outra pessoa aceitar.', min: 1, max: 1440 },
+  { key: 'offerDays', label: 'Prazo da oferta (dias)', hint: 'Tempo que a oferta vale na vitrine.', min: 1, max: 90 },
+];
+
+@Component({
+  selector: 'app-fortcards-settings',
+  host: { class: 'block' },
+  imports: [FormsModule],
+  template: `
+    @if (form(); as item) {
+      <form class="panel p-6 space-y-5" (ngSubmit)="save(item)">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          @for (field of fields; track field.key) {
+            <div><label class="field-label" [for]="'fc-s-' + field.key">{{ field.label }}</label><input [id]="'fc-s-' + field.key" [name]="field.key" type="number" required [min]="field.min" [max]="field.max" class="field" [(ngModel)]="item[field.key]"><p class="text-[11px] text-gray-500 mt-1">{{ field.hint }}</p></div>
+          }
+          <div class="sm:col-span-2"><label class="field-label" for="fc-s-times">Horários dos cupons grátis (Brasília)</label><input id="fc-s-times" name="times" class="field" placeholder="03:15, 09:15, 15:15, 21:15" [(ngModel)]="times"><p class="text-[11px] text-gray-500 mt-1">Um cupom por horário, separados por vírgula. Vazio desliga os cupons grátis.</p></div>
+        </div>
+        <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar ajustes' }}</button></div>
+      </form>
+    } @else { <p class="p-8 text-center text-sm text-gray-500">Carregando...</p> }`,
+})
+export class FortcardsSettingsComponent {
+  private readonly api = inject(FortcardsService);
+  readonly form = signal<FortcardsSettings | null>(null);
+  readonly saving = signal(false);
+  readonly fields = FIELDS;
+  times = '';
+
+  constructor() { void request(this.api.getFortcardsSettings()).then((settings) => settings && this.show(settings)); }
+
+  private show(settings: FortcardsSettings) {
+    this.times = settings.freeCouponTimes.join(', ');
+    this.form.set({ ...settings });
+  }
+
+  async save(item: FortcardsSettings) {
+    const freeCouponTimes = parseTimes(this.times);
+    if (!freeCouponTimes) return toast('warning', 'Escreva os horários como 09:15, separados por vírgula.');
+    const wrong = FIELDS.find(({ key, min, max }) => !Number.isInteger(item[key]) || item[key] < min || item[key] > max);
+    if (wrong) return toast('warning', `${wrong.label}: use de ${wrong.min} a ${wrong.max}.`);
+    this.saving.set(true);
+    const saved = await request(this.api.updateFortcardsSettings({ ...item, freeCouponTimes }), 'Ajustes salvos.');
+    this.saving.set(false);
+    if (saved) this.show(saved);
+  }
+}

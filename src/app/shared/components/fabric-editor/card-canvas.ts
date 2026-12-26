@@ -53,7 +53,7 @@ export const RARITIES = [
   { value: 'SlurpSeries', label: 'Série Slurp' }, { value: 'CUBESeries', label: 'Série Obscura' },
 ];
 /** Só os modelos de skin mudam conforme a raridade. */
-export const raritiesFor = (templateCode?: string | null) => templateCode === 'fortme_skin' || templateCode === 'skin_combo' ? RARITIES : [];
+export const raritiesFor = (templateCode?: string | null) => ['fortme_skin', 'skin_combo', 'fortcards_card'].includes(templateCode ?? '') ? RARITIES : [];
 export const showsFor = (node: Pick<CardNode, 'showFor'>, rarity: string) => !node.showFor?.length || node.showFor.includes(rarity);
 
 export interface TextFieldOption { value: string; label: string; sample: string }
@@ -96,6 +96,17 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'combo.supportLabel', label: 'Chamada do código de apoiador', sample: 'APOIE UM CRIADOR' },
     { value: 'combo.support', label: 'Código de apoiador', sample: 'C3BOLA' },
   ],
+  fortcards_card: [
+    { value: 'card.name', label: 'Nome da skin', sample: 'Cavaleiro Negro' },
+    { value: 'card.description', label: 'Descrição', sample: 'Traje Lendário Cavaleiro Negro.' },
+    { value: 'card.season', label: 'Capítulo e temporada', sample: 'C1\nT6' },
+    { value: 'card.number', label: 'Número do card', sample: '#123' },
+    { value: 'card.source', label: 'Origem', sample: 'Loja de Itens' },
+  ],
+  fortcards_trade: [
+    { value: 'trade.give.name', label: 'Nome da skin (oferece)', sample: 'Ninja' },
+    { value: 'trade.take.name', label: 'Nome da skin (quer)', sample: 'Cavaleiro Negro' },
+  ],
   awards_skin: [{ value: 'awards.name', label: 'Nome da skin', sample: 'VALENTIA CAÇA-TESOUROS' }],
   tryhardme_card: [
     { value: 'tryhard.percentage', label: 'Porcentagem Try Hard', sample: '87% Try Hard' },
@@ -127,6 +138,17 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
     { value: 'combo.skin', label: 'Arte da skin' }, { value: 'combo.background', label: 'Fundo da raridade' }, { value: 'combo.backpack', label: 'Arte do acessório' },
     { value: 'combo.pickaxe', label: 'Arte da picareta' }, { value: 'combo.glider', label: 'Arte da asa-delta' }, { value: 'combo.wrap', label: 'Arte do envelopamento' },
     { value: 'combo.pet', label: 'Arte do mascote' },
+  ],
+  fortcards_card: [
+    { value: 'card.image', label: 'Arte da skin' }, { value: 'card.background', label: 'Fundo da raridade' }, { value: 'card.gradient', label: 'Degradê da raridade' },
+    { value: 'card.frame', label: 'Moldura da raridade' }, { value: 'card.type', label: 'Ícone da origem' },
+  ],
+  fortcards_trade: [
+    { value: 'trade.give.image', label: 'Arte da skin (oferece)' }, { value: 'trade.give.background', label: 'Fundo da raridade (oferece)' },
+    { value: 'trade.give.gradient', label: 'Degradê da raridade (oferece)' }, { value: 'trade.give.frame', label: 'Moldura da raridade (oferece)' },
+    { value: 'trade.take.image', label: 'Arte da skin (quer)' }, { value: 'trade.take.background', label: 'Fundo da raridade (quer)' },
+    { value: 'trade.take.gradient', label: 'Degradê da raridade (quer)' }, { value: 'trade.take.frame', label: 'Moldura da raridade (quer)' },
+    { value: 'trade.background', label: 'Fundo da oferta' }, { value: 'trade.jonesy', label: 'Jonesy' },
   ],
   awards_skin: [{ value: 'awards.skin', label: 'Arte da skin' }, { value: 'awards.logo', label: 'Troféu do FNBR Awards' }],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],

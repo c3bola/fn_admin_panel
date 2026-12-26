@@ -1,0 +1,54 @@
+import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
+
+/** Como a skin foi lançada. O /card sorteia as da Loja de Itens e o /estrela, as do Passe de Batalha. */
+export const SOURCES: Record<FortcardsSource, string> = {
+  itemshop: 'Loja de Itens', battlepass: 'Passe de Batalha', smallpass: 'Minipasse', crew: 'Clube do Fortnite', startpack: 'Pacote inicial', cash: 'Pacote pago',
+  savetheworld: 'Salve o Mundo', playstation: 'PlayStation', xbox: 'Xbox', switch: 'Nintendo Switch', mobile: 'Celular', twitch: 'Twitch', nvidia: 'NVIDIA', intel: 'Intel',
+};
+export const SOURCE_OPTIONS = Object.entries(SOURCES).map(([value, label]) => ({ value: value as FortcardsSource, label }));
+
+export const CARD_STATUS: Record<FortcardsCardStatus, { label: string; badge: string }> = {
+  available: { label: 'Disponível', badge: 'bg-green-500/10 text-green-400' },
+  pending: { label: 'Pendente', badge: 'bg-amber-500/10 text-amber-400' },
+  hidden: { label: 'Fora dos pacotinhos', badge: 'bg-gray-700/40 text-gray-400' },
+};
+export const CARD_STATUS_OPTIONS = Object.entries(CARD_STATUS).map(([value, { label }]) => ({ value: value as FortcardsCardStatus, label }));
+
+export const COINS: Record<FortcardsCoin, string> = { coupon: '🎟 Cupom', star: '⭐️ Estrela', vbuck: '💰 V-Bucks' };
+export const COIN_OPTIONS = Object.entries(COINS).map(([value, label]) => ({ value: value as FortcardsCoin, label }));
+
+export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string }> = {
+  start: { label: 'Começar a jogar', hint: 'Concluída no primeiro contato com o bot.' },
+  album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa.' },
+  cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.' },
+  star: { label: 'Usar uma estrela', hint: 'Concluída ao abrir um card do Passe com /estrela.' },
+  join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou.' },
+};
+export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));
+
+export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
+  start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
+};
+
+export const TRADE_KINDS: Record<FortcardsTrade.KindEnum, string> = { direct: 'Direta', offer: 'Oferta na vitrine' };
+export const TRADE_STATUS: Record<FortcardsTradeStatus, { label: string; badge: string }> = {
+  draft: { label: 'Não publicada', badge: 'bg-gray-700/40 text-gray-400' },
+  open: { label: 'Aberta', badge: 'bg-purple-600/20 text-purple-300' },
+  done: { label: 'Concluída', badge: 'bg-green-500/10 text-green-400' },
+  cancelled: { label: 'Cancelada', badge: 'bg-red-500/10 text-red-400' },
+  expired: { label: 'Vencida', badge: 'bg-amber-500/10 text-amber-400' },
+};
+export const TRADE_STATUS_OPTIONS = Object.entries(TRADE_STATUS).map(([value, { label }]) => ({ value: value as FortcardsTradeStatus, label }));
+
+/** Um clique em `id`: entra na seleção ou sai dela. */
+export const toggled = (ids: ReadonlySet<number>, id: number): Set<number> => {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
+};
+
+/** Lê os horários digitados ("9:15, 21:15"). `null` quando algum não é um horário. */
+export function parseTimes(text: string): string[] | null {
+  const times = text.split(/[\s,;]+/).filter(Boolean).map((time) => time.padStart(5, '0'));
+  return times.every((time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) ? [...new Set(times)].sort() : null;
+}

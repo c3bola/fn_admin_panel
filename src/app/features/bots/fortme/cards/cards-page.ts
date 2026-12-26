@@ -47,7 +47,14 @@ export class CardsPageComponent implements OnInit {
   readonly editorSamples = computed(() => {
     const art = (folder: string, extension: string) => assetUrl(`/uploads/rarities/${folder}/${this.rarity()}.${extension}`) || null;
     const background = art('background', 'jpg');
-    return { ...this.samples(), 'combo.background': background, 'skin.background': background, 'skin.frame': art('frame', 'webp'), 'skin.gradient': art('gradient', 'webp') };
+    const [frame, gradient] = [art('frame', 'webp'), art('gradient', 'webp')];
+    return {
+      ...this.samples(), 'combo.background': background, 'skin.background': background, 'skin.frame': frame, 'skin.gradient': gradient,
+      'card.background': background, 'card.frame': frame, 'card.gradient': gradient, 'card.type': assetUrl('/uploads/fortcards/types/itemshop.webp'),
+      'trade.background': assetUrl('/uploads/fortcards/trade-background.webp'), 'trade.jonesy': assetUrl('/uploads/fortcards/trade-jonesy.webp'),
+      ...Object.fromEntries(['give', 'take'].flatMap((side) => [
+        [`trade.${side}.image`, this.samples()['card.image'] ?? null], [`trade.${side}.background`, background], [`trade.${side}.frame`, frame], [`trade.${side}.gradient`, gradient]])),
+    };
   });
   readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');
   readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && item!.code !== item!.baseCode; });
@@ -124,6 +131,7 @@ export class CardsPageComponent implements OnInit {
       'skin.image': assetUrl(firstSkin) || null,
       'combo.skin': assetUrl(firstSkin) || null,
       'tryhard.image': assetUrl(firstSkin) || null,
+      'card.image': assetUrl(firstSkin) || null,
       'garden.cover': assetUrl(firstCover) || null,
     }));
     if (withImage.length) await this.showSample(withImage[0].id);
