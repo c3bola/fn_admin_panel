@@ -57,7 +57,7 @@ export class CardsPageComponent implements OnInit {
     };
   });
   readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');
-  readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && item!.code !== item!.baseCode; });
+  readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && !item!.isBuiltIn; });
   readonly previewing = signal(false);
   readonly drawing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);

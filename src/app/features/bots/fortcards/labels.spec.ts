@@ -1,4 +1,4 @@
-import { parseTimes, toggled } from './labels';
+import { changedCards, parseTimes, periodOptions, toggled } from './labels';
 
 describe('FortCards', () => {
   it('lê os horários dos cupons e recusa o que não é horário', () => {
@@ -13,5 +13,17 @@ describe('FortCards', () => {
     expect([...toggled(before, 2)]).toEqual([1, 2]);
     expect([...toggled(before, 1)]).toEqual([]);
     expect([...before]).toEqual([1]);
+  });
+
+  it('junta capítulo e temporada em uma lista só', () => {
+    const [last, unknown] = periodOptions([
+      { chapter: 5, season: 'OG', cards: 2, availableCards: 0 }, { chapter: 5, season: '1', cards: 3, availableCards: 1 }, { chapter: 0, season: null, cards: 4, availableCards: 0 }]);
+    expect(last.options.map(({ value, label, cards }) => [value, label, cards])).toEqual([
+      ['5', 'Capítulo 5 inteiro', 5], ['5/OG', 'Cap. 5 · OG', 2], ['5/1', 'Cap. 5 · Temporada 1', 3]]);
+    expect(unknown.options).toEqual([{ value: '0', label: 'Lançamento desconhecido', chapter: 0, cards: 4 }]);
+  });
+
+  it('diz quantos cards mudaram', () => {
+    expect([0, 1, 1200].map(changedCards)).toEqual(['Nenhum card precisou mudar.', '1 card alterado.', '1.200 cards alterados.']);
   });
 });

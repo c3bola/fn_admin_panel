@@ -1,7 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
-import { FortcardsQuest, FortcardsService } from '../../../core/api/generated';
+import { FortcardsChat, FortcardsQuest, FortcardsService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { ToggleComponent } from '../../../shared/ui/toggle';
 import { confirmAction, request } from '../../../shared/utils/feedback';
@@ -18,8 +18,8 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completedBy'> & { id: number | nul
       <button type="button" class="btn-primary shrink-0" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova missão</button></div>
     <ul class="panel divide-y divide-gray-800/40">
       @for (quest of quests(); track quest.id) {
-        <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" [class.opacity-50]="!quest.isActive" (click)="form.set({ ...quest })">
-          <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ quest.kind === 'cards' ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + quest.chat : '' }}</span></span>
+        <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" [class.opacity-50]="!quest.isActive" (click)="edit(quest)">
+          <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ quest.kind === 'cards' ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + chatName(quest.chat) : '' }}</span></span>
           <span class="badge bg-purple-600/20 text-purple-300">{{ coins[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span>
           <span class="text-[11px] text-gray-500 w-24 text-right">{{ quest.completedBy }} {{ quest.completedBy === 1 ? 'concluiu' : 'concluíram' }}</span>
         </button></li>
@@ -33,7 +33,15 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completedBy'> & { id: number | nul
           <div><label class="field-label" for="fc-q-kind">O que a pessoa precisa fazer</label><select id="fc-q-kind" class="field" [ngModel]="item.kind" (ngModelChange)="form.set({ ...item, kind: $event })">@for (option of kindOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select>
             <p class="text-[11px] text-gray-500 mt-1">{{ kinds[item.kind].hint }}</p></div>
           @if (item.kind === 'cards') { <div><label class="field-label" for="fc-q-target">Cards diferentes</label><input id="fc-q-target" type="number" min="1" max="10000" class="field" [(ngModel)]="item.target"></div> }
-          @if (item.kind === 'join') { <div><label class="field-label" for="fc-q-chat">Canal ou grupo</label><input id="fc-q-chat" maxlength="64" class="field" placeholder="@usuario ou -100..." [(ngModel)]="item.chat"></div> }
+          @if (item.kind === 'join') {
+            <div><label class="field-label" for="fc-q-community">Canal ou grupo</label>
+              <select id="fc-q-community" class="field" [ngModel]="isTyping() ? 'other' : item.chat" (ngModelChange)="chooseChat($event)">
+                <option [ngValue]="null" disabled>Escolha na lista...</option>
+                @for (section of chatSections(); track section.label) { <optgroup [label]="section.label">@for (chat of section.chats; track chat.chat) { <option [ngValue]="chat.chat">{{ chat.name }}{{ chat.username ? ' (@' + chat.username + ')' : '' }}{{ chat.isBotAdmin ? '' : ' · bot não é administrador' }}</option> }</optgroup> }
+                <option ngValue="other">Outro: digitar @usuario ou ID</option></select>
+              @if (isTyping()) { <input id="fc-q-chat" aria-label="Usuário ou ID do canal ou grupo" maxlength="64" class="field mt-2" placeholder="@usuario ou -100..." [ngModel]="item.chat" (ngModelChange)="form.set({ ...item, chat: $event })"> }
+              @if (chosen(); as chat) { @if (!chat.isBotAdmin) { <p class="text-[11px] text-amber-400 mt-1" role="status">Não consta um bot FortCards como administrador de {{ chat.name }}. Sem isso, ninguém consegue concluir a missão.</p> } }</div>
+          }
           <div class="grid grid-cols-2 gap-4">
             <div><label class="field-label" for="fc-q-coin">Recompensa</label><select id="fc-q-coin" class="field" [(ngModel)]="item.rewardCoin">@for (option of coinOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
             <div><label class="field-label" for="fc-q-amount">Quantidade</label><input id="fc-q-amount" type="number" min="1" max="1000" class="field" [(ngModel)]="item.rewardAmount"></div>
@@ -50,17 +58,44 @@ export class FortcardsQuestsComponent {
   readonly quests = signal<FortcardsQuest[] | null>(null);
   readonly form = signal<QuestForm | null>(null);
   readonly saving = signal(false);
+  readonly chats = signal<FortcardsChat[]>([]);
+  readonly isTyping = signal(false);
+  readonly chosen = computed(() => this.findChat(this.form()?.chat));
+  readonly chatSections = computed(() => [
+    { label: 'Canais', chats: this.chats().filter((chat) => chat.type === 'channel') }, { label: 'Grupos', chats: this.chats().filter((chat) => chat.type === 'group') },
+  ].filter((section) => section.chats.length));
   readonly kinds = QUEST_KINDS;
   readonly kindOptions = QUEST_OPTIONS;
   readonly coins = COINS;
   readonly coinOptions = COIN_OPTIONS;
   readonly Plus = Plus;
 
-  constructor() { void this.load(); }
+  constructor() {
+    void this.load();
+    void request(this.api.listFortcardsChats()).then((chats) => this.chats.set(chats ?? []));
+  }
+
+  /** Missões antigas podem guardar o @usuario em vez do ID. */
+  private findChat(value?: string | null) {
+    return value ? this.chats().find((chat) => chat.chat === value || `@${chat.username}`.toLowerCase() === value.toLowerCase()) : undefined;
+  }
+  chatName(value: string) { return this.findChat(value)?.name ?? value; }
+
+  edit(quest: FortcardsQuest) {
+    const known = this.findChat(quest.chat);
+    this.isTyping.set(Boolean(quest.chat) && !known);
+    this.form.set({ ...quest, chat: known?.chat ?? quest.chat });
+  }
+
+  chooseChat(value: string) {
+    this.isTyping.set(value === 'other');
+    this.form.update((item) => item && { ...item, chat: value === 'other' ? '' : value });
+  }
 
   private async load() { this.quests.set(await request(this.api.listFortcardsQuests()) ?? []); }
 
   create() {
+    this.isTyping.set(false);
     this.form.set({
       id: null, kind: 'cards', title: '', description: '', target: 10, chat: null, rewardCoin: 'coupon', rewardAmount: 1, isActive: true, displayOrder: this.quests()?.length ?? 0, completedBy: 0 });
   }

@@ -1,4 +1,4 @@
-import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
+import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSeason, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
 
 /** Como a skin foi lançada. O /card sorteia as da Loja de Itens e o /estrela, as do Passe de Batalha. */
 export const SOURCES: Record<FortcardsSource, string> = {
@@ -39,6 +39,29 @@ export const TRADE_STATUS: Record<FortcardsTradeStatus, { label: string; badge: 
   expired: { label: 'Vencida', badge: 'bg-amber-500/10 text-amber-400' },
 };
 export const TRADE_STATUS_OPTIONS = Object.entries(TRADE_STATUS).map(([value, { label }]) => ({ value: value as FortcardsTradeStatus, label }));
+
+/** `Temporada 2`, ou o nome das temporadas que não têm número (OG, Remix). */
+export const seasonLabel = (season: string | null) => !season ? 'Sem temporada' : /^\d/.test(season) ? `Temporada ${season}` : season;
+
+export interface PeriodOption { value: string; label: string; chapter: number; season?: string; cards: number }
+
+/** Uma lista só para capítulo e temporada: cada capítulo inteiro, seguido das temporadas dele. */
+export function periodOptions(seasons: FortcardsSeason[]): { label: string; options: PeriodOption[] }[] {
+  return [...new Set(seasons.map((item) => item.chapter))].map((chapter) => {
+    const own = seasons.filter((item) => item.chapter === chapter);
+    const cards = own.reduce((total, item) => total + item.cards, 0);
+    if (!chapter) return { label: 'Outros', options: [{ value: '0', label: 'Lançamento desconhecido', chapter, cards }] };
+    return {
+      label: `Capítulo ${chapter}`,
+      options: [
+        { value: String(chapter), label: `Capítulo ${chapter} inteiro`, chapter, cards },
+        ...own.filter((item) => item.season).map((item) => ({ value: `${chapter}/${item.season}`, label: `Cap. ${chapter} · ${seasonLabel(item.season)}`, chapter, season: item.season!, cards: item.cards })),
+      ],
+    };
+  });
+}
+
+export const changedCards = (count: number) => !count ? 'Nenhum card precisou mudar.' : count === 1 ? '1 card alterado.' : `${count.toLocaleString('pt-BR')} cards alterados.`;
 
 /** Um clique em `id`: entra na seleção ou sai dela. */
 export const toggled = (ids: ReadonlySet<number>, id: number): Set<number> => {
