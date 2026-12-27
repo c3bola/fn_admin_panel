@@ -57,19 +57,22 @@ export const TRADE_STATUS_OPTIONS = Object.entries(TRADE_STATUS).map(([value, { 
 /** `Temporada 2`, ou o nome das temporadas que não têm número (OG, Remix). */
 export const seasonLabel = (season: string | null) => !season ? 'Sem temporada' : /^\d/.test(season) ? `Temporada ${season}` : season;
 
-export interface PeriodOption { value: string; label: string; chapter: number; season?: string; cards: number }
+export interface PeriodOption { value: string; label: string; chapter: number; season?: string; cards: number; available: number; pending: number }
+
+const total = (items: FortcardsSeason[], value: (item: FortcardsSeason) => number) => items.reduce((sum, item) => sum + value(item), 0);
 
 /** Uma lista só para capítulo e temporada: cada capítulo inteiro, seguido das temporadas dele. */
 export function periodOptions(seasons: FortcardsSeason[]): { label: string; options: PeriodOption[] }[] {
   return [...new Set(seasons.map((item) => item.chapter))].map((chapter) => {
     const own = seasons.filter((item) => item.chapter === chapter);
-    const cards = own.reduce((total, item) => total + item.cards, 0);
-    if (!chapter) return { label: 'Outros', options: [{ value: '0', label: 'Lançamento desconhecido', chapter, cards }] };
+    const count = (items: FortcardsSeason[]) => ({
+      cards: total(items, (item) => item.cards), available: total(items, (item) => item.availableCards), pending: total(items, (item) => item.pendingCards ?? 0) });
+    if (!chapter) return { label: 'Outros', options: [{ value: '0', label: 'Lançamento desconhecido', chapter, ...count(own) }] };
     return {
       label: `Capítulo ${chapter}`,
       options: [
-        { value: String(chapter), label: `Capítulo ${chapter} inteiro`, chapter, cards },
-        ...own.filter((item) => item.season).map((item) => ({ value: `${chapter}/${item.season}`, label: `Cap. ${chapter} · ${seasonLabel(item.season)}`, chapter, season: item.season!, cards: item.cards })),
+        { value: String(chapter), label: `Capítulo ${chapter} inteiro`, chapter, ...count(own) },
+        ...own.filter((item) => item.season).map((item) => ({ value: `${chapter}/${item.season}`, label: `Cap. ${chapter} · ${seasonLabel(item.season)}`, chapter, season: item.season!, ...count([item]) })),
       ],
     };
   });

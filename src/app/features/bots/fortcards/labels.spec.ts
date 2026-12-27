@@ -17,10 +17,11 @@ describe('FortCards', () => {
 
   it('junta capítulo e temporada em uma lista só', () => {
     const [last, unknown] = periodOptions([
-      { chapter: 5, season: 'OG', cards: 2, availableCards: 0 }, { chapter: 5, season: '1', cards: 3, availableCards: 1 }, { chapter: 0, season: null, cards: 4, availableCards: 0 }]);
+      { chapter: 5, season: 'OG', cards: 2, availableCards: 0 }, { chapter: 5, season: '1', cards: 3, availableCards: 1, pendingCards: 1 }, { chapter: 0, season: null, cards: 4, availableCards: 0 }]);
     expect(last.options.map(({ value, label, cards }) => [value, label, cards])).toEqual([
       ['5', 'Capítulo 5 inteiro', 5], ['5/OG', 'Cap. 5 · OG', 2], ['5/1', 'Cap. 5 · Temporada 1', 3]]);
-    expect(unknown.options).toEqual([{ value: '0', label: 'Lançamento desconhecido', chapter: 0, cards: 4 }]);
+    expect(unknown.options).toEqual([{ value: '0', label: 'Lançamento desconhecido', chapter: 0, cards: 4, available: 0, pending: 0 }]);
+    expect([last.options[0].available, last.options[0].pending]).toEqual([1, 1]);
   });
 
   it('só aceita agendar para o futuro e com a saída depois da entrada', () => {

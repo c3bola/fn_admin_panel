@@ -1,20 +1,55 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FortcardsGroup, FortcardsGroupKind, FortcardsService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { confirmAction, request, toast } from '../../../shared/utils/feedback';
-import { changedCards } from './labels';
+import { changedCards, PeriodOption, periodOptions } from './labels';
 
 interface GroupForm { id: number | null; name: string; kind: FortcardsGroupKind }
 const EMPTY: GroupForm = { id: null, name: '', kind: 'custom' };
 
-/** Eventos e grupos de cards: criar, renomear, excluir e liberar ou recolher um grupo inteiro. */
+/** Capítulos, temporadas, eventos e grupos de cards: criar, renomear, excluir e liberar ou recolher um grupo inteiro. */
 @Component({
   selector: 'app-fortcards-groups',
   imports: [DecimalPipe, FormsModule, ModalComponent],
   template: `
-    <app-modal heading="Eventos e grupos" subtitle="Um grupo reúne cards para filtrar e para liberar ou recolher de uma vez." width="max-w-3xl" (closed)="closed.emit()">
+    <app-modal heading="Eventos e grupos" subtitle="Capítulos, temporadas, eventos e grupos próprios, para filtrar e para liberar ou recolher de uma vez." width="max-w-3xl" (closed)="closed.emit()">
+      @if (only(); as period) {
+        <section class="panel p-5 mb-5 space-y-4" aria-label="Deixar só este">
+          <h3 class="font-bold">Deixar só {{ name(period) }} disponível?</h3>
+          <ul class="list-disc pl-5 space-y-1 text-sm text-gray-300">
+            <li>Os cards de todos os outros capítulos e temporadas saem dos pacotinhos, da loja e do catálogo do site. Quem já tem continua com eles.</li>
+            <li>Os que estavam fora dos pacotinhos e são daqui voltam a sair. Os pendentes continuam pendentes.</li>
+            <li>As skins novas do jogo passam a chegar como pendentes. Isso muda em Ajustes.</li>
+            <li>Os agendamentos já criados continuam valendo.</li>
+          </ul>
+          <label class="flex items-start gap-3 text-sm cursor-pointer"><input type="checkbox" class="accent-purple-500 mt-1" [checked]="keepCrew()" (change)="keepCrew.set(!keepCrew())">
+            <span>Manter as skins do Clube do Fortnite<span class="block text-[11px] text-gray-500">O Clube começou no Capítulo 2. Sem elas, quem assina o Clubinho não recebe a skin mensal do /clube.</span></span></label>
+          <div class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="only.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="busy()" (click)="keepOnly(period)">{{ busy() ? 'Mudando...' : 'Deixar só este' }}</button></div>
+        </section>
+      }
+      <h3 class="field-label">Capítulos e temporadas</h3>
+      <p class="text-[11px] text-gray-500 mb-2">Vêm do catálogo do jogo e se completam sozinhos. Abra um capítulo para ver as temporadas.</p>
+      <div class="panel divide-y divide-gray-800/60 mb-5">
+        @for (chapter of periods(); track chapter.label) {
+          <details>
+            <summary class="p-3 cursor-pointer"><b class="text-sm">{{ chapter.label }}</b><span class="ml-2 text-[11px] text-gray-500">{{ chapter.options[0].available | number: '1.0-0' : 'pt-BR' }} de {{ chapter.options[0].cards | number: '1.0-0' : 'pt-BR' }} disponíveis</span></summary>
+            <ul class="divide-y divide-gray-800/60 border-t border-gray-800/60">
+              @for (period of chapter.options; track period.value) {
+                <li class="p-3 pl-6 flex flex-wrap items-center gap-2">
+                  <span class="flex-1 min-w-40"><span class="block font-bold text-sm">{{ period.label }}</span>
+                    <span class="block text-[11px] text-gray-500">{{ period.available | number: '1.0-0' : 'pt-BR' }} de {{ period.cards | number: '1.0-0' : 'pt-BR' }} disponíveis{{ period.pending ? ' · ' + period.pending + (period.pending === 1 ? ' pendente' : ' pendentes') : '' }}</span></span>
+                  <button type="button" class="btn-ghost" (click)="viewPeriod.emit(period.value)">Ver cards</button>
+                  <button type="button" class="btn-ghost" [disabled]="busy() || period.available + period.pending >= period.cards" (click)="setPeriodStatus(period, true)">Liberar</button>
+                  <button type="button" class="btn-ghost" [disabled]="busy() || !period.available" (click)="setPeriodStatus(period, false)">Recolher</button>
+                  @if (period.chapter) { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="ask(period)">Deixar só este</button> }
+                </li>
+              }
+            </ul>
+          </details>
+        } @empty { <p class="p-4 text-center text-sm text-gray-500">Nenhum ainda.</p> }
+      </div>
       <form class="flex flex-wrap items-end gap-3 mb-5" (submit)="$event.preventDefault(); save()">
         <div class="flex-1 min-w-48"><label class="field-label" for="fc-g-name">{{ form().id ? 'Editar grupo' : 'Novo grupo' }}</label><input id="fc-g-name" name="name" maxlength="60" class="field" placeholder="Ex.: Volta às aulas" [ngModel]="form().name" (ngModelChange)="patch({ name: $event })"></div>
         <div><label class="field-label" for="fc-g-kind">Tipo</label><select id="fc-g-kind" name="kind" class="field" [ngModel]="form().kind" (ngModelChange)="patch({ kind: $event })"><option value="custom">Grupo do painel</option><option value="event">Evento</option></select></div>
@@ -42,13 +77,20 @@ const EMPTY: GroupForm = { id: null, name: '', kind: 'custom' };
 })
 export class FortcardsGroupsComponent {
   private readonly api = inject(FortcardsService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   readonly groups = input.required<FortcardsGroup[]>();
+  readonly periods = input.required<ReturnType<typeof periodOptions>>();
   readonly closed = output<void>();
   readonly changed = output<void>();
   readonly view = output<number>();
+  readonly viewPeriod = output<string>();
   readonly empty = EMPTY;
   readonly form = signal<GroupForm>(EMPTY);
   readonly busy = signal(false);
+  /** Capítulo ou temporada que vai ficar sozinho, à espera da confirmação. */
+  readonly only = signal<PeriodOption | null>(null);
+  readonly keepCrew = signal(false);
   readonly sections = computed(() => [
     { label: 'Eventos', groups: this.groups().filter((group) => group.kind === 'event') },
     { label: 'Grupos do painel', groups: this.groups().filter((group) => group.kind === 'custom') },
@@ -70,6 +112,34 @@ export class FortcardsGroupsComponent {
     if (!(await confirmAction(`${isAvailable ? 'Liberar' : 'Recolher'} os cards de ${group.name}?`, text, isAvailable ? 'Liberar' : 'Recolher', !isAvailable))) return;
     const result = await this.run(this.api.setFortcardsCardStatus({ filter: { groupId: group.id }, status: isAvailable ? 'available' : 'hidden' }));
     if (result) toast('success', changedCards(result.updated));
+  }
+
+  name(period: PeriodOption) { return period.chapter && !period.season ? `o Capítulo ${period.chapter}` : period.label; }
+
+  /** Os pendentes ficam de fora: entre eles há personagens sem lançamento e nomes provisórios. */
+  async setPeriodStatus(period: PeriodOption, isAvailable: boolean) {
+    const text = isAvailable
+      ? 'Os cards que estavam fora dos pacotinhos voltam a sair. Os pendentes continuam pendentes.'
+      : 'Nenhum card daqui sai mais nos pacotinhos. Quem já tem continua com eles.';
+    if (!(await confirmAction(`${isAvailable ? 'Liberar' : 'Recolher'} ${period.label}?`, text, isAvailable ? 'Liberar' : 'Recolher', !isAvailable))) return;
+    const filter = { chapter: period.chapter, ...(period.season ? { season: period.season } : {}), status: isAvailable ? 'hidden' as const : 'available' as const };
+    const result = await this.run(this.api.setFortcardsCardStatus({ filter, status: isAvailable ? 'available' : 'hidden' }));
+    if (result) toast('success', changedCards(result.updated));
+  }
+
+  ask(period: PeriodOption) {
+    this.keepCrew.set(false);
+    this.only.set(period);
+    // A confirmação fica no alto da janela, longe de um capítulo do fim da lista.
+    afterNextRender(() => this.host.nativeElement.querySelector('[aria-label="Deixar só este"]')?.scrollIntoView({ block: 'center' }), { injector: this.injector });
+  }
+
+  async keepOnly(period: PeriodOption) {
+    const { chapter, season } = period;
+    const result = await this.run(this.api.setOnlyFortcardsCards({ chapter, ...(season ? { season } : {}), keepCrew: this.keepCrew() }));
+    if (!result) return;
+    this.only.set(null);
+    toast('success', `Cards liberados: ${result.released.toLocaleString('pt-BR')}. Recolhidos: ${result.hidden.toLocaleString('pt-BR')}.`);
   }
 
   async remove(group: FortcardsGroup) {

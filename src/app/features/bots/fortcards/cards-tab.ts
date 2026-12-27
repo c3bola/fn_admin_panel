@@ -130,7 +130,7 @@ interface CardForm {
       </app-modal>
     }
 
-    @if (managing()) { <app-fortcards-groups [groups]="groups()" (closed)="managing.set(false)" (changed)="refresh()" (view)="viewGroup($event)"></app-fortcards-groups> }
+    @if (managing()) { <app-fortcards-groups [groups]="groups()" [periods]="periods()" (viewPeriod)="showPeriod($event)" (closed)="managing.set(false)" (changed)="refresh()" (view)="viewGroup($event)"></app-fortcards-groups> }
     @if (scheduling(); as item) { <app-fortcards-schedules [scope]="item.scope" [target]="item.target" (closed)="scheduling.set(null)" (changed)="refresh()"></app-fortcards-schedules> }`,
 })
 export class FortcardsCardsComponent {
@@ -196,7 +196,12 @@ export class FortcardsCardsComponent {
     void this.loadGroups();
     void request(this.renderApi.listRenderTemplates('fortcards')).then((list) =>
       this.templates.set((list ?? []).filter((item) => (item.baseCode ?? item.code) === 'fortcards_card' && item.publishedVersion)));
-    void request(this.api.listFortcardsSeasons()).then((seasons) => this.seasons.set(seasons ?? []));
+    void this.loadSeasons();
+  }
+
+  private async loadSeasons() {
+    const seasons = await request(this.api.listFortcardsSeasons());
+    if (seasons) this.seasons.set(seasons);
   }
 
   private async loadGroups() {
@@ -236,6 +241,7 @@ export class FortcardsCardsComponent {
   toggleGroup(id: number) { this.patch({ groupIds: toggled(this.form()!.groupIds, id) }); }
   groupNames(ids: number[]) { return this.groups().filter((group) => ids.includes(group.id)).map((group) => group.name).join(', '); }
   viewGroup(id: number) { this.managing.set(false); this.groupId = id; void this.load(1); }
+  showPeriod(value: string) { this.managing.set(false); this.groupId = null; this.period = value; void this.load(1); }
   /** A conferência olha o catálogo inteiro: os outros filtros sairiam da vista e esconderiam cards. */
   showReview(on: boolean) {
     this.needsReview.set(on);
@@ -328,7 +334,7 @@ export class FortcardsCardsComponent {
   async refresh() {
     this.changed.emit();
     // Tirar cards do filtro pode esvaziar a página em que se estava.
-    await Promise.all([this.load(), this.loadGroups()]);
+    await Promise.all([this.load(), this.loadGroups(), this.loadSeasons()]);
     if (!this.result()?.items.length && this.page$() > 1) await this.load(1);
   }
 }

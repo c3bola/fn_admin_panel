@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { FortcardsService, FortcardsSettings } from '../../../core/api/generated';
+import { FortcardsAutoRelease, FortcardsService, FortcardsSettings } from '../../../core/api/generated';
 import { request, toast } from '../../../shared/utils/feedback';
 import { parseTimes } from './labels';
 
-/** O contrato deixa `crewPerMonth` e `signature` opcionais para quem ainda não os conhece; a API sempre responde com eles. */
+/** O contrato deixa `crewPerMonth`, `autoRelease` e `signature` opcionais para quem ainda não os conhece; a API sempre responde com eles. */
 type Settings = Required<FortcardsSettings>;
-type NumberSetting = Exclude<keyof Settings, 'freeCouponTimes' | 'signature'>;
+type NumberSetting = Exclude<keyof Settings, 'freeCouponTimes' | 'autoRelease' | 'signature'>;
 
 const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; max: number }[] = [
   { key: 'startCoupons', label: 'Cupons de boas-vindas', hint: 'Ganhos uma vez, no primeiro contato.', min: 0, max: 100 },
@@ -31,6 +31,7 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
             <div><label class="field-label" [for]="'fc-s-' + field.key">{{ field.label }}</label><input [id]="'fc-s-' + field.key" [name]="field.key" type="number" required [min]="field.min" [max]="field.max" class="field" [(ngModel)]="item[field.key]"><p class="text-[11px] text-gray-500 mt-1">{{ field.hint }}</p></div>
           }
           <div class="sm:col-span-2"><label class="field-label" for="fc-s-times">Horários dos cupons grátis (Brasília)</label><input id="fc-s-times" name="times" class="field" placeholder="03:15, 09:15, 15:15, 21:15" [(ngModel)]="times"><p class="text-[11px] text-gray-500 mt-1">Um cupom por horário, separados por vírgula. Vazio desliga os cupons grátis.</p></div>
+          <div><label class="field-label" for="fc-s-release">Skins novas do jogo</label><select id="fc-s-release" name="autoRelease" class="field" [(ngModel)]="item.autoRelease">@for (option of releases; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select><p class="text-[11px] text-gray-500 mt-1">O que a atualização diária faz com elas. “Liberar todas” também libera as lançadas que ficaram pendentes.</p></div>
           <div class="sm:col-span-2 lg:col-span-3"><label class="field-label" for="fc-s-signature">Assinatura do card</label><input id="fc-s-signature" name="signature" maxlength="80" class="field" [(ngModel)]="item.signature"><p class="text-[11px] text-gray-500 mt-1">Texto do rodapé de todos os cards. Vazio tira a assinatura. As imagens já enviadas são desenhadas de novo no próximo pedido.</p></div>
         </div>
         <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar ajustes' }}</button></div>
@@ -42,13 +43,15 @@ export class FortcardsSettingsComponent {
   readonly form = signal<Settings | null>(null);
   readonly saving = signal(false);
   readonly fields = FIELDS;
+  readonly releases: { value: FortcardsAutoRelease; label: string }[] = [
+    { value: 'all', label: 'Liberar todas' }, { value: 'crew', label: 'Só as do Clube do Fortnite' }, { value: 'none', label: 'Deixar todas pendentes' }];
   times = '';
 
   constructor() { void request(this.api.getFortcardsSettings()).then((settings) => settings && this.show(settings)); }
 
   private show(settings: FortcardsSettings) {
     this.times = settings.freeCouponTimes.join(', ');
-    this.form.set({ ...settings, crewPerMonth: settings.crewPerMonth ?? 1, signature: settings.signature ?? '' });
+    this.form.set({ ...settings, crewPerMonth: settings.crewPerMonth ?? 1, autoRelease: settings.autoRelease ?? 'all', signature: settings.signature ?? '' });
   }
 
   async save(item: Settings) {
