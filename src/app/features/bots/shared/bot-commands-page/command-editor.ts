@@ -97,6 +97,7 @@ export class CommandEditorComponent implements DoCheck, OnDestroy {
       commandTrigger: command.commandTrigger,
       description: command.description,
       isActive: command.isActive,
+      isEphemeral: command.isEphemeral,
       aliases: [...command.aliases],
       accessLevel: command.accessLevel,
       groupIds: [...command.authorizedGroupIds],
@@ -276,6 +277,7 @@ export class CommandEditorComponent implements DoCheck, OnDestroy {
     const updated = await request(this.api.commandsCommandIdPut(command.id, {
       description: form.description.trim(),
       isActive: form.isActive,
+      isEphemeral: form.isEphemeral,
       aliases: form.aliases,
       ...(command.isCustom ? { commandTrigger: form.commandTrigger.trim() } : {}),
       ...(this.capabilities()?.variants.length ? { responseConfig } : {}),
