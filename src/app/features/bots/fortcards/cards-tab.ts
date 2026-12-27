@@ -3,8 +3,9 @@ import { Component, computed, DestroyRef, inject, input, output, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { LucideCalendarClock as CalendarClock, LucideDynamicIcon, LucideFolders as Folders, LucidePlus as Plus, LucideRefreshCw as RefreshCw } from '@lucide/angular';
+import { RouterLink } from '@angular/router';
 import { debounceTime, Observable, Subject } from 'rxjs';
-import { Cosmetic, CosmeticsService, FcRarity, FortcardsCard, FortcardsCardFilter, FortcardsCardPage, FortcardsCardStatus, FortcardsGroup, FortcardsSeason, FortcardsService, FortcardsSource, FortcardsStatusResult } from '../../../core/api/generated';
+import { Cosmetic, CosmeticsService, FcRarity, FortcardsCard, FortcardsCardFilter, FortcardsCardPage, FortcardsCardStatus, FortcardsGroup, FortcardsSeason, FortcardsService, FortcardsSource, FortcardsStatusResult, RenderTemplate, RenderTemplatesService } from '../../../core/api/generated';
 import { RARITIES } from '../../../shared/components/fabric-editor/card-canvas';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ModalComponent } from '../../../shared/ui/modal';
@@ -20,13 +21,13 @@ const PAGE_SIZE = 40;
 /** Card em edição. Sem `id`, é um card novo e a skin ainda precisa ser escolhida. */
 interface CardForm {
   id: number | null; cosmeticId: number | null; name: string; art: string | null;
-  source: FortcardsSource; status: FortcardsCardStatus; price: number | null; imageUrl: string | null; groupIds: ReadonlySet<number>;
+  source: FortcardsSource; status: FortcardsCardStatus; price: number | null; imageUrl: string | null; templateCode: string | null; groupIds: ReadonlySet<number>;
 }
 
 @Component({
   selector: 'app-fortcards-cards',
   host: { class: 'block space-y-4' },
-  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, FortcardsGroupsComponent, FortcardsPagerComponent, FortcardsSchedulesComponent, ImageInputComponent, LucideDynamicIcon, ModalComponent],
+  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, FortcardsGroupsComponent, FortcardsPagerComponent, FortcardsSchedulesComponent, ImageInputComponent, LucideDynamicIcon, ModalComponent, RouterLink],
   template: `
     <div class="flex flex-wrap items-end justify-end gap-3">
       <div class="flex-1 min-w-56"><label class="field-label" for="fc-search">Buscar</label><input id="fc-search" type="search" class="field" placeholder="Nome, número ou ID da skin" [(ngModel)]="search" (ngModelChange)="typed.next()"></div>
@@ -81,7 +82,7 @@ interface CardForm {
               <span class="block p-3 space-y-1.5"><span class="block font-bold text-sm truncate">{{ card.name }}</span>
                 <span class="block text-[11px] text-gray-500 truncate">#{{ card.id }} · {{ sourceLabels[card.source] }}</span>
                 @if (card.groupIds.length) { <span class="block text-[11px] text-purple-300 truncate">{{ groupNames(card.groupIds) }}</span> }
-                <span class="flex flex-wrap items-center gap-1.5"><span class="badge" [class]="labels[card.status].badge">{{ labels[card.status].label }}</span>@if (card.needsReview) { <span class="badge bg-amber-500/10 text-amber-400">Conferir origem</span> }<span class="text-[11px] text-gray-500">{{ card.owned }} nos álbuns</span></span>
+                <span class="flex flex-wrap items-center gap-1.5"><span class="badge" [class]="labels[card.status].badge">{{ labels[card.status].label }}</span>@if (card.templateCode) { <span class="badge bg-purple-600/20 text-purple-300">Especial</span> }@if (card.needsReview) { <span class="badge bg-amber-500/10 text-amber-400">Conferir origem</span> }<span class="text-[11px] text-gray-500">{{ card.owned }} nos álbuns</span></span>
                 @if (card.scheduledFor) { <span class="block text-[11px] text-purple-300">Disponível em {{ card.scheduledFor | date: 'dd/MM/yyyy HH:mm' }}</span> }</span>
             </button>
           </li>
@@ -114,6 +115,8 @@ interface CardForm {
               <div><label class="field-label" for="fc-card-status">Situação</label><select id="fc-card-status" class="field" [ngModel]="item.status" (ngModelChange)="patch({ status: $event })">@for (option of statuses; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
               <div><label class="field-label" for="fc-card-price">Preço em V-Bucks</label><input id="fc-card-price" type="number" min="0" max="100000" class="field" [ngModel]="item.price" (ngModelChange)="patch({ price: $event })"></div>
             </div>
+            <div><label class="field-label" for="fc-card-template">Modelo do card</label><select id="fc-card-template" class="field" [ngModel]="item.templateCode" (ngModelChange)="patch({ templateCode: $event })"><option [ngValue]="null">O mesmo dos outros cards</option>@for (option of templates(); track option.id) { <option [ngValue]="option.code">{{ option.name }}</option> }</select>
+              <p class="text-[11px] text-gray-500 mt-1">Com um modelo próprio, o card fica marcado como especial no bot e no site. Crie outros no <a class="text-purple-400 underline" routerLink="/ferramentas/fabric">Editor Fabric</a>, copiando um modelo de card e publicando.</p></div>
             @if (item.id && groups().length) {
               <fieldset><legend class="field-label">Eventos e grupos</legend>
                 <div class="flex flex-wrap gap-2">@for (group of groups(); track group.id) {
@@ -133,6 +136,9 @@ interface CardForm {
 export class FortcardsCardsComponent {
   private readonly api = inject(FortcardsService);
   private readonly cosmetics = inject(CosmeticsService);
+  private readonly renderApi = inject(RenderTemplatesService);
+  /** Só modelos publicados que recebem os dados de um card. */
+  readonly templates = signal<RenderTemplate[]>([]);
   /** Quantos cards têm a origem a conferir. */
   readonly review = input(0);
   readonly changed = output<void>();
@@ -188,6 +194,8 @@ export class FortcardsCardsComponent {
     this.skinTyped.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe((text) => void this.findSkins(text));
     void this.load(1);
     void this.loadGroups();
+    void request(this.renderApi.listRenderTemplates('fortcards')).then((list) =>
+      this.templates.set((list ?? []).filter((item) => (item.baseCode ?? item.code) === 'fortcards_card' && item.publishedVersion)));
     void request(this.api.listFortcardsSeasons()).then((seasons) => this.seasons.set(seasons ?? []));
   }
 
@@ -240,13 +248,13 @@ export class FortcardsCardsComponent {
   create() {
     this.skinSearch = '';
     this.skins.set([]);
-    this.form.set({ id: null, cosmeticId: null, name: '', art: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, groupIds: this.empty });
+    this.form.set({ id: null, cosmeticId: null, name: '', art: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, templateCode: null, groupIds: this.empty });
   }
 
   edit(card: FortcardsCard) {
     this.form.set({
       id: card.id, cosmeticId: card.cosmeticId, name: card.name, art: card.customImageUrl ? null : card.imageUrl ?? null,
-      source: card.source, status: card.status, price: card.price ?? null, imageUrl: card.customImageUrl ?? null, groupIds: new Set(card.groupIds),
+      source: card.source, status: card.status, price: card.price ?? null, imageUrl: card.customImageUrl ?? null, templateCode: card.templateCode ?? null, groupIds: new Set(card.groupIds),
     });
   }
 
@@ -257,8 +265,8 @@ export class FortcardsCardsComponent {
   }
 
   async save() {
-    const { id, cosmeticId, source, status, price, imageUrl, groupIds } = this.form()!;
-    const input = { source, status, price, imageUrl };
+    const { id, cosmeticId, source, status, price, imageUrl, templateCode, groupIds } = this.form()!;
+    const input = { source, status, price, imageUrl, templateCode };
     this.saving.set(true);
     const saved = await request(id ? this.api.updateFortcardsCard(id, input) : this.api.createFortcardsCard({ ...input, cosmeticId: cosmeticId! }), 'Card salvo.');
     const before = this.result()?.items.find((card) => card.id === id)?.groupIds ?? [];

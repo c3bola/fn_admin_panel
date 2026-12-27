@@ -1,4 +1,4 @@
-import { CardCanvas, fitArt, fromTemplate, imageBox, imageFitOf, placeArt, visibleArea, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
+import { CardCanvas, compactPath, fitArt, fromTemplate, imageBox, imageFitOf, placeArt, visibleArea, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
 
 const ASSET = 'asset://0b6f1f0e-3c1c-4a57-9d0c-2f3f1f0a1b2c';
 const sample = async () => 'data:image/png;base64,AA==';
@@ -93,6 +93,11 @@ describe('camadas por raridade', () => {
     expect(toTemplate({ objects: [{ type: 'Path', showFor: ['Rare'] }] }).objects).toEqual([{ type: 'Path', showFor: ['Rare'] }]);
   });
 
+  it('guarda os traçados compactos, para o modelo caber no limite da API', () => {
+    expect(compactPath([['M', 1.23456, 2], ['Q', 3, 4.005, -5.6789, 6], ['Z']])).toBe('M 1.23 2 Q 3 4.01 -5.68 6 Z');
+    expect(compactPath('M 0 0 Z')).toBe('M 0 0 Z');
+    expect(toTemplate({ objects: [{ type: 'Path', path: [['M', 0.12345, 1]] } as never] }).objects![0]).toMatchObject({ path: 'M 0.12 1' });
+  });
   it('só os modelos de skin mudam com a raridade', () => {
     expect(raritiesFor('skin_combo').length).toBe(15);
     expect(raritiesFor('fortcards_card').length).toBe(15);

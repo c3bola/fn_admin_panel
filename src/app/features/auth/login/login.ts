@@ -5,6 +5,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
+import { AppLogoService } from '../../../shared/services/app-logo';
 import { errorMessage } from '../../../shared/utils/feedback';
 
 interface TelegramLoginResult {
@@ -51,6 +52,7 @@ function loadTelegramLoginScript(): Promise<void> {
   templateUrl: './login.html',
 })
 export class LoginComponent implements OnInit {
+  readonly logo = inject(AppLogoService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);

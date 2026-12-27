@@ -51,9 +51,11 @@ export class CardsPageComponent implements OnInit {
     return {
       ...this.samples(), 'combo.background': background, 'skin.background': background, 'skin.frame': frame, 'skin.gradient': gradient,
       'card.background': background, 'card.frame': frame, 'card.gradient': gradient, 'card.type': assetUrl('/uploads/fortcards/types/itemshop.webp'),
-      'trade.background': assetUrl('/uploads/fortcards/trade-background.webp'), 'trade.jonesy': assetUrl('/uploads/fortcards/trade-jonesy.webp'),
+      'trade.background': assetUrl('/uploads/fortcards/troca-fundo.webp'), 'trade.jonesy': assetUrl('/uploads/fortcards/troca-jonesy.webp'), 'trade.title': assetUrl('/uploads/fortcards/troca-titulo.webp'),
+      'trade.logo': assetUrl('/uploads/fortcards/fc-logo-branco.webp'), 'card.logo': assetUrl('/uploads/fortcards/fc-logo-branco.webp'),
       ...Object.fromEntries(['give', 'take'].flatMap((side) => [
-        [`trade.${side}.image`, this.samples()['card.image'] ?? null], [`trade.${side}.background`, background], [`trade.${side}.frame`, frame], [`trade.${side}.gradient`, gradient]])),
+        [`trade.${side}.image`, this.samples()['card.image'] ?? null], [`trade.${side}.background`, background], [`trade.${side}.frame`, frame], [`trade.${side}.gradient`, gradient],
+        [`trade.${side}.type`, assetUrl('/uploads/fortcards/types/itemshop.webp')]])),
     };
   });
   readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');

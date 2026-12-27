@@ -5,10 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { LucideCopy as Copy, LucideDynamicIcon, LucideSearch as Search, LucideUpload as Upload } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
 import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService, RenderAssetPage, RenderTemplatesService } from '../../../core/api/generated';
+import { SessionService } from '../../../core/auth/session.service';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { request, toast } from '../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../shared/utils/format';
+import { LogosPanelComponent } from './logos-panel';
 
 const PAGE_SIZE = 40;
 const ROLES: Record<string, string> = {
@@ -18,13 +20,15 @@ const ROLES: Record<string, string> = {
 /** Biblioteca de imagens enviadas e catálogo de cosméticos. As artes do catálogo vêm da origem só quando aparecem na tela. */
 @Component({
   selector: 'app-media-page',
-  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, ModalComponent, PageHeaderComponent],
+  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, LogosPanelComponent, LucideDynamicIcon, ModalComponent, PageHeaderComponent],
   templateUrl: './media-page.html',
 })
 export class MediaPageComponent {
   private readonly api = inject(CosmeticsService);
   private readonly library = inject(RenderTemplatesService);
-  readonly source = signal<'cosmetics' | 'uploads'>('cosmetics');
+  /** Os logos são das aplicações inteiras: só os SuperAdmins os trocam. */
+  readonly canEditLogos = inject(SessionService).currentUser()?.is_owner ?? false;
+  readonly source = signal<'cosmetics' | 'uploads' | 'logos'>('cosmetics');
   readonly uploads = signal<RenderAssetPage | null>(null);
   readonly busy = signal(false);
   readonly Upload = Upload;
@@ -81,9 +85,10 @@ export class MediaPageComponent {
     if (result) this.result.set(result);
   }
 
-  show(source: 'cosmetics' | 'uploads') {
+  show(source: 'cosmetics' | 'uploads' | 'logos') {
     this.source.set(source);
     this.search = '';
+    if (source === 'logos') return;
     void this.load(1);
   }
 

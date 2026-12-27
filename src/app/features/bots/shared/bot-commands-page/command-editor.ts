@@ -127,7 +127,12 @@ export class CommandEditorComponent implements DoCheck, OnDestroy {
   constructor() {
     effect(() => {
       const { id } = this.command();
-      void request(this.api.getCommandCapabilities(id)).then((capabilities) => this.capabilities.set(capabilities ?? null));
+      void request(this.api.getCommandCapabilities(id)).then((capabilities) => {
+        // O editor abre com o que o bot envia hoje, mesmo quando ninguém mudou o texto.
+        const { texts } = this.form();
+        for (const { code, defaultText } of capabilities?.variants ?? []) texts[code] ||= defaultText;
+        this.capabilities.set(capabilities ?? null);
+      });
     });
     effect(() => {
       const botId = this.botId();
@@ -206,14 +211,21 @@ export class CommandEditorComponent implements DoCheck, OnDestroy {
     }));
   }
 
+  /** Um texto igual ao padrão não é gravado: assim ele acompanha as próximas versões do bot. */
+  private customText(code: string): string {
+    const text = this.form().texts[code]?.trim() ?? '';
+    return text === this.capabilities()?.variants.find((item) => item.code === code)?.defaultText.trim() ? '' : text;
+  }
+
+  isCustomText(): boolean { return Boolean(this.customText(this.variantCode())); }
+
   private responseConfig(): CommandResponseConfig {
     const form = this.form();
     const imageMode: CommandResponseConfig.ImageModeEnum = this.command().isCustom ? 'fixed' : form.imageMode;
-    const { main, ...others } = form.texts;
-    const variants = Object.fromEntries(Object.entries(others).map(([code, text]) => [code, text.trim()]).filter(([, text]) => text));
+    const variants = Object.fromEntries(Object.keys(form.texts).filter((code) => code !== 'main').map((code) => [code, this.customText(code)]).filter(([, text]) => text));
     return {
       textEnabled: form.textEnabled,
-      text: main?.trim() || null,
+      text: this.customText('main') || null,
       ...(Object.keys(variants).length ? { variants } : {}),
       ...(form.rowText.trim() ? { rowText: form.rowText.trim() } : {}),
       imageEnabled: form.imageEnabled,

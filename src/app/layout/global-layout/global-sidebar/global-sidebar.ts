@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
+import { AppLogoService } from '../../../shared/services/app-logo';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { iconByName, themeClasses } from '../../../shared/utils/icons';
 
@@ -13,6 +14,7 @@ import { iconByName, themeClasses } from '../../../shared/utils/icons';
 })
 export class GlobalSidebarComponent {
   readonly layoutService = inject(LayoutService);
+  readonly logo = inject(AppLogoService);
   private readonly session = inject(SessionService);
   readonly navigation = this.session.navigation;
   readonly bots = this.session.botsAccess;

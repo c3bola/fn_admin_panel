@@ -61,7 +61,7 @@
                 @if (command().isCustom) {
                   Mensagem ou legenda enviada quando o comando é chamado.
                 } @else {
-                  Deixe vazio para usar o texto automático do bot. Preencha para personalizar (use <code class="text-purple-300">{{ '{{default}}' }}</code> para incluir o texto padrão).
+                  Este é o texto que o bot envia hoje. Altere o que quiser: as partes entre chaves são preenchidas na hora.
                 }
               </p>
             </div>
@@ -86,8 +86,10 @@
               </div>
             }
             @if (variant()?.defaultText; as native) {
-              @if (data.texts[variantCode()]) { <button type="button" class="btn-ghost" (click)="data.texts[variantCode()] = ''">Voltar ao texto padrão</button> }
-              @else { <button type="button" class="btn-ghost" (click)="data.texts[variantCode()] = native">Editar a partir do texto padrão</button> }
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-xs" [class]="isCustomText() ? 'text-purple-300' : 'text-gray-500'">{{ isCustomText() ? 'Texto personalizado' : 'Texto padrão do bot' }}</span>
+                @if (data.texts[variantCode()] !== native) { <button type="button" class="btn-ghost" (click)="data.texts[variantCode()] = native">Voltar ao texto padrão</button> }
+              </div>
             }
           } @else {
             <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2.5">

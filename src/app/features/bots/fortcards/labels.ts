@@ -41,6 +41,7 @@ export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]
 
 export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
   start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
+  shop: 'Compra na loja', reset: 'Coleção apagada',
 };
 
 export const TRADE_KINDS: Record<FortcardsTrade.KindEnum, string> = { direct: 'Direta', offer: 'Oferta na vitrine' };

@@ -82,6 +82,7 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
   ],
   skin_combo: [
     { value: 'combo.name', label: 'Nome da skin', sample: 'Ninja' },
+    { value: 'combo.title', label: 'Nome da skin em maiúsculas', sample: 'NINJA' },
     { value: 'combo.rarity', label: 'Raridade', sample: 'SÉRIE ÍCONES' },
     { value: 'combo.backpackLabel', label: 'Rótulo do acessório', sample: 'ACESSÓRIO' },
     { value: 'combo.backpackName', label: 'Nome do acessório', sample: 'Lâminas do Ninja' },
@@ -105,10 +106,13 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'card.release', label: 'Capítulo e temporada por extenso', sample: 'Capítulo 2, Temp. 3' },
     { value: 'card.price', label: 'Preço em V-Bucks (só skins da loja)', sample: '1.500' },
     { value: 'card.seal', label: 'Raridade no selo', sample: 'LENDÁRIO' },
+    { value: 'card.signature', label: 'Assinatura (nos ajustes do FortCards)', sample: '@FortCardsBot & @FortniteBrasil — Telegram' },
   ],
   fortcards_trade: [
     { value: 'trade.give.name', label: 'Nome da skin (oferece)', sample: 'Ninja' },
     { value: 'trade.take.name', label: 'Nome da skin (quer)', sample: 'Cavaleiro Negro' },
+    { value: 'trade.give.season', label: 'Capítulo e temporada (oferece)', sample: 'C1\nT6' },
+    { value: 'trade.take.season', label: 'Capítulo e temporada (quer)', sample: 'C1\nT2' },
   ],
   awards_skin: [{ value: 'awards.name', label: 'Nome da skin', sample: 'VALENTIA CAÇA-TESOUROS' }],
   tryhardme_card: [
@@ -144,7 +148,7 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   ],
   fortcards_card: [
     { value: 'card.image', label: 'Arte da skin' }, { value: 'card.background', label: 'Fundo da raridade' }, { value: 'card.gradient', label: 'Degradê da raridade' },
-    { value: 'card.frame', label: 'Moldura da raridade' }, { value: 'card.type', label: 'Ícone da origem' },
+    { value: 'card.frame', label: 'Moldura da raridade' }, { value: 'card.type', label: 'Ícone da origem' }, { value: 'card.logo', label: 'Logo do FortCards' },
   ],
   fortcards_trade: [
     { value: 'trade.give.image', label: 'Arte da skin (oferece)' }, { value: 'trade.give.background', label: 'Fundo da raridade (oferece)' },
@@ -152,6 +156,8 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
     { value: 'trade.take.image', label: 'Arte da skin (quer)' }, { value: 'trade.take.background', label: 'Fundo da raridade (quer)' },
     { value: 'trade.take.gradient', label: 'Degradê da raridade (quer)' }, { value: 'trade.take.frame', label: 'Moldura da raridade (quer)' },
     { value: 'trade.background', label: 'Fundo da oferta' }, { value: 'trade.jonesy', label: 'Jonesy' },
+    { value: 'trade.title', label: 'Faixa "Oferta de troca"' }, { value: 'trade.logo', label: 'Logo do FortCards' },
+    { value: 'trade.give.type', label: 'Ícone da origem (oferece)' }, { value: 'trade.take.type', label: 'Ícone da origem (quer)' },
   ],
   awards_skin: [{ value: 'awards.skin', label: 'Arte da skin' }, { value: 'awards.logo', label: 'Troféu do FNBR Awards' }],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
@@ -177,6 +183,15 @@ export function imageFitOf(node: Pick<CardNode, 'imageFit' | 'customType'>): Ima
 }
 
 /**
+ * O Fabric transforma cada traçado numa lista de comandos com 15 casas decimais, várias vezes maior que o texto original.
+ * De volta a texto, com duas casas, o desenho é o mesmo e o modelo continua pequeno.
+ */
+export function compactPath(path: unknown): unknown {
+  if (!Array.isArray(path) || !path.every((command) => Array.isArray(command) && typeof command[0] === 'string')) return path;
+  return (path as [string, ...number[]][]).map(([letter, ...values]) => [letter, ...values.map((value) => Math.round(value * 100) / 100)].join(' ')).join(' ');
+}
+
+/**
  * Prepara o JSON do Fabric para salvar. As artes de exemplo saem, e as imagens enviadas viram referências:
  * a API recusa qualquer outro endereço.
  */
@@ -184,6 +199,7 @@ export function toTemplate(canvas: CardCanvas): CardCanvas {
   const convert = (node: CardNode): CardNode => {
     const { assetReference, ...rest } = node;
     if (node.objects) rest.objects = node.objects.map(convert);
+    if (rest['path']) rest['path'] = compactPath(rest['path']);
     if (isImage(node)) rest.src = node.bindField ? '' : assetReference ?? '';
     return rest;
   };
