@@ -21,7 +21,7 @@ const PAGE_SIZE = 30;
           <li class="p-4 flex flex-wrap items-center gap-4 text-sm">
             <img [src]="trade.owner | avatar" alt="" class="h-9 w-9 rounded-full">
             <div class="flex-1 min-w-60 space-y-0.5"><p class="font-bold">{{ trade.owner.name }}{{ trade.partner ? ' ⇄ ' + trade.partner.name : '' }}</p>
-              <p class="text-xs text-gray-400">Dá {{ names(trade.give) }} · Quer {{ names(trade.take) }}</p>
+              <p class="text-xs text-gray-400">Dá {{ names(trade.give) || 'um card à escolha de quem aceitar' }} · Quer {{ names(trade.take) }}</p>
               <p class="text-[11px] text-gray-500">{{ kinds[trade.kind] }}{{ trade.groupName ? ' · ' + trade.groupName : '' }} · {{ trade.createdAt | relativeTime }}</p></div>
             <span class="badge" [class]="labels[trade.status].badge">{{ labels[trade.status].label }}</span>
             @if (trade.status === 'open' || trade.status === 'draft') { <button type="button" class="btn-danger" [disabled]="saving()" (click)="cancel(trade)">Cancelar troca</button> }

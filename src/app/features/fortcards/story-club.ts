@@ -13,6 +13,7 @@ const OPTIONS: { value: FortcardsStoryClub.AccessEnum; label: string; hint: stri
 /** Quais páginas de um álbum só o Clubinho vê. O bloqueio é feito na API; aqui só se escolhe. */
 @Component({
   selector: 'app-story-club',
+  host: { class: 'block' },
   imports: [FormsModule],
   template: `
     <form class="panel p-5 space-y-4" (ngSubmit)="save()">
