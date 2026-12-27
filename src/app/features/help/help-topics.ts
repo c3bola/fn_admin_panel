@@ -150,6 +150,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir as raridades', route: '/fortcards/raridades' }, collection('Abrir os cards')],
       },
       {
+        id: 'pacotinho', question: 'Como mudo a animação do pacotinho?',
+        steps: ['Abra FortCards > Efeitos. Em “Abertura do pacotinho”, escolha o modelo do cupom e o da estrela e ajuste os tempos, a sacudida e os pedaços.', 'Toque em “Cupom” ou “Estrela” para ver a prévia e depois em Salvar.'],
+        notes: ['Aparece só no site, ao usar um cupom ou uma estrela. A loja e a skin do Clube mostram o card direto.', 'A chave desliga para todos. Cada pessoa pode desligar só para si, em Configurações > Aparência no site.', '“Animação padrão” volta aos valores originais.'],
+        links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
+      },
+      {
         id: 'efeitos', question: 'Como mudo os efeitos de quando alguém ganha um card?',
         steps: ['Abra FortCards > Efeitos e escolha um efeito para ver a prévia e mudar desenhos, cores, duração e intensidade.', 'Em “Quando cada efeito toca”, escolha o efeito de cada raridade, das repetidas e da evolução.'],
         notes: ['Os efeitos aparecem só no site. No bot, a pessoa recebe a imagem do card e um aviso quando ele pode evoluir.', 'Os efeitos que vêm com o sistema não podem ser excluídos, só desligados ou editados.'],

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LucideCopy as Copy, LucideDynamicIcon, LucidePlay as Play, LucidePlus as Plus, LucideTrash2 as Trash, LucideX as X } from '@lucide/angular';
@@ -7,12 +7,13 @@ import { FortcardsEffect, FortcardsEffectDesign, FortcardsEffectInput, Fortcards
 import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
+import { PackAnimationComponent } from './pack-animation';
 import { DESIGNS, editable, ENTRANCES, GROUPS, MAX_COLORS, MAX_DESIGNS, newEffect, previewUrl, toggleDesign } from './effects';
 
 /** Efeitos que o site do FortCards toca quando a pessoa recebe ou evolui um card. */
 @Component({
   selector: 'app-fortcards-effects-page',
-  imports: [FormsModule, LucideDynamicIcon, PageHeaderComponent, ToggleComponent],
+  imports: [FormsModule, LucideDynamicIcon, PackAnimationComponent, PageHeaderComponent, ToggleComponent],
   host: { '(window:beforeunload)': 'hasUnsavedChanges() && $event.preventDefault()' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -20,6 +21,8 @@ import { DESIGNS, editable, ENTRANCES, GROUPS, MAX_COLORS, MAX_DESIGNS, newEffec
       <p class="text-sm text-gray-400 max-w-3xl">O que o site mostra quando alguém recebe um card ou evolui uma skin. Escolha um efeito para ver e editar e, mais abaixo, em que momento cada um toca. Quem prefere menos animações no site vê só o card.</p>
 
       @if (data(); as all) {
+        <app-fortcards-pack-animation [effect]="newCardEffect()" />
+
         <div class="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
           <ul class="panel divide-y divide-gray-800/60 max-h-[760px] overflow-y-auto custom-scrollbar" aria-label="Efeitos">
             @for (effect of all.effects; track effect.id) {
@@ -58,7 +61,7 @@ import { DESIGNS, editable, ENTRANCES, GROUPS, MAX_COLORS, MAX_DESIGNS, newEffec
                   @if (selected(); as effect) {
                     @if (!effect.isBuiltin) { <button type="button" class="btn-ghost mr-auto" (click)="remove(effect)"><svg [lucideIcon]="Trash" class="h-4 w-4"></svg> Excluir</button> }
                     <button type="button" class="btn-ghost" (click)="copy()"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg> Copiar</button> }
-                  <button type="submit" class="btn-primary" [disabled]="saving() || !hasUnsavedChanges() || !item.name.trim() || !item.designs.length">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+                  <button type="submit" class="btn-primary" [disabled]="saving() || !isEffectChanged() || !item.name.trim() || !item.designs.length">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
               </form>
               <div class="panel overflow-hidden">
                 <div class="flex items-center justify-between px-5 py-3"><h2 class="panel-title">Prévia no site</h2><button type="button" class="btn-ghost" (click)="play()"><svg [lucideIcon]="Play" class="h-4 w-4"></svg> Tocar de novo</button></div>
@@ -91,6 +94,9 @@ export class EffectsPageComponent {
   readonly saving = signal(false);
   private readonly run = signal(0);
   readonly selected = computed(() => this.data()?.effects.find((effect) => effect.id === this.selectedId()));
+  private readonly packs = viewChild(PackAnimationComponent);
+  /** O efeito que toca num card novo. */
+  readonly newCardEffect = computed(() => { const all = this.data(); const rule = all?.moments.find((moment) => moment.code === 'new'); return all?.effects.find((effect) => effect.id === rule?.effectId && effect.isActive); });
   readonly groups = computed(() => GROUPS.map((group) => ({ ...group, moments: (this.data()?.moments ?? []).filter((moment) => moment.group === group.code) })));
   /** O que a prévia toca: só o desenho, para o nome não a reiniciar a cada letra. */
   private readonly preview = computed(() => previewUrl(environment.fortcardsUrl, this.form() ?? newEffect(), this.run()));
@@ -114,7 +120,9 @@ export class EffectsPageComponent {
     });
   }
 
-  hasUnsavedChanges(): boolean { return this.form() !== null && JSON.stringify(this.form()) !== this.saved(); }
+  /** Para sair da página, contam o efeito e o pacotinho; para trocar de efeito, só o efeito. */
+  hasUnsavedChanges(): boolean { return this.isEffectChanged() || Boolean(this.packs()?.hasUnsavedChanges()); }
+  isEffectChanged(): boolean { return this.form() !== null && JSON.stringify(this.form()) !== this.saved(); }
   seconds(ms: number): string { return (ms / 1000).toLocaleString('pt-BR'); }
 
   usesOf(id: number): string {
@@ -136,7 +144,7 @@ export class EffectsPageComponent {
   }
 
   private async leave(): Promise<boolean> {
-    return !this.hasUnsavedChanges() || confirmAction('Descartar as mudanças?', 'O que você mudou neste efeito ainda não foi salvo.', 'Descartar');
+    return !this.isEffectChanged() || confirmAction('Descartar as mudanças?', 'O que você mudou neste efeito ainda não foi salvo.', 'Descartar');
   }
 
   async select(effect: FortcardsEffect) {
