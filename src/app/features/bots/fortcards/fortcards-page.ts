@@ -7,6 +7,7 @@ import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../shared/ui/stat-card';
 import { request } from '../../../shared/utils/feedback';
 import { FortcardsCardsComponent } from './cards-tab';
+import { FortcardsChancesComponent } from './chances-tab';
 import { FortcardsCoversComponent } from './covers-tab';
 import { FortcardsPlayersComponent } from './players-tab';
 import { FortcardsQuestsComponent } from './quests-tab';
@@ -14,7 +15,7 @@ import { FortcardsSettingsComponent } from './settings-tab';
 import { FortcardsTradesComponent } from './trades-tab';
 
 const TABS = [
-  { id: 'cards', label: 'Cards' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
+  { id: 'cards', label: 'Cards' }, { id: 'chances', label: 'Chances' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
   { id: 'settings', label: 'Ajustes' },
 ] as const;
 
@@ -22,7 +23,7 @@ const TABS = [
 @Component({
   selector: 'app-fortcards-page',
   imports: [
-    FortcardsCardsComponent, FortcardsCoversComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsTradesComponent,
+    FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoversComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsTradesComponent,
     LucideDynamicIcon, PageHeaderComponent, RouterLink, StatCardComponent,
   ],
   template: `
@@ -42,6 +43,7 @@ const TABS = [
       </nav>
       @switch (tab()) {
         @case ('cards') { <app-fortcards-cards [review]="summary()?.reviewCards ?? 0" (changed)="loadSummary()"></app-fortcards-cards> }
+        @case ('chances') { <app-fortcards-chances></app-fortcards-chances> }
         @case ('covers') { <app-fortcards-covers></app-fortcards-covers> }
         @case ('quests') { <app-fortcards-quests></app-fortcards-quests> }
         @case ('players') { <app-fortcards-players></app-fortcards-players> }

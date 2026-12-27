@@ -105,6 +105,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [collection('Abrir os cards')],
       },
       {
+        id: 'chances', question: 'Qual é a chance de sair cada card?',
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Chances.', 'Em “Totalmente aleatório”, todo card liberado tem a mesma chance. Em “Por raridade ou série”, defina a chance de cada uma e confira a coluna “chance real” antes de salvar.'],
+        notes: ['A skin do Clube não segue essa tabela: primeiro saem as que a pessoa ainda não tem.', 'O site mostra as chances em vigor na página “Como jogar”.'],
+        links: [collection('Abrir as chances', 'chances')],
+      },
+      {
+        id: 'numeros-inicio', question: 'Como mostro ou escondo os números da página inicial do site?',
+        steps: ['Na Coleção de Cards do FortCards, aba Ajustes, use “Números na página inicial do site” e salve.'],
+        notes: ['São os totais de cards, colecionadores e trocas. Eles começam ocultos.'],
+        links: [collection('Abrir os ajustes', 'settings')],
+      },
+      {
         id: 'conferir-origem', question: 'O que é “Conferir origem”?',
         notes: ['Uma skin que chegou no dia em que uma temporada começou pode ser do Passe de Batalha. Até alguém conferir, ela sai no /card como Loja de Itens.', 'Marque as que são do passe e use “Mudar origem”.'],
         links: [collection('Abrir os cards')],
