@@ -188,7 +188,9 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: [
           'A resposta sempre vem como resposta à mensagem do comando.',
           'As respostas rápidas (#palavra) e a chamada #adm usadas em resposta a alguém continuam respondendo à mensagem dessa pessoa, para mostrar de quem se trata.',
-          'Quando dois bots do grupo têm o mesmo comando, só responde o que for chamado pelo nome, como /ajuda@FortMeBot, e só quem pediu vê a resposta.',
+          'Quando dois bots do grupo têm o mesmo comando, só responde o que for chamado pelo nome, como /ajuda@FortMeBot.',
+          'Nos grupos, só quem enviou o comando vê a resposta, quando ela não interessa aos outros: saldo, coleção, ajuda, recusas e avisos de uso. Continuam públicos as skins do dia, o /x1, os rankings, o /jardim, as trocas, as punições e os comandos criados no painel.',
+          'Para isso o bot precisa ser administrador do grupo: é uma exigência do Telegram. Onde ele não é, a resposta sai para todos.',
         ],
       },
       {
