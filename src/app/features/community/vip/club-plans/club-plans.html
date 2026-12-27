@@ -14,6 +14,7 @@
         <dl class="text-xs text-gray-400 space-y-1">
           <div class="flex justify-between"><dt>Nos grupos</dt><dd class="text-gray-200">{{ plan.groupQuota }}</dd></div>
           <div class="flex justify-between"><dt>No canal de notícias</dt><dd class="text-gray-200">{{ plan.channelQuota }}</dd></div>
+          <div class="flex justify-between"><dt>Skins do Clube por mês</dt><dd class="text-gray-200">{{ plan.benefits.receberCards ? plan.cardQuota : 0 }}</dd></div>
           <div class="flex justify-between"><dt>Ciclo</dt><dd class="text-gray-200">{{ plan.cycleDays }} dias</dd></div>
         </dl>
       </article>
@@ -29,6 +30,7 @@
         <div><label class="field-label" for="plan-price">Preço por mês (R$)</label><input id="plan-price" name="price" inputmode="decimal" class="field" placeholder="A definir" [(ngModel)]="form.price">@if (minimum() !== null) { <p class="text-[11px] text-gray-500 mt-1">Mínimo: {{ minimum() | currency }}</p> }</div>
         <div><label class="field-label" for="plan-group">Divulgações nos grupos</label><input id="plan-group" name="groupQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.groupQuota"></div>
         <div><label class="field-label" for="plan-channel">Divulgações no canal</label><input id="plan-channel" name="channelQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.channelQuota"></div>
+        <div><label class="field-label" for="plan-cards">Skins do Clube por mês</label><input id="plan-cards" name="cardQuota" type="number" min="0" max="31" class="field" [disabled]="!form.benefits.receberCards" [(ngModel)]="form.cardQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.receberCards ? 'No FortCards, com /clube. Volta ao total no dia 1º.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
         <div><label class="field-label" for="plan-cycle">Ciclo (dias)</label><input id="plan-cycle" name="cycleDays" type="number" min="1" max="366" class="field" [(ngModel)]="form.cycleDays"></div>
       </div>
       <div class="space-y-3">

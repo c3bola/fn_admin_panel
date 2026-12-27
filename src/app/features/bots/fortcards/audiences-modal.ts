@@ -7,7 +7,7 @@ import { PersonPickerComponent } from '../../../shared/ui/person-picker';
 import { confirmAction, promptText, request } from '../../../shared/utils/feedback';
 import { AvatarPipe } from '../../../shared/utils/format';
 
-/** Grupos de pessoas que podem receber cards: os dois calculados pelo sistema e os montados aqui, pessoa por pessoa. */
+/** Grupos de pessoas que podem receber cards: os calculados pelo sistema (todos, Clubinho e cada plano dele) e os montados aqui, pessoa por pessoa. */
 @Component({
   selector: 'app-fortcards-audiences',
   imports: [AvatarPipe, DecimalPipe, FormsModule, ModalComponent, PersonPickerComponent],
@@ -16,6 +16,7 @@ import { AvatarPipe } from '../../../shared/utils/format';
       <ul class="list-disc pl-5 mb-5 space-y-1 text-sm text-gray-300">
         <li>Sem nenhuma escolha vale a <b>regra automática</b>: as skins do Clube do Fortnite são só dos membros do Clubinho, e as outras são de todos.</li>
         <li>Para mudar, feche esta janela, filtre ou marque os cards na lista e use “Definir quem recebe”. Dentro de um card, dá para escolher mais de um grupo.</li>
+        <li>Para liberar skins diferentes em cada plano do Clubinho, defina quem recebe como “Clubinho: plano ...”. Quem assina esse plano recebe essas e as que valem para o Clubinho inteiro.</li>
         <li>A regra vale para os pacotinhos, a loja e as trocas. Quem já tem um card continua com ele.</li>
       </ul>
       <ul class="panel divide-y divide-gray-800/60 mb-5">
@@ -23,7 +24,7 @@ import { AvatarPipe } from '../../../shared/utils/format';
           <li class="p-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="flex-1 min-w-40"><span class="block font-bold text-sm">{{ item.name }}</span>
-                <span class="block text-[11px] text-gray-500">{{ item.cards | number: '1.0-0' : 'pt-BR' }} {{ item.cards === 1 ? 'card' : 'cards' }} · {{ item.code ? (item.code === 'club' ? 'quem tem assinatura ativa' : 'qualquer pessoa') : item.members + (item.members === 1 ? ' pessoa' : ' pessoas') }}</span></span>
+                <span class="block text-[11px] text-gray-500">{{ item.cards | number: '1.0-0' : 'pt-BR' }} {{ item.cards === 1 ? 'card' : 'cards' }} · {{ kind(item) }}</span></span>
               <button type="button" class="btn-ghost" (click)="view.emit(item.id)">Ver cards</button>
               @if (!item.code) {
                 <button type="button" class="btn-ghost" [attr.aria-expanded]="opened() === item.id" (click)="open(item)">Pessoas</button>
@@ -69,6 +70,11 @@ export class FortcardsAudiencesComponent {
   readonly opened = signal<number | null>(null);
   private readonly loaded = signal<{ id: number; people: FortcardsPerson[] } | null>(null);
   readonly members = computed(() => this.loaded()?.id === this.opened() ? this.loaded()!.people : null);
+
+  kind({ code, members }: FortcardsAudience): string {
+    if (!code) return `${members} ${members === 1 ? 'pessoa' : 'pessoas'}`;
+    return code === 'all' ? 'qualquer pessoa' : code === 'club' ? 'quem tem assinatura ativa' : 'quem assina este plano agora';
+  }
 
   async create() {
     if (!this.name().trim() || this.busy()) return;

@@ -47,18 +47,24 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'criar-grupo', question: 'Como crio um grupo de jogadores?',
         steps: ['Na aba Cards, clique em “Quem pode receber”.', 'Dê um nome ao grupo, clique em “Criar” e adicione as pessoas pelo nome.'],
-        notes: ['“Todos os jogadores” e “Membros do Clubinho” já existem e se atualizam sozinhos.', 'Um grupo que ainda tem cards não pode ser excluído, para que eles não abram para todos sem querer.'],
+        notes: ['“Todos os jogadores”, “Membros do Clubinho” e um grupo para cada plano já existem e se atualizam sozinhos.', 'Um grupo que ainda tem cards não pode ser excluído, para que eles não abram para todos sem querer.'],
         links: [collection('Abrir os cards')],
       },
       {
         id: 'skins-do-clube', question: 'As skins do Clube do Fortnite são só para o Clubinho?',
         notes: [
           'Sim, é a regra automática: elas saem pelo /clube (ou pelo botão do site), só para quem tem assinatura ativa, e só podem ser trocadas entre dois assinantes.',
-          'A quantidade por mês fica em Ajustes, “Skins do Clube por mês”.',
+          'A quantidade por mês fica em cada plano do Clubinho. Um plano com o benefício “Receber skins do Clube no FortCards” desligado não recebe nenhuma.',
           'Se você liberar uma delas para “Todos os jogadores” ou para um grupo seu, ela também passa a sair no /card para essas pessoas.',
           'Elas nunca aparecem na loja da coleção.',
         ],
-        links: [collection('Abrir os ajustes', 'settings')],
+        links: [{ label: 'Abrir o Clubinho', route: '/vip' }],
+      },
+      {
+        id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
+        steps: ['Em Clubinho (VIPs), edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e marque as skins do plano.', 'Escolha “Clubinho: plano ...” e clique em “Definir quem recebe”.'],
+        notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Para liberar a mesma skin em mais de um plano, abra o card e marque os dois.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
+        links: [{ label: 'Abrir o Clubinho', route: '/vip' }, collection('Abrir os cards')],
       },
       {
         id: 'entregar-card', question: 'Como entrego um card específico para uma pessoa?',

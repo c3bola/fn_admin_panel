@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { FortcardsAutoRelease, FortcardsService, FortcardsSettings } from '../../../core/api/generated';
 import { request, toast } from '../../../shared/utils/feedback';
 import { parseTimes } from './labels';
 
-/** O contrato deixa `crewPerMonth`, `autoRelease`, a evolução e `signature` opcionais para quem ainda não os conhece; a API sempre responde com eles. */
-type Settings = Required<FortcardsSettings>;
+/** A cota de skins do Clube fica nos planos do Clubinho. O contrato deixa `autoRelease`, a evolução e `signature` opcionais para quem ainda não os conhece; a API sempre responde com eles. */
+type Settings = Required<Omit<FortcardsSettings, 'crewPerMonth'>>;
 type NumberSetting = Exclude<keyof Settings, 'freeCouponTimes' | 'autoRelease' | 'evolutionEnabled' | 'signature'>;
 
 const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; max: number }[] = [
@@ -16,14 +17,13 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
   { key: 'tradeCards', label: 'Cards por troca', hint: 'O máximo de cada lado numa troca direta.', min: 1, max: 5 },
   { key: 'tradeMinutes', label: 'Prazo da troca (minutos)', hint: 'Tempo para a outra pessoa aceitar.', min: 1, max: 1440 },
   { key: 'offerDays', label: 'Prazo da oferta (dias)', hint: 'Tempo que a oferta vale na vitrine.', min: 1, max: 90 },
-  { key: 'crewPerMonth', label: 'Skins do Clube por mês', hint: 'Quantas cada assinante do Clubinho recebe com /clube. A cota não acumula.', min: 1, max: 31 },
   { key: 'evolutionCopies', label: 'Cópias para evoluir', hint: 'Quantas de um estilo viram uma do seguinte. Elas são gastas.', min: 2, max: 50 },
 ];
 
 @Component({
   selector: 'app-fortcards-settings',
   host: { class: 'block' },
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     @if (form(); as item) {
       <form class="panel p-6 space-y-5" (ngSubmit)="save(item)">
@@ -36,6 +36,7 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
           <div><label class="field-label" for="fc-s-evolution">Evolução das skins</label><select id="fc-s-evolution" name="evolutionEnabled" class="field" [(ngModel)]="item.evolutionEnabled"><option [ngValue]="true">Ligada</option><option [ngValue]="false">Desligada</option></select><p class="text-[11px] text-gray-500 mt-1">Vale para skins que têm estilos no jogo. Desligar esconde a evolução, sem apagar o que já foi liberado.</p></div>
           <div class="sm:col-span-2 lg:col-span-3"><label class="field-label" for="fc-s-signature">Assinatura do card</label><input id="fc-s-signature" name="signature" maxlength="80" class="field" [(ngModel)]="item.signature"><p class="text-[11px] text-gray-500 mt-1">Texto do rodapé de todos os cards. Vazio tira a assinatura. As imagens já enviadas são desenhadas de novo no próximo pedido.</p></div>
         </div>
+        <p class="text-xs text-gray-400">A quantidade de skins do Clube por mês é definida em cada plano, em <a routerLink="/vip" class="text-purple-400 underline">Clubinho (VIPs) &gt; Planos</a>.</p>
         <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar ajustes' }}</button></div>
       </form>
     } @else { <p class="p-8 text-center text-sm text-gray-500">Carregando...</p> }`,
@@ -53,7 +54,7 @@ export class FortcardsSettingsComponent {
 
   private show(settings: FortcardsSettings) {
     this.times = settings.freeCouponTimes.join(', ');
-    this.form.set({ ...settings, crewPerMonth: settings.crewPerMonth ?? 1, autoRelease: settings.autoRelease ?? 'all', evolutionEnabled: settings.evolutionEnabled ?? true, evolutionCopies: settings.evolutionCopies ?? 4, signature: settings.signature ?? '' });
+    this.form.set({ ...settings, autoRelease: settings.autoRelease ?? 'all', evolutionEnabled: settings.evolutionEnabled ?? true, evolutionCopies: settings.evolutionCopies ?? 4, signature: settings.signature ?? '' });
   }
 
   async save(item: Settings) {
