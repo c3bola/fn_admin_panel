@@ -29,7 +29,7 @@ import { slugify } from '../community/awards/awards.helpers';
                 @if (story.pendingPages) { <span class="block text-xs text-amber-400">{{ story.pendingPages }} página(s) esperando o desenho</span> }
                 @if (story.failedPages) { <span class="block text-xs text-red-400">{{ story.failedPages }} página(s) com erro no desenho</span> }
               </span></a></li>
-          } @empty { <li class="col-span-full panel p-10 text-center text-sm text-gray-500">Nenhum álbum. O do Capítulo 1 é criado quando a API inicia.</li> }
+          } @empty { <li class="col-span-full panel p-10 text-center text-sm text-gray-500">Nenhum álbum. Os que vêm prontos são criados quando a API inicia.</li> }
         </ul>
       }
     </div>

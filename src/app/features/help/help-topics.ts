@@ -110,7 +110,20 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'album-ilustrado', question: 'Como edito os álbuns ilustrados?',
         steps: ['Abra FortCards > Álbuns para criar álbuns, mudar textos, ordem, efeitos e som.', 'O desenho de cada página fica em FortCards > Fabric do álbum. Publique a página para ela aparecer no site.'],
+        notes: ['Os álbuns do Capítulo 2, do Capítulo 3 e “Dentro do Loop” já vêm prontos, mas fora do ar. Confira os textos e ligue cada um na página dele.'],
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
+      },
+      {
+        id: 'efeitos', question: 'Como mudo os efeitos de quando alguém ganha um card?',
+        steps: ['Abra FortCards > Efeitos e escolha um efeito para ver a prévia e mudar desenhos, cores, duração e intensidade.', 'Em “Quando cada efeito toca”, escolha o efeito de cada raridade, das repetidas e da evolução.'],
+        notes: ['Os efeitos aparecem só no site. No bot, a pessoa recebe a imagem do card e um aviso quando ele pode evoluir.', 'Os efeitos que vêm com o sistema não podem ser excluídos, só desligados ou editados.'],
+        links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
+      },
+      {
+        id: 'evolucao', question: 'Como funciona a evolução das skins?',
+        steps: ['A pessoa junta cópias do mesmo card (4, no padrão) e evolui no site, em Evoluções, ou no bot, com /evoluir.', 'As cópias são gastas e o próximo estilo da skin é liberado. Para o seguinte, são necessárias cópias desse estilo.', 'Para mudar quantas cópias são necessárias ou desligar a evolução, abra a aba Ajustes da Coleção de Cards.'],
+        notes: ['Só evoluem as skins que têm estilos no catálogo do jogo. Os estilos evoluídos não podem ser trocados.', 'Com muitas skins liberadas, repetir a mesma quatro vezes é raro. Liberar menos skins de cada vez ou pedir menos cópias torna a evolução mais frequente.'],
+        links: [collection('Abrir os ajustes', 'settings')],
       },
     ],
   },

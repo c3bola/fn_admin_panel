@@ -42,6 +42,7 @@ export const routes: Routes = [
       { path: 'fortcards', redirectTo: 'fortcards/albuns', pathMatch: 'full' },
       { path: 'fortcards/albuns', loadComponent: () => import('./features/fortcards/stories-page').then((m) => m.StoriesPageComponent) },
       { path: 'fortcards/albuns/:storyId', loadComponent: () => import('./features/fortcards/story-page').then((m) => m.StoryPageComponent) },
+      { path: 'fortcards/efeitos', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/effects-page').then((m) => m.EffectsPageComponent) },
       { path: 'fortcards/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/story-fabric-page').then((m) => m.StoryFabricPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
       { path: 'awards', loadComponent: () => import('./features/community/awards/awards-list-page').then((m) => m.AwardsListPageComponent) },
