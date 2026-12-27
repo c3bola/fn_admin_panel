@@ -23,6 +23,8 @@ const PAGE_SIZE = 40;
 /** Card em edição. Sem `id`, é um card novo e a skin ainda precisa ser escolhida. */
 interface CardForm {
   id: number | null; cosmeticId: number | null; name: string; art: string | null;
+  /** Nula segue a do catálogo. */
+  rarity: FcRarity | null; catalogRarity: FcRarity | null;
   source: FortcardsSource; status: FortcardsCardStatus; price: number | null; imageUrl: string | null; templateCode: string | null; groupIds: ReadonlySet<number>; audienceIds: ReadonlySet<number>;
 }
 
@@ -45,7 +47,7 @@ interface CardForm {
         @if (customGroups().length) { <optgroup label="Grupos do painel">@for (item of customGroups(); track item.id) { <option [ngValue]="item.id">{{ item.name }} ({{ item.cards }})</option> }</optgroup> }</select></div>
       <div><label class="field-label" for="fc-period">Capítulo e temporada</label><select id="fc-period" class="field" [(ngModel)]="period" (ngModelChange)="load(1)"><option value="">Todos</option>
         @for (chapter of periods(); track chapter.label) { <optgroup [label]="chapter.label">@for (item of chapter.options; track item.value) { <option [value]="item.value">{{ item.label }} ({{ item.cards }})</option> }</optgroup> }</select></div>
-      <div><label class="field-label" for="fc-rarity">Raridade</label><select id="fc-rarity" class="field" [(ngModel)]="rarity" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of rarities; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
+      <div><label class="field-label" for="fc-rarity">Raridade</label><select id="fc-rarity" class="field" [(ngModel)]="rarity" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of rarities(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
       <div><label class="field-label" for="fc-source">Origem</label><select id="fc-source" class="field" [(ngModel)]="source" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of sources; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
       <div><label class="field-label" for="fc-status">Situação</label><select id="fc-status" class="field" [(ngModel)]="status" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of statuses; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
       <div><label class="field-label" for="fc-audience">Quem recebe</label><select id="fc-audience" class="field" [(ngModel)]="audienceId" (ngModelChange)="load(1)"><option [ngValue]="null">Qualquer grupo</option>@for (item of audiences(); track item.id) { <option [ngValue]="item.id">{{ item.name }} ({{ item.cards }})</option> }</select></div>
@@ -68,6 +70,9 @@ interface CardForm {
         <span class="flex flex-wrap items-center gap-2"><label class="sr-only" for="fc-batch-source">Nova origem</label>
         <select id="fc-batch-source" class="field !w-auto" [ngModel]="batchSource()" (ngModelChange)="batchSource.set($event)"><option value="">Escolha uma origem...</option>@for (item of sources; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select>
         <button type="button" class="btn-ghost" [disabled]="saving() || loading() || !batchSource()" (click)="setSource()">Mudar origem</button></span>
+        <span class="flex flex-wrap items-center gap-2"><label class="sr-only" for="fc-batch-rarity">Nova raridade</label>
+        <select id="fc-batch-rarity" class="field !w-auto" [ngModel]="batchRarity()" (ngModelChange)="batchRarity.set($event)"><option value="">Escolha uma raridade...</option><option value="catalog">A do catálogo</option>@for (item of rarities(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select>
+        <button type="button" class="btn-ghost" [disabled]="saving() || loading() || !batchRarity()" (click)="setRarity()">Mudar raridade</button></span>
         <span class="flex flex-wrap items-center gap-2"><label class="sr-only" for="fc-batch-group">Grupo</label>
         <select id="fc-batch-group" class="field !w-auto" [ngModel]="batchGroup()" (ngModelChange)="batchGroup.set($event)"><option [ngValue]="null">Escolha um grupo...</option>@for (item of groups(); track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }</select>
         <button type="button" class="btn-ghost" [disabled]="saving() || loading() || !batchGroup()" (click)="setGroup(true)">Pôr no grupo</button>
@@ -87,7 +92,7 @@ interface CardForm {
             <button type="button" class="w-full text-left hover:bg-white/5 transition-colors" (click)="edit(card)">
               <span class="block h-40 bg-[#06040e]">@if (card.imageUrl) { <img [src]="card.imageUrl | assetUrl" alt="" loading="lazy" class="h-full w-full object-contain"> } @else { <span class="h-full flex items-center justify-center text-xs text-gray-600">Sem arte</span> }</span>
               <span class="block p-3 space-y-1.5"><span class="block font-bold text-sm truncate">{{ card.name }}</span>
-                <span class="block text-[11px] text-gray-500 truncate">#{{ card.id }} · {{ sourceLabels[card.source] }}</span>
+                <span class="block text-[11px] text-gray-500 truncate">#{{ card.id }} · {{ rarityName(card.rarityKey) }}{{ card.hasCustomRarity ? '*' : '' }} · {{ sourceLabels[card.source] }}</span>
                 @if (card.groupIds.length) { <span class="block text-[11px] text-purple-300 truncate">{{ groupNames(card.groupIds) }}</span> }
                 <span class="flex flex-wrap items-center gap-1.5"><span class="badge" [class]="labels[card.status].badge">{{ labels[card.status].label }}</span>@if (card.templateCode) { <span class="badge bg-purple-600/20 text-purple-300">Especial</span> }@if (exclusive(card); as label) { <span class="badge bg-cyan-500/10 text-cyan-300">{{ label }}</span> }@if (card.needsReview) { <span class="badge bg-amber-500/10 text-amber-400">Conferir origem</span> }<span class="text-[11px] text-gray-500">{{ card.owned }} nos álbuns</span></span>
                 @if (card.scheduledFor) { <span class="block text-[11px] text-purple-300">Disponível em {{ card.scheduledFor | date: 'dd/MM/yyyy HH:mm' }}</span> }</span>
@@ -122,6 +127,8 @@ interface CardForm {
               <div><label class="field-label" for="fc-card-status">Situação</label><select id="fc-card-status" class="field" [ngModel]="item.status" (ngModelChange)="patch({ status: $event })">@for (option of statuses; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
               <div><label class="field-label" for="fc-card-price">Preço em V-Bucks</label><input id="fc-card-price" type="number" min="0" max="100000" class="field" [ngModel]="item.price" (ngModelChange)="patch({ price: $event })"></div>
             </div>
+            <div><label class="field-label" for="fc-card-rarity">Raridade</label><select id="fc-card-rarity" class="field" [ngModel]="item.rarity" (ngModelChange)="patch({ rarity: $event })"><option [ngValue]="null">A do catálogo{{ item.catalogRarity ? ' (' + rarityName(item.catalogRarity) + ')' : '' }}</option>@for (option of rarities(); track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select>
+              <p class="text-[11px] text-gray-500 mt-1">Muda o selo, as cores e as artes deste card no bot e no site. A atualização diária do catálogo não desfaz a escolha. O nome e as cores de cada raridade ficam em <a class="text-purple-400 underline" routerLink="/fortcards/raridades">FortCards &gt; Raridades</a>.</p></div>
             <div><label class="field-label" for="fc-card-template">Modelo do card</label><select id="fc-card-template" class="field" [ngModel]="item.templateCode" (ngModelChange)="patch({ templateCode: $event })"><option [ngValue]="null">O mesmo dos outros cards</option>@for (option of templates(); track option.id) { <option [ngValue]="option.code">{{ option.name }}</option> }</select>
               <p class="text-[11px] text-gray-500 mt-1">Com um modelo próprio, o card fica marcado como especial no bot e no site. Crie outros no <a class="text-purple-400 underline" routerLink="/ferramentas/fabric">Editor Fabric</a>, copiando um modelo de card e publicando.</p></div>
             @if (item.id && groups().length) {
@@ -135,7 +142,7 @@ interface CardForm {
                 <label class="px-2.5 py-1.5 rounded-lg border border-gray-800 text-xs flex items-center gap-2 cursor-pointer hover:bg-white/5"><input type="checkbox" class="accent-purple-500" [checked]="item.audienceIds.has(audience.id)" (change)="toggleAudience(audience)"> {{ audience.name }}</label>
               }</div>
               <p class="text-[11px] text-gray-500 mt-1">{{ audienceHint(item) }}</p></fieldset>
-            <p class="text-[11px] text-gray-500">Tirar um card dos pacotinhos não o remove de quem já tem. Nome, descrição, raridade e temporada vêm do catálogo de cosméticos.</p>
+            <p class="text-[11px] text-gray-500">Tirar um card dos pacotinhos não o remove de quem já tem. Nome, descrição e temporada vêm do catálogo de cosméticos.</p>
           </div>
         </div>
         <div footer class="flex justify-end gap-2">@if (item.id) { <button type="button" class="btn-ghost mr-auto" (click)="deliver(item.id)">Entregar a alguém</button> }<button type="button" class="btn-ghost" (click)="form.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !item.cosmeticId" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
@@ -179,6 +186,8 @@ export class FortcardsCardsComponent {
   readonly scheduling = signal<{ scope: ScheduleScope | null; target: string } | null>(null);
   readonly needsReview = signal(false);
   readonly batchSource = signal<FortcardsSource | ''>('');
+  /** `catalog` devolve os cards à raridade do catálogo. */
+  readonly batchRarity = signal<FcRarity | 'catalog' | ''>('');
   readonly batchGroup = signal<number | null>(null);
   /** O filtro da lista que está na tela. É ele que vale em uma ação em lote, e não o que ainda está sendo digitado. */
   private readonly applied = signal<FortcardsCardFilter>({});
@@ -190,7 +199,8 @@ export class FortcardsCardsComponent {
   });
   readonly typed = new Subject<void>();
   readonly skinTyped = new Subject<string>();
-  readonly rarities = RARITIES;
+  /** Com os nomes dados em FortCards > Raridades. */
+  readonly rarities = signal(RARITIES as { value: FcRarity; label: string }[]);
   readonly sources = SOURCE_OPTIONS;
   readonly sourceLabels = SOURCES;
   readonly statuses = CARD_STATUS_OPTIONS;
@@ -220,7 +230,10 @@ export class FortcardsCardsComponent {
     void request(this.renderApi.listRenderTemplates('fortcards')).then((list) =>
       this.templates.set((list ?? []).filter((item) => (item.baseCode ?? item.code) === 'fortcards_card' && item.publishedVersion)));
     void this.loadSeasons();
+    void request(this.api.listFortcardsRarities()).then((list) => { if (list) this.rarities.set(list.map(({ key, style }) => ({ value: key, label: style.name }))); });
   }
+
+  rarityName(key: FcRarity) { return this.rarities().find((item) => item.value === key)?.label ?? key; }
 
   private async loadSeasons() {
     const seasons = await request(this.api.listFortcardsSeasons());
@@ -314,12 +327,13 @@ export class FortcardsCardsComponent {
   create() {
     this.skinSearch = '';
     this.skins.set([]);
-    this.form.set({ id: null, cosmeticId: null, name: '', art: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, templateCode: null, groupIds: this.empty, audienceIds: this.empty });
+    this.form.set({ id: null, cosmeticId: null, name: '', art: null, rarity: null, catalogRarity: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, templateCode: null, groupIds: this.empty, audienceIds: this.empty });
   }
 
   edit(card: FortcardsCard) {
     this.form.set({
       id: card.id, cosmeticId: card.cosmeticId, name: card.name, art: card.customImageUrl ? null : card.imageUrl ?? null,
+      rarity: card.hasCustomRarity ? card.rarityKey : null, catalogRarity: card.catalogRarity,
       source: card.source, status: card.status, price: card.price ?? null, imageUrl: card.customImageUrl ?? null, templateCode: card.templateCode ?? null, groupIds: new Set(card.groupIds), audienceIds: new Set(card.audienceIds),
     });
   }
@@ -331,8 +345,8 @@ export class FortcardsCardsComponent {
   }
 
   async save() {
-    const { id, cosmeticId, source, status, price, imageUrl, templateCode, groupIds, audienceIds } = this.form()!;
-    const input = { source, status, price, imageUrl, templateCode };
+    const { id, cosmeticId, rarity, source, status, price, imageUrl, templateCode, groupIds, audienceIds } = this.form()!;
+    const input = { source, status, price, imageUrl, templateCode, rarity };
     this.saving.set(true);
     const saved = await request(id ? this.api.updateFortcardsCard(id, input) : this.api.createFortcardsCard({ ...input, cosmeticId: cosmeticId! }), 'Card salvo.');
     const current = this.result()?.items.find((card) => card.id === id);
@@ -377,6 +391,15 @@ export class FortcardsCardsComponent {
     const source = this.batchSource();
     if (!source) return;
     return this.batch(`Mudar a origem para “${SOURCES[source]}”?`, 'A situação dos cards não muda, e eles contam como conferidos.', 'Mudar', (scope) => this.api.setFortcardsCardStatus({ ...scope, source }));
+  }
+
+  setRarity() {
+    const rarity = this.batchRarity();
+    if (!rarity) return;
+    const [heading, text] = rarity === 'catalog'
+      ? ['Voltar à raridade do catálogo?', 'Cada card volta à raridade que tem no jogo.']
+      : [`Mudar a raridade para “${this.rarityName(rarity)}”?`, 'O selo, as cores e as artes mudam no bot e no site. A situação e a origem ficam como estão.'];
+    return this.batch(heading, text, 'Mudar', (scope) => this.api.setFortcardsCardsRarity({ ...scope, rarity: rarity === 'catalog' ? null : rarity }));
   }
 
   setGroup(isMember: boolean) {

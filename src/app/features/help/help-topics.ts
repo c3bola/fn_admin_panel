@@ -120,6 +120,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },
       {
+        id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',
+        steps: ['Para um card, abra-o na aba Cards e escolha a Raridade. Para vários, marque ou filtre os cards e use “Mudar raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
+        notes: ['A escolha feita no card não é desfeita pela atualização do catálogo. “A do catálogo” volta à raridade do jogo.', 'As raridades são as do jogo: não dá para criar nem excluir. “Voltar ao original” desfaz as mudanças de uma delas.', 'Um asterisco na lista de cards marca a raridade escolhida no painel.'],
+        links: [{ label: 'Abrir as raridades', route: '/fortcards/raridades' }, collection('Abrir os cards')],
+      },
+      {
         id: 'efeitos', question: 'Como mudo os efeitos de quando alguém ganha um card?',
         steps: ['Abra FortCards > Efeitos e escolha um efeito para ver a prévia e mudar desenhos, cores, duração e intensidade.', 'Em “Quando cada efeito toca”, escolha o efeito de cada raridade, das repetidas e da evolução.'],
         notes: ['Os efeitos aparecem só no site. No bot, a pessoa recebe a imagem do card e um aviso quando ele pode evoluir.', 'Os efeitos que vêm com o sistema não podem ser excluídos, só desligados ou editados.'],
