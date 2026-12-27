@@ -35,6 +35,8 @@ export const routes: Routes = [
       { path: 'ferramentas', redirectTo: 'ferramentas/fabric', pathMatch: 'full' },
       { path: 'ferramentas/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortme/cards/cards-page').then((m) => m.CardsPageComponent) },
       { path: 'ferramentas/midias', loadComponent: () => import('./features/tools/media/media-page').then((m) => m.MediaPageComponent) },
+      { path: 'ferramentas/sites', loadComponent: () => import('./features/tools/sites/sites-page').then((m) => m.SitesPageComponent) },
+      { path: 'ajuda', loadComponent: () => import('./features/help/help-page').then((m) => m.HelpPageComponent) },
       { path: 'ferramentas/base-de-conhecimento', loadComponent: () => import('./features/tools/knowledge/knowledge-page').then((m) => m.KnowledgePageComponent) },
       { path: 'apoiadores', loadComponent: () => import('./features/community/supporter-codes/supporter-codes-page').then((m) => m.SupporterCodesPageComponent) },
       { path: 'fortcards', redirectTo: 'fortcards/albuns', pathMatch: 'full' },

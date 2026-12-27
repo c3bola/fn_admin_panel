@@ -1,0 +1,225 @@
+export interface HelpLink { label: string; route: string; query?: Record<string, string> }
+export interface HelpQuestion { id: string; question: string; /** Passos, quando a resposta é um caminho a seguir. */ steps?: string[]; notes?: string[]; links?: HelpLink[] }
+export interface HelpTopic { title: string; questions: HelpQuestion[] }
+
+const collection = (label: string, aba?: string): HelpLink => ({ label, route: '/bots/fortcards/colecao', ...(aba ? { query: { aba } } : {}) });
+const SITES: HelpLink = { label: 'Abrir Sites', route: '/ferramentas/sites' };
+const FABRIC: HelpLink = { label: 'Abrir o Fabric', route: '/ferramentas/fabric' };
+
+/** Perguntas dos SuperAdmins. Ao mudar uma tela citada aqui, mude a resposta junto. */
+export const HELP_TOPICS: HelpTopic[] = [
+  {
+    title: 'Sites e aparência',
+    questions: [
+      {
+        id: 'trocar-logo', question: 'Onde troco o logo dos sites?',
+        steps: ['Abra Ferramentas > Sites e desça até “Logos”.', 'No site desejado (Painel, Elementário ou FortCards), escolha “Comunidade”, “FortCards” ou envie outra imagem.'],
+        notes: ['Só SuperAdmins veem essa parte.', 'Muda no menu, no rodapé, no login e no ícone da aba, na próxima vez que a página for aberta.', 'O FNBR Awards tem o próprio logo e não muda aqui.'],
+        links: [SITES],
+      },
+      {
+        id: 'modelo-no-site', question: 'Como escolho o modelo do Fabric que aparece no site?',
+        steps: ['No Fabric, abra ou copie um modelo de card ou de combo, ajuste e clique em “Publicar”.', 'Clique em “Usar no site”, no alto do Fabric, ou escolha o modelo em Ferramentas > Sites.'],
+        notes: ['As imagens são desenhadas de novo aos poucos. Até a nova ficar pronta, o site mostra a anterior.', 'Para voltar, escolha a opção “(padrão)” em Sites.', 'Um card com modelo próprio (especial) mantém o dele.'],
+        links: [SITES, FABRIC],
+      },
+      {
+        id: 'modelo-no-bot', question: 'E o modelo que o bot envia no Telegram?',
+        steps: ['Abra o bot, entre em Recursos e escolha o comando.', 'Na aba Resposta, mude o campo “Modelo do Fabric.js”.'],
+        notes: ['A escolha do bot e a do site são separadas: mudar uma não muda a outra.', 'Só aparecem modelos já publicados.'],
+      },
+      {
+        id: 'salvar-publicar', question: 'Salvei no Fabric e nada mudou. Por quê?',
+        notes: ['“Salvar” só guarda uma versão nova. O que está no ar muda quando você clica em “Publicar”.', 'Para voltar atrás, abra a versão anterior na lista de versões e publique-a.'],
+        links: [FABRIC],
+      },
+    ],
+  },
+  {
+    title: 'FortCards: quem recebe cada skin',
+    questions: [
+      {
+        id: 'quem-recebe', question: 'Como defino quais skins cada grupo de jogadores pode receber?',
+        steps: ['Na Coleção de Cards do FortCards, aba Cards, filtre ou marque as skins.', 'Na barra de ações, escolha o grupo e clique em “Definir quem recebe”.', 'Para escolher mais de um grupo, abra o card e marque-os em “Quem pode receber”.'],
+        notes: ['Sem nenhum card marcado, a ação vale para todas as páginas do filtro. O painel mostra a quantidade antes de confirmar.', 'A regra vale para pacotinhos, loja e trocas. Quem já tem o card continua com ele.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'criar-grupo', question: 'Como crio um grupo de jogadores?',
+        steps: ['Na aba Cards, clique em “Quem pode receber”.', 'Dê um nome ao grupo, clique em “Criar” e adicione as pessoas pelo nome.'],
+        notes: ['“Todos os jogadores” e “Membros do Clubinho” já existem e se atualizam sozinhos.', 'Um grupo que ainda tem cards não pode ser excluído, para que eles não abram para todos sem querer.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'skins-do-clube', question: 'As skins do Clube do Fortnite são só para o Clubinho?',
+        notes: [
+          'Sim, é a regra automática: elas saem pelo /clube (ou pelo botão do site), só para quem tem assinatura ativa, e só podem ser trocadas entre dois assinantes.',
+          'A quantidade por mês fica em Ajustes, “Skins do Clube por mês”.',
+          'Se você liberar uma delas para “Todos os jogadores” ou para um grupo seu, ela também passa a sair no /card para essas pessoas.',
+          'Elas nunca aparecem na loja da coleção.',
+        ],
+        links: [collection('Abrir os ajustes', 'settings')],
+      },
+      {
+        id: 'entregar-card', question: 'Como entrego um card específico para uma pessoa?',
+        steps: ['Na aba Jogadores, clique em “Entregar card”. Também dá para abrir a pessoa, ou o próprio card, e entregar por lá.', 'Escolha a pessoa, o card e a quantidade.', 'Escreva uma mensagem, se quiser, e clique em “Entregar”.'],
+        notes: ['A entrega ignora as regras de quem pode receber e funciona até com cards fora dos pacotinhos.', 'O aviso no Telegram só chega a quem já abriu o bot. O card entra no álbum de qualquer forma.', 'O histórico, com o nome de quem entregou, fica na ficha do jogador.'],
+        links: [collection('Abrir os jogadores', 'players')],
+      },
+      {
+        id: 'dar-moedas', question: 'Como dou cupons, estrelas ou V-Bucks?',
+        steps: ['Na aba Jogadores, abra a pessoa.', 'Escolha a moeda e a quantidade e clique em “Aplicar”. Um número negativo retira.'],
+        notes: ['O lançamento fica no extrato com o seu nome.'],
+        links: [collection('Abrir os jogadores', 'players')],
+      },
+    ],
+  },
+  {
+    title: 'FortCards: catálogo e pacotinhos',
+    questions: [
+      {
+        id: 'um-capitulo', question: 'Como deixo só um capítulo ou uma temporada disponível?',
+        steps: ['Na aba Cards, clique em “Eventos e grupos”.', 'Abra o capítulo e clique em “Deixar só este” na linha do capítulo ou da temporada.', 'Marque se quer manter as skins do Clube e confirme.'],
+        notes: ['As skins novas do jogo passam a chegar como pendentes. Isso muda em Ajustes, “Skins novas do jogo”.', 'Para reabrir outro capítulo, use “Liberar” na linha dele.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'agendar', question: 'Dá para agendar a entrada e a saída de cards?',
+        steps: ['Na aba Cards, filtre ou marque os cards e clique em “Agendar”.', 'Preencha a data de entrada, a de saída ou as duas.'],
+        notes: ['A lista de cards é fixada na criação: mudar o filtro depois não muda o agendamento.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'situacoes', question: 'Por que um card não sai nos pacotinhos?',
+        notes: [
+          'Confira a situação dele: só os disponíveis saem. Os pendentes são skins sem lançamento ou nomes provisórios.',
+          'Confira a origem: o /card sorteia os da Loja de Itens e o /estrela, os do Passe de Batalha.',
+          'Confira “Quem pode receber” no card.',
+        ],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'conferir-origem', question: 'O que é “Conferir origem”?',
+        notes: ['Uma skin que chegou no dia em que uma temporada começou pode ser do Passe de Batalha. Até alguém conferir, ela sai no /card como Loja de Itens.', 'Marque as que são do passe e use “Mudar origem”.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
+        id: 'loja', question: 'De onde vem a loja da coleção?',
+        notes: ['Ela acompanha a loja do jogo e mostra as skins que existem como card e estão disponíveis.', 'O preço é o da skin vendida sozinha. Uma skin vendida só em pacote, sem preço conhecido, não pode ser comprada. Você pode definir o preço no próprio card.'],
+      },
+      {
+        id: 'album-ilustrado', question: 'Como edito os álbuns ilustrados?',
+        steps: ['Abra FortCards > Álbuns para criar álbuns, mudar textos, ordem, efeitos e som.', 'O desenho de cada página fica em FortCards > Fabric do álbum. Publique a página para ela aparecer no site.'],
+        links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
+      },
+    ],
+  },
+  {
+    title: 'Bots e comandos',
+    questions: [
+      {
+        id: 'mudar-texto', question: 'Como mudo o texto, a imagem ou os botões de um comando?',
+        steps: ['Abra o bot, entre em Recursos e escolha o comando.', 'Edite na aba Resposta e confira na prévia antes de salvar.'],
+        notes: ['“Voltar ao texto padrão” desfaz a personalização.', 'Avisos de moderação e de erro ainda são escritos pelo bot e não podem ser editados.'],
+      },
+      {
+        id: 'resposta-ao-comando', question: 'A quem o bot responde no grupo?',
+        notes: [
+          'A resposta sempre vem como resposta à mensagem do comando.',
+          'As respostas rápidas (#palavra) e a chamada #adm usadas em resposta a alguém continuam respondendo à mensagem dessa pessoa, para mostrar de quem se trata.',
+          'Quando dois bots do grupo têm o mesmo comando, só responde o que for chamado pelo nome, como /ajuda@FortMeBot, e só quem pediu vê a resposta.',
+        ],
+      },
+      {
+        id: 'limitar-comando', question: 'Como limito um comando a certos grupos?',
+        steps: ['Abra o bot, entre em Permissões e escolha o grupo.', 'Ligue ou desligue o módulo ou o comando e, se quiser, escreva o aviso do bloqueio.'],
+        notes: ['Quem pode usar cada comando (todos ou só a equipe) fica em Recursos, na aba Permissões do comando.', 'Comandos que agem sobre outras pessoas ficam sempre restritos à equipe.'],
+      },
+      {
+        id: 'copiar-bot', question: 'Como crio uma cópia de um bot?',
+        steps: ['Crie o bot no @BotFather e copie o token.', 'No bot original, abra Configurações e clique em “Copiar bot”.', 'Na cópia, confira os canais de destino e clique em “Ativar bot”.'],
+        notes: ['O token é conferido no Telegram e nunca é mostrado de novo.', 'Coleções e assinaturas são da comunidade: valem no original e na cópia.'],
+      },
+      {
+        id: 'bot-parado', question: 'O bot parou de responder. O que confiro?',
+        steps: ['Em Configurações do bot, veja se o status é Online.', 'Em Permissões, veja se o comando está ligado naquele grupo.', 'Em Logs, veja se há erros recentes.'],
+        notes: ['Um bot que estava desligado quando o serviço dos bots iniciou só volta depois de esse serviço ser reiniciado no servidor.'],
+      },
+    ],
+  },
+  {
+    title: 'Equipe e acessos',
+    questions: [
+      {
+        id: 'dar-acesso', question: 'Como libero o painel para alguém da equipe?',
+        steps: ['Em Membros, abra a pessoa e mude o papel dela para administrador.', 'Na mesma página, em “Acesso ao painel”, marque as telas e os bots e clique em “Salvar acesso”.'],
+        notes: ['O papel sozinho não libera nenhuma tela.', 'SuperAdmins veem tudo e não precisam de marcação.'],
+        links: [{ label: 'Abrir Membros', route: '/members' }],
+      },
+      {
+        id: 'so-superadmin', question: 'O que só um SuperAdmin pode fazer?',
+        notes: ['Trocar os logos, copiar e ativar bots, promover outro SuperAdmin, banir direto pelo Telegram e ver esta página.', 'SuperAdmins têm os benefícios do Clubinho sem assinar, exceto participar dos sorteios exclusivos.'],
+      },
+      {
+        id: 'admin-do-bot', question: 'Como deixo alguém comandar um bot no Telegram sem dar acesso ao painel?',
+        steps: ['Abra o bot, entre em Configurações e vá até “Quem administra pelo Telegram”.', 'Escolha a pessoa, o papel e se vale em todos os grupos ou em um só.'],
+      },
+    ],
+  },
+  {
+    title: 'Clubinho',
+    questions: [
+      {
+        id: 'registrar-pagamento', question: 'Como registro um pagamento feito por fora?',
+        steps: ['Em Clubinho (VIPs), clique em “Registrar pagamento”.', 'Escolha a pessoa, o plano, os meses e o valor.'],
+        links: [{ label: 'Abrir o Clubinho', route: '/vip' }],
+      },
+      {
+        id: 'beneficios', question: 'Como mudo os benefícios de um plano ou de uma pessoa?',
+        steps: ['Os do plano ficam em Clubinho (VIPs) > Benefícios por plano.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
+        notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.'],
+        links: [{ label: 'Abrir os benefícios', route: '/vip/beneficios' }],
+      },
+    ],
+  },
+  {
+    title: 'Elementário e apoiadores',
+    questions: [
+      {
+        id: 'codigos-apoiador', question: 'Onde escolho quais códigos de apoiador aparecem?',
+        steps: ['Abra Códigos de apoiador.', 'Em “Onde aparecem”, escolha para cada lugar: todos, um fixo, um aleatório ou um grupo.'],
+        notes: ['A lista de membros do Clubinho na página Apoiadores é montada sozinha, pelas assinaturas ativas.'],
+        links: [{ label: 'Abrir os códigos', route: '/apoiadores' }],
+      },
+      {
+        id: 'combos-no-site', question: 'Por que um combo sumiu do site?',
+        notes: ['O site mostra só os combos publicados cujo autor tem agora o benefício “Publicar combos no Elementário”. Quando a assinatura vence, o combo sai; quando ela volta, ele reaparece.', 'Um combo também pode ter sido ocultado pela equipe, na aba de combos do Elementário.'],
+        links: [{ label: 'Abrir o Elementário', route: '/elementario' }],
+      },
+      {
+        id: 'ativar-elementais', question: 'Como ativo ou guardo vários elementais de uma vez?',
+        steps: ['No Elementário, escolha as temporadas e depois os elementais.', 'Aplique agora ou programe para uma data.'],
+        links: [{ label: 'Abrir o Elementário', route: '/elementario' }],
+      },
+      {
+        id: 'skin-nova', question: 'Uma skin nova do jogo ainda não apareceu. O que faço?',
+        steps: ['O catálogo se atualiza sozinho todo dia, pouco depois das 21h (Brasília).', 'Para não esperar, use “Sincronizar agora” na Base de conhecimento.', 'No FortCards, use “Trazer skins novas” na aba Cards.'],
+        links: [{ label: 'Abrir a Base de conhecimento', route: '/ferramentas/base-de-conhecimento' }],
+      },
+    ],
+  },
+];
+
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Perguntas que têm todas as palavras buscadas, sem diferenciar acentos. */
+export function findQuestions(topics: HelpTopic[], search: string): HelpTopic[] {
+  const words = plain(search).split(/\s+/).filter(Boolean);
+  if (!words.length) return topics;
+  return topics
+    .map((topic) => ({ ...topic, questions: topic.questions.filter((item) => {
+      const text = plain([topic.title, item.question, ...(item.steps ?? []), ...(item.notes ?? [])].join(' '));
+      return words.every((word) => text.includes(word));
+    }) }))
+    .filter((topic) => topic.questions.length);
+}

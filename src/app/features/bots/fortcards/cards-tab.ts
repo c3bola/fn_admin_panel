@@ -2,15 +2,17 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { LucideCalendarClock as CalendarClock, LucideDynamicIcon, LucideFolders as Folders, LucidePlus as Plus, LucideRefreshCw as RefreshCw } from '@lucide/angular';
+import { LucideCalendarClock as CalendarClock, LucideDynamicIcon, LucideFolders as Folders, LucidePlus as Plus, LucideRefreshCw as RefreshCw, LucideUsers as Users } from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import { debounceTime, Observable, Subject } from 'rxjs';
-import { Cosmetic, CosmeticsService, FcRarity, FortcardsCard, FortcardsCardFilter, FortcardsCardPage, FortcardsCardStatus, FortcardsGroup, FortcardsSeason, FortcardsService, FortcardsSource, FortcardsStatusResult, RenderTemplate, RenderTemplatesService } from '../../../core/api/generated';
+import { Cosmetic, CosmeticsService, FcRarity, FortcardsAudience, FortcardsCard, FortcardsCardFilter, FortcardsCardPage, FortcardsCardStatus, FortcardsGroup, FortcardsSeason, FortcardsService, FortcardsSource, FortcardsStatusResult, RenderTemplate, RenderTemplatesService } from '../../../core/api/generated';
 import { RARITIES } from '../../../shared/components/fabric-editor/card-canvas';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { confirmAction, request, toast } from '../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../shared/utils/format';
+import { FortcardsAudiencesComponent } from './audiences-modal';
+import { FortcardsDeliverComponent } from './deliver-modal';
 import { FortcardsGroupsComponent } from './groups-modal';
 import { CARD_STATUS, CARD_STATUS_OPTIONS, changedCards, periodOptions, SOURCE_OPTIONS, SOURCES, toggled } from './labels';
 import { FortcardsPagerComponent } from './pager';
@@ -21,22 +23,23 @@ const PAGE_SIZE = 40;
 /** Card em edição. Sem `id`, é um card novo e a skin ainda precisa ser escolhida. */
 interface CardForm {
   id: number | null; cosmeticId: number | null; name: string; art: string | null;
-  source: FortcardsSource; status: FortcardsCardStatus; price: number | null; imageUrl: string | null; templateCode: string | null; groupIds: ReadonlySet<number>;
+  source: FortcardsSource; status: FortcardsCardStatus; price: number | null; imageUrl: string | null; templateCode: string | null; groupIds: ReadonlySet<number>; audienceIds: ReadonlySet<number>;
 }
 
 @Component({
   selector: 'app-fortcards-cards',
   host: { class: 'block space-y-4' },
-  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, FortcardsGroupsComponent, FortcardsPagerComponent, FortcardsSchedulesComponent, ImageInputComponent, LucideDynamicIcon, ModalComponent, RouterLink],
+  imports: [AssetUrlPipe, DatePipe, DecimalPipe, FormsModule, FortcardsAudiencesComponent, FortcardsDeliverComponent, FortcardsGroupsComponent, FortcardsPagerComponent, FortcardsSchedulesComponent, ImageInputComponent, LucideDynamicIcon, ModalComponent, RouterLink],
   template: `
     <div class="flex flex-wrap items-end justify-end gap-3">
       <div class="flex-1 min-w-56"><label class="field-label" for="fc-search">Buscar</label><input id="fc-search" type="search" class="field" placeholder="Nome, número ou ID da skin" [(ngModel)]="search" (ngModelChange)="typed.next()"></div>
       <button type="button" class="btn-ghost" (click)="managing.set(true)"><svg [lucideIcon]="Folders" class="h-4 w-4"></svg> Eventos e grupos</button>
+      <button type="button" class="btn-ghost" (click)="managingAudiences.set(true)"><svg [lucideIcon]="Users" class="h-4 w-4"></svg> Quem pode receber</button>
       <button type="button" class="btn-ghost" (click)="scheduling.set({ scope: null, target: '' })"><svg [lucideIcon]="CalendarClock" class="h-4 w-4"></svg> Agendamentos</button>
       <button type="button" class="btn-ghost" [disabled]="saving()" (click)="sync()"><svg [lucideIcon]="RefreshCw" class="h-4 w-4"></svg> Trazer skins novas</button>
       <button type="button" class="btn-primary" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo card</button>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
       <div><label class="field-label" for="fc-group">Evento ou grupo</label><select id="fc-group" class="field" [(ngModel)]="groupId" (ngModelChange)="load(1)"><option [ngValue]="null">Todos</option>
         <optgroup label="Eventos">@for (item of events(); track item.id) { <option [ngValue]="item.id">{{ item.name }} ({{ item.cards }})</option> }</optgroup>
         @if (customGroups().length) { <optgroup label="Grupos do painel">@for (item of customGroups(); track item.id) { <option [ngValue]="item.id">{{ item.name }} ({{ item.cards }})</option> }</optgroup> }</select></div>
@@ -45,6 +48,7 @@ interface CardForm {
       <div><label class="field-label" for="fc-rarity">Raridade</label><select id="fc-rarity" class="field" [(ngModel)]="rarity" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of rarities; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
       <div><label class="field-label" for="fc-source">Origem</label><select id="fc-source" class="field" [(ngModel)]="source" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of sources; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
       <div><label class="field-label" for="fc-status">Situação</label><select id="fc-status" class="field" [(ngModel)]="status" (ngModelChange)="load(1)"><option value="">Todas</option>@for (item of statuses; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
+      <div><label class="field-label" for="fc-audience">Quem recebe</label><select id="fc-audience" class="field" [(ngModel)]="audienceId" (ngModelChange)="load(1)"><option [ngValue]="null">Qualquer grupo</option>@for (item of audiences(); track item.id) { <option [ngValue]="item.id">{{ item.name }} ({{ item.cards }})</option> }</select></div>
     </div>
 
     @if (review() || needsReview()) {
@@ -68,6 +72,9 @@ interface CardForm {
         <select id="fc-batch-group" class="field !w-auto" [ngModel]="batchGroup()" (ngModelChange)="batchGroup.set($event)"><option [ngValue]="null">Escolha um grupo...</option>@for (item of groups(); track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }</select>
         <button type="button" class="btn-ghost" [disabled]="saving() || loading() || !batchGroup()" (click)="setGroup(true)">Pôr no grupo</button>
         <button type="button" class="btn-ghost" [disabled]="saving() || loading() || !batchGroup()" (click)="setGroup(false)">Tirar do grupo</button></span>
+        <span class="flex flex-wrap items-center gap-2"><label class="sr-only" for="fc-batch-audience">Quem pode receber</label>
+        <select id="fc-batch-audience" class="field !w-auto" [ngModel]="batchAudience()" (ngModelChange)="batchAudience.set($event)"><option [ngValue]="null">Escolha quem recebe...</option><option [ngValue]="0">Regra automática</option>@for (item of audiences(); track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }</select>
+        <button type="button" class="btn-ghost" [disabled]="saving() || loading() || batchAudience() === null" (click)="setAudience()">Definir quem recebe</button></span>
       </div>
     }
 
@@ -82,7 +89,7 @@ interface CardForm {
               <span class="block p-3 space-y-1.5"><span class="block font-bold text-sm truncate">{{ card.name }}</span>
                 <span class="block text-[11px] text-gray-500 truncate">#{{ card.id }} · {{ sourceLabels[card.source] }}</span>
                 @if (card.groupIds.length) { <span class="block text-[11px] text-purple-300 truncate">{{ groupNames(card.groupIds) }}</span> }
-                <span class="flex flex-wrap items-center gap-1.5"><span class="badge" [class]="labels[card.status].badge">{{ labels[card.status].label }}</span>@if (card.templateCode) { <span class="badge bg-purple-600/20 text-purple-300">Especial</span> }@if (card.needsReview) { <span class="badge bg-amber-500/10 text-amber-400">Conferir origem</span> }<span class="text-[11px] text-gray-500">{{ card.owned }} nos álbuns</span></span>
+                <span class="flex flex-wrap items-center gap-1.5"><span class="badge" [class]="labels[card.status].badge">{{ labels[card.status].label }}</span>@if (card.templateCode) { <span class="badge bg-purple-600/20 text-purple-300">Especial</span> }@if (exclusive(card); as label) { <span class="badge bg-cyan-500/10 text-cyan-300">{{ label }}</span> }@if (card.needsReview) { <span class="badge bg-amber-500/10 text-amber-400">Conferir origem</span> }<span class="text-[11px] text-gray-500">{{ card.owned }} nos álbuns</span></span>
                 @if (card.scheduledFor) { <span class="block text-[11px] text-purple-300">Disponível em {{ card.scheduledFor | date: 'dd/MM/yyyy HH:mm' }}</span> }</span>
             </button>
           </li>
@@ -110,7 +117,7 @@ interface CardForm {
                 @if (item.cosmeticId) { <p class="text-xs text-green-400 mt-1">Escolhida: {{ item.name }}</p> }</div>
             }
             <div><label class="field-label" for="fc-card-source">Origem</label><select id="fc-card-source" class="field" [ngModel]="item.source" (ngModelChange)="patch({ source: $event })">@for (option of sources; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select>
-              <p class="text-[11px] text-gray-500 mt-1">O /card sorteia os da Loja de Itens e o /estrela, os do Passe de Batalha. Os das outras origens ficam no catálogo, mas nenhum comando os sorteia ainda.</p></div>
+              <p class="text-[11px] text-gray-500 mt-1">O /card sorteia os da Loja de Itens e o /estrela, os do Passe de Batalha. As do Clube saem pelo /clube. Os das outras origens ficam no catálogo, mas nenhum comando os sorteia ainda.</p></div>
             <div class="grid sm:grid-cols-2 gap-4">
               <div><label class="field-label" for="fc-card-status">Situação</label><select id="fc-card-status" class="field" [ngModel]="item.status" (ngModelChange)="patch({ status: $event })">@for (option of statuses; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
               <div><label class="field-label" for="fc-card-price">Preço em V-Bucks</label><input id="fc-card-price" type="number" min="0" max="100000" class="field" [ngModel]="item.price" (ngModelChange)="patch({ price: $event })"></div>
@@ -123,14 +130,21 @@ interface CardForm {
                   <label class="px-2.5 py-1.5 rounded-lg border border-gray-800 text-xs flex items-center gap-2 cursor-pointer hover:bg-white/5"><input type="checkbox" class="accent-purple-500" [checked]="item.groupIds.has(group.id)" (change)="toggleGroup(group.id)"> {{ group.name }}</label>
                 }</div></fieldset>
             }
+            <fieldset><legend class="field-label">Quem pode receber</legend>
+              <div class="flex flex-wrap gap-2">@for (audience of audiences(); track audience.id) {
+                <label class="px-2.5 py-1.5 rounded-lg border border-gray-800 text-xs flex items-center gap-2 cursor-pointer hover:bg-white/5"><input type="checkbox" class="accent-purple-500" [checked]="item.audienceIds.has(audience.id)" (change)="toggleAudience(audience)"> {{ audience.name }}</label>
+              }</div>
+              <p class="text-[11px] text-gray-500 mt-1">{{ audienceHint(item) }}</p></fieldset>
             <p class="text-[11px] text-gray-500">Tirar um card dos pacotinhos não o remove de quem já tem. Nome, descrição, raridade e temporada vêm do catálogo de cosméticos.</p>
           </div>
         </div>
-        <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="form.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !item.cosmeticId" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+        <div footer class="flex justify-end gap-2">@if (item.id) { <button type="button" class="btn-ghost mr-auto" (click)="deliver(item.id)">Entregar a alguém</button> }<button type="button" class="btn-ghost" (click)="form.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !item.cosmeticId" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
       </app-modal>
     }
 
     @if (managing()) { <app-fortcards-groups [groups]="groups()" [periods]="periods()" (viewPeriod)="showPeriod($event)" (closed)="managing.set(false)" (changed)="refresh()" (view)="viewGroup($event)"></app-fortcards-groups> }
+    @if (managingAudiences()) { <app-fortcards-audiences [audiences]="audiences()" (closed)="managingAudiences.set(false)" (changed)="loadAudiences()" (view)="viewAudience($event)"></app-fortcards-audiences> }
+    @if (delivering(); as card) { <app-fortcards-deliver [card]="card" (closed)="delivering.set(null)" (delivered)="delivering.set(null); refresh()"></app-fortcards-deliver> }
     @if (scheduling(); as item) { <app-fortcards-schedules [scope]="item.scope" [target]="item.target" (closed)="scheduling.set(null)" (changed)="refresh()"></app-fortcards-schedules> }`,
 })
 export class FortcardsCardsComponent {
@@ -155,6 +169,12 @@ export class FortcardsCardsComponent {
   readonly customGroups = computed(() => this.groups().filter((group) => group.kind === 'custom'));
   private readonly seasons = signal<FortcardsSeason[]>([]);
   readonly periods = computed(() => periodOptions(this.seasons()));
+  /** Grupos de pessoas que podem receber cards. */
+  readonly audiences = signal<FortcardsAudience[]>([]);
+  readonly managingAudiences = signal(false);
+  readonly delivering = signal<FortcardsCard | null>(null);
+  /** `0` é a regra automática. */
+  readonly batchAudience = signal<number | null>(null);
   readonly managing = signal(false);
   readonly scheduling = signal<{ scope: ScheduleScope | null; target: string } | null>(null);
   readonly needsReview = signal(false);
@@ -180,12 +200,14 @@ export class FortcardsCardsComponent {
   readonly Folders = Folders;
   readonly Plus = Plus;
   readonly RefreshCw = RefreshCw;
+  readonly Users = Users;
   search = '';
   source: FortcardsSource | '' = '';
   status: FortcardsCardStatus | '' = '';
   rarity: FcRarity | '' = '';
   period = '';
   groupId: number | null = null;
+  audienceId: number | null = null;
   skinSearch = '';
   private lastLoad = 0;
 
@@ -194,6 +216,7 @@ export class FortcardsCardsComponent {
     this.skinTyped.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe((text) => void this.findSkins(text));
     void this.load(1);
     void this.loadGroups();
+    void this.loadAudiences();
     void request(this.renderApi.listRenderTemplates('fortcards')).then((list) =>
       this.templates.set((list ?? []).filter((item) => (item.baseCode ?? item.code) === 'fortcards_card' && item.publishedVersion)));
     void this.loadSeasons();
@@ -202,6 +225,15 @@ export class FortcardsCardsComponent {
   private async loadSeasons() {
     const seasons = await request(this.api.listFortcardsSeasons());
     if (seasons) this.seasons.set(seasons);
+  }
+
+  async loadAudiences() {
+    const audiences = await request(this.api.listFortcardsAudiences());
+    if (!audiences) return;
+    this.audiences.set(audiences);
+    const exists = (id: number | null) => audiences.some((audience) => audience.id === id);
+    if (this.batchAudience() && !exists(this.batchAudience())) this.batchAudience.set(null);
+    if (this.audienceId !== null && !exists(this.audienceId)) { this.audienceId = null; await this.load(1); }
   }
 
   private async loadGroups() {
@@ -217,7 +249,7 @@ export class FortcardsCardsComponent {
     const period = this.periods().flatMap((chapter) => chapter.options).find((option) => option.value === this.period);
     const filter = {
       search: this.search.trim() || undefined, source: this.source || undefined, status: this.status || undefined, rarity: this.rarity || undefined,
-      chapter: period?.chapter, season: period?.season, groupId: this.groupId ?? undefined, needsReview: this.needsReview() || undefined,
+      chapter: period?.chapter, season: period?.season, groupId: this.groupId ?? undefined, needsReview: this.needsReview() || undefined, audienceId: this.audienceId ?? undefined,
     };
     return Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== undefined));
   }
@@ -226,7 +258,7 @@ export class FortcardsCardsComponent {
     const current = ++this.lastLoad;
     this.loading.set(true);
     const filter = this.filter();
-    const result = await request(this.api.listFortcardsCards(filter.search, filter.source, filter.status, filter.rarity, filter.chapter, filter.season, filter.groupId, filter.needsReview, page, PAGE_SIZE));
+    const result = await request(this.api.listFortcardsCards(filter.search, filter.source, filter.status, filter.rarity, filter.chapter, filter.season, filter.groupId, filter.needsReview, page, PAGE_SIZE, filter.audienceId));
     if (current !== this.lastLoad) return; // Uma busca mais nova já saiu.
     this.loading.set(false);
     if (!result) return;
@@ -241,12 +273,40 @@ export class FortcardsCardsComponent {
   toggleGroup(id: number) { this.patch({ groupIds: toggled(this.form()!.groupIds, id) }); }
   groupNames(ids: number[]) { return this.groups().filter((group) => ids.includes(group.id)).map((group) => group.name).join(', '); }
   viewGroup(id: number) { this.managing.set(false); this.groupId = id; void this.load(1); }
+  private resetFilters() { [this.search, this.source, this.status, this.rarity, this.period, this.groupId] = ['', '', '', '', '', null]; }
+  viewAudience(id: number) {
+    this.managingAudiences.set(false);
+    this.audienceId = id;
+    this.resetFilters();
+    void this.load(1);
+  }
   showPeriod(value: string) { this.managing.set(false); this.groupId = null; this.period = value; void this.load(1); }
   /** A conferência olha o catálogo inteiro: os outros filtros sairiam da vista e esconderiam cards. */
   showReview(on: boolean) {
     this.needsReview.set(on);
-    [this.search, this.source, this.status, this.rarity, this.period, this.groupId] = ['', '', '', '', '', null];
+    this.audienceId = null;
+    this.resetFilters();
     void this.load(1);
+  }
+  exclusive(card: FortcardsCard) {
+    const chosen = this.audiences().filter((audience) => card.audienceIds.includes(audience.id));
+    return !card.exclusiveTo ? null : chosen.length ? `Só ${chosen.map((audience) => audience.name).join(', ')}` : 'Só Clubinho';
+  }
+  /** "Todos" já inclui os outros grupos, e escolher outro o desmarca. */
+  toggleAudience(audience: FortcardsAudience) {
+    const everyone = this.audiences().find((item) => item.code === 'all')?.id;
+    const ids = this.form()!.audienceIds;
+    if (audience.code === 'all') return this.patch({ audienceIds: ids.has(audience.id) ? this.empty : new Set([audience.id]) });
+    this.patch({ audienceIds: new Set([...toggled(ids, audience.id)].filter((id) => id !== everyone)) });
+  }
+  audienceHint(item: CardForm) {
+    if (!item.audienceIds.size) return `Sem escolha, vale a regra automática: ${item.source === 'crew' ? 'só os membros do Clubinho recebem as skins do Clube' : 'todos podem receber'}.`;
+    return 'Só quem está em um dos grupos marcados recebe este card nos pacotinhos, na loja e nas trocas.';
+  }
+  deliver(id: number) {
+    const card = this.result()?.items.find((item) => item.id === id);
+    this.form.set(null);
+    if (card) this.delivering.set(card);
   }
   schedule() { this.scheduling.set({ scope: this.scope(), target: this.target() }); }
   patch(change: Partial<CardForm>) { this.form.update((item) => item && { ...item, ...change }); }
@@ -254,13 +314,13 @@ export class FortcardsCardsComponent {
   create() {
     this.skinSearch = '';
     this.skins.set([]);
-    this.form.set({ id: null, cosmeticId: null, name: '', art: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, templateCode: null, groupIds: this.empty });
+    this.form.set({ id: null, cosmeticId: null, name: '', art: null, source: 'itemshop', status: 'available', price: null, imageUrl: null, templateCode: null, groupIds: this.empty, audienceIds: this.empty });
   }
 
   edit(card: FortcardsCard) {
     this.form.set({
       id: card.id, cosmeticId: card.cosmeticId, name: card.name, art: card.customImageUrl ? null : card.imageUrl ?? null,
-      source: card.source, status: card.status, price: card.price ?? null, imageUrl: card.customImageUrl ?? null, templateCode: card.templateCode ?? null, groupIds: new Set(card.groupIds),
+      source: card.source, status: card.status, price: card.price ?? null, imageUrl: card.customImageUrl ?? null, templateCode: card.templateCode ?? null, groupIds: new Set(card.groupIds), audienceIds: new Set(card.audienceIds),
     });
   }
 
@@ -271,13 +331,18 @@ export class FortcardsCardsComponent {
   }
 
   async save() {
-    const { id, cosmeticId, source, status, price, imageUrl, templateCode, groupIds } = this.form()!;
+    const { id, cosmeticId, source, status, price, imageUrl, templateCode, groupIds, audienceIds } = this.form()!;
     const input = { source, status, price, imageUrl, templateCode };
     this.saving.set(true);
     const saved = await request(id ? this.api.updateFortcardsCard(id, input) : this.api.createFortcardsCard({ ...input, cosmeticId: cosmeticId! }), 'Card salvo.');
-    const before = this.result()?.items.find((card) => card.id === id)?.groupIds ?? [];
+    const current = this.result()?.items.find((card) => card.id === id);
+    const before = current?.groupIds ?? [];
     const changes = !saved || !id ? [] : this.groups().filter((group) => groupIds.has(group.id) !== before.includes(group.id));
     for (const group of changes) await request(this.api.setFortcardsGroupCards(group.id, { cardIds: [id!], isMember: groupIds.has(group.id) }));
+    const audiencesBefore = current?.audienceIds ?? [];
+    if (saved && (audiencesBefore.length !== audienceIds.size || audiencesBefore.some((audience) => !audienceIds.has(audience)))) {
+      await request(this.api.setFortcardsCardsAudience({ cardIds: [saved.id], audienceIds: [...audienceIds] }));
+    }
     this.saving.set(false);
     if (!saved) return;
     this.form.set(null);
@@ -321,6 +386,14 @@ export class FortcardsCardsComponent {
       (scope) => this.api.setFortcardsGroupCards(group.id, { ...scope, isMember }));
   }
 
+  setAudience() {
+    const id = this.batchAudience();
+    if (id === null) return;
+    const name = this.audiences().find((item) => item.id === id)?.name ?? 'Regra automática';
+    const text = id ? 'A escolha substitui a anterior. Quem já tem continua com os cards.' : 'As skins do Clube voltam a ser só do Clubinho, e as outras, de todos.';
+    return this.batch(`Quem recebe: “${name}”?`, text, 'Definir', (scope) => this.api.setFortcardsCardsAudience({ ...scope, audienceIds: id ? [id] : [] }));
+  }
+
   async sync() {
     if (!(await confirmAction('Trazer skins novas?', 'Cria um card para cada skin do catálogo que ainda não tem um e libera as que já foram lançadas. Isso também acontece sozinho todo dia. Nada do que você mudou é alterado.', 'Trazer', false))) return;
     this.saving.set(true);
@@ -334,7 +407,7 @@ export class FortcardsCardsComponent {
   async refresh() {
     this.changed.emit();
     // Tirar cards do filtro pode esvaziar a página em que se estava.
-    await Promise.all([this.load(), this.loadGroups(), this.loadSeasons()]);
+    await Promise.all([this.load(), this.loadGroups(), this.loadAudiences(), this.loadSeasons()]);
     if (!this.result()?.items.length && this.page$() > 1) await this.load(1);
   }
 }

@@ -27,7 +27,7 @@ const FORTCARDS_LOGO = '/uploads/fortcards/fc-logo.webp';
               <button type="button" class="btn-ghost" [attr.aria-pressed]="!current[app.id]" [disabled]="saving() || !current[app.id]" (click)="save(app.id, null)">Comunidade</button>
               <button type="button" class="btn-ghost" [attr.aria-pressed]="current[app.id] === fortcards" [disabled]="saving() || current[app.id] === fortcards" (click)="save(app.id, fortcards)">FortCards</button>
             </div>
-            <app-image-input height="h-28" fit="object-contain" label="Enviar outro logo" [clearable]="false" [url]="own(current[app.id])" (urlChange)="$event && save(app.id, $event)"></app-image-input>
+            <app-image-input class="block" height="h-28" fit="object-contain" label="Enviar outro logo" [clearable]="false" [url]="own(current[app.id])" (urlChange)="$event && save(app.id, $event)"></app-image-input>
           </li>
         }
       </ul>

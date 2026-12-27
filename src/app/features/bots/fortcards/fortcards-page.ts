@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideArrowLeftRight as Trades, LucideGift as Gift, LucideLayers as Layers, LucideDynamicIcon, LucidePalette as Palette, LucideUsers as Users } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
@@ -54,10 +54,12 @@ export class FortcardsPageComponent {
   private readonly api = inject(FortcardsService);
   private readonly session = inject(SessionService);
   readonly botId = input.required<string>();
+  /** Vem do endereço: `?aba=players`. */
+  readonly aba = input<string>();
   readonly name = computed(() => this.session.botsAccess().find((bot) => bot.id === this.botId())?.name ?? 'Bot');
   readonly summary = signal<FortcardsSummary | null>(null);
   readonly tabs = TABS;
-  readonly tab = signal<(typeof TABS)[number]['id']>('cards');
+  readonly tab = linkedSignal(() => TABS.find((item) => item.id === this.aba())?.id ?? 'cards');
   readonly Gift = Gift;
   readonly Layers = Layers;
   readonly Palette = Palette;

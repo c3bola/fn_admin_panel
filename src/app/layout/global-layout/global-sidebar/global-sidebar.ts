@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { LucideCircleHelp as Help, LucideDynamicIcon } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
 import { AppLogoService } from '../../../shared/services/app-logo';
 import { LayoutService } from '../../../shared/services/layout.service';
@@ -18,6 +18,9 @@ export class GlobalSidebarComponent {
   private readonly session = inject(SessionService);
   readonly navigation = this.session.navigation;
   readonly bots = this.session.botsAccess;
+  /** A ajuda é escrita para os SuperAdmins e cita telas que os outros não abrem. */
+  readonly isOwner = computed(() => !!this.session.currentUser()?.is_owner);
+  readonly Help = Help;
   readonly getIcon = (name?: string | null) => iconByName(name, 'Bot');
   readonly themeClasses = themeClasses;
 }

@@ -1,9 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideCopy as Copy, LucideImage as ImageIcon, LucideDynamicIcon, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideTrash2 as Trash2 } from '@lucide/angular';
+import { LucideCopy as Copy, LucideImage as ImageIcon, LucideDynamicIcon, LucideGlobe as Globe, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { version as fabricVersion } from 'fabric';
-import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService } from '../../../../core/api/generated';
+import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService, SiteTemplatePlace } from '../../../../core/api/generated';
 import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -60,6 +60,16 @@ export class CardsPageComponent implements OnInit {
   });
   readonly templateCode = computed(() => this.template()?.baseCode ?? 'elemental_card');
   readonly isCopy = computed(() => { const item = this.template(); return Boolean(item) && !item!.isBuiltIn; });
+  private readonly places = signal<SiteTemplatePlace[]>([]);
+  /** Lugar de um site que pode mostrar este modelo, se houver um. */
+  readonly place = computed(() => {
+    const item = this.template();
+    return this.places().find((place) => place.botId === item?.botId && place.baseCode === item.baseCode) ?? null;
+  });
+  readonly isOnSite = computed(() => {
+    const [place, code] = [this.place(), this.template()?.code];
+    return Boolean(place) && (place!.templateCode ? place!.templateCode === code : Boolean(place!.defaultName) && code === place!.baseCode);
+  });
   readonly previewing = signal(false);
   readonly drawing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);
@@ -68,6 +78,7 @@ export class CardsPageComponent implements OnInit {
   sampleId = '';
 
   readonly Copy = Copy;
+  readonly Globe = Globe;
   readonly ImageIcon = ImageIcon;
   readonly Plus = Plus;
   readonly Trash2 = Trash2;
@@ -78,6 +89,7 @@ export class CardsPageComponent implements OnInit {
   ngOnInit() {
     void this.load();
     void this.loadSamples();
+    void request(this.api.listSiteTemplates()).then((places) => this.places.set(places ?? []));
     // Só para a camada do código de apoiador com um código fixo; sem acesso aos códigos, a lista fica vazia.
     firstValueFrom(this.contents.listSupporterCodes()).then((codes) => this.supportCodes.set(codes.filter((code) => code.isActive)), () => undefined);
   }
@@ -255,6 +267,17 @@ export class CardsPageComponent implements OnInit {
       this.template.set(detail);
       this.templates.update((list) => list.map((item) => item.id === detail.id ? { ...item, publishedVersion: detail.publishedVersion, latestVersion: detail.latestVersion } : item));
     }
+    this.saving.set(false);
+  }
+
+  async useOnSite() {
+    const [place, current] = [this.place(), this.template()];
+    if (!place || !current) return;
+    if (!(await confirmAction('Usar este modelo no site?', `“${place.name}” passa a mostrar a versão publicada de ${current.name}. As imagens são trocadas aos poucos.`, 'Usar no site', false))) return;
+    this.saving.set(true);
+    const isDefault = Boolean(place.defaultName) && current.code === place.baseCode;
+    const places = await request(this.api.setSiteTemplate(place.place, { templateCode: isDefault ? null : current.code }), 'O site passa a usar este modelo.');
+    if (places) this.places.set(places);
     this.saving.set(false);
   }
 

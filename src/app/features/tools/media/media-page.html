@@ -6,10 +6,9 @@
   <div class="flex gap-1" role="tablist">
     <button type="button" role="tab" [attr.aria-selected]="source() === 'cosmetics'" [class]="source() === 'cosmetics' ? 'btn-primary' : 'btn-ghost'" (click)="show('cosmetics')">Cosméticos</button>
     <button type="button" role="tab" [attr.aria-selected]="source() === 'uploads'" [class]="source() === 'uploads' ? 'btn-primary' : 'btn-ghost'" (click)="show('uploads')">Biblioteca</button>
-    @if (canEditLogos) { <button type="button" role="tab" [attr.aria-selected]="source() === 'logos'" [class]="source() === 'logos' ? 'btn-primary' : 'btn-ghost'" (click)="show('logos')">Logos</button> }
+    @if (canEditLogos) { <a class="btn-ghost ml-auto" routerLink="/ferramentas/sites">Trocar os logos dos sites</a> }
   </div>
 
-  @if (source() === 'logos') { <app-logos-panel></app-logos-panel> } @else {
   <div class="panel overflow-hidden">
     <div class="p-4 flex flex-col md:flex-row flex-wrap items-center gap-3 border-b border-gray-800/60">
       <div class="flex-1 w-full min-w-[220px] relative">
@@ -74,7 +73,6 @@
       </div>
     </div>
   </div>
-  }
 </div>
 
 @if (detail(); as item) {

@@ -87,5 +87,16 @@
       }
     }
 
+    @if (isOwner()) {
+      <div>
+        <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase mb-3 px-2">AJUDA</h3>
+        <a routerLink="/ajuda" (click)="layoutService.closeOnMobile()" routerLinkActive="bg-white/10 text-white"
+          class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors text-xs font-medium">
+          <svg [lucideIcon]="Help" class="h-4 w-4 text-gray-400"></svg>
+          <span>Perguntas frequentes</span>
+        </a>
+      </div>
+    }
+
   </div>
 </aside>

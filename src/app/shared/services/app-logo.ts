@@ -5,7 +5,7 @@ import { assetUrl } from '../utils/format';
 
 export const COMMUNITY_LOGO = 'assets/image/brand/brand-fnbr.png';
 
-/** Logo do painel: o da comunidade, ou o escolhido em Mídias > Logos. */
+/** Logo do painel: o da comunidade, ou o escolhido em Ferramentas > Sites. */
 @Injectable({ providedIn: 'root' })
 export class AppLogoService {
   private readonly api = inject(AppLogosService);
