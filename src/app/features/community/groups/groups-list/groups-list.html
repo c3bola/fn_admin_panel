@@ -1,5 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
   <app-page-header page="Grupos e canais">
+    <button type="button" class="btn-ghost" (click)="showingBlocked.set(true)"><svg [lucideIcon]="Ban" class="h-4 w-4 text-red-400"></svg> Bloqueados</button>
     <button type="button" class="btn-primary" (click)="openForm()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Adicionar</button>
   </app-page-header>
 
@@ -15,6 +16,7 @@
       <p class="text-xs text-gray-500 mb-4">{{ section.hint }}</p>
       <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
         @for (group of section.groups; track group.id) {
+          <div class="relative">
           <a [routerLink]="['/groups', group.id]" class="panel flex h-[150px] overflow-hidden hover:border-gray-700 transition-colors" [style.boxShadow]="'0 15px 40px ' + (group.themeColor || '#9333ea') + '20'">
             <img [src]="group.coverImageUrl | assetUrl: DEFAULT_COVER" alt="" class="w-36 h-full object-cover shrink-0">
             <div class="flex flex-col p-4 flex-1 min-w-0">
@@ -28,11 +30,18 @@
               </div>
             </div>
           </a>
+          @if (!group.isOfficial) {
+            <button type="button" class="absolute top-2 left-2 rounded-lg bg-black/70 p-2 text-red-400 hover:bg-red-600 hover:text-white transition-colors" title="Bloquear e tirar os bots"
+              [attr.aria-label]="'Bloquear ' + group.name + ' e tirar os bots'" (click)="block(group)"><svg [lucideIcon]="Ban" class="h-4 w-4"></svg></button>
+          }
+          </div>
         } @empty { <p class="col-span-full py-8 text-center text-sm text-gray-500 border border-dashed border-gray-800 rounded-2xl">{{ groups() ? 'Nenhum grupo encontrado.' : 'Carregando...' }}</p> }
       </div>
     </section>
   }
 </div>
+
+@if (showingBlocked()) { <app-blocked-chats (closed)="showingBlocked.set(false)" (changed)="load()"></app-blocked-chats> }
 
 @if (creating()) {
   <app-modal heading="Adicionar grupo ou canal" subtitle="O bot também cadastra sozinho os grupos em que é adicionado" (closed)="creating.set(false)">

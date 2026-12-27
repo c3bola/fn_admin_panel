@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideLock as Lock, LucideLockOpen as LockOpen, LucideDynamicIcon, LucideSave as Save, LucideShieldAlert as ShieldAlert, LucideTrash2 as Trash2 } from '@lucide/angular';
+import { LucideBan as Ban, LucideLock as Lock, LucideLockOpen as LockOpen, LucideDynamicIcon, LucideSave as Save, LucideShieldAlert as ShieldAlert, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { AvailableChannel, BlacklistItem, GroupDetail, GroupsService, MemberPermissions, ModerationBotStatus, ModerationConfig } from '../../../../core/api/generated';
 import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { MessageEditorComponent } from '../../../../shared/ui/message-editor';
@@ -11,6 +11,7 @@ import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe, isImageUrl } from '../../../../shared/utils/format';
 import { isHttpUrl, TemplateVariable } from '../../../../shared/utils/telegram';
+import { blockChat } from '../blocked-chats';
 import { GroupForm, GroupFormComponent } from '../group-form';
 
 type MessageKey = keyof ModerationConfig['messages'];
@@ -134,6 +135,7 @@ export class GroupDetailsComponent {
     { key: 'pinMessages', label: 'Fixar mensagens' }, { key: 'changeInfo', label: 'Alterar dados do grupo' }];
   readonly scripts = [{ key: 'russian', label: 'Cirílico (russo)' }, { key: 'arabic', label: 'Árabe' }, { key: 'oriental', label: 'Chinês, japonês e coreano' }] as const;
 
+  readonly Ban = Ban;
   readonly Lock = Lock;
   readonly LockOpen = LockOpen;
   readonly Save = Save;
@@ -240,6 +242,14 @@ export class GroupDetailsComponent {
     const name = this.group()!.name;
     if (!(await confirmAction(`Excluir ${name}?`, 'O grupo sai do painel e os bots deixam de atendê-lo. O histórico é mantido.', 'Excluir'))) return;
     if (await request(this.api.groupsGroupIdDelete(this.id()), 'Grupo excluído.') !== undefined) await this.router.navigate(['/groups']);
+  }
+
+  async block() {
+    const { name, platformId } = this.group()!;
+    if (!await blockChat(this.api, platformId, name)) return;
+    // O grupo saiu do painel: não há mais o que salvar nele.
+    this.captureSnapshot();
+    await this.router.navigate(['/groups']);
   }
 
   readonly isImageUrl = isImageUrl;

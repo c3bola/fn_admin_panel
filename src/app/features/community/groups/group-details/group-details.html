@@ -51,6 +51,12 @@
       <div><h3 class="text-sm font-bold text-red-400">Excluir do painel</h3><p class="text-xs text-gray-500">Os bots deixam de atender o grupo. O histórico é mantido.</p></div>
       <button type="button" class="btn-danger" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg> Excluir</button>
     </section>
+    @if (!group()!.isOfficial) {
+      <section class="panel p-6 flex items-center justify-between gap-4 border-red-500/20">
+        <div><h3 class="text-sm font-bold text-red-400">Bloquear</h3><p class="text-xs text-gray-500">Todos os bots saem e não ficam mais aqui, mesmo que alguém os adicione. Dá para desfazer em Grupos e canais > Bloqueados.</p></div>
+        <button type="button" class="btn-danger" (click)="block()"><svg [lucideIcon]="Ban" class="h-4 w-4"></svg> Bloquear</button>
+      </section>
+    }
   }
 
   @if (config(); as config) {

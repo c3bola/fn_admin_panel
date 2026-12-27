@@ -160,6 +160,13 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: ['O token é conferido no Telegram e nunca é mostrado de novo.', 'Coleções e assinaturas são da comunidade: valem no original e na cópia.'],
       },
       {
+        id: 'bloquear-grupo', question: 'Como tiro os bots de um grupo de spam e impeço que voltem?',
+        steps: ['Em Grupos e canais, clique no ícone de bloqueio do grupo, ou abra o grupo e clique em “Bloquear”.', 'Escreva o motivo, se quiser, e confirme. Todos os bots saem na hora.'],
+        notes: ['Se alguém adicionar um dos bots de novo, ele sai sozinho.', 'Para bloquear um grupo que não aparece na lista, use “Bloqueados” e informe o ID do Telegram.',
+          'Bloqueou por engano? Em “Bloqueados”, clique em “Desbloquear” e adicione os bots de novo no Telegram.', 'Grupos oficiais e os que a equipe usa para logs e atendimento não podem ser bloqueados.'],
+        links: [{ label: 'Abrir Grupos e canais', route: '/groups' }],
+      },
+      {
         id: 'bot-parado', question: 'O bot parou de responder. O que confiro?',
         steps: ['Em Configurações do bot, veja se o status é Online.', 'Em Permissões, veja se o comando está ligado naquele grupo.', 'Em Logs, veja se há erros recentes.'],
         notes: ['Um bot que estava desligado quando o serviço dos bots iniciou só volta depois de esse serviço ser reiniciado no servidor.'],

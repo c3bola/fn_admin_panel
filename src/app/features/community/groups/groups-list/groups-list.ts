@@ -2,20 +2,21 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideShieldAlert as ShieldAlert } from '@lucide/angular';
+import { LucideBan as Ban, LucideDynamicIcon, LucidePlus as Plus, LucideSearch as Search, LucideShieldAlert as ShieldAlert } from '@lucide/angular';
 import { BotsService, BotSummary, GroupsService, GroupSummary } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { request, toast } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../../shared/utils/format';
 import { iconByName, themeClasses } from '../../../../shared/utils/icons';
+import { blockChat, BlockedChatsComponent } from '../blocked-chats';
 import { emptyGroupForm, GroupFormComponent } from '../group-form';
 
 const DEFAULT_COVER = 'assets/image/header/main_header.png';
 
 @Component({
   selector: 'app-groups-list',
-  imports: [DecimalPipe, FormsModule, RouterLink, LucideDynamicIcon, AssetUrlPipe, GroupFormComponent, ModalComponent, PageHeaderComponent],
+  imports: [DecimalPipe, FormsModule, RouterLink, LucideDynamicIcon, AssetUrlPipe, BlockedChatsComponent, GroupFormComponent, ModalComponent, PageHeaderComponent],
   templateUrl: './groups-list.html',
 })
 export class GroupsListComponent {
@@ -38,6 +39,7 @@ export class GroupsListComponent {
     ];
   });
 
+  readonly showingBlocked = signal(false);
   readonly creating = signal(false);
   readonly saving = signal(false);
   form = emptyGroupForm();
@@ -46,6 +48,7 @@ export class GroupsListComponent {
   botId = '';
 
   readonly DEFAULT_COVER = DEFAULT_COVER;
+  readonly Ban = Ban;
   readonly Plus = Plus;
   readonly Search = Search;
   readonly ShieldAlert = ShieldAlert;
@@ -53,8 +56,17 @@ export class GroupsListComponent {
   readonly themeClasses = themeClasses;
 
   constructor() {
-    void request(this.api.groupsGet()).then((groups) => groups && this.groups.set(groups));
+    void this.load();
     void request(inject(BotsService).botsModerationGet()).then((bots) => this.moderators.set(bots ?? []));
+  }
+
+  async load() {
+    const groups = await request(this.api.groupsGet());
+    if (groups) this.groups.set(groups);
+  }
+
+  async block(group: GroupSummary) {
+    if (await blockChat(this.api, group.platformId, group.name)) this.groups.update((groups) => groups?.filter((item) => item.id !== group.id) ?? null);
   }
 
   openForm() {
