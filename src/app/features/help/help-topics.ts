@@ -132,6 +132,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
       },
       {
+        id: 'avisar-jogadores', question: 'Como aviso os jogadores do FortCards?',
+        steps: ['Abra FortCards > Notificações e escreva o título e a mensagem.', 'Escolha quem recebe (todos, Clubinho ou uma pessoa) e onde: no site, no bot ou nos dois.', 'Clique em “Enviar agora” ou preencha a data para agendar.'],
+        notes: ['Troca aceita, bônus, missões novas e álbum novo já avisam sozinhos. Cada um pode ser desligado na mesma página, no site e no bot.', 'O bot só consegue escrever para quem já o abriu no privado. Quem bloqueou aparece como “sem entrega”.', 'Excluir tira o aviso do site, mas não apaga o que já chegou no Telegram.'],
+        links: [{ label: 'Abrir as notificações', route: '/fortcards/notificacoes' }],
+      },
+      {
         id: 'evolucao', question: 'Como funciona a evolução das skins?',
         steps: ['A pessoa junta cópias do mesmo card (4, no padrão) e evolui no site, em Evoluções, ou no bot, com /evoluir.', 'As cópias são gastas e o próximo estilo da skin é liberado. Para o seguinte, são necessárias cópias desse estilo.', 'Para mudar quantas cópias são necessárias ou desligar a evolução, abra a aba Ajustes da Coleção de Cards.'],
         notes: ['Só evoluem as skins que têm estilos no catálogo do jogo. Os estilos evoluídos não podem ser trocados.', 'Com muitas skins liberadas, repetir a mesma quatro vezes é raro. Liberar menos skins de cada vez ou pedir menos cópias torna a evolução mais frequente.'],

@@ -40,10 +40,10 @@ const PAGE_SIZE = 40;
           <form class="grid sm:grid-cols-[1fr_120px_2fr_auto] gap-3 items-end" (ngSubmit)="give(player)">
             <div><label class="field-label" for="fc-b-coin">Dar ou retirar</label><select id="fc-b-coin" name="coin" class="field" [(ngModel)]="bonus.coin">@for (option of coinOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
             <div><label class="field-label" for="fc-b-amount">Quantidade</label><input id="fc-b-amount" name="amount" type="number" class="field" [(ngModel)]="bonus.amount"></div>
-            <div><label class="field-label" for="fc-b-note">Motivo (opcional)</label><input id="fc-b-note" name="note" maxlength="200" class="field" [(ngModel)]="bonus.note"></div>
+            <div><label class="field-label" for="fc-b-note">Motivo, que a pessoa vê (opcional)</label><input id="fc-b-note" name="note" maxlength="200" class="field" [(ngModel)]="bonus.note"></div>
             <button type="submit" class="btn-primary" [disabled]="saving() || !bonus.amount">Aplicar</button>
           </form>
-          <p class="text-[11px] text-gray-500 !mt-2">Use um número negativo para retirar. O lançamento fica no extrato com o seu nome.</p>
+          <p class="text-[11px] text-gray-500 !mt-2">Use um número negativo para retirar. O lançamento fica no extrato com o seu nome. Quem recebe um bônus é avisado, com o motivo; uma retirada não gera aviso.</p>
           <button type="button" class="btn-ghost" (click)="delivering.set({ to: player.user })">🎁 Entregar um card a {{ player.user.name }}</button>
           <section><h4 class="panel-title mb-3">Álbum ({{ player.cards }})</h4>
             <ul class="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-72 overflow-y-auto custom-scrollbar">

@@ -45,7 +45,7 @@ const MAX = 100;
           <div><label class="field-label" for="fc-d-note">Mensagem ou motivo (opcional)</label><input id="fc-d-note" maxlength="200" class="field" placeholder="Ex.: Prêmio do campeonato" [ngModel]="note()" (ngModelChange)="note.set($event)"></div>
         </div>
         <label class="flex items-start gap-3 text-sm cursor-pointer"><input type="checkbox" class="accent-purple-500 mt-1" [checked]="notify()" (change)="notify.set(!notify())">
-          <span>Avisar no privado do Telegram<span class="block text-[11px] text-gray-500">A mensagem acima vai junto. Só recebe o aviso quem já abriu o bot; o card chega de qualquer forma.</span></span></label>
+          <span>Avisar no site e no privado do Telegram<span class="block text-[11px] text-gray-500">A mensagem acima vai junto. No Telegram, só recebe quem já abriu o bot; o card chega de qualquer forma.</span></span></label>
       </div>
       <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !person() || !chosen() || !valid()" (click)="deliver()">{{ saving() ? 'Entregando...' : 'Entregar' }}</button></div>
     </app-modal>`,
