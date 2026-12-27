@@ -1,19 +1,23 @@
-import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, model, signal, untracked, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Canvas, FabricImage, FabricObject, Rect, Textbox } from 'fabric';
-import { LucideArrowDown as ArrowDown, LucideArrowUp as ArrowUp, LucideCopy as Copy, LucideEye as Eye, LucideEyeOff as EyeOff, LucideImage as ImageIcon, LucideImages as Images, LucideLock as Lock, LucideDynamicIcon, LucideIconInput, LucideMaximize as Maximize, LucidePaintBucket as PaintBucket, LucidePlay as Play, LucideShapes as Shapes, LucideTrash2 as Trash2, LucideType as Type, LucideUnlock as Unlock } from '@lucide/angular';
+import { Canvas, FabricImage, FabricObject, Gradient, Rect, Shadow, Textbox } from 'fabric';
+import { LucideArrowDown as ArrowDown, LucideArrowUp as ArrowUp, LucideCopy as Copy, LucideEye as Eye, LucideEyeOff as EyeOff, LucideFlipHorizontal2 as Flip, LucideIdCard as IdCard, LucideImage as ImageIcon, LucideImages as Images, LucideLock as Lock, LucideDynamicIcon, LucideIconInput, LucideMaximize as Maximize, LucidePaintBucket as PaintBucket, LucidePlay as Play, LucideShapes as Shapes, LucideTrash2 as Trash2, LucideType as Type, LucideUnlock as Unlock } from '@lucide/angular';
 import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
-import { ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
+import { ALBUM_TEMPLATE, ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SLOT_RATIO, slotFill, slotGrid, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
-type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode'>;
+type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode' | 'cardCode' | 'maxLines'>;
 type EditorImage = FabricImage & EditorObject;
 type Kind = 'text' | 'image' | 'shape';
 /** A Burbank é comercial e pode não estar instalada: sem ela, a Lilita One é a padrão, como no worker. */
 const [BURBANK, FREE_FONT] = ['Burbank', 'Lilita One'];
+/** Fontes livres das páginas dos álbuns, com os cortes que o worker tem. */
+const ALBUM_FONTS: Record<string, { fontWeight: string; fontStyle: '' | 'italic' }> = { 'Barlow Condensed': { fontWeight: 'bold', fontStyle: 'italic' }, Lato: { fontWeight: 'normal', fontStyle: '' } };
+/** Card que ocupa um espaço da página, como a tela o mostra. */
+export interface SlotCard { code: string; name: string; imageUrl: string | null }
 const CENTER = { left: CARD.width / 2, top: CARD.height / 2, originX: 'center' as const, originY: 'center' as const };
 
 const isImage = (object: unknown): object is EditorImage => object instanceof FabricImage;
@@ -45,6 +49,14 @@ export class FabricEditorComponent implements AfterViewInit {
   /** Raridade mostrada na tela, nos modelos que mudam conforme ela. */
   readonly rarity = model('CreatorCollabSeries');
 
+  /** Textos da página do álbum, por campo. A tela os escreve como o worker, e o texto do modelo é só exemplo. */
+  readonly texts = input<Record<string, string>>({});
+  /** Cards dos espaços, pelo código da skin em minúsculas. */
+  readonly slotCards = input<Record<string, SlotCard>>({});
+  /** Pedem a escolha de cards: para espaços novos ou para trocar o do espaço selecionado. */
+  readonly slotsWanted = output<'new' | 'swap'>();
+  readonly isAlbum = computed(() => this.templateCode() === ALBUM_TEMPLATE);
+
   readonly dirty = signal(false);
   readonly zoom = signal(100);
   readonly preview = signal(false);
@@ -60,6 +72,9 @@ export class FabricEditorComponent implements AfterViewInit {
   private readonly revision = signal(0);
   /** Camadas ocultadas no olho. A visibilidade do Fabric depende também da raridade em exibição. */
   private readonly hidden = new WeakSet<EditorObject>();
+  /** Tamanho de letra do modelo: na tela, um texto maior que o espaço aparece com a letra menor, como na imagem final. */
+  private readonly letterSize = new WeakMap<EditorObject, number>();
+  private readonly slotArt = new Map<string, HTMLImageElement | null>();
   private canvas!: Canvas;
   private lastLoad = 0;
 
@@ -68,7 +83,7 @@ export class FabricEditorComponent implements AfterViewInit {
     if (!this.ready()) return [];
     const active = this.canvas.getActiveObject();
     return (this.canvas.getObjects() as EditorObject[]).filter((object) => this.isInRarity(object)).map((object) => ({
-      object, name: object.customName || 'Camada', kind: kindOf(object), visible: !this.hidden.has(object), locked: !object.selectable, selected: object === active,
+      object, name: this.slotCard(object)?.name ?? (object.customName || 'Camada'), kind: kindOf(object), visible: !this.hidden.has(object), locked: !object.selectable, selected: object === active,
     })).reverse();
   });
   readonly selected = computed(() => {
@@ -81,11 +96,12 @@ export class FabricEditorComponent implements AfterViewInit {
       isBackground: object.customType === 'background_layer',
       isImageSlot: isImage(object) || object.customType === 'background_layer' || object.customType === 'static_image' || object.customType === 'dynamic_image',
       name: object.customName ?? '', field: object.bindField ?? '', fit: imageFitOf(object), mosaic: object.mosaicTheme ?? {}, showFor: object.showFor ?? [],
+      isSlot: object.customType === 'card_slot', card: this.slotCard(object), cardCode: object.cardCode ?? '', maxLines: object.maxLines ?? null, isBold: text.fontWeight === 'bold',
       isSupport: SUPPORT_FIELDS.includes(object.bindField ?? ''), supportMode: object.supportMode ?? 'first', supportCode: object.supportCode ?? '',
       left: Math.round(object.left), top: Math.round(object.top), width: Math.round(object.getScaledWidth()), height: Math.round(object.getScaledHeight()),
       angle: Math.round(object.angle), opacity: object.opacity, strokeWidth: object.strokeWidth, radius: (object as unknown as Rect).rx ?? 0,
       fill: typeof object.fill === 'string' ? object.fill : '#ffffff', stroke: typeof object.stroke === 'string' ? object.stroke : '',
-      text: text.text ?? '', fontFamily: text.fontFamily, fontSize: text.fontSize, textAlign: text.textAlign, lineHeight: text.lineHeight,
+      text: text.text ?? '', fontFamily: text.fontFamily, fontSize: this.letterSize.get(object) ?? text.fontSize, textAlign: text.textAlign, lineHeight: text.lineHeight,
     };
   });
 
@@ -111,6 +127,8 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly Lock = Lock;
   readonly Unlock = Unlock;
   readonly ArrowUp = ArrowUp;
+  readonly IdCard = IdCard;
+  readonly Flip = Flip;
   readonly ArrowDown = ArrowDown;
 
   constructor() {
@@ -128,6 +146,14 @@ export class FabricEditorComponent implements AfterViewInit {
       this.rarity();
       if (this.ready()) untracked(() => this.showRarity());
     });
+    effect(() => {
+      this.texts();
+      if (this.ready()) untracked(() => this.writeTexts());
+    });
+    effect(() => {
+      const cards = Object.values(this.slotCards());
+      if (this.ready()) untracked(() => void this.loadSlotArt(cards));
+    });
     effect(() => { if (this.ready()) resize.observe(this.stage().nativeElement); });
     inject(DestroyRef).onDestroy(() => {
       resize.disconnect();
@@ -141,6 +167,10 @@ export class FabricEditorComponent implements AfterViewInit {
     const [, burbank] = await Promise.all([
       document.fonts.load(`20px "${FREE_FONT}"`).catch(() => []), document.fonts.load(`20px "${BURBANK}"`).catch(() => [])]);
     if (burbank.length) this.fonts.set([BURBANK, FREE_FONT]);
+    if (this.isAlbum()) {
+      await Promise.all(['italic bold 20px "Barlow Condensed"', '20px Lato', 'bold 20px Lato'].map((font) => document.fonts.load(font).catch(() => [])));
+      this.fonts.update((fonts) => [...Object.keys(ALBUM_FONTS), ...fonts]);
+    }
     this.canvas = new Canvas(this.canvasElement().nativeElement, { ...this.dimensions(), preserveObjectStacking: true });
     this.canvas.on('selection:created', () => this.refresh());
     this.canvas.on('selection:updated', () => this.refresh());
@@ -154,8 +184,13 @@ export class FabricEditorComponent implements AfterViewInit {
   exportCanvas(): CardCanvas {
     this.canvas.discardActiveObject(); // Objetos em seleção múltipla guardam posição relativa a ela.
     const objects = this.canvas.getObjects() as EditorObject[];
-    for (const object of objects) object.visible = !this.hidden.has(object);
+    for (const object of objects) {
+      object.visible = !this.hidden.has(object);
+      const size = this.letterSize.get(object);
+      if (size) (object as unknown as Textbox).set({ fontSize: size });
+    }
     const content = toTemplate(this.canvas.toObject(CUSTOM_PROPERTIES) as CardCanvas);
+    this.writeTexts();
     this.showRarity();
     return content;
   }
@@ -191,6 +226,102 @@ export class FabricEditorComponent implements AfterViewInit {
     this.changed();
   }
 
+  // Páginas de álbum ----------------------------------------------------------------------------------------------
+  private slotCard(object: EditorObject): SlotCard | null {
+    return object.customType === 'card_slot' ? this.slotCards()[(object.cardCode ?? '').toLowerCase()] ?? { code: object.cardCode ?? '', name: object.cardCode || 'Espaço sem card', imageUrl: null } : null;
+  }
+
+  /** Escreve os textos do formulário com a mesma conta do worker (`fitText` em image-worker/src/card.ts). */
+  private writeTexts() {
+    if (!this.isAlbum()) return;
+    for (const object of this.canvas.getObjects() as EditorObject[]) {
+      const value = object.bindField ? this.texts()[object.bindField] : undefined;
+      if (!(object instanceof Textbox) || value === undefined) continue;
+      const design = this.letterSize.get(object) ?? object.fontSize;
+      this.letterSize.set(object, design);
+      const { width } = object;
+      const limited = object as EditorObject;
+      limited.maxLines ??= Math.max(1, object.textLines.length);
+      object.set({ text: value, editable: false });
+      for (let size = design; size > design * 0.4; size -= 1) {
+        object.set({ fontSize: size, width });
+        object.initDimensions();
+        if (object.textLines.length <= limited.maxLines && object.width <= width) break;
+      }
+      object.setCoords();
+    }
+    this.canvas.requestRenderAll();
+    this.refresh();
+  }
+
+  private async loadSlotArt(cards: SlotCard[]) {
+    const waiting = cards.filter((card) => !this.slotArt.has(card.code.toLowerCase()));
+    await Promise.all(waiting.map(async ({ code, imageUrl }) => this.slotArt.set(code.toLowerCase(), imageUrl ? await loadArt(imageUrl) : null)));
+    this.canvas.requestRenderAll();
+    this.refresh();
+  }
+
+  /** O card aparece só na tela, dentro do espaço: na imagem salva fica a moldura vazia, e o site põe o card de cada pessoa. */
+  private prepareSlot(object: EditorObject) {
+    if (object.customType !== 'card_slot') return;
+    object.set({ objectCaching: false, strokeUniform: true });
+    object.setControlsVisibility({ mt: false, mb: false, ml: false, mr: false });
+    const drawing = object as unknown as { _render(context: CanvasRenderingContext2D): void };
+    drawing._render = (context) => {
+      Object.getPrototypeOf(object)._render.call(object, context);
+      const card = this.slotCard(object);
+      const { width, height } = object;
+      const art = this.slotArt.get((object.cardCode ?? '').toLowerCase());
+      context.save();
+      context.shadowColor = 'transparent';
+      context.beginPath();
+      context.rect(-width / 2, -height / 2, width, height);
+      context.clip();
+      if (art) {
+        const scale = Math.max(width / art.naturalWidth, height / art.naturalHeight);
+        context.globalAlpha *= 0.85;
+        context.drawImage(art, -art.naturalWidth * scale / 2, -height / 2, art.naturalWidth * scale, art.naturalHeight * scale);
+      }
+      context.fillStyle = 'rgba(8,12,28,.8)';
+      context.fillRect(-width / 2, height / 2 - 34, width, 34);
+      context.fillStyle = card?.name === object.cardCode ? '#fca5a5' : '#ffffff';
+      context.font = `${Math.min(18, width / 11)}px Lato, sans-serif`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(card?.name ?? '', 0, height / 2 - 16, width - 12);
+      context.restore();
+    };
+  }
+
+  /** Um espaço por card, em linhas no meio da página, do tamanho dos que já existem. */
+  addSlots(cards: SlotCard[]) {
+    const like = (this.canvas.getObjects() as EditorObject[]).find((object) => object.customType === 'card_slot');
+    const width = Math.round(like?.getScaledWidth() ?? 220);
+    const height = Math.round(width / SLOT_RATIO);
+    for (const [index, place] of slotGrid(cards.length, this.dimensions(), width).entries()) {
+      const slot = new Rect({ ...place, originX: 'center', originY: 'center', width, height, fill: new Gradient(slotFill(width, height)), stroke: 'rgba(247,246,230,.85)', strokeWidth: 3, rx: 11, ry: 11,
+        shadow: new Shadow({ color: 'rgba(2,10,32,.4)', blur: 15, offsetX: 0, offsetY: 4 }) });
+      this.add(slot, { customName: 'Card', customType: 'card_slot', bindField: null, cardCode: cards[index].code });
+    }
+  }
+
+  /** Troca o card do espaço selecionado, sem mudar o lugar. */
+  setSlotCard(card: SlotCard) { this.change('cardCode', card.code); }
+
+  /** A altura acompanha: o card do site tem uma proporção só. */
+  resizeSlot(width: number | null, object = this.activeObject()) {
+    if (!object || !width || width < 60 || width > 900) return;
+    const height = Math.round(width / SLOT_RATIO);
+    object.set({ width, height, scaleX: 1, scaleY: 1, ...(object.fill instanceof Gradient ? { fill: new Gradient(slotFill(width, height)) } : {}) });
+    object.setCoords();
+    this.changed();
+  }
+
+  sameSizeSlots() {
+    const width = Math.round(this.activeObject()?.getScaledWidth() ?? 0);
+    for (const object of this.canvas.getObjects() as EditorObject[]) if (object.customType === 'card_slot') this.resizeSlot(width, object);
+  }
+
   private activeObject() { return this.canvas.getActiveObject() as EditorObject | undefined; }
 
   private refresh() { this.revision.update((value) => value + 1); }
@@ -214,7 +345,11 @@ export class FabricEditorComponent implements AfterViewInit {
     if (content) {
       await this.canvas.loadFromJSON(content).catch(() => toast('error', 'O navegador não conseguiu abrir este modelo.'));
       if (current !== this.lastLoad) return;
-      for (const object of this.canvas.getObjects() as EditorObject[]) if (!object.visible) this.hidden.add(object);
+      for (const object of this.canvas.getObjects() as EditorObject[]) {
+        if (!object.visible) this.hidden.add(object);
+        this.prepareSlot(object);
+      }
+      this.writeTexts();
     }
     this.showRarity();
     this.fit();
@@ -309,16 +444,21 @@ export class FabricEditorComponent implements AfterViewInit {
 
   /** Redimensionar deixa uma escala no objeto; aqui ela vira tamanho de letra ou de caixa. */
   private async normalize(object: EditorObject) {
-    if (object instanceof Textbox && (object.scaleX !== 1 || object.scaleY !== 1)) {
+    if (object.customType === 'card_slot' && object.scaleX !== 1) this.resizeSlot(Math.round(object.getScaledWidth()), object);
+    else if (object instanceof Textbox && (object.scaleX !== 1 || object.scaleY !== 1)) {
+      const design = this.letterSize.get(object);
+      if (design) this.letterSize.set(object, Math.max(4, Math.round(design * object.scaleY)));
       object.set({ fontSize: Math.max(4, Math.round(object.fontSize * object.scaleY)), width: object.width * object.scaleX, scaleX: 1, scaleY: 1 });
       object.initDimensions();
       object.setCoords();
+      if (design) this.writeTexts();
     } else if (isImage(object) && object.bindField) await this.redrawField(object);
     this.changed();
   }
 
   private add(object: FabricObject, properties: Partial<CardNode>, toBack = false) {
     object.set(properties as object);
+    this.prepareSlot(object as EditorObject);
     this.canvas.add(object);
     if (toBack) this.canvas.sendObjectToBack(object);
     this.canvas.setActiveObject(object);
@@ -331,7 +471,7 @@ export class FabricEditorComponent implements AfterViewInit {
   }
 
   addText() {
-    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: this.fonts()[0], fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
+    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: this.isAlbum() ? 'Lato' : this.fonts()[0], fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
   }
 
   async addImage() {
@@ -368,11 +508,16 @@ export class FabricEditorComponent implements AfterViewInit {
       if (value === null || value === '' || !Number.isFinite(Number(value)) || (property === 'fontSize' && Number(value) < 4)) return;
       value = Number(value);
     }
+    if (property === 'fontSize' && this.letterSize.has(object)) this.letterSize.set(object, Number(value));
+    if (property === 'fontFamily' && this.isAlbum()) object.set((ALBUM_FONTS[String(value)] ?? { fontWeight: 'normal', fontStyle: '' }) as object);
     object.set((property === 'rx' ? { rx: value, ry: value } : { [property]: value }) as object);
     if (object instanceof Textbox) object.initDimensions();
     object.setCoords();
+    if (this.letterSize.has(object)) this.writeTexts();
     this.changed();
   }
+
+  flip() { this.change('flipX', !this.activeObject()?.flipX); }
 
   /** Liga a camada a um campo do elemental, ou solta quando `field` é vazio. */
   async setField(field: string) {
@@ -382,6 +527,14 @@ export class FabricEditorComponent implements AfterViewInit {
       const sample = this.textFields().find((item) => item.value === field)?.sample;
       object.set({ bindField: field || null, ...(sample ? { text: sample } : {}) } as object);
       object.initDimensions();
+      if (this.isAlbum()) {
+        // Um texto solto fica com o tamanho do modelo; ligado de novo, conta as linhas que ocupa agora.
+        const size = this.letterSize.get(object);
+        if (size) object.set({ fontSize: size, editable: true });
+        this.letterSize.delete(object);
+        (object as EditorObject).maxLines = undefined;
+        this.writeTexts();
+      }
       return this.changed();
     }
     const box = { width: object.getScaledWidth(), height: object.getScaledHeight() };
@@ -489,6 +642,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const image = await FabricImage.fromURL(referenceUrl(reference), { crossOrigin: 'anonymous' }).catch(() => null);
     if (!image) return toast('error', 'Não foi possível abrir a imagem.');
     if (!this.canvas.getObjects().includes(object)) return;
+    image.set({ flipX: object.flipX });
     const place = object.customType === 'background_layer' ? placeArt('cover', this.dimensions(), image)
       : placeArt('contain', { width: object.getScaledWidth(), height: object.getScaledHeight() }, image);
     image.set({ scaleX: place.width / image.width, scaleY: place.height / image.height, assetReference: reference } as object);

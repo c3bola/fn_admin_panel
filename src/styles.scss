@@ -38,6 +38,23 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .custom-scrollbar::-webkit-scr
   src: url('/assets/fonts/LilitaOne-Regular.ttf') format('truetype');
 }
 
+/* Páginas dos álbuns do FortCards, com os mesmos arquivos do worker */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  font-style: italic;
+  src: url('/assets/fonts/BarlowCondensed-BoldItalic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Lato';
+  src: url('/assets/fonts/Lato-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Lato';
+  font-weight: 700;
+  src: url('/assets/fonts/Lato-Bold.ttf') format('truetype');
+}
+
 /* Opcional e fora do repositório: quem tem a licença coloca o arquivo aqui e no worker */
 @font-face {
   font-family: 'Burbank';

@@ -1,9 +1,21 @@
-import { CardCanvas, compactPath, fitArt, fromTemplate, imageBox, imageFitOf, placeArt, visibleArea, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
+import { ALBUM_TEMPLATE, CardCanvas, compactPath, CUSTOM_PROPERTIES, imageFieldsFor, slotGrid, textFieldsFor, fitArt, fromTemplate, imageBox, imageFitOf, placeArt, visibleArea, raritiesFor, resizePlan, showsFor, toTemplate } from './card-canvas';
 
 const ASSET = 'asset://0b6f1f0e-3c1c-4a57-9d0c-2f3f1f0a1b2c';
 const sample = async () => 'data:image/png;base64,AA==';
 
 describe('card canvas', () => {
+  it('keeps the card of a slot and centers the new ones on the album page', () => {
+    expect(CUSTOM_PROPERTIES).toEqual(expect.arrayContaining(['cardCode', 'maxLines']));
+    expect(textFieldsFor(ALBUM_TEMPLATE).map((field) => field.value)).toContain('page.story');
+    expect(imageFieldsFor(ALBUM_TEMPLATE)).toEqual([]);
+    const size = { width: 1800, height: 1200 };
+    expect(slotGrid(1, size, 220)).toEqual([{ left: 900, top: 600 }]);
+    const grid = slotGrid(7, size, 220);
+    expect(grid[0].left + grid[4].left).toBe(1800);
+    expect(grid[0].top + grid[5].top).toBe(1200);
+  });
+
+
   it('saves no sample art and no address the API would refuse', () => {
     const saved = toTemplate({ objects: [
       { type: 'Image', bindField: 'elemental.sprite', src: 'data:image/png;base64,AA==' },

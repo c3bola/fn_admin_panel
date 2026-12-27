@@ -2,6 +2,7 @@
   <button type="button" class="btn-icon !p-3" title="Texto" aria-label="Adicionar texto" (click)="addText()"><svg [lucideIcon]="Type" class="h-5 w-5"></svg></button>
   <button type="button" class="btn-icon !p-3" title="Imagem" aria-label="Adicionar imagem" (click)="addImage()"><svg [lucideIcon]="ImageIcon" class="h-5 w-5"></svg></button>
   <button type="button" class="btn-icon !p-3" title="Forma" aria-label="Adicionar forma" (click)="addShape()"><svg [lucideIcon]="Shapes" class="h-5 w-5"></svg></button>
+  @if (isAlbum()) { <button type="button" class="btn-icon !p-3" title="Espaços de cards" aria-label="Adicionar espaços de cards" (click)="slotsWanted.emit('new')"><svg [lucideIcon]="IdCard" class="h-5 w-5"></svg></button> }
   <button type="button" class="btn-icon !p-3" title="Fundo do card" aria-label="Editar fundo" (click)="selectBackground()"><svg [lucideIcon]="PaintBucket" class="h-5 w-5"></svg></button>
   <span class="flex-1"></span>
   <button type="button" class="btn-icon !p-3 disabled:opacity-30" title="Duplicar" aria-label="Duplicar camada" [disabled]="!selected()" (click)="duplicate()"><svg [lucideIcon]="Copy" class="h-5 w-5"></svg></button>
@@ -14,7 +15,7 @@
       <button type="button" class="btn-icon !py-1" aria-label="Diminuir zoom" (click)="setZoom(zoom() - 10)">−</button><span class="w-10 text-center">{{ zoom() }}%</span><button type="button" class="btn-icon !py-1" aria-label="Aumentar zoom" (click)="setZoom(zoom() + 10)">+</button>
       <button type="button" class="btn-icon !py-1" title="Ajustar à tela" aria-label="Ajustar à tela" (click)="fit()"><svg [lucideIcon]="Maximize" class="h-3.5 w-3.5"></svg></button>
     </div>
-    <button type="button" class="btn-ghost !py-1" title="Mudar o tamanho" [disabled]="preview()" (click)="openResize()">{{ dimensions().width }} × {{ dimensions().height }} px</button>
+    <button type="button" class="btn-ghost !py-1" title="Mudar o tamanho" [disabled]="preview() || isAlbum()" (click)="openResize()">{{ dimensions().width }} × {{ dimensions().height }} px</button>
     @if (rarities().length) {
       <select aria-label="Raridade em exibição" title="Raridade em exibição" class="field !w-48 !py-1 text-xs" [ngModel]="rarity()" (ngModelChange)="rarity.set($event)">@for (item of rarities(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select>
     }
@@ -30,6 +31,18 @@
     @if (selected(); as item) {
       <div><label class="field-label" for="layer-name">Camada</label><input id="layer-name" class="field" maxlength="60" [ngModel]="item.name" (ngModelChange)="change('customName', $event)"></div>
 
+      @if (item.isSlot) {
+        <div class="rounded-xl border border-gray-800 p-3 space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="h-16 w-12 shrink-0 rounded-lg bg-[#06040e] overflow-hidden">@if (item.card?.imageUrl; as art) { <img [src]="art" alt="" class="h-full w-full object-cover object-top"> }</span>
+            <span class="min-w-0 text-sm"><b class="block text-gray-200 truncate">{{ item.card?.name }}</b><span class="block text-[10px] text-gray-500 break-all">{{ item.cardCode }}</span></span>
+          </div>
+          <button type="button" class="btn-ghost w-full" (click)="slotsWanted.emit('swap')"><svg [lucideIcon]="IdCard" class="h-4 w-4"></svg> Trocar o card</button>
+          <div><label class="field-label" for="slot-width">Largura do espaço</label><input id="slot-width" type="number" min="60" max="900" class="field" [ngModel]="item.width" [ngModelOptions]="{ updateOn: 'blur' }" (ngModelChange)="resizeSlot($event)"></div>
+          <button type="button" class="btn-ghost w-full" (click)="sameSizeSlots()">Usar este tamanho em todos</button>
+          <p class="text-[11px] text-gray-500">A altura acompanha a proporção do card. A arte só aparece aqui: no site, cada pessoa vê o card se o tiver.</p>
+        </div>
+      }
       @if (item.kind !== 'shape' || item.isImageSlot) {
         <div>
           <label class="field-label" for="layer-field">Conteúdo</label>
@@ -41,9 +54,14 @@
       }
       @if (item.kind === 'text') {
         <div>
+          @if (isAlbum() && item.field) {
+            <label class="field-label" for="layer-lines">Máximo de linhas</label><input id="layer-lines" type="number" min="1" max="20" class="field" [ngModel]="item.maxLines" (ngModelChange)="$event && change('maxLines', $event)">
+            <p class="text-[11px] text-gray-500 mt-1">O texto vem de "Textos da página". Se não couber nas linhas, a letra diminui.</p>
+          } @else {
           <label class="field-label" for="layer-text">{{ item.field ? 'Texto de exemplo' : 'Texto' }}</label>
           <textarea id="layer-text" rows="3" class="field resize-none" [ngModel]="item.text" (ngModelChange)="change('text', $event)"></textarea>
           @if (item.field) { <p class="text-[11px] text-gray-500 mt-1">O número de linhas do exemplo é o máximo: um texto maior diminui a letra.</p> }
+          }
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="col-span-2">
@@ -53,6 +71,7 @@
               @if (!fonts().includes(item.fontFamily)) { <option [value]="item.fontFamily">{{ item.fontFamily }} (indisponível)</option> }
             </select>
           </div>
+          @if (isAlbum() && item.fontFamily === 'Lato') { <label class="col-span-2 flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" class="accent-purple-500" [ngModel]="item.isBold" (ngModelChange)="change('fontWeight', $event ? 'bold' : 'normal')"> Negrito</label> }
           <div><label class="field-label" for="layer-size">Tamanho</label><input id="layer-size" type="number" min="4" max="300" class="field" [ngModel]="item.fontSize" (ngModelChange)="change('fontSize', $event)"></div>
           <div><label class="field-label" for="layer-line">Entrelinha</label><input id="layer-line" type="number" min="0.5" max="3" step="0.1" class="field" [ngModel]="item.lineHeight" (ngModelChange)="change('lineHeight', $event)"></div>
           <div class="col-span-2"><label class="field-label" for="layer-align">Alinhamento</label><select id="layer-align" class="field" [ngModel]="item.textAlign" (ngModelChange)="change('textAlign', $event)"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
@@ -61,6 +80,7 @@
       @if (!item.field && item.isImageSlot) {
         <label class="btn-ghost w-full cursor-pointer"><input type="file" class="hidden" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="upload($event)"><svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> {{ uploading() ? 'Enviando...' : 'Enviar imagem' }}</label>
         <button type="button" class="btn-ghost w-full" (click)="picking.set(true)"><svg [lucideIcon]="Images" class="h-4 w-4"></svg> Escolher da biblioteca</button>
+        @if (item.kind === 'image') { <button type="button" class="btn-ghost w-full" (click)="flip()"><svg [lucideIcon]="Flip" class="h-4 w-4"></svg> Espelhar</button> }
       }
       @if (item.field === 'mosaic.grid') {
         <fieldset class="space-y-3 rounded-xl border border-gray-800 p-3">

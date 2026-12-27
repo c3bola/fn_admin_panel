@@ -26,13 +26,32 @@ export interface CardNode extends Record<string, unknown> {
   supportMode?: SupportMode; supportCode?: string;
   /** Campo do qual a camada depende: sem ele, a camada sai da imagem junto (ex.: arcos de um item do combo). */
   showIf?: string;
+  /** Páginas dos álbuns: código da skin de um espaço de card e o máximo de linhas de um texto ligado a um campo. */
+  cardCode?: string; maxLines?: number;
   left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number; objects?: CardNode[];
 }
 export interface CardCanvas extends Record<string, unknown> { objects?: CardNode[] }
 export type ImageFit = 'livre' | 'cover' | 'contain' | 'stretch' | 'original';
 
 /** Propriedades do editor que o Fabric precisa levar para o JSON. */
-export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor', 'showIf', 'supportMode', 'supportCode'];
+export const CUSTOM_PROPERTIES = ['customName', 'customType', 'bindField', 'imageFit', 'assetReference', 'mosaicTheme', 'showFor', 'showIf', 'supportMode', 'supportCode', 'cardCode', 'maxLines'];
+
+/** Páginas dos álbuns ilustrados: tamanho fixo, textos vindos do formulário e espaços onde o site põe os cards. */
+export const ALBUM_TEMPLATE = 'fortcards_album';
+/** Proporção do card no site e na API (`fortcards.story-pages.ts`). */
+export const SLOT_RATIO = 822 / 1122;
+/** O mesmo espaço que a API desenha: vidro escuro com moldura clara. */
+export const slotFill = (width: number, height: number) => ({
+  type: 'linear' as const, coords: { x1: 0, y1: 0, x2: width, y2: height }, gradientUnits: 'pixels' as const,
+  colorStops: [{ offset: 0, color: 'rgba(120,140,176,.46)' }, { offset: 0.56, color: 'rgba(12,26,50,.44)' }, { offset: 1, color: 'rgba(8,18,38,.58)' }],
+});
+/** Centros de novos espaços, em linhas de até cinco no meio da página. */
+export function slotGrid(total: number, size: CanvasSize, width: number): { left: number; top: number }[] {
+  const [columns, stepX, stepY] = [Math.min(5, total), width + 24, width / SLOT_RATIO + 24];
+  const rows = Math.ceil(total / columns);
+  return Array.from({ length: total }, (_, index) => ({
+    left: Math.round(size.width / 2 + ((index % columns) - (columns - 1) / 2) * stepX), top: Math.round(size.height / 2 + (Math.floor(index / columns) - (rows - 1) / 2) * stepY) }));
+}
 
 export type SupportMode = 'first' | 'fixed' | 'random' | 'all';
 /** Campos que recebem o código de apoiador. A API lê o modo da camada ao montar a imagem. */
@@ -114,6 +133,15 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'trade.give.season', label: 'Capítulo e temporada (oferece)', sample: 'C1\nT6' },
     { value: 'trade.take.season', label: 'Capítulo e temporada (quer)', sample: 'C1\nT2' },
   ],
+  [ALBUM_TEMPLATE]: [
+    { value: 'page.eyebrow', label: 'Temporada e seção', sample: 'TEMPORADA 1   /   A ILHA' },
+    { value: 'page.title', label: 'Título', sample: 'TÍTULO DA PÁGINA' },
+    { value: 'page.story', label: 'História', sample: 'Texto da história.' },
+    { value: 'page.scene', label: 'Cenário', sample: 'CENÁRIO' },
+    { value: 'page.chapter', label: 'Rodapé do álbum', sample: 'CAPÍTULO 1' },
+    { value: 'page.left', label: 'Número da página esquerda', sample: '001' },
+    { value: 'page.right', label: 'Número da página direita', sample: '002' },
+  ],
   awards_skin: [{ value: 'awards.name', label: 'Nome da skin', sample: 'VALENTIA CAÇA-TESOUROS' }],
   tryhardme_card: [
     { value: 'tryhard.percentage', label: 'Porcentagem Try Hard', sample: '87% Try Hard' },
@@ -159,6 +187,7 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
     { value: 'trade.title', label: 'Faixa "Oferta de troca"' }, { value: 'trade.logo', label: 'Logo do FortCards' },
     { value: 'trade.give.type', label: 'Ícone da origem (oferece)' }, { value: 'trade.take.type', label: 'Ícone da origem (quer)' },
   ],
+  [ALBUM_TEMPLATE]: [],
   awards_skin: [{ value: 'awards.skin', label: 'Arte da skin' }, { value: 'awards.logo', label: 'Troféu do FNBR Awards' }],
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
