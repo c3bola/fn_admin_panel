@@ -1,4 +1,4 @@
-import { FortcardsStory, FortcardsStoryContent, FortcardsStoryEffect, FortcardsStoryInput, FortcardsStoryLayout, FortcardsStoryPage } from '../../core/api/generated';
+import { FortcardsStory, FortcardsStoryClub, FortcardsStoryContent, FortcardsStoryEffect, FortcardsStoryInput, FortcardsStoryLayout, FortcardsStoryPage } from '../../core/api/generated';
 
 export const EFFECTS: { value: FortcardsStoryEffect; label: string }[] = [
   { value: 'none', label: 'Nenhum' }, { value: 'snow', label: 'Neve' }, { value: 'embers', label: 'Brasas' }, { value: 'stars', label: 'Estrelas' }, { value: 'leaves', label: 'Folhas' }, { value: 'dust', label: 'Poeira' },
@@ -24,6 +24,13 @@ export function pageTexts({ season, section, title, scene, story }: FortcardsSto
     'page.title': upper(title), 'page.story': story.trim(), 'page.scene': upper(scene), 'page.chapter': upper(chapterLabel),
     'page.left': order === null ? '' : folio(order * 2 + 1), 'page.right': order === null ? '' : folio(order * 2 + 2),
   };
+}
+
+/** Páginas que só o Clubinho vê, entre as visíveis e na ordem do álbum. A mesma conta da API (`clubPages`, em `fortcards.story.ts`). */
+export function clubPages(pages: Pick<FortcardsStoryPage, 'id' | 'isCover' | 'isClub'>[], { access, percent }: Pick<FortcardsStoryClub, 'access' | 'percent'>): Set<number> {
+  const inside = pages.filter((page) => !page.isCover);
+  const chosen = access === 'pages' ? inside.filter((page) => page.isClub) : access === 'percent' ? inside.slice(inside.length - Math.ceil((inside.length * percent) / 100)) : [];
+  return new Set(chosen.map((page) => page.id));
 }
 
 /** A lista com um item em outro lugar. */

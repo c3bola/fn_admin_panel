@@ -10,14 +10,15 @@ import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, request } from '../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../shared/utils/format';
 import { AudioInputComponent } from './audio-input';
-import { bySeason, LAYOUTS, moved, pageNumber, settingsOf } from './stories';
+import { bySeason, clubPages, LAYOUTS, moved, pageNumber, settingsOf } from './stories';
+import { StoryClubComponent } from './story-club';
 
 const REFRESH_MS = 5_000;
 
 /** Um álbum: ajustes, ordem das páginas e a conferência com o catálogo. */
 @Component({
   selector: 'app-fortcards-story-page',
-  imports: [AssetUrlPipe, AudioInputComponent, FormsModule, LucideDynamicIcon, ModalComponent, PageHeaderComponent, RouterLink, ToggleComponent],
+  imports: [AssetUrlPipe, AudioInputComponent, FormsModule, LucideDynamicIcon, ModalComponent, PageHeaderComponent, RouterLink, StoryClubComponent, ToggleComponent],
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" [parent]="{ label: 'Álbuns', link: '/fortcards/albuns' }" [page]="story()?.title ?? 'Álbum'">
@@ -70,6 +71,8 @@ const REFRESH_MS = 5_000;
           </section>
         </div>
 
+        <app-story-club [story]="item" (saved)="show($event)"></app-story-club>
+
         @for (group of groups(); track $index) {
           <section class="space-y-3">
             <h2 class="panel-title">{{ group.label }}</h2>
@@ -83,6 +86,7 @@ const REFRESH_MS = 5_000;
                     <p class="flex items-center justify-between gap-2"><b class="text-sm text-gray-200 truncate">{{ page.title }}</b><span class="text-[11px] text-gray-500 shrink-0">{{ number(page) }}</span></p>
                     <p class="flex flex-wrap gap-1.5 text-[11px] text-gray-500"><span>{{ page.cardCodes.length }} cards</span>
                       @if (page.publishedVersion === null) { <span class="badge bg-gray-700/40 text-gray-400">Rascunho</span> } @else if (page.latestVersion !== page.publishedVersion) { <span class="badge bg-purple-600/20 text-purple-300">Mudança não publicada</span> }
+                      @if (club().has(page.id)) { <span class="badge bg-fuchsia-500/10 text-fuchsia-300">Clubinho</span> }
                       @if (page.isPending) { <span class="badge bg-amber-500/10 text-amber-400">Desenhando</span> }</p>
                     @if (page.renderError) { <p class="text-[11px] text-red-400">{{ page.renderError }}</p> }
                     @if (!page.isCover) {
@@ -127,6 +131,8 @@ export class StoryPageComponent implements OnInit {
   readonly over = signal<number | null>(null);
   readonly canDraw = computed(() => this.session.canOpen('/fortcards/fabric'));
   readonly groups = computed(() => bySeason(this.story()?.pages ?? []));
+  /** As que estão bloqueadas agora no site. */
+  readonly club = computed(() => { const story = this.story(); return story ? clubPages(story.pages.filter((page) => !page.isHidden), story.club) : new Set<number>(); });
   readonly changed = computed(() => { const story = this.story(); return Boolean(story) && JSON.stringify(settingsOf(story!)) !== JSON.stringify(this.form()); });
   readonly switches = [
     { key: 'isPublished', label: 'No ar', hint: 'Aparece em fortcards.me/album' }, { key: 'effectsEnabled', label: 'Efeitos', hint: 'Neve, brasas e outros. Cada pessoa pode desligar' },
@@ -155,7 +161,7 @@ export class StoryPageComponent implements OnInit {
   private async load() { this.show(await request(this.api.getFortcardsStory(Number(this.storyId())))); }
 
   /** Os ajustes em edição ficam como estão quando só as páginas mudaram. */
-  private show(story: FortcardsStoryDetail | undefined, reset = false) {
+  show(story: FortcardsStoryDetail | undefined, reset = false) {
     if (!story) return this.failed.set(!this.story());
     const keep = this.changed() && !reset;
     this.story.set(story);

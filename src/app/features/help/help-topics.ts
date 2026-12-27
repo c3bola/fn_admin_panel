@@ -132,6 +132,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },
       {
+        id: 'album-clubinho', question: 'Como deixo páginas do álbum só para o Clubinho?',
+        steps: ['Abra FortCards > Álbuns, escolha o álbum e vá até “Acesso do Clubinho”.', 'Escolha uma porcentagem, que bloqueia as últimas páginas, ou marque as páginas uma a uma. Escreva o aviso e salve.', 'Para abrir o álbum inteiro, escolha “Liberado para todos”.'],
+        notes: ['Quem não assina vê a página borrada e o aviso. A imagem original não é enviada ao navegador dessa pessoa.', 'O site bloqueia o botão direito, a cópia e a impressão do álbum, mas nenhum site consegue impedir uma captura feita pelo próprio aparelho.'],
+        links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
+      },
+      {
+        id: 'missao-canal', question: 'O que acontece com quem sai do canal de uma missão?',
+        steps: ['O bot confere quem saiu em cerca de um minuto, quando é administrador do canal, e revê todos a cada 6 horas.', 'A recompensa sai do saldo. Se já foi gasta, o card comprado com ela sai do álbum e fica bloqueado. O que ainda faltar é descontado dos próximos ganhos.', 'Quando a pessoa volta, tudo é devolvido.'],
+        notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ninguém é punido.', 'O extrato da pessoa, na aba Jogadores, mostra a retirada e a devolução.'],
+        links: [collection('Abrir as missões')],
+      },
+      {
         id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',
         steps: ['Para um card, abra-o na aba Cards e escolha a Raridade. Para vários, marque ou filtre os cards e use “Mudar raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
         notes: ['A escolha feita no card não é desfeita pela atualização do catálogo. “A do catálogo” volta à raridade do jogo.', 'As raridades são as do jogo: não dá para criar nem excluir. “Voltar ao original” desfaz as mudanças de uma delas.', 'Um asterisco na lista de cards marca a raridade escolhida no painel.'],

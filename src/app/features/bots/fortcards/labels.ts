@@ -35,13 +35,13 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa.' },
   cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.' },
   star: { label: 'Usar uma estrela', hint: 'Concluída ao abrir um card do Passe com /estrela.' },
-  join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou.' },
+  join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.' },
 };
 export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));
 
 export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
   start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
-  shop: 'Compra na loja', reset: 'Coleção apagada',
+  shop: 'Compra na loja', reset: 'Coleção apagada', left: 'Saiu do canal da missão', back: 'Voltou ao canal da missão',
 };
 
 export const TRADE_KINDS: Record<FortcardsTrade.KindEnum, string> = { direct: 'Direta', offer: 'Oferta na vitrine' };

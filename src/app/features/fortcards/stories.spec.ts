@@ -1,5 +1,5 @@
 import { FortcardsStoryPage } from '../../core/api/generated';
-import { bySeason, moved, pageNumber, pageTexts } from './stories';
+import { bySeason, clubPages, moved, pageNumber, pageTexts } from './stories';
 
 const page = (id: number, season: string) => ({ id, season }) as FortcardsStoryPage;
 
@@ -21,6 +21,12 @@ describe('álbuns ilustrados', () => {
     expect(moved([1, 2, 3, 4], 0, 2)).toEqual([2, 3, 1, 4]);
     expect(moved([1, 2, 3, 4], 3, 0)).toEqual([4, 1, 2, 3]);
     expect(moved([1, 2], 0, 5)).toEqual([1, 2]);
+  });
+
+  it('separa as páginas do Clubinho sem nunca incluir a capa', () => {
+    const pages = [1, 2, 3, 4].map((id) => ({ id, isCover: id === 1, isClub: id < 3 }));
+    const chosen = (access: 'none' | 'percent' | 'pages', percent = 50) => [...clubPages(pages, { access, percent })];
+    expect([chosen('none'), chosen('pages'), chosen('percent', 1), chosen('percent'), chosen('percent', 100)]).toEqual([[], [2], [4], [3, 4], [2, 3, 4]]);
   });
 
   it('agrupa por temporada na ordem do álbum', () => {
