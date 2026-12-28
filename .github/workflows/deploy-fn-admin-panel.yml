@@ -1,0 +1,28 @@
+name: Deploy Admin Panel
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-fn-admin-panel
+  cancel-in-progress: false
+
+jobs:
+  deploy-fn-admin-panel:
+    name: Deploy Admin Panel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conectar na VM e rodar deploy do Admin Panel
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          # Os deploys dividem uma fila no servidor (deploy.sh): este pode esperar pelos outros.
+          command_timeout: 60m
+          script_stop: true
+          # Pelo botão "Run workflow", publica mesmo sem mudança.
+          script: ~/deploy-fn-admin-panel.sh ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}

@@ -165,6 +165,24 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'mosaic.user', label: 'Nome do colecionador', sample: 'Colecionador' },
     { value: 'mosaic.season', label: 'Temporada atual', sample: 'Temporada Atual (C7S1)' },
   ],
+  lojarl_shop: [
+    { value: 'shop.title', label: 'Título da loja', sample: 'LOJA ROCKET LEAGUE' },
+    { value: 'shop.date', label: 'Data da loja', sample: '28/12/2026' },
+    { value: 'shop.subtitle', label: 'Contagem e expiração', sample: '61 itens · 11 seções · Até 28/12 17:00' },
+    { value: 'shop.page', label: 'Indicador de página', sample: 'PÁG. 1/4' },
+    { value: 'shop.brand', label: 'Marca / Bot', sample: '@LojaRLBot · Comunidade FNBR' },
+    { value: 'shop.attribution', label: 'Atribuição obrigatória itemshop.gg', sample: 'Data from itemshop.gg' },
+  ],
+  lojarl_item: [
+    { value: 'item.section', label: 'Seção da loja', sample: 'FEATURED SHOP' },
+    { value: 'item.rarity', label: 'Raridade', sample: 'IMPORT' },
+    { value: 'item.name', label: 'Nome do item', sample: 'Fennec' },
+    { value: 'item.type', label: 'Tipo / Pacote', sample: 'Import Body' },
+    { value: 'item.paint', label: 'Pintura (Painted Variant)', sample: 'Pintura: Titanium White' },
+    { value: 'item.price', label: 'Preço', sample: '700 Credits' },
+    { value: 'item.availability', label: 'Disponibilidade', sample: 'Disponível até 28/12 17:00' },
+    { value: 'item.attribution', label: 'Atribuição obrigatória itemshop.gg', sample: 'Data from itemshop.gg' },
+  ],
 };
 
 const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
@@ -212,6 +230,8 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
+  lojarl_shop: [{ value: 'mosaic.grid', label: 'Área dos Itens da Loja (Grade Fabric)' }],
+  lojarl_item: [{ value: 'item.image', label: 'Arte do item Rocket League' }],
 };
 
 export const textFieldsFor = (templateCode?: string | null): TextFieldOption[] =>
