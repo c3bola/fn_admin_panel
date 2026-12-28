@@ -22,12 +22,14 @@ import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../shared/ui/stat-card';
 import { MessageEditorComponent } from '../../../shared/ui/message-editor';
 import { request } from '../../../shared/utils/feedback';
+import { TelegramPreviewComponent } from '../../../shared/ui/telegram-preview';
+import { fullCaption, supportText } from './caption';
 import { LojarlPostDialogComponent } from './post-dialog';
 import { LojarlTargetPickerComponent } from './target-picker';
 
 @Component({
   selector: 'app-lojarl-page',
-  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, MessageEditorComponent, LojarlPostDialogComponent, LojarlTargetPickerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, MessageEditorComponent, TelegramPreviewComponent, LojarlPostDialogComponent, LojarlTargetPickerComponent],
   template: `
     <div class="p-6 max-w-[1320px] mx-auto space-y-6">
       <app-page-header section="Bot" [parent]="{ label: 'Rocket League', link: '/bots/' + botId() }" page="Loja Rocket League">
@@ -57,51 +59,72 @@ import { LojarlTargetPickerComponent } from './target-picker';
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <!-- Coluna Esquerda: Prévia do Fabric -->
-          <section class="panel p-5 xl:col-span-7 space-y-4">
+          <!-- Prévia: a mesma mensagem que chega ao Telegram -->
+          <section class="panel p-5 xl:col-span-5 space-y-4 self-start">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                  <svg [lucideIcon]="ImageIcon" class="h-4 w-4 text-blue-400"></svg>
-                  Prévia da loja desenhada no Fabric
+                  <svg [lucideIcon]="ImageIcon" class="h-4 w-4 text-blue-400"></svg> Prévia da postagem
                 </h2>
-                <p class="text-xs text-gray-400 mt-0.5">
-                  Usa o modelo publicado <code>lojarl_shop</code> (editável em Ferramentas → Fabric).
-                </p>
+                <p class="text-xs text-gray-400 mt-0.5">Imagem e legenda como chegam ao Telegram.</p>
               </div>
-              <div class="flex items-center gap-2">
-                <a [routerLink]="['/ferramentas/fabric']" [queryParams]="{ bot: botId(), modelo: 'lojarl_item' }" class="btn-ghost !py-1.5 !px-3">
-                  Card do item
-                </a>
-                <button type="button" class="btn-primary !py-1.5 !px-3" [disabled]="previewing()" (click)="loadPreview(previewPage())">
-                  {{ previewing() ? 'Desenhando...' : 'Gerar prévia' }}
+              <button type="button" class="btn-primary !py-1.5 !px-3" [disabled]="previewing()" (click)="loadPreview(previewPage())">
+                {{ previewing() ? 'Desenhando...' : 'Gerar prévia' }}
+              </button>
+            </div>
+            <app-telegram-preview [text]="fullCaption(caption() || data.defaultCaption)" [variables]="data.captionVariables" [image]="preview()?.image" [fullImage]="true">
+              @if (!preview()) {
+                <p class="p-10 text-center text-xs text-gray-400 border-b border-[#303030]">{{ previewing() ? 'Desenhando a loja...' : 'Clique em "Gerar prévia" para ver a imagem da loja de agora.' }}</p>
+              }
+            </app-telegram-preview>
+            @if (preview(); as img) {
+              <div class="flex items-center justify-between gap-2 text-xs text-gray-400">
+                <span>Página {{ img.page }} de {{ img.totalPages }}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="btn-ghost !py-1 !px-2.5" [disabled]="previewing() || img.page <= 1" (click)="loadPreview(img.page - 1)">Anterior</button>
+                  <button type="button" class="btn-ghost !py-1 !px-2.5" [disabled]="previewing() || img.page >= img.totalPages" (click)="loadPreview(img.page + 1)">Próxima</button>
+                </div>
+              </div>
+            }
+            <a [routerLink]="['/ferramentas/fabric']" [queryParams]="{ bot: botId(), modelo: 'lojarl_item' }" class="inline-block text-xs text-purple-400 hover:underline">Editar o card do item no Fabric</a>
+          </section>
+
+          <!-- Configurações -->
+          <section class="xl:col-span-7 space-y-6">
+            <div class="panel p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold text-white">Legenda</h2>
+                  <p class="text-xs text-gray-400 mt-0.5">Escreva uma vez e salve: os dados de cada dia entram sozinhos no lugar das variáveis.</p>
+                </div>
+                <button type="button" class="btn-ghost !py-1.5 !px-3" [disabled]="caption() === data.defaultCaption" (click)="caption.set(data.defaultCaption)">Voltar à padrão</button>
+              </div>
+              <app-message-editor label="Legenda da postagem" [rows]="12" [buttons]="false" [preview]="false" [variables]="data.captionVariables" [(text)]="caption"></app-message-editor>
+              <details class="text-xs text-gray-400">
+                <summary class="cursor-pointer text-purple-400 hover:underline">O que cada variável escreve hoje</summary>
+                <dl class="mt-3 space-y-2">
+                  @for (variable of data.captionVariables; track variable.name) {
+                    <div class="grid sm:grid-cols-[220px_1fr] gap-x-4 border-b border-gray-800/50 pb-2">
+                      <dt><code class="text-purple-300">{{ '{{' + variable.name + '}}' }}</code><span class="block text-[11px] text-gray-500">{{ variable.description }}</span></dt>
+                      <dd class="whitespace-pre-line text-gray-300 break-words" [innerHTML]="variable.sample || '(vazia)'"></dd>
+                    </div>
+                  }
+                </dl>
+              </details>
+              @if (!hasSource()) { <p class="text-xs text-amber-400">O link da fonte dos dados é exigido pela itemshop.gg. Sem <code>{{ '{{source}}' }}</code> no texto, ele entra no fim.</p> }
+              @if (!supportText(data.captionVariables)) {
+                <p class="text-xs text-gray-500">O código de apoiador está desligado neste bot: <code>{{ '{{support}}' }}</code> fica vazio. Ligue em <a routerLink="/apoiadores" class="text-purple-400 hover:underline">Códigos de apoiador</a>.</p>
+              } @else {
+                <p class="text-xs text-gray-500">A mensagem do código de apoiador é editada em <a routerLink="/apoiadores" class="text-purple-400 hover:underline">Códigos de apoiador</a>.</p>
+              }
+              <div class="flex items-center justify-end gap-3">
+                @if (isCaptionDirty()) { <span class="text-xs text-amber-400">Legenda não salva</span> }
+                <button type="button" class="btn-primary" [disabled]="saving()" (click)="saveSettings()">
+                  <svg [lucideIcon]="Save" class="h-4 w-4"></svg> {{ saving() ? 'Salvando...' : 'Salvar configurações' }}
                 </button>
               </div>
             </div>
 
-            @if (preview(); as img) {
-              <div class="rounded-xl border border-gray-800 bg-[#06040e] p-3 space-y-3">
-                <img [src]="img.image" alt="Prévia Fabric da Loja Rocket League" class="w-full max-h-[640px] object-contain rounded-lg mx-auto">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
-                  <span>Página {{ img.page }} de {{ img.totalPages }} · {{ img.width }} × {{ img.height }} px</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" class="btn-ghost !py-1 !px-2.5" [disabled]="previewing() || img.page <= 1" (click)="loadPreview(img.page - 1)">Anterior</button>
-                    <button type="button" class="btn-ghost !py-1 !px-2.5" [disabled]="previewing() || img.page >= img.totalPages" (click)="loadPreview(img.page + 1)">Próxima</button>
-                  </div>
-                </div>
-              </div>
-            } @else {
-              <div class="rounded-xl border border-dashed border-gray-800 bg-[#06040e] p-12 text-center space-y-3">
-                <p class="text-sm text-gray-400">Clique em <strong>Gerar prévia</strong> para renderizar a loja atual com o template do Fabric via image-worker.</p>
-                <button type="button" class="btn-primary" [disabled]="previewing()" (click)="loadPreview(1)">
-                  {{ previewing() ? 'Desenhando no image-worker...' : 'Desenhar prévia agora' }}
-                </button>
-              </div>
-            }
-          </section>
-
-          <!-- Coluna Direita: Configurações e Status da API -->
-          <section class="xl:col-span-5 space-y-6">
             <div class="panel p-5 space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-sm font-bold text-white">Postagem automática por rotação</h2>
@@ -163,23 +186,6 @@ import { LojarlTargetPickerComponent } from './target-picker';
           </section>
         </div>
 
-        <section class="panel p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 class="text-sm font-bold text-white">Legenda da postagem</h2>
-              <p class="text-xs text-gray-400 mt-0.5">Usada na postagem automática e no comando /postarloja. A prévia mostra os dados da loja de agora.</p>
-            </div>
-            <button type="button" class="btn-ghost !py-1.5 !px-3" [disabled]="caption() === data.defaultCaption" (click)="caption.set(data.defaultCaption)">Voltar à padrão</button>
-          </div>
-          <app-message-editor label="Legenda da postagem" [buttons]="false" [variables]="data.captionVariables" [image]="preview()?.image" [(text)]="caption"></app-message-editor>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="text-[11px] text-gray-500">O link "Data from itemshop.gg" é obrigatório e entra sozinho no fim. O Telegram aceita até 1.024 caracteres.</p>
-            <button type="button" class="btn-primary" [disabled]="saving()" (click)="saveSettings()">
-              <svg [lucideIcon]="Save" class="h-4 w-4"></svg> {{ saving() ? 'Salvando...' : 'Salvar configurações' }}
-            </button>
-          </div>
-        </section>
-
         <!-- Seções e itens atuais -->
         @if (data.shop; as shop) {
           <section class="panel p-5 space-y-4">
@@ -234,7 +240,7 @@ import { LojarlTargetPickerComponent } from './target-picker';
           </section>
         }
         @if (posting()) {
-          <app-lojarl-post-dialog [botId]="botId()" [summary]="data" [image]="preview()?.image ?? null" (closed)="posting.set(false)" (posted)="onPosted()"></app-lojarl-post-dialog>
+          <app-lojarl-post-dialog [botId]="botId()" [summary]="data" [image]="preview()?.image ?? null" [draft]="isCaptionDirty() ? caption() : null" (closed)="posting.set(false)" (posted)="onPosted()"></app-lojarl-post-dialog>
         }
       }
     </div>
@@ -254,6 +260,13 @@ export class LojarlPageComponent {
   readonly posting = signal(false);
   readonly chosen = signal<string[]>([]);
   readonly caption = signal('');
+  readonly hasSource = computed(() => this.caption().includes('{{source}}'));
+  readonly isCaptionDirty = computed(() => {
+    const data = this.summary();
+    return Boolean(data) && this.caption().trim() !== (data!.settings.caption ?? data!.defaultCaption);
+  });
+  readonly fullCaption = fullCaption;
+  readonly supportText = supportText;
   readonly search = signal('');
 
   settings: LojarlSettings = { autoPostChannel: true, autoPostGroups: true, postAllPages: false };

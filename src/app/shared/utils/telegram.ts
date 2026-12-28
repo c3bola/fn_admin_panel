@@ -8,7 +8,8 @@ export function previewTemplate(text: string, variables: TemplateVariable[]): Te
   const html = text
     .replace(/{{button:([^|}]+)\|([^}]+)}}/g, (_, label: string, url: string) => { buttons.push({ text: label.trim(), url: url.trim() }); return ''; })
     .replace(/{{(\w+|%)}}/g, (tag, name: string) => samples.get(name) ?? tag)
-    .trim().replace(/\n/g, '<br>');
+    // Uma variável vazia não deixa um buraco no meio da mensagem.
+    .replace(/\n{3,}/g, '\n\n').trim().replace(/\n/g, '<br>');
   return { html, buttons };
 }
 

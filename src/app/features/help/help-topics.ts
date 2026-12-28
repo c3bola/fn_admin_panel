@@ -265,7 +265,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'codigos-apoiador', question: 'Onde escolho quais códigos de apoiador aparecem?',
-        steps: ['Abra Códigos de apoiador.', 'Em “Onde aparecem”, escolha para cada lugar: todos, um fixo, um aleatório ou um grupo.'],
+        steps: ['Abra Códigos de apoiador.', 'Em “Onde aparecem”, escolha para cada lugar: todos, um fixo, um aleatório ou um grupo.', 'Em “Mensagens dos bots”, ligue o código em cada bot, escreva a mensagem dele e marque os comandos em que ela entra.'],
         notes: ['A lista de membros do Clubinho na página Apoiadores é montada sozinha, pelas assinaturas ativas.'],
         links: [{ label: 'Abrir os códigos', route: '/apoiadores' }],
       },
