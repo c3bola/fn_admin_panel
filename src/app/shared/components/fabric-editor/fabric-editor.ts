@@ -7,6 +7,7 @@ import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
 import { ALBUM_TEMPLATE, ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SLOT_RATIO, slotFill, slotGrid, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
+import { drawShopSample } from './shop-sample';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
 type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode' | 'cardCode' | 'maxLines'>;
@@ -15,7 +16,12 @@ type Kind = 'text' | 'image' | 'shape';
 /** A Burbank é comercial e pode não estar instalada: sem ela, a Lilita One é a padrão, como no worker. */
 const [BURBANK, FREE_FONT] = ['Burbank', 'Lilita One'];
 /** Fontes livres das páginas dos álbuns, com os cortes que o worker tem. */
-const ALBUM_FONTS: Record<string, { fontWeight: string; fontStyle: '' | 'italic' }> = { 'Barlow Condensed': { fontWeight: 'bold', fontStyle: 'italic' }, Lato: { fontWeight: 'normal', fontStyle: '' } };
+type FontCuts = Record<string, { fontWeight: string; fontStyle: '' | 'italic' }>;
+const ALBUM_FONTS: FontCuts = { 'Barlow Condensed': { fontWeight: 'bold', fontStyle: 'italic' }, Lato: { fontWeight: 'normal', fontStyle: '' } };
+/** Fontes livres dos modelos do bot do Rocket League. */
+const LOJARL_FONTS: FontCuts = {
+  Kanit: { fontWeight: 'bold', fontStyle: 'italic' }, 'Barlow Condensed': { fontWeight: 'bold', fontStyle: 'italic' }, 'Fira Sans Condensed': { fontWeight: 'normal', fontStyle: 'italic' },
+};
 /** Card que ocupa um espaço da página, como a tela o mostra. */
 export interface SlotCard { code: string; name: string; imageUrl: string | null }
 const CENTER = { left: CARD.width / 2, top: CARD.height / 2, originX: 'center' as const, originY: 'center' as const };
@@ -57,10 +63,14 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly slotsWanted = output<'new' | 'swap'>();
   readonly isAlbum = computed(() => this.templateCode() === ALBUM_TEMPLATE);
 
+  /** Fontes que só este modelo usa, além das de todos. */
+  private readonly ownFonts = computed<FontCuts>(() => this.isAlbum() ? ALBUM_FONTS : this.templateCode().startsWith('lojarl_') ? LOJARL_FONTS : {});
+
   readonly dirty = signal(false);
   readonly zoom = signal(100);
   readonly preview = signal(false);
-  readonly fonts = signal([FREE_FONT]);
+  private readonly installedFonts = signal([FREE_FONT]);
+  readonly fonts = computed(() => [...Object.keys(this.ownFonts()), ...this.installedFonts()]);
   readonly uploading = signal(false);
   readonly picking = signal(false);
   readonly resizing = signal(false);
@@ -166,11 +176,10 @@ export class FabricEditorComponent implements AfterViewInit {
     // O Fabric mede o texto ao criar o objeto: a fonte precisa estar carregada antes.
     const [, burbank] = await Promise.all([
       document.fonts.load(`20px "${FREE_FONT}"`).catch(() => []), document.fonts.load(`20px "${BURBANK}"`).catch(() => [])]);
-    if (burbank.length) this.fonts.set([BURBANK, FREE_FONT]);
-    if (this.isAlbum()) {
-      await Promise.all(['italic bold 20px "Barlow Condensed"', '20px Lato', 'bold 20px Lato'].map((font) => document.fonts.load(font).catch(() => [])));
-      this.fonts.update((fonts) => [...Object.keys(ALBUM_FONTS), ...fonts]);
-    }
+    if (burbank.length) this.installedFonts.set([BURBANK, FREE_FONT]);
+    // Todas, porque a tela de modelos troca de modelo sem criar outro editor.
+    const cuts = Object.entries({ ...ALBUM_FONTS, ...LOJARL_FONTS }).map(([family, { fontWeight, fontStyle }]) => `${fontStyle} ${fontWeight} 20px "${family}"`);
+    await Promise.all([...cuts, 'bold 20px Lato'].map((font) => document.fonts.load(font.trim()).catch(() => [])));
     this.canvas = new Canvas(this.canvasElement().nativeElement, { ...this.dimensions(), preserveObjectStacking: true });
     this.canvas.on('selection:created', () => this.refresh());
     this.canvas.on('selection:updated', () => this.refresh());
@@ -332,6 +341,12 @@ export class FabricEditorComponent implements AfterViewInit {
     this.refresh();
   }
 
+  private newTextFont() {
+    if (this.isAlbum()) return { fontFamily: 'Lato' };
+    const family = Object.keys(this.ownFonts())[0];
+    return family ? { fontFamily: family, ...this.ownFonts()[family] } : { fontFamily: this.fonts()[0] };
+  }
+
   private center() {
     const size = this.dimensions();
     return { left: size.width / 2, top: size.height / 2, originX: 'center' as const, originY: 'center' as const };
@@ -363,6 +378,10 @@ export class FabricEditorComponent implements AfterViewInit {
     element.width = Math.max(1, Math.round(width));
     element.height = Math.max(1, Math.round(height));
     const context = element.getContext('2d')!;
+    if (node.bindField === 'mosaic.grid' && this.templateCode() === 'lojarl_shop') {
+      drawShopSample(context, element.width, element.height);
+      return element;
+    }
     if (node.bindField === 'mosaic.grid') {
       context.fillStyle = 'rgba(139, 92, 246, 0.14)';
       context.fillRect(0, 0, element.width, element.height);
@@ -471,7 +490,7 @@ export class FabricEditorComponent implements AfterViewInit {
   }
 
   addText() {
-    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', fontFamily: this.isAlbum() ? 'Lato' : this.fonts()[0], fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
+    this.add(new Textbox('Novo texto', { ...this.center(), width: 400, fill: '#ffffff', ...this.newTextFont(), fontSize: 48, textAlign: 'center' }), { customName: 'Texto', customType: 'static_text' });
   }
 
   async addImage() {
@@ -509,7 +528,7 @@ export class FabricEditorComponent implements AfterViewInit {
       value = Number(value);
     }
     if (property === 'fontSize' && this.letterSize.has(object)) this.letterSize.set(object, Number(value));
-    if (property === 'fontFamily' && this.isAlbum()) object.set((ALBUM_FONTS[String(value)] ?? { fontWeight: 'normal', fontStyle: '' }) as object);
+    if (property === 'fontFamily' && Object.keys(this.ownFonts()).length) object.set((this.ownFonts()[String(value)] ?? { fontWeight: 'normal', fontStyle: '' }) as object);
     object.set((property === 'rx' ? { rx: value, ry: value } : { [property]: value }) as object);
     if (object instanceof Textbox) object.initDimensions();
     object.setCoords();

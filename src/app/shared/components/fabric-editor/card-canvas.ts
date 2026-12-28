@@ -166,24 +166,37 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'mosaic.season', label: 'Temporada atual', sample: 'Temporada Atual (C7S1)' },
   ],
   lojarl_shop: [
-    { value: 'shop.title', label: 'Título da loja', sample: 'LOJA ROCKET LEAGUE' },
+    { value: 'shop.summary', label: 'Data, itens e seções', sample: '28/12/2026   •   61 itens   •   11 seções' },
+    { value: 'shop.pageNumber', label: 'Número da página', sample: '01' },
+    { value: 'shop.pageTotal', label: 'Total de páginas', sample: '/ 06' },
+    { value: 'shop.source', label: 'Fonte dos dados', sample: 'Fonte: itemshop.gg' },
     { value: 'shop.date', label: 'Data da loja', sample: '28/12/2026' },
-    { value: 'shop.subtitle', label: 'Contagem e expiração', sample: '61 itens · 11 seções · Até 28/12 17:00' },
-    { value: 'shop.page', label: 'Indicador de página', sample: 'PÁG. 1/4' },
-    { value: 'shop.brand', label: 'Marca / Bot', sample: '@LojaRLBot · Comunidade FNBR' },
-    { value: 'shop.attribution', label: 'Atribuição obrigatória itemshop.gg', sample: 'Data from itemshop.gg' },
+    { value: 'shop.title', label: 'Título da loja', sample: 'LOJA ROCKET LEAGUE' },
+    { value: 'shop.subtitle', label: 'Contagem e expiração', sample: '61 itens · 11 seções · Até 29/12 17:00' },
+    { value: 'shop.page', label: 'Página por extenso', sample: 'PÁG. 1/6' },
+    { value: 'shop.brand', label: 'Bot e comunidade', sample: '@LojaRLBot · Comunidade FNBR' },
+    { value: 'shop.attribution', label: 'Atribuição em inglês', sample: 'Data from itemshop.gg' },
   ],
   lojarl_item: [
-    { value: 'item.section', label: 'Seção da loja', sample: 'FEATURED SHOP' },
-    { value: 'item.rarity', label: 'Raridade', sample: 'IMPORT' },
-    { value: 'item.name', label: 'Nome do item', sample: 'Fennec' },
-    { value: 'item.type', label: 'Tipo / Pacote', sample: 'Import Body' },
-    { value: 'item.paint', label: 'Pintura (Painted Variant)', sample: 'Pintura: Titanium White' },
-    { value: 'item.price', label: 'Preço', sample: '700 Credits' },
-    { value: 'item.availability', label: 'Disponibilidade', sample: 'Disponível até 28/12 17:00' },
-    { value: 'item.attribution', label: 'Atribuição obrigatória itemshop.gg', sample: 'Data from itemshop.gg' },
+    { value: 'item.name', label: 'Nome do item', sample: 'Marred Shard' },
+    { value: 'item.type', label: 'Tipo', sample: 'Adesivo animado' },
+    { value: 'item.price', label: 'Preço em créditos', sample: '2.500' },
+    { value: 'item.priceNote', label: 'Aviso do preço (esgotado, incluído)', sample: 'ESGOTADO' },
+    { value: 'item.paintName', label: 'Pintura', sample: 'Branco-titânio' },
+    { value: 'item.rarity', label: 'Raridade', sample: 'LIMITADO' },
+    { value: 'item.section', label: 'Seção da loja', sample: 'DESTAQUES' },
+    { value: 'item.until', label: 'Prazo', sample: 'Até 29/12/2026 às 17h' },
+    { value: 'item.source', label: 'Fonte dos dados', sample: 'Fonte: itemshop.gg' },
+    { value: 'item.paint', label: 'Pintura por extenso', sample: 'Pintura: Branco-titânio' },
+    { value: 'item.availability', label: 'Disponibilidade', sample: 'Disponível até 29/12 17:00' },
+    { value: 'item.attribution', label: 'Atribuição em inglês', sample: 'Data from itemshop.gg' },
   ],
 };
+
+/** Peças do cabeçalho das imagens do Rocket League. */
+const LOJARL_HEADER_ART: ImageFieldOption[] = [
+  { value: 'art.arena', label: 'Arena' }, { value: 'art.boost', label: 'Impulso' }, { value: 'art.car', label: 'Carro' }, { value: 'art.logo', label: 'Logo do jogo' },
+];
 
 const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   elemental_card: IMAGE_FIELDS,
@@ -230,8 +243,10 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
-  lojarl_shop: [{ value: 'mosaic.grid', label: 'Área dos Itens da Loja (Grade Fabric)' }],
-  lojarl_item: [{ value: 'item.image', label: 'Arte do item Rocket League' }],
+  lojarl_shop: [{ value: 'mosaic.grid', label: 'Área dos itens da loja' }, ...LOJARL_HEADER_ART],
+  lojarl_item: [
+    { value: 'item.image', label: 'Arte do item' }, { value: 'item.glow', label: 'Brilho da cor' }, { value: 'item.paintDot', label: 'Bolinha da pintura' }, ...LOJARL_HEADER_ART,
+  ],
 };
 
 export const textFieldsFor = (templateCode?: string | null): TextFieldOption[] =>

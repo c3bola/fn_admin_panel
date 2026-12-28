@@ -128,7 +128,7 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
                 <label class="flex items-start gap-3 text-xs text-gray-300 cursor-pointer">
                   <input type="checkbox" class="accent-purple-500 h-4 w-4 mt-0.5" [(ngModel)]="settings.postAllPages">
                   <span>
-                    <strong class="block text-white">Enviar todas as páginas do Fabric (até 4 imagens)</strong>
+                    <strong class="block text-white">Enviar todas as páginas do Fabric (até 10 imagens)</strong>
                     Desmarcado: envia a página principal com destaque + resumo e atalho para <code>/loja</code>.
                   </span>
                 </label>
