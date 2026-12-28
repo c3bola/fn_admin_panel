@@ -1,11 +1,11 @@
 {
   "name": "fn-admin-panel",
-  "version": "0.0.0",
+  "version": "1.46.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
-    "build:deploy": "ng build --configuration production,deploy",
+    "build": "node scripts/build.mjs",
+    "build:deploy": "node scripts/build.mjs --configuration production,deploy",
     "watch": "ng build --watch --configuration development",
     "generate:api": "node scripts/generate-api.mjs",
     "test": "ng test"
