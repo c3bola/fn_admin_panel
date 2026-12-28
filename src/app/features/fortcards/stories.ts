@@ -9,8 +9,8 @@ export const LAYOUTS: { value: FortcardsStoryLayout; label: string; hint: string
   { value: 'destaque', label: 'Destaque', hint: 'Arte em destaque, um ou dois cards grandes' }, { value: 'panorama', label: 'Panorama', hint: 'Só a arte e a história' },
 ];
 
-export const settingsOf = ({ title, description, chapter, chapterLabel, isPublished, effectsEnabled, soundEnabled, musicUrl, turnSoundUrl }: FortcardsStory): FortcardsStoryInput => (
-  { title, description, chapter, chapterLabel, isPublished, effectsEnabled, soundEnabled, musicUrl, turnSoundUrl });
+export const settingsOf = ({ title, description, chapter, chapterLabel, isPublished, effectsEnabled, soundEnabled, copyGuardEnabled, musicUrl, turnSoundUrl }: FortcardsStory): FortcardsStoryInput => (
+  { title, description, chapter, chapterLabel, isPublished, effectsEnabled, soundEnabled, copyGuardEnabled: copyGuardEnabled ?? false, musicUrl, turnSoundUrl });
 
 const folio = (value: number) => String(value).padStart(3, '0');
 /** `001-002`, `Capa` ou `Oculta`. */

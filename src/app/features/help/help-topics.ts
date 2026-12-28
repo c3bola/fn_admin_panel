@@ -134,7 +134,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'album-clubinho', question: 'Como deixo páginas do álbum só para o Clubinho?',
         steps: ['Abra FortCards > Álbuns, escolha o álbum e vá até “Acesso do Clubinho”.', 'Escolha uma porcentagem, que bloqueia as últimas páginas, ou marque as páginas uma a uma. Escreva o aviso e salve.', 'Para abrir o álbum inteiro, escolha “Liberado para todos”.'],
-        notes: ['Quem não assina vê a página borrada e o aviso. A imagem original não é enviada ao navegador dessa pessoa.', 'O site bloqueia o botão direito, a cópia e a impressão do álbum, mas nenhum site consegue impedir uma captura feita pelo próprio aparelho.'],
+        notes: ['Quem não assina vê a página borrada e o aviso. A imagem original não é enviada ao navegador dessa pessoa.', 'O “Bloqueio de cópia”, nos ajustes de cada álbum, vem desligado. Ligado, o site impede o botão direito, a cópia e a impressão, mas nenhum site consegue impedir uma captura feita pelo próprio aparelho.'],
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },
       {

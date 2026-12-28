@@ -41,10 +41,10 @@ const REFRESH_MS = 5_000;
                 <div class="sm:col-span-2"><label class="field-label" for="sp-text">Descrição no site</label><textarea id="sp-text" name="description" rows="2" maxlength="300" class="field resize-none" [ngModel]="settings.description" (ngModelChange)="patch({ description: $event })"></textarea></div>
                 <div><label class="field-label" for="sp-chapter">Capítulo do jogo</label><input id="sp-chapter" name="chapter" type="number" min="1" max="100" class="field" [ngModel]="settings.chapter" (ngModelChange)="patch({ chapter: $event ?? null })"></div>
               </div>
-              <div class="grid sm:grid-cols-3 gap-3">
+              <div class="grid sm:grid-cols-2 gap-3">
                 @for (option of switches; track option.key) {
                   <div class="rounded-xl border border-gray-800 p-3 flex items-start justify-between gap-3"><span><b class="block text-sm text-gray-200">{{ option.label }}</b><span class="block text-[11px] text-gray-500">{{ option.hint }}</span></span>
-                    <app-toggle [label]="option.label" [checked]="settings[option.key]" (checkedChange)="toggle(option.key, $event)"></app-toggle></div>
+                    <app-toggle [label]="option.label" [checked]="settings[option.key] ?? false" (checkedChange)="toggle(option.key, $event)"></app-toggle></div>
                 }
               </div>
               @if (settings.soundEnabled) {
@@ -136,7 +136,8 @@ export class StoryPageComponent implements OnInit {
   readonly changed = computed(() => { const story = this.story(); return Boolean(story) && JSON.stringify(settingsOf(story!)) !== JSON.stringify(this.form()); });
   readonly switches = [
     { key: 'isPublished', label: 'No ar', hint: 'Aparece em fortcards.me/album' }, { key: 'effectsEnabled', label: 'Efeitos', hint: 'Neve, brasas e outros. Cada pessoa pode desligar' },
-    { key: 'soundEnabled', label: 'Som', hint: 'Cada pessoa pode desligar' }] as const;
+    { key: 'soundEnabled', label: 'Som', hint: 'Cada pessoa pode desligar' },
+    { key: 'copyGuardEnabled', label: 'Bloqueio de cópia', hint: 'Sem botão direito, cópia nem impressão, e o álbum some quando a janela perde o foco' }] as const;
   readonly layouts = LAYOUTS;
   readonly number = pageNumber;
   newLayout: FortcardsStoryLayout = 'faixa';
@@ -169,7 +170,7 @@ export class StoryPageComponent implements OnInit {
   }
 
   patch(change: Partial<FortcardsStoryInput>) { this.form.update((form) => ({ ...form!, ...change })); }
-  toggle(key: 'isPublished' | 'effectsEnabled' | 'soundEnabled', value: boolean) { this.patch({ [key]: value }); }
+  toggle(key: 'isPublished' | 'effectsEnabled' | 'soundEnabled' | 'copyGuardEnabled', value: boolean) { this.patch({ [key]: value }); }
 
   private async run<T>(work: () => Promise<T>): Promise<T> {
     this.saving.set(true);
