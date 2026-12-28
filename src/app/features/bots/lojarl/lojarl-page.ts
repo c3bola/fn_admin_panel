@@ -20,11 +20,14 @@ import {
 import { LojarlPreview, LojarlService, LojarlSettings, LojarlSummary } from '../../../core/api/generated';
 import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../shared/ui/stat-card';
-import { confirmAction, request } from '../../../shared/utils/feedback';
+import { MessageEditorComponent } from '../../../shared/ui/message-editor';
+import { request } from '../../../shared/utils/feedback';
+import { LojarlPostDialogComponent } from './post-dialog';
+import { LojarlTargetPickerComponent } from './target-picker';
 
 @Component({
   selector: 'app-lojarl-page',
-  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, MessageEditorComponent, LojarlPostDialogComponent, LojarlTargetPickerComponent],
   template: `
     <div class="p-6 max-w-[1320px] mx-auto space-y-6">
       <app-page-header section="Bot" [parent]="{ label: 'Rocket League', link: '/bots/' + botId() }" page="Loja Rocket League">
@@ -34,8 +37,8 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
         <button type="button" class="btn-ghost" [disabled]="loading()" (click)="load()">
           <svg [lucideIcon]="RefreshCw" class="h-4 w-4"></svg> Atualizar
         </button>
-        <button type="button" class="btn-primary" [disabled]="posting() || !summary()?.targetsCount" (click)="postNow()">
-          <svg [lucideIcon]="Send" class="h-4 w-4"></svg> {{ posting() ? 'Publicando...' : 'Postar loja agora' }}
+        <button type="button" class="btn-primary" [disabled]="!summary()?.targets?.length" (click)="posting.set(true)">
+          <svg [lucideIcon]="Send" class="h-4 w-4"></svg> Postar loja agora
         </button>
       </app-page-header>
 
@@ -48,7 +51,7 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
           <app-stat-card [icon]="Layers" label="Seções / Páginas Fabric" [value]="(data.shop?.sections?.length ?? 0) + ' / ' + (data.shop?.totalPages ?? 1)" color="purple"
             [hint]="data.shop?.expiresAt ? 'Expira ' + (data.shop?.expiresAt | date:'dd/MM HH:mm') : 'Sem expiração'"></app-stat-card>
           <app-stat-card [icon]="Users" label="Destinos ativos" [value]="data.targetsCount" color="green"
-            hint="Canal shop:post + grupos"></app-stat-card>
+            [hint]="'De ' + data.targets.length + ' canal(is) e grupo(s)'"></app-stat-card>
           <app-stat-card [icon]="Bell" label="Alertas cadastrados" [value]="data.alertsCount" color="yellow"
             [hint]="data.alertUsersCount + ' membro(s) aguardando itens'"></app-stat-card>
         </div>
@@ -109,19 +112,24 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
               </div>
 
               <div class="space-y-3">
-                <label class="flex items-start gap-3 text-xs text-gray-300 cursor-pointer">
-                  <input type="checkbox" class="accent-purple-500 h-4 w-4 mt-0.5" [(ngModel)]="settings.autoPostChannel">
-                  <span>
-                    <strong class="block text-white">Canal / tópico da loja (<code>shop:post</code>)</strong>
-                    Publica automaticamente no canal configurado em Configurações → Canais.
-                  </span>
-                </label>
+                <div>
+                  <h3 class="field-label">Para onde enviar</h3>
+                  @if (data.targets.length) {
+                    <app-lojarl-target-picker [targets]="data.targets" [(chosen)]="chosen"></app-lojarl-target-picker>
+                  } @else {
+                    <p class="text-xs text-gray-500">Nenhum destino ainda. Adicione o bot a um grupo ou escolha um canal.</p>
+                  }
+                  <p class="text-[11px] text-gray-500 mt-2">
+                    Para publicar em um canal ou em um tópico, escolha-o em
+                    <a [routerLink]="['/bots', botId(), 'configuracoes']" class="text-purple-400 hover:underline">Configurações → Canais</a>.
+                  </p>
+                </div>
 
                 <label class="flex items-start gap-3 text-xs text-gray-300 cursor-pointer">
                   <input type="checkbox" class="accent-purple-500 h-4 w-4 mt-0.5" [(ngModel)]="settings.autoPostGroups">
                   <span>
-                    <strong class="block text-white">Grupos onde o bot está ativo</strong>
-                    Publica automaticamente nos grupos da comunidade habilitados para este bot.
+                    <strong class="block text-white">Grupos novos entram sozinhos</strong>
+                    Quando o bot chega a um grupo, ele já passa a receber a loja. Desmarcado, você marca o grupo aqui.
                   </span>
                 </label>
 
@@ -141,26 +149,8 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
               </div>
             </div>
 
-            <div class="panel p-5 space-y-3 text-xs">
-              <h3 class="panel-title">Destinos de postagem ({{ data.targets.length }})</h3>
-              @if (data.targets.length) {
-                <ul class="space-y-1.5">
-                  @for (target of data.targets; track target.key) {
-                    <li class="flex items-center justify-between gap-2 rounded-lg bg-[#06040e] border border-gray-800/80 px-3 py-2">
-                      <span class="font-semibold text-gray-200 truncate">{{ target.label }}</span>
-                      <code class="text-[11px] text-gray-500 shrink-0">{{ target.chatId }}</code>
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <p class="text-gray-500">
-                  Nenhum destino ativo ainda. Configure o canal <code>shop:post</code> em
-                  <a [routerLink]="['/bots', botId(), 'configuracoes']" class="text-purple-400 hover:underline">Configurações</a>
-                  ou adicione o bot a um grupo.
-                </p>
-              }
-
-              <div class="pt-3 border-t border-gray-800/60 space-y-1.5 text-gray-400">
+            <div class="panel p-5 text-xs">
+              <div class="space-y-1.5 text-gray-400">
                 <p>Última rotação detectada: <strong class="text-gray-200">{{ data.apiStatus.rotationChangedAt ? (data.apiStatus.rotationChangedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</strong></p>
                 <p>Última postagem enviada: <strong class="text-gray-200">{{ data.lastPost ? (data.lastPost.postedAt | date:'dd/MM/yyyy HH:mm') : 'Nenhuma ainda' }}</strong></p>
                 <p class="pt-1">
@@ -172,6 +162,23 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
             </div>
           </section>
         </div>
+
+        <section class="panel p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Legenda da postagem</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Usada na postagem automática e no comando /postarloja. A prévia mostra os dados da loja de agora.</p>
+            </div>
+            <button type="button" class="btn-ghost !py-1.5 !px-3" [disabled]="caption() === data.defaultCaption" (click)="caption.set(data.defaultCaption)">Voltar à padrão</button>
+          </div>
+          <app-message-editor label="Legenda da postagem" [buttons]="false" [variables]="data.captionVariables" [image]="preview()?.image" [(text)]="caption"></app-message-editor>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[11px] text-gray-500">O link "Data from itemshop.gg" é obrigatório e entra sozinho no fim. O Telegram aceita até 1.024 caracteres.</p>
+            <button type="button" class="btn-primary" [disabled]="saving()" (click)="saveSettings()">
+              <svg [lucideIcon]="Save" class="h-4 w-4"></svg> {{ saving() ? 'Salvando...' : 'Salvar configurações' }}
+            </button>
+          </div>
+        </section>
 
         <!-- Seções e itens atuais -->
         @if (data.shop; as shop) {
@@ -226,6 +233,9 @@ import { confirmAction, request } from '../../../shared/utils/feedback';
             </div>
           </section>
         }
+        @if (posting()) {
+          <app-lojarl-post-dialog [botId]="botId()" [summary]="data" [image]="preview()?.image ?? null" (closed)="posting.set(false)" (posted)="onPosted()"></app-lojarl-post-dialog>
+        }
       }
     </div>
   `,
@@ -240,7 +250,10 @@ export class LojarlPageComponent {
   readonly loading = signal(true);
   readonly previewing = signal(false);
   readonly saving = signal(false);
+  /** Janela da publicação feita na hora. */
   readonly posting = signal(false);
+  readonly chosen = signal<string[]>([]);
+  readonly caption = signal('');
   readonly search = signal('');
 
   settings: LojarlSettings = { autoPostChannel: true, autoPostGroups: true, postAllPages: false };
@@ -287,6 +300,8 @@ export class LojarlPageComponent {
     if (data) {
       this.summary.set(data);
       this.settings = { ...data.settings };
+      this.chosen.set(data.targets.filter(({ enabled }) => enabled).map(({ key }) => key));
+      this.caption.set(data.settings.caption ?? data.defaultCaption);
     }
     this.loading.set(false);
   }
@@ -301,23 +316,14 @@ export class LojarlPageComponent {
 
   async saveSettings(): Promise<void> {
     this.saving.set(true);
-    const saved = await request(this.api.updateLojarlSettings(this.settings, this.botId()), 'Configurações da loja salvas.');
+    const targets = Object.fromEntries((this.summary()?.targets ?? []).map(({ key }) => [key, this.chosen().includes(key)]));
+    const saved = await request(this.api.updateLojarlSettings({ ...this.settings, targets, caption: this.caption() }, this.botId()), 'Configurações da loja salvas.');
     this.saving.set(false);
     if (saved) await this.load();
   }
 
-  async postNow(): Promise<void> {
-    const count = this.summary()?.targetsCount ?? 0;
-    const ok = await confirmAction(
-      'Postar Loja Rocket League agora?',
-      `A imagem desenhada no Fabric será publicada em ${count} destino(s) configurado(s).`,
-      'Publicar agora',
-      false,
-    );
-    if (!ok) return;
-    this.posting.set(true);
-    const result = await request(this.api.postLojarlShopNow(this.botId()), 'Loja publicada com sucesso!');
+  async onPosted(): Promise<void> {
     this.posting.set(false);
-    if (result) await this.load();
+    await this.load();
   }
 }
