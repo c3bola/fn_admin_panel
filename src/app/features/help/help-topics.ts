@@ -153,9 +153,9 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [collection('Abrir as moedas', 'coins')],
       },
       {
-        id: 'menu-site', question: 'Como escolho os cards da página inicial e os menus do celular?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Monte a barra de baixo e, se quiser, ligue o menu lateral: ele já vem com as páginas do site, para você organizar, tirar ou colocar um link extra. Salve.'],
-        notes: ['Ligar o menu lateral só faz o botão “Menu” aparecer no fim da barra: os links dela continuam os mesmos.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
+        id: 'menu-site', question: 'Como escolho os cards da página inicial e os menus do site?',
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Escolha os links do menu superior e da barra lateral do computador. A prévia mostra como fica em cada tela.', 'Para o celular, monte a barra de baixo e, se quiser, ligue o menu lateral: ele já vem com as páginas do site, para você organizar, tirar ou colocar um link extra. Salve.'],
+        notes: ['Se o menu superior tiver links demais, um aviso diz quais vão para o botão de menu da barra lateral quando a tela for pequena.', 'Ligar o menu lateral do celular só faz o botão “Menu” aparecer no fim da barra: os links dela continuam os mesmos.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
         links: [collection('Abrir o site', 'site')],
       },
       {

@@ -7,15 +7,17 @@ import { request, toast } from '../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../shared/utils/format';
 import { PickedCard, StoryCardPickerComponent } from '../../fortcards/card-picker';
 import { MenuLinksComponent } from './menu-links';
-import { DEFAULT_DRAWER, MAX_BOTTOM, MAX_DRAWER, menuError, moved } from './site-menu';
+import { LinkRuler } from './link-ruler';
+import { NavPreviewComponent } from './nav-preview';
+import { DEFAULT_DRAWER, MAX_BOTTOM, MAX_DRAWER, MAX_SIDE, MAX_TOP, menuError, moved, overflowWarning } from './site-menu';
 
 const MAX_HOME_CARDS = 3;
 
-/** Os cards da abertura e os dois menus do celular do site fortcards.me. */
+/** Os cards da abertura e os menus, no computador e no celular, do site fortcards.me. */
 @Component({
   selector: 'app-fortcards-site',
   host: { class: 'block' },
-  imports: [AssetUrlPipe, FormsModule, LucideDynamicIcon, MenuLinksComponent, StoryCardPickerComponent, ToggleComponent],
+  imports: [AssetUrlPipe, FormsModule, LucideDynamicIcon, MenuLinksComponent, NavPreviewComponent, StoryCardPickerComponent, ToggleComponent],
   template: `
     @if (menu(); as current) {
       <form class="space-y-6" (ngSubmit)="save()">
@@ -33,11 +35,19 @@ const MAX_HOME_CARDS = 3;
             @if (cards().length < maxCards) { <li><button type="button" class="w-40 h-full min-h-44 rounded-xl border-2 border-dashed border-gray-700 hover:border-purple-500 text-xs text-gray-500 hover:text-purple-400 flex flex-col items-center justify-center gap-2" (click)="picking.set(true)"><svg [lucideIcon]="Plus" class="h-5 w-5"></svg> Escolher card</button></li> }
           </ul></section>
 
+        <section class="panel p-5 space-y-4" aria-labelledby="st-preview"><div><h2 id="st-preview" class="panel-title">Prévia dos menus</h2><p class="text-xs text-gray-500 mt-1">Muda junto com as listas abaixo. No site, só depois de salvar.</p></div>
+          <app-nav-preview [menu]="current" /></section>
+
         <div class="grid xl:grid-cols-2 gap-6 items-start">
+          <section class="panel p-5 space-y-4" aria-labelledby="st-top"><div><h2 id="st-top" class="panel-title">Menu superior, no computador</h2><p class="text-xs text-gray-500 mt-1">Até {{ maxTop }} links, da esquerda para a direita, só com o nome.</p></div>
+            <div aria-live="polite">@if (warning(); as text) { <p class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-300">{{ text }}</p> }</div>
+            <app-menu-links id="top" [limit]="maxTop" [items]="current.top" (itemsChange)="change({ top: $event })" /></section>
+          <section class="panel p-5 space-y-4" aria-labelledby="st-side"><div><h2 id="st-side" class="panel-title">Barra lateral, no computador</h2><p class="text-xs text-gray-500 mt-1">Até {{ maxSide }} links, de cima para baixo, só com o ícone; o nome aparece com o mouse em cima. Se faltar altura, a barra rola.</p></div>
+            <app-menu-links id="side" [limit]="maxSide" [items]="current.side" (itemsChange)="change({ side: $event })" /></section>
           <section class="panel p-5 space-y-4" aria-labelledby="st-bottom"><div><h2 id="st-bottom" class="panel-title">Barra de baixo, no celular</h2><p class="text-xs text-gray-500 mt-1">De 2 a {{ maxBottom }} links, da esquerda para a direita. Nomes curtos cabem melhor. Um endereço https:// abre em outra aba.</p></div>
             <app-menu-links id="bottom" [limit]="maxBottom" [items]="current.bottom" (itemsChange)="change({ bottom: $event })" /></section>
           <section class="panel p-5 space-y-4" aria-labelledby="st-drawer">
-            <div class="flex items-start justify-between gap-3"><div><h2 id="st-drawer" class="panel-title">Menu lateral (hambúrguer)</h2><p class="text-xs text-gray-500 mt-1">Ligado, o botão “Menu” aparece no fim da barra e abre esta lista, sem mudar os links dela. Organize, renomeie ou tire os que já estão aqui, e adicione outros endereços. Desligado, a lista fica guardada.</p></div>
+            <div class="flex items-start justify-between gap-3"><div><h2 id="st-drawer" class="panel-title">Menu lateral, no celular</h2><p class="text-xs text-gray-500 mt-1">Ligado, o botão “Menu” aparece no fim da barra e abre esta lista, sem mudar os links dela. Organize, renomeie ou tire os que já estão aqui, e adicione outros endereços. Desligado, a lista fica guardada.</p></div>
               <app-toggle label="Menu lateral" [checked]="current.isDrawerEnabled" (checkedChange)="turnDrawer($event)" /></div>
             <app-menu-links id="drawer" [limit]="maxDrawer" [items]="current.drawer" (itemsChange)="change({ drawer: $event })" /></section>
         </div>
@@ -55,6 +65,10 @@ export class FortcardsSiteComponent {
   readonly isChanged = computed(() => JSON.stringify(this.input()) !== this.saved());
   readonly picking = signal(false);
   readonly saving = signal(false);
+  private readonly ruler = inject(LinkRuler);
+  readonly warning = computed(() => { const top = this.menu()?.top ?? []; return overflowWarning(top, this.ruler.widths(top.map(({ label }) => label))); });
+  readonly maxTop = MAX_TOP;
+  readonly maxSide = MAX_SIDE;
   readonly maxCards = MAX_HOME_CARDS;
   readonly maxBottom = MAX_BOTTOM;
   readonly maxDrawer = MAX_DRAWER;

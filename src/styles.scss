@@ -68,6 +68,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .custom-scrollbar::-webkit-scr
   src: url('/assets/fonts/FiraSansCondensed-MediumItalic.ttf') format('truetype');
 }
 
+/* Letra dos menus do FortCards, para a prévia medir os links como o site */
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 600;
+  src: url('/assets/fonts/Poppins-SemiBold.woff2') format('woff2');
+}
+
 /* Opcional e fora do repositório: quem tem a licença coloca o arquivo aqui e no worker */
 @font-face {
   font-family: 'Burbank';

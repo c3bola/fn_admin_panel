@@ -4,7 +4,7 @@ import { LucideArrowDown as Down, LucideArrowUp as Up, LucideDynamicIcon, Lucide
 import { FortcardsMenuItem } from '../../../core/api/generated';
 import { ICON_OPTIONS, moved, SITE_PAGES } from './site-menu';
 
-/** A lista de links de um dos menus do celular: escolher, renomear, mudar a ordem e tirar. */
+/** A lista de links de um dos menus do site: escolher, renomear, mudar a ordem e tirar. */
 @Component({
   selector: 'app-menu-links',
   host: { class: 'block space-y-3' },
