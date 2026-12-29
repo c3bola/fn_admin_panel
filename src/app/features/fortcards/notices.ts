@@ -1,9 +1,10 @@
 import { FortcardsNotice, FortcardsNoticeInput, FortcardsNoticeKind, FortcardsNoticeRule } from '../../core/api/generated';
 
-export const NOTICE_KINDS: Record<FortcardsNoticeKind, string> = { manual: 'Escritas pela equipe', trade: 'Troca aceita', bonus: 'Bônus', quest: 'Missões novas', story: 'Álbum novo' };
+export const NOTICE_KINDS: Record<FortcardsNoticeKind, string> = { manual: 'Escritas pela equipe', trade: 'Troca aceita', wish: 'Lista de desejos', bonus: 'Bônus', quest: 'Missões novas', story: 'Álbum novo' };
 
 export const NOTICE_RULES: Record<FortcardsNoticeRule['kind'], { label: string; hint: string }> = {
   trade: { label: 'Troca aceita', hint: 'Para quem publicou a oferta na vitrine, quando outra pessoa aceita.' },
+  wish: { label: 'Card da lista de desejos', hint: 'Para quem tem o card na lista, quando ele entra para troca na vitrine. O mesmo card, da mesma pessoa, avisa no máximo uma vez por dia.' },
   bonus: { label: 'Bônus recebido', hint: 'Cupons, estrelas, V-Bucks e cards dados pela equipe, com o motivo que você escrever.' },
   quest: { label: 'Missões novas', hint: 'Para todos, cerca de 5 minutos depois de uma missão ficar ativa. As criadas em sequência saem num aviso só.' },
   story: { label: 'Álbum novo', hint: 'Para todos, quando um álbum é publicado e todas as páginas dele já foram desenhadas.' },

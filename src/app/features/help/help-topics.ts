@@ -154,8 +154,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'menu-site', question: 'Como escolho os cards da página inicial e os menus do celular?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Monte a barra de baixo e, se quiser, ligue o menu lateral e escolha os links dele. Salve.'],
-        notes: ['Com o menu lateral ligado, a barra tem lugar para quatro links e o botão “Menu”.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Monte a barra de baixo e, se quiser, ligue o menu lateral: ele já vem com as páginas do site, para você organizar, tirar ou colocar um link extra. Salve.'],
+        notes: ['Ligar o menu lateral só faz o botão “Menu” aparecer no fim da barra: os links dela continuam os mesmos.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
         links: [collection('Abrir o site', 'site')],
       },
       {
@@ -187,7 +187,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'album-audio', question: 'Como coloco trilha sonora e narração no álbum?',
-        steps: ['No álbum, ligue “Som” e envie a “Trilha sonora do álbum”. Ela toca em todas as páginas.', 'Para narrar, abra “Ver a história” e envie o áudio na página desejada.'],
+        steps: ['No álbum, ligue “Som” e envie a “Trilha sonora do álbum”. Ela toca em todas as páginas.', 'Para narrar, clique em “Adicionar narração” na página desejada, na tela do álbum, ou em “Narração” no Fabric do álbum.'],
         notes: ['Enquanto a narração fala, a trilha abaixa sozinha.', 'No site, cada pessoa controla o volume da trilha e da narração. No “Virar sozinho”, a página espera a narração terminar.'],
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },

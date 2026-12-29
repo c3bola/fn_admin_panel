@@ -7,7 +7,7 @@ import { request, toast } from '../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../shared/utils/format';
 import { PickedCard, StoryCardPickerComponent } from '../../fortcards/card-picker';
 import { MenuLinksComponent } from './menu-links';
-import { bottomLimit, MAX_DRAWER, menuError, moved } from './site-menu';
+import { DEFAULT_DRAWER, MAX_BOTTOM, MAX_DRAWER, menuError, moved } from './site-menu';
 
 const MAX_HOME_CARDS = 3;
 
@@ -34,11 +34,11 @@ const MAX_HOME_CARDS = 3;
           </ul></section>
 
         <div class="grid xl:grid-cols-2 gap-6 items-start">
-          <section class="panel p-5 space-y-4" aria-labelledby="st-bottom"><div><h2 id="st-bottom" class="panel-title">Barra de baixo, no celular</h2><p class="text-xs text-gray-500 mt-1">De 2 a {{ limit() }} links, da esquerda para a direita. Nomes curtos cabem melhor. Um endereço https:// abre em outra aba.</p></div>
-            <app-menu-links id="bottom" [limit]="limit()" [items]="current.bottom" (itemsChange)="change({ bottom: $event })" /></section>
+          <section class="panel p-5 space-y-4" aria-labelledby="st-bottom"><div><h2 id="st-bottom" class="panel-title">Barra de baixo, no celular</h2><p class="text-xs text-gray-500 mt-1">De 2 a {{ maxBottom }} links, da esquerda para a direita. Nomes curtos cabem melhor. Um endereço https:// abre em outra aba.</p></div>
+            <app-menu-links id="bottom" [limit]="maxBottom" [items]="current.bottom" (itemsChange)="change({ bottom: $event })" /></section>
           <section class="panel p-5 space-y-4" aria-labelledby="st-drawer">
-            <div class="flex items-start justify-between gap-3"><div><h2 id="st-drawer" class="panel-title">Menu lateral (hambúrguer)</h2><p class="text-xs text-gray-500 mt-1">Ligado, o último botão da barra vira “Menu” e abre esta lista. Desligado, os links ficam guardados.</p></div>
-              <app-toggle label="Menu lateral" [checked]="current.isDrawerEnabled" (checkedChange)="change({ isDrawerEnabled: $event })" /></div>
+            <div class="flex items-start justify-between gap-3"><div><h2 id="st-drawer" class="panel-title">Menu lateral (hambúrguer)</h2><p class="text-xs text-gray-500 mt-1">Ligado, o botão “Menu” aparece no fim da barra e abre esta lista, sem mudar os links dela. Organize, renomeie ou tire os que já estão aqui, e adicione outros endereços. Desligado, a lista fica guardada.</p></div>
+              <app-toggle label="Menu lateral" [checked]="current.isDrawerEnabled" (checkedChange)="turnDrawer($event)" /></div>
             <app-menu-links id="drawer" [limit]="maxDrawer" [items]="current.drawer" (itemsChange)="change({ drawer: $event })" /></section>
         </div>
         <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving() || !isChanged()">{{ saving() ? 'Salvando...' : 'Salvar o site' }}</button></div>
@@ -53,10 +53,10 @@ export class FortcardsSiteComponent {
   private readonly saved = signal('');
   private readonly input = computed(() => ({ homeCards: this.cards().map(({ id }) => id), menu: this.menu()! }));
   readonly isChanged = computed(() => JSON.stringify(this.input()) !== this.saved());
-  readonly limit = computed(() => bottomLimit(this.menu()!));
   readonly picking = signal(false);
   readonly saving = signal(false);
   readonly maxCards = MAX_HOME_CARDS;
+  readonly maxBottom = MAX_BOTTOM;
   readonly maxDrawer = MAX_DRAWER;
   readonly Left = Left;
   readonly Plus = Plus;
@@ -72,6 +72,7 @@ export class FortcardsSiteComponent {
   }
 
   change(changes: Partial<FortcardsSiteMenu>) { this.menu.update((menu) => menu && { ...menu, ...changes }); }
+  turnDrawer(isDrawerEnabled: boolean) { this.change({ isDrawerEnabled, ...(isDrawerEnabled && !this.menu()!.drawer.length ? { drawer: DEFAULT_DRAWER } : {}) }); }
   move(index: number, step: -1 | 1) { this.cards.update((cards) => moved(cards, index, step)); }
   remove(id: number) { this.cards.update((cards) => cards.filter((card) => card.id !== id)); }
   add([card]: PickedCard[]) {

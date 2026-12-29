@@ -1,7 +1,7 @@
 import { Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideBookOpen as BookOpen, LucideDynamicIcon, LucideEye as Eye, LucideEyeOff as EyeOff, LucidePalette as Palette, LucidePlus as Plus, LucideTrash2 as Trash2 } from '@lucide/angular';
+import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideBookOpen as BookOpen, LucideDynamicIcon, LucideEye as Eye, LucideEyeOff as EyeOff, LucideMic as Mic, LucidePalette as Palette, LucidePlus as Plus, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { FortcardsService, FortcardsStoryDetail, FortcardsStoryInput, FortcardsStoryPage, FortcardsStoryPageDetail } from '../../core/api/generated';
 import { SessionService } from '../../core/auth/session.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header';
@@ -12,6 +12,7 @@ import { AudioInputComponent } from './audio-input';
 import { bySeason, clubPages, moved, pageNumber, settingsOf } from './stories';
 import { StoryAddPageComponent } from './story-add-page';
 import { StoryClubComponent } from './story-club';
+import { StoryNarrationComponent } from './story-narration';
 import { StoryTextComponent } from './story-text';
 
 const REFRESH_MS = 5_000;
@@ -19,7 +20,7 @@ const REFRESH_MS = 5_000;
 /** Um álbum: ajustes, ordem das páginas e a conferência com o catálogo. */
 @Component({
   selector: 'app-fortcards-story-page',
-  imports: [AssetUrlPipe, AudioInputComponent, FormsModule, LucideDynamicIcon, PageHeaderComponent, RouterLink, StoryAddPageComponent, StoryClubComponent, StoryTextComponent, ToggleComponent],
+  imports: [AssetUrlPipe, AudioInputComponent, FormsModule, LucideDynamicIcon, PageHeaderComponent, RouterLink, StoryAddPageComponent, StoryClubComponent, StoryNarrationComponent, StoryTextComponent, ToggleComponent],
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" [parent]="{ label: 'Álbuns', link: '/fortcards/albuns' }" [page]="story()?.title ?? 'Álbum'">
@@ -54,7 +55,7 @@ const REFRESH_MS = 5_000;
                   <app-audio-input label="Som de virar a página" [url]="settings.turnSoundUrl" (urlChange)="patch({ turnSoundUrl: $event })"></app-audio-input>
                   <app-audio-input label="Trilha sonora do álbum" [url]="settings.musicUrl" (urlChange)="patch({ musicUrl: $event })"></app-audio-input>
                 </div>
-                <p class="text-xs text-gray-500">A trilha toca no álbum inteiro. A narração é de cada página, em “Ver a história”: enquanto ela fala, a trilha abaixa.</p>
+                <p class="text-xs text-gray-500">A trilha toca no álbum inteiro. A narração é de cada página, no botão “Narração” dela, mais abaixo: enquanto ela fala, a trilha abaixa.</p>
                 @if (!settings.turnSoundUrl && !settings.musicUrl && !narrated()) { <p class="text-xs text-amber-400">Sem nenhum áudio enviado, o botão de som não aparece no site.</p> }
               }
               <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving() || !changed() || !settings.title.trim()">Salvar ajustes</button></div>
@@ -92,6 +93,7 @@ const REFRESH_MS = 5_000;
                       @if (club().has(page.id)) { <span class="badge bg-fuchsia-500/10 text-fuchsia-300">Clubinho</span> }
                       @if (page.isPending) { <span class="badge bg-amber-500/10 text-amber-400">Desenhando</span> }</p>
                     @if (page.renderError) { <p class="text-[11px] text-red-400">{{ page.renderError }}</p> }
+                    <button type="button" class="btn-ghost w-full !py-1.5 text-xs" [class.!text-green-400]="page.narrationUrl" [attr.aria-label]="(page.narrationUrl ? 'Mudar a narração: ' : 'Adicionar narração: ') + page.title" (click)="narrating.set(page.id)"><svg [lucideIcon]="Mic" class="h-4 w-4"></svg> {{ page.narrationUrl ? 'Com narração' : 'Adicionar narração' }}</button>
                     @if (!page.isCover) {
                       <div class="flex items-center gap-1">
                         <button type="button" class="btn-icon !p-1.5" title="Mover para antes" [attr.aria-label]="'Mover para antes: ' + page.title" [disabled]="saving()" (click)="move(page, -1)"><svg [lucideIcon]="ArrowLeft" class="h-4 w-4"></svg></button>
@@ -111,6 +113,7 @@ const REFRESH_MS = 5_000;
       } @else { <p class="p-10 text-center text-sm text-gray-500">{{ failed() ? 'Não foi possível abrir o álbum.' : 'Carregando...' }}</p> }
     </div>
     @if (adding() && story(); as item) { <app-story-add-page [story]="item" (created)="created($event)" (closed)="adding.set(false)"></app-story-add-page> }
+    @if (narratingPage(); as page) { <app-story-narration [story]="story()!" [page]="page" (changed)="load()" (closed)="narrating.set(null)"></app-story-narration> }
     @if (reading() && story(); as item) { <app-story-text [story]="item" (changed)="load()" (closed)="reading.set(false)"></app-story-text>
     }`,
 })
@@ -125,6 +128,9 @@ export class StoryPageComponent implements OnInit {
   readonly saving = signal(false);
   readonly adding = signal(false);
   readonly reading = signal(false);
+  /** A página com a narração aberta. */
+  readonly narrating = signal<number | null>(null);
+  readonly narratingPage = computed(() => this.story()?.pages.find((page) => page.id === this.narrating()));
   readonly over = signal<number | null>(null);
   readonly canDraw = computed(() => this.session.canOpen('/fortcards/fabric'));
   readonly groups = computed(() => bySeason(this.story()?.pages ?? []));
@@ -143,6 +149,7 @@ export class StoryPageComponent implements OnInit {
   readonly BookOpen = BookOpen;
   readonly Eye = Eye;
   readonly EyeOff = EyeOff;
+  readonly Mic = Mic;
   readonly Palette = Palette;
   readonly Plus = Plus;
   readonly Trash2 = Trash2;

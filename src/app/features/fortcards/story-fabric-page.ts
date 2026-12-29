@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideBookOpen as BookOpen, LucideCopy as Copy, LucideDynamicIcon, LucideImage as ImageIcon, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideType as Type } from '@lucide/angular';
+import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideBookOpen as BookOpen, LucideCopy as Copy, LucideDynamicIcon, LucideImage as ImageIcon, LucideMic as Mic, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideType as Type } from '@lucide/angular';
 import { FortcardsService, FortcardsStory, FortcardsStoryCard, FortcardsStoryContent, FortcardsStoryDetail, FortcardsStoryPageDetail, RenderPreview } from '../../core/api/generated';
 import { ALBUM_TEMPLATE, CardCanvas } from '../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent, SlotCard } from '../../shared/components/fabric-editor/fabric-editor';
@@ -13,12 +13,13 @@ import { isReady, Watermark } from '../../shared/components/fabric-editor/waterm
 import { StoryCardPickerComponent } from './card-picker';
 import { bySeason, EFFECTS, pageNumber, pageTexts } from './stories';
 import { StoryAddPageComponent } from './story-add-page';
+import { StoryNarrationComponent } from './story-narration';
 import { StoryTextComponent } from './story-text';
 
 /** Fabric dos álbuns: cada página tem o próprio modelo. É separado do editor dos bots, que cuida das imagens enviadas no Telegram. */
 @Component({
   selector: 'app-story-fabric-page',
-  imports: [DatePipe, DecimalPipe, FabricEditorComponent, FormsModule, LucideDynamicIcon, ModalComponent, RouterLink, StoryAddPageComponent, StoryCardPickerComponent, StoryTextComponent],
+  imports: [DatePipe, DecimalPipe, FabricEditorComponent, FormsModule, LucideDynamicIcon, ModalComponent, RouterLink, StoryAddPageComponent, StoryCardPickerComponent, StoryNarrationComponent, StoryTextComponent],
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <header class="shrink-0 min-h-16 py-2 px-5 border-b border-gray-800/60 bg-[#0c0817] flex flex-wrap items-center justify-between gap-3">
@@ -40,6 +41,7 @@ import { StoryTextComponent } from './story-text';
         <div class="flex flex-wrap items-center gap-2">
           <select #versions aria-label="Versão" class="field !w-48" (change)="openVersion(versions)">@for (item of current.versions; track item.version) { <option [value]="item.version" [selected]="item.version === version()">Versão {{ item.version }}{{ item.version === current.publishedVersion ? ' (no ar)' : '' }} · {{ item.createdAt | date: 'dd/MM HH:mm' }}</option> }</select>
           <button type="button" class="btn-ghost" [attr.aria-expanded]="writing()" (click)="writing.set(!writing())"><svg [lucideIcon]="Type" class="h-4 w-4"></svg> Textos da página</button>
+          @if (listed(); as item) { <button type="button" class="btn-ghost" [class.!text-green-400]="item.narrationUrl" [title]="item.narrationUrl ? 'Esta página tem narração' : 'Enviar o áudio que narra esta página'" (click)="narrating.set(true)"><svg [lucideIcon]="Mic" class="h-4 w-4"></svg> Narração</button> }
           @if (current.isBuiltin) { <button type="button" class="btn-ghost" title="Traz de volta a página que veio com o sistema" [disabled]="busy()" (click)="restore()"><svg [lucideIcon]="RotateCcw" class="h-4 w-4"></svg> Original</button> }
           <button type="button" class="btn-ghost" [disabled]="drawing()" (click)="openPreview()"><svg [lucideIcon]="ImageIcon" class="h-4 w-4"></svg> Ver imagem final</button>
           <button type="button" class="btn-ghost" [disabled]="busy() || !dirty()" (click)="save(false)"><svg [lucideIcon]="Save" class="h-4 w-4"></svg> Salvar</button>
@@ -63,6 +65,7 @@ import { StoryTextComponent } from './story-text';
     } @else { <p class="m-auto text-sm text-gray-500">{{ ready() ? 'Nenhuma página para editar.' : 'Carregando...' }}</p> }
 
     @if (adding() && story(); as item) { <app-story-add-page [story]="item" [after]="page()?.id ?? null" (created)="created($event)" (closed)="adding.set(false)"></app-story-add-page> }
+    @if (narrating() && listed(); as item) { <app-story-narration [story]="story()!" [page]="item" (changed)="loadStory(story()!.id)" (closed)="narrating.set(false)"></app-story-narration> }
     @if (reading() && story(); as item) { <app-story-text [story]="item" (changed)="loadStory(item.id)" (closed)="reading.set(false)"></app-story-text> }
     @if (picking(); as mode) { <app-story-card-picker [single]="mode === 'swap'" [used]="used()" (picked)="place($event, mode)" (closed)="picking.set(null)"></app-story-card-picker> }
     @if (previewing()) {
@@ -91,6 +94,7 @@ export class StoryFabricPageComponent implements OnInit {
   readonly writing = signal(false);
   readonly adding = signal(false);
   readonly reading = signal(false);
+  readonly narrating = signal(false);
   readonly drawing = signal(false);
   readonly previewing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);
@@ -98,6 +102,8 @@ export class StoryFabricPageComponent implements OnInit {
   readonly dirty = computed(() => this.wrote() || Boolean(this.editor()?.dirty()));
   readonly groups = computed(() => bySeason(this.story()?.pages ?? []));
   readonly index = computed(() => this.story()?.pages.findIndex((page) => page.id === this.page()?.id) ?? -1);
+  /** A página aberta como está na lista do álbum, que é onde fica a narração. */
+  readonly listed = computed(() => this.story()?.pages[this.index()]);
   readonly texts = computed(() => { const [page, content] = [this.page(), this.content()]; return page && content ? pageTexts(content, page.chapterLabel, page.order) : {}; });
   /** Cards das outras páginas, para avisar antes de repetir um. */
   readonly used = computed(() => new Set((this.story()?.pages ?? []).flatMap((page) => page.cardCodes.map((code) => code.toLowerCase()))));
@@ -110,6 +116,7 @@ export class StoryFabricPageComponent implements OnInit {
   readonly BookOpen = BookOpen;
   readonly Copy = Copy;
   readonly ImageIcon = ImageIcon;
+  readonly Mic = Mic;
   readonly Plus = Plus;
   readonly Rocket = Rocket;
   readonly RotateCcw = RotateCcw;
