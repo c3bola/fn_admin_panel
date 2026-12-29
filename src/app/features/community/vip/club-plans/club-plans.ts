@@ -3,15 +3,16 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus } from '@lucide/angular';
 import { ClubPlan, VipBenefits, VIPsService } from '../../../../core/api/generated';
+import { ImageInputComponent } from '../../../../shared/ui/image-input';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
-import { parseMoney } from '../../../../shared/utils/format';
+import { AssetUrlPipe, parseMoney } from '../../../../shared/utils/format';
 import { BENEFITS } from '../club-benefits';
 
 @Component({
   selector: 'app-club-plans',
-  imports: [CurrencyPipe, FormsModule, LucideDynamicIcon, ModalComponent, ToggleComponent],
+  imports: [AssetUrlPipe, CurrencyPipe, FormsModule, ImageInputComponent, LucideDynamicIcon, ModalComponent, ToggleComponent],
   templateUrl: './club-plans.html',
   host: { class: 'block' },
 })
@@ -31,6 +32,7 @@ export class ClubPlansComponent {
   private emptyForm() {
     return {
       name: '', price: '', groupQuota: 0, channelQuota: 0, cardQuota: 1, cycleDays: 30, isActive: true, applyToCurrent: false,
+      badgeImageUrl: null as string | null, badgeIcon: '',
       benefits: Object.fromEntries(BENEFITS.map(({ key }) => [key, true])) as unknown as VipBenefits,
     };
   }
@@ -48,7 +50,7 @@ export class ClubPlansComponent {
   open(plan?: ClubPlan) {
     this.form = plan ? {
       name: plan.name, price: plan.monthlyPrice === null ? '' : plan.monthlyPrice.toFixed(2).replace('.', ','), groupQuota: plan.groupQuota,
-      channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, cycleDays: plan.cycleDays, isActive: plan.isActive, applyToCurrent: false, benefits: { ...plan.benefits },
+      channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, cycleDays: plan.cycleDays, isActive: plan.isActive, applyToCurrent: false, benefits: { ...plan.benefits }, badgeImageUrl: plan.badgeImageUrl, badgeIcon: plan.badgeIcon ?? '',
     } : this.emptyForm();
     this.editing.set(plan ?? 'new');
   }
@@ -56,7 +58,7 @@ export class ClubPlansComponent {
   async save() {
     const plan = this.editing();
     if (!plan || this.saving()) return;
-    const { name, price, groupQuota, channelQuota, cardQuota, cycleDays, benefits, isActive, applyToCurrent } = this.form;
+    const { name, price, groupQuota, channelQuota, cardQuota, cycleDays, benefits, isActive, applyToCurrent, badgeImageUrl, badgeIcon } = this.form;
     const monthlyPrice = price.trim() ? parseMoney(price) : null;
     if (!name.trim()) return toast('warning', 'Informe o nome do plano.');
     if (price.trim() && monthlyPrice === null) return toast('warning', 'Informe um preço válido ou deixe em branco.');
@@ -69,7 +71,7 @@ export class ClubPlansComponent {
     if (!Number.isInteger(cardQuota) || cardQuota < 0 || cardQuota > 31) return toast('warning', 'Skins do Clube por mês: use de 0 a 31.');
     if (applyToCurrent && this.subscribers() && !(await confirmAction(
       `Aplicar a ${this.subscribers()} assinante(s)?`, 'As novas cotas e benefícios passam a valer agora para quem já assina. O que já foi usado no ciclo continua contando.', 'Aplicar', false))) return;
-    const body = { name: name.trim(), monthlyPrice, groupQuota, channelQuota, cardQuota, cycleDays, benefits };
+    const body = { name: name.trim(), monthlyPrice, groupQuota, channelQuota, cardQuota, cycleDays, benefits, badgeImageUrl: badgeImageUrl || null, badgeIcon: badgeIcon.trim() || null };
     this.saving.set(true);
     const saved = await request(plan === 'new' ? this.api.createClubPlan(body) : this.api.updateClubPlan(plan.id, { ...body, isActive, applyToCurrent }), 'Plano salvo.');
     this.saving.set(false);

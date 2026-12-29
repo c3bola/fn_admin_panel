@@ -22,7 +22,7 @@ export class PaymentDialogComponent implements OnInit {
   readonly saved = output<void>();
   readonly closed = output<void>();
   readonly saving = signal(false);
-  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null, linkAccount: false, isUpgrade: false };
+  payment = { telegramId: null as number | null, amount: '', months: 1, upgradeMonths: null as number | null, paymentMethod: 'pix', planId: null as number | null, linkAccount: false, isUpgrade: false };
 
   readonly sellable = () => this.plans().filter((plan) => plan.isActive);
 
@@ -45,13 +45,13 @@ export class PaymentDialogComponent implements OnInit {
 
   async savePayment() {
     if (this.saving()) return;
-    const { telegramId, months, paymentMethod, planId, linkAccount, isUpgrade } = this.payment;
+    const { telegramId, months, upgradeMonths, paymentMethod, planId, linkAccount, isUpgrade } = this.payment;
     const amount = parseMoney(this.payment.amount);
     if (!telegramId || amount === null) return toast('warning', 'Informe a pessoa e o valor pago.');
     this.saving.set(true);
     const received = this.settling();
     const saved = await request(this.api.createVipPayment({
-      telegramId, amount, months: isUpgrade ? 1 : months, paymentMethod, planId: planId ?? undefined, isUpgrade,
+      telegramId, amount, months: isUpgrade ? upgradeMonths ?? undefined : months, paymentMethod, planId: planId ?? undefined, isUpgrade,
       mpPaymentRecordId: received?.id, linkAccount: received ? linkAccount : undefined,
     }), isUpgrade ? 'Upgrade registrado.' : 'Pagamento registrado.');
     this.saving.set(false);

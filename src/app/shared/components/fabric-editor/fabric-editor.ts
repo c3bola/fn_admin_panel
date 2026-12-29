@@ -1,13 +1,15 @@
 import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Canvas, FabricImage, FabricObject, Gradient, Rect, Shadow, Textbox } from 'fabric';
-import { LucideArrowDown as ArrowDown, LucideArrowUp as ArrowUp, LucideCopy as Copy, LucideEye as Eye, LucideEyeOff as EyeOff, LucideFlipHorizontal2 as Flip, LucideIdCard as IdCard, LucideImage as ImageIcon, LucideImages as Images, LucideLock as Lock, LucideDynamicIcon, LucideIconInput, LucideMaximize as Maximize, LucidePaintBucket as PaintBucket, LucidePlay as Play, LucideShapes as Shapes, LucideTrash2 as Trash2, LucideType as Type, LucideUnlock as Unlock } from '@lucide/angular';
+import { LucideArrowDown as ArrowDown, LucideArrowUp as ArrowUp, LucideCopy as Copy, LucideEye as Eye, LucideEyeOff as EyeOff, LucideFlipHorizontal2 as Flip, LucideIdCard as IdCard, LucideImage as ImageIcon, LucideImages as Images, LucideLock as Lock, LucideDynamicIcon, LucideIconInput, LucideMaximize as Maximize, LucidePaintBucket as PaintBucket, LucidePlay as Play, LucideShapes as Shapes, LucideStamp as Stamp, LucideTrash2 as Trash2, LucideType as Type, LucideUnlock as Unlock } from '@lucide/angular';
 import { RenderTemplatesService } from '../../../core/api/generated';
 import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
 import { ALBUM_TEMPLATE, ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SLOT_RATIO, slotFill, slotGrid, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
 import { drawFortniteShopSample, drawShopSample } from './shop-sample';
+import { drawWatermark, isReady, Watermark } from './watermark';
+import { WatermarkPanelComponent } from './watermark-panel';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
 type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode' | 'cardCode' | 'maxLines'>;
@@ -35,7 +37,7 @@ const nodeOf = (object: EditorImage): CardNode => ({
 /** Editor do card. Cuida só do desenho: quem usa busca, salva e publica as versões. */
 @Component({
   selector: 'app-fabric-editor',
-  imports: [FormsModule, LucideDynamicIcon, MediaPickerComponent, ModalComponent],
+  imports: [FormsModule, LucideDynamicIcon, MediaPickerComponent, ModalComponent, WatermarkPanelComponent],
   templateUrl: './fabric-editor.html',
   host: { class: 'flex-1 flex min-h-0 overflow-hidden', '(document:keydown)': 'onKey($event)' },
 })
@@ -61,6 +63,12 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly slotCards = input<Record<string, SlotCard>>({});
   /** Pedem a escolha de cards: para espaços novos ou para trocar o do espaço selecionado. */
   readonly slotsWanted = output<'new' | 'swap'>();
+  /** Quem usa sabe levar a marca d'água a outros modelos. */
+  readonly canSpread = input(false);
+  readonly watermarkSpread = output<Watermark>();
+  readonly watermark = signal<Watermark | null>(null);
+  readonly marking = signal(false);
+  private watermarkArt: { src: string; image: HTMLImageElement | null } | null = null;
   readonly isAlbum = computed(() => this.templateCode() === ALBUM_TEMPLATE);
 
   /** Fontes que só este modelo usa, além das de todos. */
@@ -127,6 +135,7 @@ export class FabricEditorComponent implements AfterViewInit {
   readonly ImageIcon = ImageIcon;
   readonly Images = Images;
   readonly Shapes = Shapes;
+  readonly Stamp = Stamp;
   readonly PaintBucket = PaintBucket;
   readonly Copy = Copy;
   readonly Trash2 = Trash2;
@@ -181,12 +190,45 @@ export class FabricEditorComponent implements AfterViewInit {
     const cuts = Object.entries({ ...ALBUM_FONTS, ...LOJARL_FONTS }).map(([family, { fontWeight, fontStyle }]) => `${fontStyle} ${fontWeight} 20px "${family}"`);
     await Promise.all([...cuts, 'bold 20px Lato'].map((font) => document.fonts.load(font.trim()).catch(() => [])));
     this.canvas = new Canvas(this.canvasElement().nativeElement, { ...this.dimensions(), preserveObjectStacking: true });
-    this.canvas.on('selection:created', () => this.refresh());
-    this.canvas.on('selection:updated', () => this.refresh());
+    // Escolher uma camada volta aos ajustes dela.
+    const chosen = () => { this.marking.set(false); this.refresh(); };
+    this.canvas.on('selection:created', chosen);
+    this.canvas.on('selection:updated', chosen);
     this.canvas.on('selection:cleared', () => this.refresh());
     this.canvas.on('text:changed', () => this.changed());
     this.canvas.on('object:modified', ({ target }) => void this.normalize(target as EditorObject));
+    this.canvas.on('after:render', ({ ctx }) => this.stampWatermark(ctx));
     this.ready.set(true);
+  }
+
+  /** A marca d'água é desenhada por cima, como no worker, e não é uma camada. */
+  private stampWatermark(context: CanvasRenderingContext2D) {
+    const mark = this.watermark();
+    if (!mark?.isEnabled) return;
+    const { width, height } = this.dimensions();
+    const scale = context.canvas.width / width;
+    context.save();
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    drawWatermark(context, width, height, mark, this.watermarkArt?.src === mark.src ? this.watermarkArt.image : null);
+    context.restore();
+  }
+
+  openWatermark() {
+    this.canvas.discardActiveObject();
+    this.canvas.requestRenderAll();
+    this.marking.set(true);
+    this.refresh();
+  }
+
+  async setWatermark(mark: Watermark | null, isChange = true) {
+    this.watermark.set(mark);
+    if (isChange) this.changed();
+    if (!mark?.src || this.watermarkArt?.src === mark.src) return;
+    this.watermarkArt = { src: mark.src, image: null };
+    const image = await loadArt(referenceUrl(mark.src));
+    if (this.watermarkArt.src !== mark.src) return;
+    this.watermarkArt = { src: mark.src, image };
+    this.canvas.requestRenderAll();
   }
 
   /** JSON pronto para virar uma versão do modelo. */
@@ -201,6 +243,10 @@ export class FabricEditorComponent implements AfterViewInit {
     const content = toTemplate(this.canvas.toObject(CUSTOM_PROPERTIES) as CardCanvas);
     this.writeTexts();
     this.showRarity();
+    const mark = this.watermark();
+    // Sem texto ou sem imagem não há o que desenhar: fica guardada, desligada.
+    if (mark) content['watermark'] = { ...mark, isEnabled: mark.isEnabled && isReady(mark) };
+    else delete content['watermark'];
     return content;
   }
 
@@ -357,6 +403,7 @@ export class FabricEditorComponent implements AfterViewInit {
     const content = template && await fromTemplate(template, async (node, width, height) => (await this.drawField(node, width, height)).toDataURL(), size);
     if (current !== this.lastLoad) return;
     this.canvas.clear();
+    void this.setWatermark((template?.['watermark'] as Watermark | undefined) ?? null, false);
     if (content) {
       await this.canvas.loadFromJSON(content).catch(() => toast('error', 'O navegador não conseguiu abrir este modelo.'));
       if (current !== this.lastLoad) return;

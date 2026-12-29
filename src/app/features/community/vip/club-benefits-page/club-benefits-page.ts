@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { ClubPlan, VipBenefits, VIPsService } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
@@ -12,11 +13,13 @@ import { BenefitKey, BENEFITS } from '../club-benefits';
  */
 @Component({
   selector: 'app-club-benefits-page',
-  imports: [LucideDynamicIcon, PageHeaderComponent, ToggleComponent],
+  imports: [LucideDynamicIcon, NgTemplateOutlet, PageHeaderComponent, ToggleComponent],
   templateUrl: './club-benefits-page.html',
 })
 export class ClubBenefitsPageComponent {
   private readonly api = inject(VIPsService);
+  /** Dentro da central de planos, sem o próprio cabeçalho. */
+  readonly embedded = input(false);
   readonly benefits = BENEFITS;
   readonly plans = signal<ClubPlan[] | null>(null);
   /** Benefícios marcados na tela, por plano. */

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideCopy as Copy, LucideDynamicIcon, LucidePlus as Plus, LucideSave as Save, LucideTrash2 as Trash2, LucideUserPlus as UserPlus } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
-import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary, Member, MembersService, NewBotAdmin } from '../../../../core/api/generated';
+import { BotAdmin, BotChannel, BotDetail, BotsService, GroupsService, GroupSummary, GroupTopics, Member, MembersService, NewBotAdmin } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { confirmAction, request } from '../../../../shared/utils/feedback';
@@ -34,6 +34,11 @@ export class BotSettingsComponent {
   readonly groups = computed(() => this.allChats().filter((group) => group.type !== 'channel'));
   readonly saving = signal(false);
   readonly savingChannel = signal(false);
+  /** Tópicos do grupo escolhido como destino; nulo enquanto não há um grupo. */
+  readonly topics = signal<GroupTopics | null>(null);
+  readonly topicMode = signal<'' | 'id' | 'new'>('');
+  readonly creatingTopic = signal(false);
+  private readonly chatTyped = new Subject<string>();
   readonly isOwner = computed(() => Boolean(this.session.currentUser()?.is_owner));
   readonly copying = signal(false);
   readonly activating = signal(false);
@@ -59,11 +64,12 @@ export class BotSettingsComponent {
   constructor() {
     void request(inject(GroupsService).groupsGet()).then((groups) => this.allChats.set(groups ?? []));
     this.typed.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe((text) => void this.findPeople(text));
+    this.chatTyped.pipe(debounceTime(350), takeUntilDestroyed(inject(DestroyRef))).subscribe((chatId) => void this.loadTopics(chatId));
     effect(() => void this.load(this.botId()));
   }
 
   private emptyAdmin() { return { person: '', role: 'moderator' as BotAdmin['role'], groupId: '' }; }
-  private emptyChannel() { return { purpose: '', customPurpose: '', chatId: '', threadId: '' }; }
+  private emptyChannel() { return { purpose: '', customPurpose: '', chatId: '', threadId: '', topicName: '' }; }
 
   private async load(botId: string) {
     this.bot.set(null);
@@ -163,16 +169,55 @@ export class BotSettingsComponent {
   }
 
   selectChat(platformId: string) {
-    if (platformId) this.newChannel.chatId = platformId;
+    if (!platformId || platformId === this.newChannel.chatId) return;
+    this.newChannel = { ...this.newChannel, chatId: platformId, threadId: '' };
+    void this.loadTopics(platformId);
+  }
+
+  typeChat(chatId: string) {
+    this.newChannel.threadId = '';
+    this.topics.set(null);
+    this.topicMode.set('');
+    this.chatTyped.next(chatId.trim());
+  }
+
+  private async loadTopics(chatId: string) {
+    this.topicMode.set('');
+    if (!/^-\d+$/.test(chatId)) return this.topics.set(null);
+    const topics = await request(this.api.listBotTopics(this.botId(), Number(chatId)));
+    if (this.newChannel.chatId.trim() !== chatId) return;
+    this.topics.set(topics ?? null);
+    // Um número que ainda não tem nome aqui continua visível no campo de digitar.
+    if (this.newChannel.threadId && !topics?.topics.some((topic) => String(topic.threadId) === this.newChannel.threadId)) this.topicMode.set('id');
+  }
+
+  chooseTopic(value: string) {
+    this.topicMode.set(value === 'id' || value === 'new' ? value : '');
+    this.newChannel.threadId = value === 'id' || value === 'new' ? '' : value;
+  }
+
+  /** O tópico nasce no Telegram na hora; o vínculo só é salvo no botão. */
+  async createTopic() {
+    const name = this.newChannel.topicName.trim();
+    if (!name) return;
+    this.creatingTopic.set(true);
+    const topic = await request(this.api.createBotTopic(this.botId(), { chatId: Number(this.newChannel.chatId.trim()), name }), 'Tópico criado no grupo.');
+    this.creatingTopic.set(false);
+    if (!topic) return;
+    this.topics.update((current) => ({ isForum: true, topics: [...(current?.topics ?? []), topic] }));
+    this.newChannel = { ...this.newChannel, threadId: String(topic.threadId), topicName: '' };
+    this.topicMode.set('');
   }
 
   editChannel(channel: BotChannel) {
     const preset = this.channelPresets().some((item) => item.purpose === channel.purpose);
+    void Promise.resolve().then(() => this.loadTopics(String(channel.chatId)));
     this.newChannel = {
       purpose: preset ? channel.purpose : '__custom__',
       customPurpose: preset ? '' : channel.purpose,
       chatId: String(channel.chatId),
       threadId: channel.threadId != null ? String(channel.threadId) : '',
+      topicName: '',
     };
   }
 
@@ -193,7 +238,9 @@ export class BotSettingsComponent {
     this.savingChannel.set(false);
     if (!saved) return;
     this.channels.update((items) => [...items.filter((item) => item.purpose !== saved.purpose), saved].sort((a, b) => a.purpose.localeCompare(b.purpose)));
-    this.newChannel = { ...this.newChannel, chatId: '', threadId: '' };
+    this.newChannel = { ...this.newChannel, chatId: '', threadId: '', topicName: '' };
+    this.topics.set(null);
+    this.topicMode.set('');
   }
 
   async removeChannel(channel: BotChannel) {

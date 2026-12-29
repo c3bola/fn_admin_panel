@@ -33,6 +33,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: ['“Salvar” só guarda uma versão nova. O que está no ar muda quando você clica em “Publicar”.', 'Para voltar atrás, abra a versão anterior na lista de versões e publique-a.'],
         links: [FABRIC],
       },
+      {
+        id: 'marca-dagua', question: 'Como coloco uma marca d’água nas imagens?',
+        steps: ['No Fabric, abra o modelo e clique em “Marca d’água”.', 'Ligue, escolha um texto ou uma imagem, a posição, o tamanho e a transparência. A prévia já mostra o resultado.', 'Use “Aplicar em outros modelos” para repetir a mesma marca, salve e publique.'],
+        notes: ['Ela é desenhada por cima da imagem final, no bot e nos sites, e faz parte da versão do modelo.', 'O card que o site desenha sozinho, sem um modelo do Fabric, não tem marca.'],
+        links: [FABRIC],
+      },
+      {
+        id: 'copiar-entre-bots', question: 'Como copio um modelo do Fabric para outro bot?',
+        steps: ['No Fabric do bot de origem, abra o modelo e clique em copiar.', 'Escolha o bot de destino. Se os bots forem diferentes, escolha também qual modelo de lá dá os dados.', 'Abra a cópia, confira as camadas e publique.'],
+        notes: ['Os campos são ligados sozinhos pelo significado: o nome da skin vira o nome do card.', 'Um texto sem par no outro bot fica fixo e com “(sem campo)” no nome da camada. Uma imagem sem par sai.'],
+        links: [FABRIC],
+      },
     ],
   },
   {
@@ -62,9 +74,9 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
-        steps: ['Em Clubinho > Planos e benefícios, edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e selecione as skins do plano.', 'Na barra que aparece embaixo, escolha “Definir quem recebe” e “Clubinho: plano ...”, e confirme.'],
-        notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Para liberar a mesma skin em mais de um plano, abra o card e marque os dois.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
-        links: [{ label: 'Abrir os planos', route: '/vip/planos' }, collection('Abrir os cards')],
+        steps: ['Em Clubinho > Planos, edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Skins do Clube, marque em cada skin os planos que podem recebê-la.', 'Para várias de uma vez, marque as skins à esquerda, escolha o plano e clique em “Aplicar”.'],
+        notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Também dá para fazer pela aba Cards do FortCards, em “Definir quem recebe”.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
+        links: [{ label: 'Abrir as skins por plano', route: '/vip/planos', query: { aba: 'skins' } }, collection('Abrir os cards')],
       },
       {
         id: 'entregar-card', question: 'Como entrego um card específico para uma pessoa?',
@@ -125,7 +137,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'missoes', question: 'Como crio missões que se repetem ou com data marcada?',
         steps: ['Na aba Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
-        notes: ['O que a pessoa fez antes de a missão começar não conta.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
+        notes: ['O que a pessoa fez antes de a missão começar não conta.', 'Abrir uma troca ou um pedido só conta depois de 1 hora aberto, ou quando alguém aceita. Trocar os mesmos cards com a mesma pessoa conta uma vez a cada 30 dias.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
         links: [collection('Abrir as missões', 'quests')],
       },
       {
@@ -151,6 +163,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: ['Na Coleção de Cards do FortCards, aba Ajustes, use “Números na página inicial do site” e salve.'],
         notes: ['São os totais de cards, colecionadores e trocas. Eles começam ocultos.'],
         links: [collection('Abrir os ajustes', 'settings')],
+      },
+      {
+        id: 'inconsistencias', question: 'Como vejo se alguém recebeu cards ou moedas que não devia?',
+        steps: ['Abra FortCards > Inconsistências. O sistema confere tudo a cada 6 horas, ou na hora em “Conferir agora”.', 'Em cada item, clique em “Decidir” e escolha em quais cards mexer.', 'Corrija, ou clique em “Ignorar, está certo assim”.'],
+        notes: ['Nada é mudado sem a decisão de alguém da equipe, que fica registrada na auditoria.', '“Coleção de outra conta” aparece quando a mesma pessoa liga uma segunda conta do Google: a coleção dela não é mais somada sozinha.', 'Um item ignorado não volta. Dá para trazê-lo de novo em “Ignoradas”.'],
+        links: [{ label: 'Abrir as inconsistências', route: '/fortcards/inconsistencias' }],
       },
       {
         id: 'conferir-origem', question: 'O que é “Conferir origem”?',
@@ -277,6 +295,11 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: ['Os erros de todos os bots saem por um bot registrador, quando o servidor tem um. FortCards, FortMe e as lojas só publicam erros, então é o registrador que precisa estar no grupo de logs.', 'Um botão “Testar” apagado quer dizer que aquele assunto ainda não tem destino.'],
       },
       {
+        id: 'topico-do-log', question: 'Como mando os logs para um tópico do grupo?',
+        steps: ['Em Configurações do bot, abra os canais de destino e escolha o grupo.', 'Em “Tópico”, escolha um da lista, digite o número ou clique em “Criar tópico”.'],
+        notes: ['O Telegram não informa os tópicos de um grupo: a lista tem os que algum bot já viu. Para um tópico antigo aparecer, mande uma mensagem nele.', 'Para criar, o bot precisa ser administrador com permissão de gerenciar tópicos.', 'Cada assunto pode ter o próprio destino. Sem ele, vale o “Padrão”.'],
+      },
+      {
         id: 'links-atendimento', question: 'Como revogo os links do grupo de atendimento?',
         steps: ['Em Atendimento, clique em “Revogar links do grupo”.'],
         notes: ['Os links já são revogados sozinhos quando a pessoa entra, quando outro link é criado para ela e quando o atendimento é encerrado.', 'O número no botão são os links que ainda valem. Dos atendimentos antigos, só o último link de cada um é conhecido.', 'Links criados à mão no Telegram, ou por outro bot, não entram na conta.'],
@@ -313,21 +336,33 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'upgrade', question: 'Como alguém troca para um plano mais caro no meio da assinatura?',
-        steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença pelos dias que faltam.', 'Com a conta reconhecida pelo Mercado Pago, ela escolhe o upgrade e o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento” e ligue “É um upgrade”.'],
-        notes: ['O vencimento não muda. O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
+        steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença.', 'Ela escolhe o plano e por quantos dos meses já pagos, confirma o valor e recebe a chave Pix.', 'Quando o Pix chega na conta do Mercado Pago, o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento”, ligue “É um upgrade” e diga os meses.'],
+        notes: ['O valor do pedido fica garantido por 3 dias.', 'O vencimento não muda. Se o upgrade for só de parte dos meses, a pessoa volta sozinha ao plano de antes no resto.', 'O reconhecimento automático precisa do cadastro de quem paga, no bot ou no site. Um valor diferente do pedido espera a escolha da pessoa.', 'O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
         links: [{ label: 'Abrir os assinantes', route: '/vip' }],
       },
       {
         id: 'clubinho-nos-sites', question: 'Como mostro ou escondo a página do Clubinho nos sites?',
         steps: ['Abra Clubinho > Página nos sites e ligue o FortCards, o Elementário ou os dois.', 'Escreva o texto de abertura, se quiser, e salve.'],
-        notes: ['Ela nasce desligada. O conteúdo é o mesmo nos dois; os planos vêm de Planos e benefícios e a chave PIX, de Caixa.'],
+        notes: ['Ela nasce desligada. O conteúdo é o mesmo nos dois; os planos vêm de Planos e a chave PIX, de Caixa.'],
         links: [{ label: 'Abrir a página', route: '/vip/site' }],
       },
       {
+        id: 'central-planos', question: 'Onde mudo tudo o que cada plano oferece?',
+        steps: ['Abra Clubinho > Planos. As abas juntam planos e preços, benefícios, cards por pacotinho, limites de trocas, skins do Clube e álbuns.'],
+        notes: ['As mesmas opções continuam nas páginas do FortCards: mudar em um lugar muda no outro.', 'Quem tem a permissão dos planos muda tudo por aqui, mesmo sem a do FortCards.'],
+        links: [{ label: 'Abrir os planos', route: '/vip/planos' }],
+      },
+      {
+        id: 'imagem-do-plano', question: 'Como coloco uma imagem ou um ícone do plano no perfil das pessoas?',
+        steps: ['Em Clubinho > Planos, edite o plano.', 'Em “No perfil de quem assina, nos sites”, envie uma imagem ou escreva um emoji, e salve.'],
+        notes: ['Aparece no perfil do FortCards e do Elementário e na lista de planos.', 'Sem imagem e sem emoji, nada é mostrado. Quem não tem uma assinatura vigente também não mostra.'],
+        links: [{ label: 'Abrir os planos', route: '/vip/planos' }],
+      },
+      {
         id: 'beneficios', question: 'Como mudo os benefícios de um plano ou de uma pessoa?',
-        steps: ['Os do plano ficam em Clubinho > Planos e benefícios > Benefícios por plano.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
+        steps: ['Os do plano ficam em Clubinho > Planos, na aba Benefícios.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
         notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.'],
-        links: [{ label: 'Abrir os benefícios', route: '/vip/planos/beneficios' }],
+        links: [{ label: 'Abrir os benefícios', route: '/vip/planos', query: { aba: 'beneficios' } }],
       },
       {
         id: 'tag-vencida', question: 'A tag do Clubinho continua em quem já não assina. O que faço?',

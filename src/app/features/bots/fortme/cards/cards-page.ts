@@ -7,16 +7,19 @@ import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, Rend
 import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
-import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
+import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
 import { SessionService } from '../../../../core/auth/session.service';
 import { assetUrl } from '../../../../shared/utils/format';
 import { firstValueFrom } from 'rxjs';
+import { isReady, Watermark } from '../../../../shared/components/fabric-editor/watermark';
+import { CopyModalComponent } from './copy-modal';
+import { WatermarkSpreadComponent } from './watermark-spread';
 
 type PreviewScenario = NonNullable<RenderPreviewRequest['scenario']>;
 
 @Component({
   selector: 'app-cards-page',
-  imports: [DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, FabricEditorComponent, ModalComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, CopyModalComponent, FabricEditorComponent, ModalComponent, WatermarkSpreadComponent],
   templateUrl: './cards-page.html',
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
 })
@@ -78,6 +81,8 @@ export class CardsPageComponent implements OnInit {
     const [place, code] = [this.place(), this.template()?.code];
     return Boolean(place) && (place!.templateCode ? place!.templateCode === code : Boolean(place!.defaultName) && code === place!.baseCode);
   });
+  readonly copying = signal<'latest' | 'default' | null>(null);
+  readonly spreading = signal<Watermark | null>(null);
   readonly previewing = signal(false);
   readonly drawing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);
@@ -209,15 +214,24 @@ export class CardsPageComponent implements OnInit {
     const current = this.template();
     if (!current) return;
     if (this.editor()?.dirty() && !(await confirmAction('Continuar sem salvar?', 'A cópia usa a última versão salva. As alterações abertas serão perdidas.', 'Continuar'))) return;
-    const name = await promptText(source === 'latest' ? 'Duplicar modelo' : 'Novo modelo', {
-      label: source === 'latest' ? 'Nome da cópia' : `Nome. Começa no formato padrão e recebe os mesmos dados de "${current.name}"`, value: source === 'latest' ? `${current.name} (cópia)`.slice(0, 100) : '', maxLength: 100, confirm: 'Criar' });
-    if (!name) return;
-    this.saving.set(true);
-    const created = await request(this.api.copyRenderTemplate(current.id, { name, source }), 'Modelo criado. Publique e escolha-o na resposta do comando.');
-    this.saving.set(false);
-    if (!created) return;
+    this.copying.set(source);
+  }
+
+  async copied(created: RenderTemplateDetail) {
+    this.copying.set(null);
     this.editor()?.dirty.set(false);
     await this.load(created.id);
+  }
+
+  openSpread(mark: Watermark) {
+    if (!isReady(mark)) return toast('warning', 'Escreva o texto ou escolha a imagem da marca d’água antes.');
+    this.spreading.set(mark);
+  }
+
+  async spread() {
+    this.spreading.set(null);
+    const templates = await request(this.api.listRenderTemplates());
+    if (templates) this.templates.set(templates);
   }
 
   async remove() {

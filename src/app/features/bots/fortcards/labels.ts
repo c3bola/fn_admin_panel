@@ -52,9 +52,9 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   crew: { label: 'Resgatar skins do Clube', hint: 'Conta cada skin recebida com /clube. Só para quem assina o Clubinho.', target: 'Skins' },
   shop: { label: 'Comprar cards na loja', hint: 'Conta cada compra com V-Bucks, em /loja ou no site.', target: 'Compras' },
   evolve: { label: 'Evoluir skins', hint: 'Conta cada evolução, em /evoluir ou no site.', target: 'Evoluções' },
-  trade: { label: 'Concluir trocas', hint: 'Conta para os dois lados quando a troca é aceita.', target: 'Trocas' },
-  offer: { label: 'Abrir trocas', hint: 'Conta cada troca proposta ou publicada na vitrine, mesmo que ninguém aceite. Um rascunho não conta.', target: 'Trocas abertas' },
-  wanted: { label: 'Pedir um card', hint: 'Conta cada pedido em que a pessoa diz só o card que quer, como /trocar > 34.', target: 'Pedidos' },
+  trade: { label: 'Concluir trocas', hint: 'Conta para os dois lados quando a troca é aceita. Trocas dos mesmos cards entre as mesmas pessoas contam uma vez a cada 30 dias.', target: 'Trocas' },
+  offer: { label: 'Abrir trocas', hint: 'Conta a troca que foi aceita ou que ficou aberta por pelo menos 1 hora. Um rascunho, ou uma troca cancelada antes disso, não conta.', target: 'Trocas abertas' },
+  wanted: { label: 'Pedir um card', hint: 'Conta o pedido em que a pessoa diz só o card que quer, como /trocar > 34, depois de 1 hora aberto ou quando alguém aceita.', target: 'Pedidos' },
   mark: { label: 'Marcar cards para troca', hint: 'Olha quantos cards diferentes estão marcados agora com /paratroca ou no site.', target: 'Cards marcados', once: true },
   favorite: { label: 'Favoritar cards', hint: 'Olha quantos cards estão favoritados agora. Só dá para favoritar no site.', target: 'Cards favoritos', once: true },
   like: { label: 'Curtir álbuns', hint: 'Conta cada álbum de outra pessoa curtido no site.', target: 'Curtidas dadas' },
@@ -85,7 +85,7 @@ export const toLocalInput = (value?: string | null): string =>
   value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '';
 
 export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
-  start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
+  fix: 'Acerto', start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
   shop: 'Compra na loja', reset: 'Coleção apagada', left: 'Saiu do canal da missão', back: 'Voltou ao canal da missão',
 };
 

@@ -7,8 +7,9 @@ import { FortcardsService, FortcardsStory, FortcardsStoryCard, FortcardsStoryCon
 import { ALBUM_TEMPLATE, CardCanvas } from '../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent, SlotCard } from '../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../shared/ui/modal';
-import { confirmAction, request } from '../../shared/utils/feedback';
+import { confirmAction, confirmTwice, request, toast } from '../../shared/utils/feedback';
 import { assetUrl } from '../../shared/utils/format';
+import { isReady, Watermark } from '../../shared/components/fabric-editor/watermark';
 import { StoryCardPickerComponent } from './card-picker';
 import { bySeason, EFFECTS, pageNumber, pageTexts } from './stories';
 import { StoryAddPageComponent } from './story-add-page';
@@ -58,7 +59,7 @@ import { StoryTextComponent } from './story-text';
           <div class="col-span-2 lg:col-span-6"><label class="field-label" for="pt-story">História ({{ text.story.length }}/600)</label><textarea id="pt-story" name="story" rows="2" maxlength="600" class="field resize-y" [ngModel]="text.story" (ngModelChange)="write({ story: $event })"></textarea></div>
         </form>
       }
-      <app-fabric-editor [template]="canvas()" [dimensions]="size" [templateCode]="template" [texts]="texts()" [slotCards]="cards()" (slotsWanted)="picking.set($event)"></app-fabric-editor>
+      <app-fabric-editor [template]="canvas()" [dimensions]="size" [templateCode]="template" [texts]="texts()" [slotCards]="cards()" (slotsWanted)="picking.set($event)" [canSpread]="true" (watermarkSpread)="spread($event)"></app-fabric-editor>
     } @else { <p class="m-auto text-sm text-gray-500">{{ ready() ? 'Nenhuma página para editar.' : 'Carregando...' }}</p> }
 
     @if (adding() && story(); as item) { <app-story-add-page [story]="item" [after]="page()?.id ?? null" (created)="created($event)" (closed)="adding.set(false)"></app-story-add-page> }
@@ -235,6 +236,24 @@ export class StoryFabricPageComponent implements OnInit {
     this.adding.set(false);
     await this.loadStory(page.storyId);
     this.show(page);
+  }
+
+  /** Leva a marca d'água às outras páginas do álbum. Só as que não têm rascunho mais novo são publicadas. */
+  async spread(mark: Watermark) {
+    if (!isReady(mark)) return toast('warning', 'Escreva o texto ou escolha a imagem da marca d’água antes.');
+    const others = this.story()!.pages.filter((page) => page.id !== this.page()!.id);
+    if (!others.length || !(await confirmTwice('Aplicar em todas as outras páginas?', 'As páginas no ar são desenhadas de novo com a marca. Nas que têm um rascunho mais novo, só ele recebe a marca.', others.length, 'Aplicar em'))) return;
+    await this.run(async () => {
+      let failed = 0;
+      for (const { id } of others) {
+        const page = await request(this.api.getFortcardsStoryPage(id));
+        const saved = page && await request(this.api.createFortcardsStoryVersion(id, { content: page.content, canvas: { ...page.canvas, watermark: mark }, publish: page.latestVersion === page.publishedVersion }));
+        if (!saved) failed += 1;
+      }
+      if (failed) toast('warning', `${failed} página(s) não puderam ser alteradas. As outras já têm a marca.`);
+      else toast('success', 'Marca d’água aplicada nas outras páginas. Salve ou publique também esta.');
+    });
+    await this.loadStory(this.story()!.id);
   }
 
   async openPreview() {

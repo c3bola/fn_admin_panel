@@ -10,7 +10,7 @@
       </select>
       <div class="flex">
         <button type="button" class="btn-icon" title="Novo modelo" aria-label="Novo modelo" [disabled]="saving()" (click)="copy('default')"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg></button>
-        <button type="button" class="btn-icon" title="Duplicar modelo" aria-label="Duplicar modelo" [disabled]="saving()" (click)="copy('latest')"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button>
+        <button type="button" class="btn-icon" title="Copiar modelo, neste ou em outro bot" aria-label="Copiar modelo" [disabled]="saving()" (click)="copy('latest')"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button>
         @if (isCopy()) { <button type="button" class="btn-icon hover:!text-red-400" title="Excluir modelo" aria-label="Excluir modelo" [disabled]="saving()" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button> }
       </div>
     }
@@ -43,7 +43,9 @@
     </div>
   }
 </header>
-@if (template()) { <app-fabric-editor [template]="canvas()" [(dimensions)]="dimensions" [templateCode]="templateCode()" [samples]="editorSamples()" [supportCodes]="supportCodes()" [(rarity)]="rarity"></app-fabric-editor> }
+@if (template()) { <app-fabric-editor [template]="canvas()" [(dimensions)]="dimensions" [templateCode]="templateCode()" [samples]="editorSamples()" [supportCodes]="supportCodes()" [(rarity)]="rarity" [canSpread]="true" (watermarkSpread)="openSpread($event)"></app-fabric-editor> }
+@if (copying(); as source) { <app-copy-modal [template]="template()!" [source]="source" [groups]="library()" (created)="copied($event)" (closed)="copying.set(null)"></app-copy-modal> }
+@if (spreading(); as mark) { <app-watermark-spread [mark]="mark" [groups]="library()" [currentId]="template()!.id" (applied)="spread()" (closed)="spreading.set(null)"></app-watermark-spread> }
 @if (missing()) { <p class="m-auto text-sm text-gray-500">Nenhum modelo cadastrado.</p> }
 @if (previewing()) {
   <app-modal heading="Imagem final" subtitle="Desenhada pelo mesmo serviço do bot, com dados de exemplo" width="max-w-4xl" (closed)="previewing.set(false)">

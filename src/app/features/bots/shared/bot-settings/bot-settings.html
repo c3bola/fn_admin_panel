@@ -68,12 +68,26 @@
               <option value="">Escolher...</option>
               @for (chat of allChats(); track chat.id) { <option [value]="chat.platformId">{{ chat.name }}</option> }
             </select>
-            <input id="channel-chat" name="chatId" inputmode="numeric" class="field flex-1" placeholder="-1001234567890" [(ngModel)]="newChannel.chatId">
+            <input id="channel-chat" name="chatId" inputmode="numeric" class="field flex-1" placeholder="-1001234567890" [ngModel]="newChannel.chatId" (ngModelChange)="newChannel.chatId = $event; typeChat($event)">
           </div>
         </div>
         <div>
-          <label class="field-label" for="channel-thread">Tópico (opcional)</label>
-          <input id="channel-thread" name="threadId" inputmode="numeric" class="field" placeholder="ID do tópico" [(ngModel)]="newChannel.threadId">
+          <label class="field-label" for="channel-thread">Tópico</label>
+          @if (topics(); as known) {
+            @if (known.isForum) {
+              <select id="channel-thread" name="topic" class="field" [ngModel]="topicMode() || newChannel.threadId" (ngModelChange)="chooseTopic($event)">
+                <option value="">Geral (sem tópico)</option>
+                @for (topic of known.topics; track topic.threadId) { <option [value]="topic.threadId + ''">{{ topic.name ?? 'Tópico ' + topic.threadId }}{{ topic.isClosed ? ' (fechado)' : '' }}</option> }
+                <option value="id">Digitar o ID...</option>
+                <option value="new">Criar um tópico...</option>
+              </select>
+              @if (topicMode() === 'id') { <input name="threadId" inputmode="numeric" aria-label="ID do tópico" class="field mt-2" placeholder="ID do tópico" [(ngModel)]="newChannel.threadId"> }
+              @if (topicMode() === 'new') {
+                <div class="flex gap-2 mt-2"><input name="topicName" aria-label="Nome do tópico" maxlength="128" class="field flex-1" placeholder="Nome do tópico" [(ngModel)]="newChannel.topicName"><button type="button" class="btn-ghost" [disabled]="creatingTopic() || !newChannel.topicName.trim()" (click)="createTopic()">{{ creatingTopic() ? 'Criando...' : 'Criar' }}</button></div>
+                <p class="mt-1 text-[11px] text-gray-500">O bot precisa ser administrador do grupo, com a permissão de gerenciar tópicos.</p>
+              }
+            } @else { <input id="channel-thread" name="threadId" inputmode="numeric" class="field" placeholder="Este grupo não tem tópicos" [(ngModel)]="newChannel.threadId"> }
+          } @else { <input id="channel-thread" name="threadId" inputmode="numeric" class="field" placeholder="Escolha o grupo antes" [(ngModel)]="newChannel.threadId"> }
         </div>
         <button type="submit" class="btn-ghost" [disabled]="!canSaveChannel || savingChannel()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> {{ savingChannel() ? 'Salvando...' : 'Salvar' }}</button>
       </form>

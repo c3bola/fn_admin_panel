@@ -4,6 +4,7 @@
   <button type="button" class="btn-icon !p-3" title="Forma" aria-label="Adicionar forma" (click)="addShape()"><svg [lucideIcon]="Shapes" class="h-5 w-5"></svg></button>
   @if (isAlbum()) { <button type="button" class="btn-icon !p-3" title="Espaços de cards" aria-label="Adicionar espaços de cards" (click)="slotsWanted.emit('new')"><svg [lucideIcon]="IdCard" class="h-5 w-5"></svg></button> }
   <button type="button" class="btn-icon !p-3" title="Fundo do card" aria-label="Editar fundo" (click)="selectBackground()"><svg [lucideIcon]="PaintBucket" class="h-5 w-5"></svg></button>
+  <button type="button" class="btn-icon !p-3" [class.!text-purple-400]="marking() || watermark()?.isEnabled" title="Marca d'água" aria-label="Marca d'água" (click)="openWatermark()"><svg [lucideIcon]="Stamp" class="h-5 w-5"></svg></button>
   <span class="flex-1"></span>
   <button type="button" class="btn-icon !p-3 disabled:opacity-30" title="Duplicar" aria-label="Duplicar camada" [disabled]="!selected()" (click)="duplicate()"><svg [lucideIcon]="Copy" class="h-5 w-5"></svg></button>
   <button type="button" class="btn-icon !p-3 hover:!text-red-400 disabled:opacity-30" title="Excluir" aria-label="Excluir camada" [disabled]="!selected()" (click)="remove()"><svg [lucideIcon]="Trash2" class="h-5 w-5"></svg></button>
@@ -28,7 +29,9 @@
 
 <aside class="w-72 shrink-0 border-l border-gray-800/60 bg-[#0c0817] flex flex-col min-h-0" [class.opacity-40]="preview()" [class.pointer-events-none]="preview()">
   <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-4">
-    @if (selected(); as item) {
+    @if (marking()) {
+      <app-watermark-panel [value]="watermark()" [canSpread]="canSpread()" (changed)="setWatermark($event)" (spread)="watermarkSpread.emit(watermark()!)" (closed)="marking.set(false)"></app-watermark-panel>
+    } @else if (selected(); as item) {
       <div><label class="field-label" for="layer-name">Camada</label><input id="layer-name" class="field" maxlength="60" [ngModel]="item.name" (ngModelChange)="change('customName', $event)"></div>
 
       @if (item.isSlot) {
