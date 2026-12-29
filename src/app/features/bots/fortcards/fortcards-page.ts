@@ -8,25 +8,27 @@ import { StatCardComponent } from '../../../shared/ui/stat-card';
 import { request } from '../../../shared/utils/feedback';
 import { FortcardsCardsComponent } from './cards-tab';
 import { FortcardsChancesComponent } from './chances-tab';
+import { FortcardsCoinsComponent } from './coins-tab';
 import { FortcardsCoversComponent } from './covers-tab';
 import { FortcardsPackCardsComponent } from './pack-cards-tab';
 import { FortcardsPlayersComponent } from './players-tab';
 import { FortcardsQuestsComponent } from './quests-tab';
 import { FortcardsSettingsComponent } from './settings-tab';
+import { FortcardsSiteComponent } from './site-tab';
 import { FortcardsTradeLimitsComponent } from './trade-limits-tab';
 import { FortcardsTradesComponent } from './trades-tab';
 
 const TABS = [
-  { id: 'cards', label: 'Cards' }, { id: 'chances', label: 'Chances' }, { id: 'pack-cards', label: 'Cards por pacotinho' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
+  { id: 'cards', label: 'Cards' }, { id: 'chances', label: 'Chances' }, { id: 'pack-cards', label: 'Cards por pacotinho' }, { id: 'coins', label: 'Moedas' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
   { id: 'trade-limits', label: 'Limites de trocas' },
-  { id: 'settings', label: 'Ajustes' },
+  { id: 'site', label: 'Site' }, { id: 'settings', label: 'Ajustes' },
 ] as const;
 
 /** O que o bot antigo fazia por comandos administrativos no chat. As cópias do FortCards usam os mesmos dados. */
 @Component({
   selector: 'app-fortcards-page',
   imports: [
-    FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoversComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsTradeLimitsComponent, FortcardsTradesComponent,
+    FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoinsComponent, FortcardsCoversComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsSiteComponent, FortcardsTradeLimitsComponent, FortcardsTradesComponent,
     LucideDynamicIcon, PageHeaderComponent, RouterLink, StatCardComponent,
   ],
   template: `
@@ -48,11 +50,13 @@ const TABS = [
         @case ('cards') { <app-fortcards-cards [review]="summary()?.reviewCards ?? 0" (changed)="loadSummary()"></app-fortcards-cards> }
         @case ('chances') { <app-fortcards-chances></app-fortcards-chances> }
         @case ('pack-cards') { <app-fortcards-pack-cards></app-fortcards-pack-cards> }
+        @case ('coins') { <app-fortcards-coins></app-fortcards-coins> }
         @case ('covers') { <app-fortcards-covers></app-fortcards-covers> }
         @case ('quests') { <app-fortcards-quests></app-fortcards-quests> }
         @case ('players') { <app-fortcards-players></app-fortcards-players> }
         @case ('trades') { <app-fortcards-trades></app-fortcards-trades> }
         @case ('trade-limits') { <app-fortcards-trade-limits></app-fortcards-trade-limits> }
+        @case ('site') { <app-fortcards-site></app-fortcards-site> }
         @case ('settings') { <app-fortcards-settings></app-fortcards-settings> }
       }
     </div>`,

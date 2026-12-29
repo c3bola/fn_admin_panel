@@ -1,7 +1,8 @@
 import { FcRarity, FortcardsDrawMode, FortcardsDrawPack } from '../../../core/api/generated';
 
 export type Chances = Record<string, number>;
-export const PACK_LABELS: Record<FortcardsDrawPack['source'], string> = { itemshop: 'Loja', battlepass: 'Passe' };
+/** `source` é o nome antigo do pacotinho, e não diz mais de onde vêm os cards. */
+export const coinOf = (pack: FortcardsDrawPack): 'coupon' | 'star' => pack.coin ?? (pack.source === 'battlepass' ? 'star' : 'coupon');
 
 /** A chance real de uma raridade no pacotinho, com o que está na tela. `null` quando o pacotinho não tem cards dela. */
 export function realChance(pack: FortcardsDrawPack, rarity: FcRarity, mode: FortcardsDrawMode, chances: Chances): number | null {

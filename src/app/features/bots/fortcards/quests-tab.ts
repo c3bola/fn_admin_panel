@@ -2,11 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
-import { FortcardsChat, FortcardsQuest, FortcardsQuestKind, FortcardsQuestRepeat, FortcardsService } from '../../../core/api/generated';
+import { FortcardsChat, FortcardsQuest, FortcardsQuestKind, FortcardsQuestOrder, FortcardsQuestRepeat, FortcardsService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { ToggleComponent } from '../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../shared/utils/feedback';
-import { COIN_OPTIONS, COINS, QUEST_KINDS, QUEST_OPTIONS, questState, REPEAT_OPTIONS, repeatLabel, toLocalInput } from './labels';
+import { CoinNames } from './coin-names';
+import { QUEST_KINDS, QUEST_ORDERS, QUEST_OPTIONS, questState, REPEAT_OPTIONS, repeatLabel, toLocalInput } from './labels';
 
 /** As datas ficam como o campo `datetime-local` as escreve; vazias, não há data. */
 type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | null; start: string; end: string };
@@ -17,13 +18,15 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
   imports: [DatePipe, FormsModule, LucideDynamicIcon, ModalComponent, ToggleComponent],
   template: `
     <div class="flex items-center justify-between gap-4"><p class="text-sm text-gray-500">Missões do comando /tarefas. Elas podem valer uma vez ou voltar de tempos em tempos, e ter data para começar e acabar.</p>
-      <button type="button" class="btn-primary shrink-0" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova missão</button></div>
+      <div class="flex flex-wrap items-center justify-end gap-3 shrink-0">
+        @if (order(); as chosen) { <label class="text-xs text-gray-400 flex items-center gap-2" title="Vale no site, no /tarefas e nesta lista">Ordem <select class="field w-auto!" aria-label="Ordem das missões" [disabled]="ordering()" [ngModel]="chosen.by + '-' + chosen.direction" (ngModelChange)="setOrder($event)">@for (option of orders; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></label> }
+      <button type="button" class="btn-primary" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova missão</button></div></div>
     <ul class="panel divide-y divide-gray-800/40">
       @for (quest of quests(); track quest.id) {
         <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" [class.opacity-50]="!quest.isActive" (click)="edit(quest)">
           <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ kinds[quest.kind].target ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + chatName(quest.chat) : '' }}{{ quest.repeatUnit ? ' · ' + repeat(quest) : '' }}@if (quest.startsAt && state(quest).label === 'Agendada') { · começa em {{ quest.startsAt | date:'dd/MM HH:mm' }} }@if (quest.endsAt) { · até {{ quest.endsAt | date:'dd/MM HH:mm' }} }</span></span>
           <span class="badge" [class]="state(quest).badge">{{ state(quest).label }}</span>
-          <span class="badge bg-purple-600/20 text-purple-300">{{ coins[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span>
+          <span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span>
           <span class="text-[11px] text-gray-500 w-24 text-right">{{ quest.completedBy }} {{ quest.completedBy === 1 ? 'concluiu' : 'concluíram' }}@if (quest.repeatUnit) { <span class="block">{{ quest.completions }} {{ quest.completions === 1 ? 'vez' : 'vezes' }}</span> }</span>
         </button></li>
       } @empty { <li class="p-8 text-center text-sm text-gray-500">{{ quests() ? 'Nenhuma missão cadastrada.' : 'Carregando...' }}</li> }
@@ -60,9 +63,9 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
             <p class="text-[11px] text-gray-500">Em branco, começa já e não tem prazo. O que a pessoa fez antes do início não conta. A missão precisa estar ligada para entrar no ar.</p>
           </fieldset>
           <div class="grid grid-cols-2 gap-4">
-            <div><label class="field-label" for="fc-q-coin">Recompensa</label><select id="fc-q-coin" class="field" [(ngModel)]="item.rewardCoin">@for (option of coinOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
+            <div><label class="field-label" for="fc-q-coin">Recompensa</label><select id="fc-q-coin" class="field" [(ngModel)]="item.rewardCoin">@for (option of coins.options(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
             <div><label class="field-label" for="fc-q-amount">Quantidade</label><input id="fc-q-amount" type="number" min="1" max="1000000" class="field" [(ngModel)]="item.rewardAmount"></div>
-            <div><label class="field-label" for="fc-q-order">Ordem</label><input id="fc-q-order" type="number" min="0" max="999" class="field" [(ngModel)]="item.displayOrder"></div>
+            <div><label class="field-label" for="fc-q-order">Número na ordem</label><input id="fc-q-order" type="number" min="0" max="999" class="field" [(ngModel)]="item.displayOrder"></div>
             <div class="flex items-end justify-between text-sm text-gray-300 pb-2">Ativa <app-toggle label="Ativa" [checked]="item.isActive" (checkedChange)="item.isActive = $event"></app-toggle></div>
           </div>
         </div>
@@ -85,12 +88,15 @@ export class FortcardsQuestsComponent {
   readonly kindOptions = QUEST_OPTIONS;
   readonly repeatOptions = REPEAT_OPTIONS;
   readonly state = questState;
-  readonly coins = COINS;
-  readonly coinOptions = COIN_OPTIONS;
+  readonly coins = inject(CoinNames);
+  readonly orders = QUEST_ORDERS;
+  readonly order = signal<FortcardsQuestOrder | null>(null);
+  readonly ordering = signal(false);
   readonly Plus = Plus;
 
   constructor() {
     void this.load();
+    void request(this.api.getFortcardsQuestOrder()).then((order) => order && this.order.set(order));
     void request(this.api.listFortcardsChats()).then((chats) => this.chats.set(chats ?? []));
   }
 
@@ -114,6 +120,16 @@ export class FortcardsQuestsComponent {
   }
 
   private async load() { this.quests.set(await request(this.api.listFortcardsQuests()) ?? []); }
+
+  async setOrder(value: string) {
+    const [by, direction] = value.split('-') as [FortcardsQuestOrder['by'], FortcardsQuestOrder['direction']];
+    this.ordering.set(true);
+    const saved = await request(this.api.updateFortcardsQuestOrder({ by, direction }), 'Ordem das missões salva.');
+    this.ordering.set(false);
+    // Recusada, a lista de opções volta ao que está gravado.
+    this.order.update((current) => saved ?? (current && { ...current }));
+    if (saved) await this.load();
+  }
 
   create() {
     this.isTyping.set(false);

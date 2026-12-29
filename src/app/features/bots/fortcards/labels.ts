@@ -28,6 +28,10 @@ export function scheduleError(start: string, end: string, now = Date.now()): str
 }
 
 export const COINS: Record<FortcardsCoin, string> = { coupon: '🎟 Cupom', star: '⭐️ Estrela', vbuck: '💰 V-Bucks' };
+export const QUEST_ORDERS = [
+  { value: 'position-asc', label: 'Número: crescente' }, { value: 'position-desc', label: 'Número: decrescente' },
+  { value: 'created-asc', label: 'Mais antigas primeiro' }, { value: 'created-desc', label: 'Mais novas primeiro' },
+];
 export const COIN_OPTIONS = Object.entries(COINS).map(([value, label]) => ({ value: value as FortcardsCoin, label }));
 
 /** O mesmo limite da API (`fortcards.pack-cards.ts`). */

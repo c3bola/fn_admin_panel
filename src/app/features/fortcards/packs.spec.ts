@@ -8,6 +8,11 @@ describe('FortCards packs', () => {
     expect(PACKS.map((_, run) => read(packPreviewUrl('https://site', DEFAULT_PACK, 'random', undefined, run)).design)).toEqual(PACKS.map(({ code }) => code));
   });
 
+  it('shows the text of the amount drawn', () => {
+    const text = (count: number) => { const { bonusText, isMax } = read(packPreviewUrl('https://site', DEFAULT_PACK, 'prism', undefined, 1, count)); return [bonusText, isMax]; };
+    expect([text(3), text(6)]).toEqual([['Bônus de cards!', false], ['MÁXIMO bônus!', true]]);
+  });
+
   it('has the default inside the limits and shows the units', () => {
     for (const { key, min, max, step } of CONTROLS) expect(DEFAULT_PACK[key] >= min && DEFAULT_PACK[key] <= max && (DEFAULT_PACK[key] - min) % step === 0).toBe(true);
     expect([valueText(1500, true), valueText(60, false)]).toEqual(['1,5 s', '60%']);

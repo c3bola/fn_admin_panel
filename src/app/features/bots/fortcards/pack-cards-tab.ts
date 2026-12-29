@@ -2,11 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FortcardsPackCardGroup, FortcardsPackCards, FortcardsPackRange, FortcardsService } from '../../../core/api/generated';
 import { request, toast } from '../../../shared/utils/feedback';
+import { CoinNames } from './coin-names';
 import { MAX_PACK_CARDS, packRangeError } from './labels';
 
 type Coin = 'coupon' | 'star';
-const COINS: { value: Coin; label: string; hint: string }[] = [
-  { value: 'coupon', label: '🎟 Cupom', hint: '/card e o pacotinho comum do site' }, { value: 'star', label: '⭐️ Estrela', hint: '/estrela e o pacotinho do Passe' }];
+const COINS: { value: Coin; hint: string }[] = [
+  { value: 'coupon', hint: '/card e o site' }, { value: 'star', hint: '/estrela e o site' }];
 
 /** Quantos cards vêm em cada pacotinho, para quem não assina e para cada plano do Clubinho: sempre os mesmos ou sorteados num intervalo. */
 @Component({
@@ -19,18 +20,18 @@ const COINS: { value: Coin; label: string; hint: string }[] = [
         <div class="panel overflow-x-auto">
           <table class="w-full text-sm">
             <thead><tr class="text-left text-xs text-gray-400 border-b border-gray-800/60"><th class="p-4 font-semibold">Quem</th>
-              @for (coin of coins; track coin.value) { <th class="p-4 font-semibold">{{ coin.label }}<span class="block font-normal text-gray-500">{{ coin.hint }}</span></th> }</tr></thead>
+              @for (coin of coins; track coin.value) { <th class="p-4 font-semibold">{{ names.labels()[coin.value] }}<span class="block font-normal text-gray-500">{{ coin.hint }}</span></th> }</tr></thead>
             <tbody>
               @for (group of groups(); track group.planId) {
                 <tr class="border-b border-gray-800/40 last:border-0"><th scope="row" class="p-4 font-semibold text-gray-100 text-left">{{ group.planId === null ? group.name : 'Clubinho: ' + group.name }}</th>
                   @for (coin of coins; track coin.value) {
                     <td class="p-4"><div class="flex flex-wrap items-center gap-2">
-                      <select class="field w-32!" [name]="coin.value + '-mode-' + group.planId" [attr.aria-label]="'Quantidade, ' + coin.label + ', ' + group.name" [ngModel]="isRandom(group, coin.value) ? 'random' : 'fixed'" (ngModelChange)="setMode(group, coin.value, $event)"><option value="fixed">Fixa</option><option value="random">Aleatória</option></select>
+                      <select class="field w-32!" [name]="coin.value + '-mode-' + group.planId" [attr.aria-label]="'Quantidade, ' + names.labels()[coin.value] + ', ' + group.name" [ngModel]="isRandom(group, coin.value) ? 'random' : 'fixed'" (ngModelChange)="setMode(group, coin.value, $event)"><option value="fixed">Fixa</option><option value="random">Aleatória</option></select>
                       @if (isRandom(group, coin.value)) {
-                        <span class="text-gray-400">de</span><input type="number" min="1" [max]="max" step="1" class="field w-20!" [name]="coin.value + '-min-' + group.planId" [attr.aria-label]="'Mínimo, ' + coin.label + ', ' + group.name" [ngModel]="group[coin.value].min" (ngModelChange)="set(group.planId, coin.value, { min: $event })">
+                        <span class="text-gray-400">de</span><input type="number" min="1" [max]="max" step="1" class="field w-20!" [name]="coin.value + '-min-' + group.planId" [attr.aria-label]="'Mínimo, ' + names.labels()[coin.value] + ', ' + group.name" [ngModel]="group[coin.value].min" (ngModelChange)="set(group.planId, coin.value, { min: $event })">
                         <span class="text-gray-400">a</span>
                       }
-                      <input type="number" min="1" [max]="max" step="1" class="field w-20!" [name]="coin.value + '-max-' + group.planId" [attr.aria-label]="(isRandom(group, coin.value) ? 'Máximo, ' : 'Cards, ') + coin.label + ', ' + group.name"
+                      <input type="number" min="1" [max]="max" step="1" class="field w-20!" [name]="coin.value + '-max-' + group.planId" [attr.aria-label]="(isRandom(group, coin.value) ? 'Máximo, ' : 'Cards, ') + names.labels()[coin.value] + ', ' + group.name"
                         [ngModel]="group[coin.value].max" (ngModelChange)="set(group.planId, coin.value, isRandom(group, coin.value) ? { max: $event } : { min: $event, max: $event })">
                     </div></td>
                   }</tr>
@@ -40,8 +41,9 @@ const COINS: { value: Coin; label: string; hint: string }[] = [
         </div>
         <div class="flex flex-wrap items-start justify-between gap-4">
           <ul class="text-xs text-gray-400 space-y-1 max-w-3xl list-disc pl-4">
-            <li>O pacotinho continua custando 1 cupom ou 1 estrela, com qualquer quantidade de cards.</li>
+            <li>O pacotinho continua custando uma moeda só, com qualquer quantidade de cards.</li>
             <li>Na quantidade aleatória, cada valor do intervalo tem a mesma chance, e o sorteio é feito a cada pacotinho.</li>
+            <li>Com mais de um card, o site mostra todos juntos e um texto de bônus, que muda quando sai o máximo do intervalo. Os textos e o jeito de mostrar ficam em FortCards &gt; Efeitos.</li>
             <li>Quem assina mais de um plano fica com o que dá mais cards. Sem o Clubinho em dia, vale a linha de quem não assina.</li>
             <li>Não vale para a loja, as entregas da equipe nem a skin do Clube (/clube), que tem a cota no próprio plano.</li>
           </ul>
@@ -58,6 +60,7 @@ export class FortcardsPackCardsComponent {
   /** Linhas em que a pessoa escolheu "Aleatória", mesmo que os dois números ainda sejam iguais. */
   private readonly random = signal<ReadonlySet<string>>(new Set());
   readonly coins = COINS;
+  readonly names = inject(CoinNames);
   readonly max = MAX_PACK_CARDS;
 
   constructor() {

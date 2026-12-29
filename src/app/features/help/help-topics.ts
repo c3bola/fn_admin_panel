@@ -119,7 +119,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'cards-por-pacotinho', question: 'Como faço o pacotinho vir com mais de um card?',
         steps: ['Na Coleção de Cards do FortCards, abra a aba Cards por pacotinho.', 'Em cada linha (quem não assina e cada plano do Clubinho), escolha “Fixa” e a quantidade, ou “Aleatória” com o mínimo e o máximo.', 'O cupom e a estrela têm quantidades separadas. Salve.'],
-        notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, a pessoa vê um por um.'],
+        notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, eles aparecem todos juntos, com um texto de bônus.', 'O jeito de mostrar (lado a lado, em leque ou um de cada vez) e os textos do bônus ficam em FortCards > Efeitos.'],
         links: [collection('Abrir as quantidades', 'pack-cards')],
       },
       {
@@ -127,6 +127,24 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: ['Na aba Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
         notes: ['O que a pessoa fez antes de a missão começar não conta.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
         links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'ordem-missoes', question: 'Como mudo a ordem das missões?',
+        steps: ['Na aba Missões, escolha em “Ordem”: pelo número de cada missão, crescente ou decrescente, ou pelas mais antigas ou mais novas.', 'O número é o campo “Número na ordem” de cada missão.'],
+        notes: ['Vale no site e no /tarefas do bot assim que é escolhida.'],
+        links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'moedas', question: 'Como mudo o nome, a imagem ou o que cada moeda rende?',
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Moedas.', 'Mude o nome, o plural, o ícone, a imagem e a descrição. Nas duas que abrem pacotinhos, escolha de onde vêm as skins. Salve.'],
+        notes: ['O bot, o site e a página “Como jogar” mudam sozinhos.', 'Um texto que você escreveu em Comandos do bot não muda: confira se ele cita o nome antigo.'],
+        links: [collection('Abrir as moedas', 'coins')],
+      },
+      {
+        id: 'menu-site', question: 'Como escolho os cards da página inicial e os menus do celular?',
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Monte a barra de baixo e, se quiser, ligue o menu lateral e escolha os links dele. Salve.'],
+        notes: ['Com o menu lateral ligado, a barra tem lugar para quatro links e o botão “Menu”.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
+        links: [collection('Abrir o site', 'site')],
       },
       {
         id: 'numeros-inicio', question: 'Como mostro ou escondo os números da página inicial do site?',
@@ -169,13 +187,13 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'pacotinho', question: 'Como mudo a animação do pacotinho?',
-        steps: ['Abra FortCards > Efeitos. Em “Abertura do pacotinho”, escolha o modelo do cupom e o da estrela e ajuste os tempos, a sacudida e os pedaços.', 'Toque em “Cupom” ou “Estrela” para ver a prévia e depois em Salvar.'],
+        steps: ['Abra FortCards > Efeitos. Em “Abertura do pacotinho”, escolha o modelo do cupom e o da estrela e ajuste os tempos, a sacudida, os pedaços e a saída dos cards.', 'Em “Quando vem mais de um card”, escolha como eles aparecem e os textos do bônus.', 'Toque em “Cupom” ou “Estrela” para ver a prévia e depois em Salvar.'],
         notes: ['Aparece só no site, ao usar um cupom ou uma estrela. A loja e a skin do Clube mostram o card direto.', 'A chave desliga para todos. Cada pessoa pode desligar só para si, em Configurações > Aparência no site.', '“Animação padrão” volta aos valores originais.'],
         links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
       },
       {
         id: 'efeitos', question: 'Como mudo os efeitos de quando alguém ganha um card?',
-        steps: ['Abra FortCards > Efeitos e escolha um efeito para ver a prévia e mudar desenhos, cores, duração e intensidade.', 'Em “Quando cada efeito toca”, escolha o efeito de cada raridade, das repetidas e da evolução.'],
+        steps: ['Abra FortCards > Efeitos e escolha um efeito para ver a prévia e mudar desenhos, cores, duração, intensidade e suspense.', 'Em “Quando cada efeito toca”, escolha o efeito de cada raridade, das repetidas e da evolução.'],
         notes: ['Os efeitos aparecem só no site. No bot, a pessoa recebe a imagem do card e um aviso quando ele pode evoluir.', 'Os efeitos que vêm com o sistema não podem ser excluídos, só desligados ou editados.'],
         links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
       },

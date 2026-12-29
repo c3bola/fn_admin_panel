@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FcRarity, FortcardsDraw, FortcardsDrawMode, FortcardsRarity, FortcardsService } from '../../../core/api/generated';
 import { request, toast } from '../../../shared/utils/feedback';
-import { Chances, isChance, PACK_LABELS, percent, realChance } from './chances';
+import { Chances, coinOf, isChance, percent, realChance } from './chances';
+import { CoinNames } from './coin-names';
 
 const MODES: { value: FortcardsDrawMode; label: string; text: string }[] = [
   { value: 'equal', label: 'Totalmente aleatório', text: 'Todo card liberado tem a mesma chance. A raridade que tem mais cards sai mais.' },
@@ -27,7 +28,7 @@ const MODES: { value: FortcardsDrawMode; label: string; text: string }[] = [
           <table class="w-full text-sm">
             <thead><tr class="text-left text-xs text-gray-400 border-b border-gray-800/60">
               <th class="p-4 font-semibold">Raridade</th><th class="p-4 font-semibold">Chance definida</th>
-              @for (pack of saved.packs; track pack.source) { <th class="p-4 font-semibold">{{ labels[pack.source] }}, chance real <span class="block font-normal text-gray-500">{{ pack.cards }} cards</span></th> }</tr></thead>
+              @for (pack of saved.packs; track pack.source) { <th class="p-4 font-semibold">{{ names.labels()[coinOf(pack)] }}, chance real <span class="block font-normal text-gray-500">{{ pack.cards }} cards</span></th> }</tr></thead>
             <tbody>
               @for (row of rows(); track row.key) {
                 <tr class="border-b border-gray-800/40 last:border-0">
@@ -63,7 +64,8 @@ export class FortcardsChancesComponent {
   readonly chances = signal<Chances>({});
   readonly saving = signal(false);
   readonly modes = MODES;
-  readonly labels = PACK_LABELS;
+  readonly names = inject(CoinNames);
+  readonly coinOf = coinOf;
   readonly percent = percent;
   readonly total = computed(() => Object.values(this.chances()).reduce((sum, chance) => sum + (chance || 0), 0));
   readonly rows = computed(() => (this.draw()?.chances ?? []).map(({ rarity: key }) => {

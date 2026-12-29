@@ -11,13 +11,15 @@ import { periodOptions } from '../bots/fortcards/labels';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
 
 const PAGE_SIZE = 40;
+/** `id` é o número do card na coleção; `code`, o da skin no catálogo. */
+export type PickedCard = SlotCard & { id: number; isAvailable: boolean };
 
 /** Escolhe os cards que vão para os espaços de uma página: vários ao criar, um só ao trocar. */
 @Component({
   selector: 'app-story-card-picker',
   imports: [AssetUrlPipe, FormsModule, FortcardsPagerComponent, ModalComponent],
   template: `
-    <app-modal [heading]="single() ? 'Trocar o card do espaço' : 'Novos espaços de cards'" [subtitle]="single() ? '' : 'Um espaço para cada card escolhido'" width="max-w-5xl" (closed)="closed.emit()">
+    <app-modal [heading]="heading() || (single() ? 'Trocar o card do espaço' : 'Novos espaços de cards')" [subtitle]="single() ? '' : 'Um espaço para cada card escolhido'" width="max-w-5xl" (closed)="closed.emit()">
       <div class="space-y-4">
         <div class="grid sm:grid-cols-3 gap-3">
           <div><label class="field-label" for="cp-search">Buscar</label><input id="cp-search" type="search" class="field" placeholder="Nome, número ou ID da skin" [(ngModel)]="search" (ngModelChange)="typed.next()"></div>
@@ -43,14 +45,15 @@ const PAGE_SIZE = 40;
 export class StoryCardPickerComponent {
   private readonly api = inject(FortcardsService);
   readonly single = input(false);
+  readonly heading = input('');
   /** Códigos já colocados no álbum, em minúsculas. */
   readonly used = input<ReadonlySet<string>>(new Set());
-  readonly picked = output<SlotCard[]>();
+  readonly picked = output<PickedCard[]>();
   readonly closed = output<void>();
   readonly result = signal<FortcardsCardPage | null>(null);
   readonly loading = signal(false);
   readonly current = signal(1);
-  readonly chosen = signal<SlotCard[]>([]);
+  readonly chosen = signal<PickedCard[]>([]);
   private readonly seasons = signal<FortcardsSeason[]>([]);
   readonly periods = computed(() => periodOptions(this.seasons()));
   readonly pageSize = PAGE_SIZE;
@@ -77,7 +80,7 @@ export class StoryCardPickerComponent {
   isChosen(card: FortcardsCard) { return this.chosen().some((item) => item.code === card.gameId); }
 
   choose(card: FortcardsCard) {
-    const item = { code: card.gameId, name: card.name, imageUrl: assetUrl(card.imageUrl) || null };
+    const item = { id: card.id, isAvailable: card.status === 'available', code: card.gameId, name: card.name, imageUrl: assetUrl(card.imageUrl) || null };
     if (this.single()) return this.picked.emit([item]);
     this.chosen.update((list) => this.isChosen(card) ? list.filter((other) => other.code !== item.code) : [...list, item]);
   }
