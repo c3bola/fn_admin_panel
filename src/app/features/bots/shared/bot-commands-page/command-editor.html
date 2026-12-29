@@ -19,6 +19,10 @@
           <p class="text-xs text-gray-500">{{ data.isEphemeral ? 'Nos grupos, só quem enviou o comando vê a resposta.' : 'Nos grupos, todos veem a resposta.' }} Recusas e erros são sempre efêmeros, e os avisos ao grupo, como uma punição, sempre públicos. O bot precisa ser administrador do grupo; onde não é, a resposta sai para todos.</p>
           @if (data.isEphemeral && capabilities()?.needsGroup) { <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2.5">Este comando depende de outra pessoa ver a resposta e tocar nos botões. Com a resposta efêmera, ninguém mais consegue participar no grupo.</p> }
         </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-4 text-sm text-gray-300">Só no privado <app-toggle label="Só no privado" color="bg-purple-600" [(checked)]="data.isPrivateOnly"></app-toggle></div>
+          <p class="text-xs text-gray-500">{{ data.isPrivateOnly ? 'Nos grupos o comando não funciona: a pessoa é avisada para usá-lo no privado do bot.' : 'O comando funciona no privado e nos grupos liberados.' }}</p>
+        </div>
         @if (command().isCustom) {
           <div><label class="field-label" for="c-trigger">Comando</label><input id="c-trigger" maxlength="50" class="field" [(ngModel)]="data.commandTrigger"></div>
         }

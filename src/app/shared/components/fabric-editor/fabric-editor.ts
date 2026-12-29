@@ -7,7 +7,7 @@ import { MediaPickerComponent } from '../../ui/media-picker';
 import { ModalComponent } from '../../ui/modal';
 import { request, toast } from '../../utils/feedback';
 import { ALBUM_TEMPLATE, ArtArea, CanvasSize, CARD, CardCanvas, CardNode, fitArt, CUSTOM_PROPERTIES, fromTemplate, imageBox, imageFieldsFor, ImageFit, imageFitOf, MOSAIC_SETTINGS, MosaicOverrides, placeArt, raritiesFor, referenceUrl, resizePlan, showsFor, SIZE_PRESETS, SLOT_RATIO, slotFill, slotGrid, SUPPORT_FIELDS, SUPPORT_MODES, SupportMode, textFieldsFor, toTemplate, visibleArea } from './card-canvas';
-import { drawShopSample } from './shop-sample';
+import { drawFortniteShopSample, drawShopSample } from './shop-sample';
 
 /** Objeto do Fabric com as propriedades que o editor acrescenta. */
 type EditorObject = FabricObject & Pick<CardNode, 'bindField' | 'customType' | 'customName' | 'imageFit' | 'assetReference' | 'mosaicTheme' | 'showFor' | 'supportMode' | 'supportCode' | 'cardCode' | 'maxLines'>;
@@ -380,6 +380,10 @@ export class FabricEditorComponent implements AfterViewInit {
     const context = element.getContext('2d')!;
     if (node.bindField === 'mosaic.grid' && this.templateCode() === 'lojarl_shop') {
       drawShopSample(context, element.width, element.height);
+      return element;
+    }
+    if (node.bindField === 'mosaic.grid' && this.templateCode().startsWith('lojafn_')) {
+      drawFortniteShopSample(context, element.width, element.height, this.templateCode() === 'lojafn_previsao');
       return element;
     }
     if (node.bindField === 'mosaic.grid') {

@@ -25,11 +25,11 @@ import { request } from '../../../shared/utils/feedback';
 import { TelegramPreviewComponent } from '../../../shared/ui/telegram-preview';
 import { fullCaption, supportText } from './caption';
 import { LojarlPostDialogComponent } from './post-dialog';
-import { LojarlTargetPickerComponent } from './target-picker';
+import { TargetPickerComponent } from '../shared/target-picker';
 
 @Component({
   selector: 'app-lojarl-page',
-  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, MessageEditorComponent, TelegramPreviewComponent, LojarlPostDialogComponent, LojarlTargetPickerComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, MessageEditorComponent, TelegramPreviewComponent, LojarlPostDialogComponent, TargetPickerComponent],
   template: `
     <div class="p-6 max-w-[1320px] mx-auto space-y-6">
       <app-page-header section="Bot" [parent]="{ label: 'Rocket League', link: '/bots/' + botId() }" page="Loja Rocket League">
@@ -138,7 +138,7 @@ import { LojarlTargetPickerComponent } from './target-picker';
                 <div>
                   <h3 class="field-label">Para onde enviar</h3>
                   @if (data.targets.length) {
-                    <app-lojarl-target-picker [targets]="data.targets" [(chosen)]="chosen"></app-lojarl-target-picker>
+                    <app-target-picker [targets]="data.targets" [(chosen)]="chosen"></app-target-picker>
                   } @else {
                     <p class="text-xs text-gray-500">Nenhum destino ainda. Adicione o bot a um grupo ou escolha um canal.</p>
                   }

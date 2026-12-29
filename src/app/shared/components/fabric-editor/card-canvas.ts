@@ -191,6 +191,24 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'item.availability', label: 'Disponibilidade', sample: 'Disponível até 29/12 17:00' },
     { value: 'item.attribution', label: 'Atribuição em inglês', sample: 'Data from itemshop.gg' },
   ],
+  lojafn_loja: [
+    { value: 'shop.title', label: 'Título', sample: 'LOJA DO DIA' }, { value: 'shop.date', label: 'Data da loja', sample: '29/12/2026' },
+    { value: 'shop.summary', label: 'Ofertas e seções', sample: '344 ofertas   •   27 seções' }, { value: 'shop.until', label: 'Prazo', sample: 'Vale até 29/12 às 21h' },
+    { value: 'shop.pageNumber', label: 'Número da página', sample: '01' }, { value: 'shop.pageTotal', label: 'Total de páginas', sample: '/ 10' },
+    { value: 'shop.brand', label: 'Bot e comunidade', sample: '@LojaFortniteBot   •   Comunidade FNBR' }, { value: 'shop.source', label: 'Fonte dos dados', sample: 'Fonte: Fortnite-API.com' },
+  ],
+  lojafn_item: [
+    { value: 'item.name', label: 'Nome do item', sample: 'Hulk' }, { value: 'item.type', label: 'Tipo', sample: 'Traje' }, { value: 'item.rarity', label: 'Raridade ou série', sample: 'Série Marvel' },
+    { value: 'item.set', label: 'Conjunto', sample: 'Conjunto Hulk' }, { value: 'item.status', label: 'Situação', sample: 'NA LOJA AGORA' }, { value: 'item.price', label: 'Preço (vazio fora da loja)', sample: '1.500' },
+    { value: 'item.away', label: 'Prazo ou tempo fora', sample: 'Até 01/01 às 21h' }, { value: 'item.times', label: 'Passagens pela loja', sample: '14' },
+    { value: 'item.first', label: 'Primeira vez', sample: '09/12/2022' }, { value: 'item.last', label: 'Última vez', sample: 'Hoje' },
+    { value: 'item.brand', label: 'Bot e comunidade', sample: '@LojaFortniteBot   •   Comunidade FNBR' }, { value: 'item.source', label: 'Fonte dos dados', sample: 'Fonte: Fortnite-API.com' },
+  ],
+  lojafn_previsao: [
+    { value: 'shop.title', label: 'Título', sample: 'PREVISÃO DA LOJA' }, { value: 'shop.date', label: 'Data da loja prevista', sample: 'Loja de 29/12/2026' },
+    { value: 'shop.summary', label: 'Resumo', sample: 'Palpites feitos com o histórico da loja. Não é informação oficial.' },
+    { value: 'shop.brand', label: 'Bot e comunidade', sample: '@LojaFortniteBot   •   Comunidade FNBR' }, { value: 'shop.source', label: 'Fonte dos dados', sample: 'Fonte: Fortnite-API.com' },
+  ],
 };
 
 /** Peças do cabeçalho das imagens do Rocket League. */
@@ -243,6 +261,9 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
+  lojafn_loja: [{ value: 'mosaic.grid', label: 'Área dos itens da loja' }, { value: 'art.vbuck', label: 'Ícone de V-Bucks' }],
+  lojafn_previsao: [{ value: 'mosaic.grid', label: 'Área das skins' }],
+  lojafn_item: [{ value: 'item.image', label: 'Arte do item' }, { value: 'item.background', label: 'Fundo da raridade' }, { value: 'art.vbuck', label: 'Ícone de V-Bucks' }],
   lojarl_shop: [{ value: 'mosaic.grid', label: 'Área dos itens da loja' }, ...LOJARL_HEADER_ART],
   lojarl_item: [
     { value: 'item.image', label: 'Arte do item' }, { value: 'item.glow', label: 'Brilho da cor' }, { value: 'item.paintDot', label: 'Bolinha da pintura' }, ...LOJARL_HEADER_ART,

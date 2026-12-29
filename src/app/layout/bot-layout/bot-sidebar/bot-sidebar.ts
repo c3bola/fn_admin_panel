@@ -33,6 +33,7 @@ export class BotSidebarComponent {
     ...(this.botId() === 'fortme' ? [{ path: 'conteudo', label: 'Skins e Mídias', icon: ImageIcon }] : []),
     ...(this.bot()?.category === 'Coleção de Cards' ? [{ path: 'colecao', label: 'Coleção de Cards', icon: Layers }] : []),
     ...(this.bot()?.category === 'Loja Rocket League' ? [{ path: 'loja', label: 'Loja Rocket League', icon: ShoppingCart }] : []),
+    ...(this.bot()?.category === 'Loja Fortnite' ? [{ path: 'loja-fortnite', label: 'Loja Fortnite', icon: ShoppingCart }] : []),
     { path: 'permissoes', label: 'Permissões', icon: ShieldCheck },
     { path: 'logs', label: 'Logs', icon: ScrollText },
     { path: 'configuracoes', label: 'Configurações', icon: Settings },

@@ -6,18 +6,18 @@ import { ModalComponent } from '../../../shared/ui/modal';
 import { TelegramPreviewComponent } from '../../../shared/ui/telegram-preview';
 import { request, toast } from '../../../shared/utils/feedback';
 import { fullCaption } from './caption';
-import { LojarlTargetPickerComponent } from './target-picker';
+import { TargetPickerComponent } from '../shared/target-picker';
 
 /** Publicação feita na hora. As escolhas valem só para ela e não mudam as configurações salvas. */
 @Component({
   selector: 'app-lojarl-post-dialog',
-  imports: [FormsModule, MessageEditorComponent, TelegramPreviewComponent, ModalComponent, LojarlTargetPickerComponent],
+  imports: [FormsModule, MessageEditorComponent, TelegramPreviewComponent, ModalComponent, TargetPickerComponent],
   template: `
     <app-modal heading="Postar loja agora" subtitle="Vale só para esta publicação: as configurações salvas não mudam." width="max-w-4xl" (closed)="close()">
       <div class="space-y-6">
         <section>
           <h4 class="field-label">Para onde enviar</h4>
-          <app-lojarl-target-picker [targets]="summary().targets" [(chosen)]="chosen"></app-lojarl-target-picker>
+          <app-target-picker [targets]="summary().targets" [(chosen)]="chosen"></app-target-picker>
         </section>
         <section>
           <h4 class="field-label">Imagens</h4>

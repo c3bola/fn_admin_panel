@@ -56,6 +56,8 @@ export class CardsPageComponent implements OnInit {
       ...Object.fromEntries(Object.entries({
         'art.arena': 'arena', 'art.boost': 'impulso', 'art.car': 'carro', 'art.logo': 'logo', 'item.image': 'sem-arte', 'item.glow': 'cores/titanium-white', 'item.paintDot': 'cores/titanium-white-ponto',
       }).map(([field, file]) => [field, assetUrl(`/uploads/lojarl/${file}.webp`)])),
+      // Os dois bots de loja têm campos com o mesmo nome.
+      ...(this.templateCode().startsWith('lojafn_') ? { 'item.background': background, 'item.image': this.samples()['skin.image'] ?? null, 'art.vbuck': assetUrl('/uploads/lojafortnite/vbuck.png') } : {}),
       ...Object.fromEntries(['give', 'take'].flatMap((side) => [
         [`trade.${side}.image`, this.samples()['card.image'] ?? null], [`trade.${side}.background`, background], [`trade.${side}.frame`, frame], [`trade.${side}.gradient`, gradient],
         [`trade.${side}.type`, assetUrl('/uploads/fortcards/types/itemshop.webp')]])),

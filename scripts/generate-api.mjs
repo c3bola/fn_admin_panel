@@ -22,7 +22,10 @@ if (!existsSync(generator)) {
 const output = resolve(root, 'src/app/core/api/generated');
 const stamp = resolve(output, '.contract');
 const hash = createHash('sha256').update(readFileSync(contract)).update(readFileSync(resolve(root, 'openapitools.json'))).digest('hex');
+/** Sem isto, o cliente inteiro entra no arquivo inicial do painel; com isto, cada serviço vai só para as páginas que o usam. */
+const markPure = () => writeFileSync(resolve(output, 'package.json'), '{ "sideEffects": false }\n');
 if (!process.argv.includes('--force') && existsSync(stamp) && readFileSync(stamp, 'utf8') === hash) {
+  markPure();
   console.log('O cliente da API já corresponde ao contrato.');
   process.exit(0);
 }
@@ -30,5 +33,8 @@ rmSync(output, { recursive: true, force: true });
 const { status } = spawnSync(process.execPath,
   [generator, 'generate', '-i', contract, '-g', 'typescript-angular', '-o', 'src/app/core/api/generated'],
   { cwd: root, stdio: 'inherit' });
-if (status === 0) writeFileSync(stamp, hash);
+if (status === 0) {
+  markPure();
+  writeFileSync(stamp, hash);
+}
 process.exit(status ?? 1);

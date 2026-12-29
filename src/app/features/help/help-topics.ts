@@ -207,6 +207,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: ['Quem pode usar cada comando (todos ou só a equipe) fica em Recursos, na aba Permissões do comando.', 'Comandos que agem sobre outras pessoas ficam sempre restritos à equipe.'],
       },
       {
+        id: 'so-no-privado', question: 'Como faço um comando funcionar só no privado?',
+        steps: ['Em Recursos, abra o comando e, na aba Geral, ligue “Só no privado”.'],
+        notes: ['Vem desligada em todos os comandos. Ligada, quem usa o comando no grupo recebe um botão que abre a conversa com o bot.',
+          'O /atendimento, o /cadastro e o /comprovante funcionam nos grupos, mas o que a pessoa precisa escrever ou enviar continua no privado: o que se digita num grupo todos veem.'],
+      },
+      {
         id: 'copiar-bot', question: 'Como crio uma cópia de um bot?',
         steps: ['Crie o bot no @BotFather e copie o token.', 'No bot original, abra Configurações e clique em “Copiar bot”.', 'Na cópia, confira os canais de destino e clique em “Ativar bot”.'],
         notes: ['O token é conferido no Telegram e nunca é mostrado de novo.', 'Coleções e assinaturas são da comunidade: valem no original e na cópia.'],

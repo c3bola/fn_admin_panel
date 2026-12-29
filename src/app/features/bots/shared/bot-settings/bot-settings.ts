@@ -38,8 +38,8 @@ export class BotSettingsComponent {
   readonly copying = signal(false);
   readonly activating = signal(false);
   readonly isCopy = computed(() => Boolean(this.bot()?.sourceBotId));
-  /** Só a ativação registra o endereço do bot no Telegram: vale para as cópias e para o FortCards, que entra no ar pela primeira vez. */
-  readonly needsActivation = computed(() => (this.isCopy() || this.botId() === 'fortcards' || this.botId() === 'lojarl') && this.bot()?.status === 'offline');
+  /** Só a ativação registra o endereço do bot no Telegram: vale para as cópias e para os bots que entram no ar pela primeira vez. */
+  readonly needsActivation = computed(() => (this.isCopy() || ['fortcards', 'lojarl', 'lojafortnite'].includes(this.botId())) && this.bot()?.status === 'offline');
   readonly channelPresets = signal<ChannelPreset[]>([]);
 
   form: { name: string; status: BotDetail['status'] } = { name: '', status: 'online' };

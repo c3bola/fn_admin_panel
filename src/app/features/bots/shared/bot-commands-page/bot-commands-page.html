@@ -22,6 +22,7 @@
             <span class="flex-1 min-w-0 text-sm text-gray-400 truncate">{{ command.description }}</span>
             @if (command.isCustom) { <span class="badge bg-blue-500/10 text-blue-400">Do painel</span> }
             @if (command.isEphemeral) { <span class="badge bg-purple-500/10 text-purple-300" title="Nos grupos, só quem enviou o comando vê a resposta">Efêmera</span> }
+            @if (command.isPrivateOnly) { <span class="badge bg-amber-500/10 text-amber-300" title="Nos grupos, o comando não funciona">Só no privado</span> }
             @if (!command.isActive) { <span class="badge bg-gray-700/40 text-gray-400">Desativado</span> }
             <span class="text-xs text-gray-500 hidden md:block w-28">{{ accessLabel[command.accessLevel] }}</span>
             <span class="text-xs text-gray-500 hidden md:block w-20 text-right">{{ command.metricExecutions | number }} usos</span>

@@ -1,9 +1,10 @@
 import { Component, computed, input, model } from '@angular/core';
-import { LojarlTarget } from '../../../core/api/generated';
+/** Destino de uma publicação automática, como a API o descreve. */
+export interface PostTarget { key: string; label: string; chatId: number; threadId: number | null }
 
 /** Lista de canais e grupos para marcar onde a loja será publicada. */
 @Component({
-  selector: 'app-lojarl-target-picker',
+  selector: 'app-target-picker',
   template: `
     <div class="flex items-center justify-between gap-3 text-xs">
       <span class="text-gray-400">{{ chosenCount() }} de {{ targets().length }} marcado(s)</span>
@@ -22,8 +23,8 @@ import { LojarlTarget } from '../../../core/api/generated';
       }
     </ul>`,
 })
-export class LojarlTargetPickerComponent {
-  readonly targets = input.required<LojarlTarget[]>();
+export class TargetPickerComponent {
+  readonly targets = input.required<PostTarget[]>();
   /** Chaves dos destinos marcados. */
   readonly chosen = model.required<string[]>();
 

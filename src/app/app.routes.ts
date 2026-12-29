@@ -65,6 +65,7 @@ export const routes: Routes = [
       { path: 'conteudo', loadComponent: () => import('./features/bots/fortme/contents/contents-page').then((m) => m.ContentsPageComponent) },
       { path: 'colecao', loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
       { path: 'loja', loadComponent: () => import('./features/bots/lojarl/lojarl-page').then((m) => m.LojarlPageComponent) },
+      { path: 'loja-fortnite', loadComponent: () => import('./features/bots/lojafortnite/lojafortnite-page').then((m) => m.LojafortnitePageComponent) },
       { path: 'cards', redirectTo: ({ params }) => inject(Router).createUrlTree(['/ferramentas/fabric'], { queryParams: { bot: params['botId'] } }) },
     ],
   },

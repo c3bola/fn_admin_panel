@@ -70,3 +70,44 @@ function quad(context: CanvasRenderingContext2D, x: number, y: number, width: nu
   context.lineTo(x, y + height);
   context.fill();
 }
+
+const FORTNITE: [name: string, price: string, top: string, bottom: string][] = [
+  ['Sauron', '1.500', '#7a4a1c', '#2b1a0c'], ['Ryu', '1.600', '#a9d3e8', '#2f5f86'], ['Uzi', '1.500', '#8a1fb0', '#3a0b52'], ['Allan', '1.500', '#b5dc7a', '#5b8a2a'], ['Chani', '1.500', '#3b3a26', '#6b4a26'], ['Rubi', '1.200', '#e04848', '#6a1414'],
+];
+
+/** Exemplo dos cards da Loja Fortnite, sem as artes. O desenho de verdade é do image-worker (`fortnite-cards.ts`). */
+export function drawFortniteShopSample(context: CanvasRenderingContext2D, width: number, height: number, isPrediction: boolean): void {
+  const unit = width / 1360;
+  const [columns, lines, gap, header] = isPrediction ? [5, 2, 16, 0] : [6, 6, 12, 56];
+  const [cardWidth, cardHeight] = [(1360 - gap * (columns - 1)) / columns, (height / unit - header - gap * (lines - 1)) / lines];
+  context.save();
+  context.scale(unit, unit);
+  if (header) {
+    context.fillStyle = '#FFE84A';
+    quad(context, 0, 7, 10, 34, 8);
+    context.fillStyle = '#ffffff';
+    context.font = '40px "Lilita One"';
+    context.fillText('DESTAQUES', 28, 38);
+  }
+  for (let index = 0; index < columns * lines; index++) {
+    const [name, price, top, bottom] = FORTNITE[index % FORTNITE.length];
+    const [x, y] = [(index % columns) * (cardWidth + gap), header + Math.floor(index / columns) * (cardHeight + gap)];
+    const fill = context.createLinearGradient(0, y, 0, y + cardHeight);
+    fill.addColorStop(0, isPrediction ? '#2f6bff' : top);
+    fill.addColorStop(1, isPrediction ? '#1b2f9e' : bottom);
+    context.beginPath();
+    context.roundRect(x + 1, y + 1, cardWidth - 2, cardHeight - 2, 16);
+    context.fillStyle = fill;
+    context.fill();
+    context.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    context.lineWidth = 2;
+    context.stroke();
+    context.fillStyle = '#ffffff';
+    context.font = '27px "Lilita One"';
+    context.fillText(name, x + 14, y + cardHeight - 46);
+    context.fillStyle = '#FFE84A';
+    context.font = '23px "Lilita One"';
+    context.fillText(isPrediction ? 'Fora há 36 dias' : price, x + 14, y + cardHeight - 16);
+  }
+  context.restore();
+}
