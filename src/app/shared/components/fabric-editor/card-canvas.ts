@@ -169,6 +169,12 @@ const TEMPLATE_TEXT_FIELDS: Record<string, TextFieldOption[]> = {
     { value: 'mosaic.user', label: 'Nome do colecionador', sample: 'Colecionador' },
     { value: 'mosaic.season', label: 'Temporada atual', sample: 'Temporada Atual (C7S1)' },
   ],
+  elementario_collection: [
+    { value: 'collection.owner', label: 'Nome do colecionador', sample: 'Colecionador' },
+    { value: 'collection.season', label: 'Temporada', sample: 'Temporada atual · Capítulo 7 · Temporada 2' },
+    { value: 'collection.progress', label: 'Progresso por extenso', sample: '18 de 30 coletados' },
+    { value: 'collection.percent', label: 'Porcentagem', sample: '60%' },
+  ],
   lojarl_shop: [
     { value: 'shop.summary', label: 'Data, itens e seções', sample: '28/12/2026   •   61 itens   •   11 seções' },
     { value: 'shop.pageNumber', label: 'Número da página', sample: '01' },
@@ -265,6 +271,10 @@ const TEMPLATE_IMAGE_FIELDS: Record<string, ImageFieldOption[]> = {
   tryhardme_card: [{ value: 'tryhard.image', label: 'Arte TryHard / Banana' }],
   garden_cover: [{ value: 'garden.cover', label: 'Capa do Jardim' }],
   elemental_mosaic: [{ value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }],
+  elementario_collection: [
+    { value: 'mosaic.grid', label: 'Área dos Elementais (Mosaico)' }, { value: 'collection.background', label: 'Fundo da temporada' },
+    { value: 'collection.top', label: 'Arte de cima da temporada' }, { value: 'collection.bottom', label: 'Arte de baixo da temporada' },
+  ],
   lojafn_loja: [{ value: 'mosaic.grid', label: 'Área dos itens da loja' }, { value: 'art.vbuck', label: 'Ícone de V-Bucks' }],
   lojafn_previsao: [{ value: 'mosaic.grid', label: 'Área das skins' }],
   lojafn_item: [{ value: 'item.image', label: 'Arte do item' }, { value: 'item.background', label: 'Fundo da raridade' }, { value: 'art.vbuck', label: 'Ícone de V-Bucks' }],

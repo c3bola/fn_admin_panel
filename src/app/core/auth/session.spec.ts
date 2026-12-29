@@ -72,6 +72,8 @@ describe('session', () => {
     expect(session.can('elementario.combos')).toBe(false);
     expect(await open('/groups/1?aba=regras')).toBe(true);
     expect(await open('/bots/fortme/logs')).toBe(true);
+    // As outras telas do Clubinho têm permissão própria.
+    expect([await open('/vip'), await open('/vip/caixa')]).toEqual([true, '/groups']);
     expect(await open('/members')).toBe('/groups');
     expect(await open('/bots/guardaoi')).toBe('/groups');
     await enter({ user: { name: 'Bia', is_owner: false }, bots_access: [], navigation: [] });

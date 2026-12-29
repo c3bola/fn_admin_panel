@@ -1,5 +1,5 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
-  <app-page-header page="Benefícios" [parent]="{ label: 'Clubinho VIP', link: '/vip' }">
+  <app-page-header section="Clubinho" page="Benefícios" [parent]="{ label: 'Planos', link: '/vip/planos' }">
     <button type="button" class="btn-ghost" [disabled]="!changed().length || saving()" (click)="discard()">Descartar</button>
     <button type="button" class="btn-primary" [disabled]="!changed().length || saving()" (click)="save()">
       {{ saving() ? 'Salvando...' : changed().length > 1 ? 'Salvar ' + changed().length + ' planos' : 'Salvar' }}

@@ -1,0 +1,18 @@
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+  <app-page-header section="Clubinho" page="Divulgações"></app-page-header>
+
+  <section class="panel overflow-hidden">
+    <h2 class="panel-title p-4 border-b border-gray-800/60">Divulgações recentes</h2>
+    <ul class="divide-y divide-gray-800/40 ">
+      @for (item of promotions(); track item.id) {
+        <li class="px-6 py-3 flex items-center gap-4 text-sm">
+          <img [src]="item.user | avatar" alt="" class="h-8 w-8 rounded-full">
+          <div class="flex-1 min-w-0"><p class="font-bold text-gray-200 truncate">{{ item.user.name }} <span class="font-normal text-gray-500">· {{ item.kind === 'channel' ? 'Canal de notícias' : item.groupName }} · {{ item.createdAt | date:'short' }}</span></p>
+            <p class="text-xs text-gray-500 truncate">{{ item.caption }}</p>
+            @if (item.reason) { <p class="text-xs text-orange-400 truncate">{{ item.reason }}</p> }</div>
+          <span class="badge shrink-0" [class]="item.status === 'consumed' ? 'bg-green-500/10 text-green-400' : item.status === 'in_review' || item.status === 'uncertain' ? 'bg-orange-500/10 text-orange-400' : 'bg-gray-700/40 text-gray-400'">{{ promotionStatus[item.status] }}</span>
+        </li>
+      } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ promotions() ? 'Nenhuma divulgação ainda.' : 'Carregando...' }}</li> }
+    </ul>
+  </section>
+</div>

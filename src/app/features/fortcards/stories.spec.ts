@@ -1,5 +1,5 @@
 import { FortcardsStoryPage } from '../../core/api/generated';
-import { bySeason, clubPages, moved, pageNumber, pageTexts } from './stories';
+import { bySeason, clubPages, moved, pageNumber, pageTexts, storyText } from './stories';
 
 const page = (id: number, season: string) => ({ id, season }) as FortcardsStoryPage;
 
@@ -15,6 +15,11 @@ describe('álbuns ilustrados', () => {
     expect(pageNumber({ isCover: true, order: null })).toBe('Capa');
     expect(pageNumber({ isCover: false, order: null })).toBe('Oculta');
     expect(pageNumber({ isCover: false, order: 0 })).toBe('001-002');
+  });
+
+  it('junta a história do álbum na ordem de leitura', () => {
+    const pages = [{ isCover: true, order: null, title: 'Capa', story: '', season: '' }, { isCover: false, order: 0, title: 'A Ilha', story: ' Era uma vez. ', season: '1' }];
+    expect(storyText('Capítulo 1', pages)).toBe('Capítulo 1\n\nCapa · Capa\n\n001-002 · A Ilha\nEra uma vez.');
   });
 
   it('muda uma página de lugar sem perder nenhuma', () => {

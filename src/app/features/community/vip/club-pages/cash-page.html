@@ -1,0 +1,39 @@
+<div class="p-6 max-w-[1600px] mx-auto space-y-6">
+  <app-page-header section="Clubinho" page="Caixa"></app-page-header>
+
+  <section class="panel overflow-hidden">
+    <h2 class="panel-title p-4 border-b border-gray-800/60">Caixinha por mês</h2>
+    <div class="overflow-x-auto custom-scrollbar">
+      <table class="w-full text-left text-sm text-gray-300 whitespace-nowrap">
+        <thead class="bg-[#06040e] text-[10px] uppercase text-gray-500 tracking-wider">
+          <tr><th class="px-6 py-3">Mês</th><th class="px-6 py-3">Assinantes</th><th class="px-6 py-3">Arrecadado</th><th class="px-6 py-3">Para sorteios</th><th class="px-6 py-3">Gasto em sorteios</th><th class="px-6 py-3">Saldo de sorteios</th><th class="px-6 py-3">Para a comunidade</th></tr>
+        </thead>
+        <tbody class="divide-y divide-gray-800/40">
+          @for (month of cash()?.months; track month.month) {
+            <tr>
+              <td class="px-6 py-3">{{ month.month.slice(5, 7) }}/{{ month.month.slice(0, 4) }}</td><td class="px-6 py-3">{{ month.subscribers }}</td><td class="px-6 py-3">{{ month.income | currency }}</td>
+              <td class="px-6 py-3">{{ month.raffleIncome | currency }}</td><td class="px-6 py-3">{{ month.raffleCosts | currency }}</td>
+              <td class="px-6 py-3" [class.text-red-400]="month.raffleBalance < 0">{{ month.raffleBalance | currency }}</td><td class="px-6 py-3">{{ month.communityIncome | currency }}</td>
+            </tr>
+          } @empty { <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">{{ cash() ? 'Nenhum pagamento registrado.' : 'Carregando...' }}</td></tr> }
+        </tbody>
+        @if (cash()?.months?.length) {
+          <tfoot class="border-t border-gray-800 font-bold text-white">
+            <tr><td class="px-6 py-3" colspan="2">Total</td><td class="px-6 py-3">{{ cash()!.total.income | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleIncome | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleCosts | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleBalance | currency }}</td><td class="px-6 py-3">{{ cash()!.total.communityIncome | currency }}</td></tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  </section>
+
+  <form class="panel p-5 space-y-5 max-w-3xl" (ngSubmit)="save()">
+    <div><h2 class="panel-title">Valores e PIX</h2><p class="text-xs text-gray-500 mt-1">Piso dos planos, divisão da caixinha e a chave que o bot e os sites mostram. O valor dos upgrades fica inteiro com a comunidade.</p></div>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div><label class="field-label" for="cash-base">Valor mínimo por mês (R$)</label><input id="cash-base" name="base" inputmode="decimal" class="field" [(ngModel)]="form.baseValue"><p class="text-[11px] text-gray-500 mt-1">Nenhum plano à venda pode custar menos que isto.</p></div>
+      <div><label class="field-label" for="cash-raffle">Parte dos sorteios (%)</label><input id="cash-raffle" name="raffle" type="number" min="0" max="100" class="field" [(ngModel)]="form.rafflePercent"><p class="text-[11px] text-gray-500 mt-1">Os outros {{ 100 - form.rafflePercent }}% ficam para a comunidade.</p></div>
+      <div><label class="field-label" for="cash-key">Chave PIX</label><input id="cash-key" name="key" class="field" [(ngModel)]="form.pixKey"></div>
+      <div><label class="field-label" for="cash-holder">Titular</label><input id="cash-holder" name="holder" class="field" [(ngModel)]="form.pixHolder"></div>
+    </div>
+    <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving() || !hasUnsavedChanges()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+  </form>
+</div>

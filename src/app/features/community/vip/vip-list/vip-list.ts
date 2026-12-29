@@ -1,61 +1,39 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { LucideCheck as Check, LucideClock as Clock, LucideCrown as Crown, LucideDynamicIcon, LucideGift as Gift, LucidePencil as Pencil, LucidePlus as Plus, LucideRefreshCw as RefreshCw, LucideSettings as Settings, LucideStar as Star } from '@lucide/angular';
-import { CashConfig, CashReport, ClubChange, ClubPlan, MercadoPagoPixPayment, Promotion, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
+import { LucideCheck as Check, LucideClock as Clock, LucideCrown as Crown, LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus, LucideRefreshCw as RefreshCw, LucideStar as Star } from '@lucide/angular';
+import { ClubChange, ClubPlan, VipList, VipMember, VipPayment, VIPsService, VipUsage } from '../../../../core/api/generated';
 import { ModalComponent } from '../../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
-import { PersonPickerComponent } from '../../../../shared/ui/person-picker';
 import { StatCardComponent } from '../../../../shared/ui/stat-card';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
-import { AvatarPipe, parseMoney } from '../../../../shared/utils/format';
+import { AvatarPipe } from '../../../../shared/utils/format';
 import { BenefitKey, BENEFITS, PROMOTION_STATUS } from '../club-benefits';
-import { ClubPlansComponent } from '../club-plans/club-plans';
-import { PayerAccountsComponent } from '../payer-accounts/payer-accounts';
+import { PaymentDialogComponent } from '../payment-dialog/payment-dialog';
 
 @Component({
   selector: 'app-vip-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, LucideDynamicIcon, AvatarPipe, ClubPlansComponent, ModalComponent, PageHeaderComponent, PayerAccountsComponent, PersonPickerComponent, StatCardComponent, ToggleComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, LucideDynamicIcon, AvatarPipe, ModalComponent, PageHeaderComponent, PaymentDialogComponent, StatCardComponent, ToggleComponent],
   templateUrl: './vip-list.html',
 })
 export class VipListComponent {
   private readonly vips = inject(VIPsService);
-  private readonly accounts = viewChild(PayerAccountsComponent);
   readonly list = signal<VipList | null>(null);
   /** Quem deixou de assinar não é membro do Clubinho: fica numa lista à parte, para renovar ou ver o histórico. */
   readonly showFormer = signal(false);
   readonly shown = computed(() => (this.list()?.data ?? []).filter((member) => (member.status === 'Inativo') === this.showFormer()));
-  readonly cash = signal<CashReport | null>(null);
-  readonly config = signal<CashConfig | null>(null);
   readonly selected = signal<VipMember | null>(null);
   readonly payments = signal<VipPayment[]>([]);
   readonly usage = signal<VipUsage | null>(null);
   readonly plans = signal<ClubPlan[] | null>(null);
-  readonly promotions = signal<Promotion[] | null>(null);
-  readonly mpPayments = signal<MercadoPagoPixPayment[] | null>(null);
-  readonly sellable = computed(() => (this.plans() ?? []).filter((plan) => plan.isActive));
-  readonly dialog = signal<'payment' | 'config' | null>(null);
+  /** Pessoa do pagamento que está sendo registrado. */
+  readonly paying = signal<VipMember | 'new' | null>(null);
   readonly saving = signal(false);
   readonly syncing = signal(false);
 
   readonly benefits = BENEFITS;
   readonly promotionStatus = PROMOTION_STATUS;
-  readonly mpStatusLabel: Record<string, string> = {
-    received: 'Recebido',
-    awaiting_choice: 'Aguardando escolha',
-    confirmed: 'Confirmado',
-    awaiting_admin: 'Aguardando ADM',
-    unmatched: 'Não identificado',
-    ambiguous: 'Cadastro ambíguo',
-    ignored: 'Ignorado',
-    refunded: 'Devolvido',
-  };
-  /** Recebimento do Mercado Pago que o registro aberto vai resolver. */
-  readonly settling = signal<MercadoPagoPixPayment | null>(null);
-  payment = { telegramId: null as number | null, amount: '', months: 1, paymentMethod: 'pix', planId: null as number | null, linkAccount: false };
-  configForm = { baseValue: '', rafflePercent: 0, pixKey: '', pixHolder: '' };
   expiresAt = '';
 
   readonly Crown = Crown;
@@ -65,51 +43,20 @@ export class VipListComponent {
   readonly Pencil = Pencil;
   readonly Plus = Plus;
   readonly RefreshCw = RefreshCw;
-  readonly Settings = Settings;
-  readonly Gift = Gift;
 
   constructor() {
     void this.load();
     void this.loadPlans();
-    void request(this.vips.listPromotions()).then((promotions) => promotions && this.promotions.set(promotions));
-    void this.loadMpPayments();
   }
 
-  async loadMpPayments() {
-    const payments = await request(this.vips.listMercadoPagoPayments());
-    if (payments) this.mpPayments.set(payments);
-  }
-
-  canSettle(item: MercadoPagoPixPayment): boolean {
-    return !['confirmed', 'ignored', 'refunded'].includes(item.status);
-  }
-
-  settle(item: MercadoPagoPixPayment) {
-    this.newPayment();
-    this.payment = { ...this.payment, telegramId: item.user?.telegramId ?? null, amount: item.amount.toFixed(2).replace('.', ','), linkAccount: Boolean(item.accountLabel) && !item.accountOwner };
-    this.settling.set(item);
-  }
-
-  async dismiss(item: MercadoPagoPixPayment) {
-    if (!(await confirmAction('Ignorar este PIX?', 'Use quando o valor não é do Clubinho. Ele sai da fila e continua no histórico.', 'Ignorar'))) return;
-    if (await request(this.vips.dismissMercadoPagoPayment(item.id), 'Pagamento ignorado.')) await this.loadMpPayments();
-  }
-
-  /** O valor mínimo da configuração é o piso do preço dos planos. */
   async loadPlans() {
-    const [plans, config] = await Promise.all([request(this.vips.listClubPlans()), request(this.vips.getVipCashConfig())]);
+    const plans = await request(this.vips.listClubPlans());
     if (plans) this.plans.set(plans);
-    if (config) this.config.set(config);
-  }
-
-  async plansChanged() {
-    await Promise.all([this.loadPlans(), this.load()]);
   }
 
   async load() {
-    const [list, cash] = await Promise.all([request(this.vips.vipsGet()), request(this.vips.getVipCash())]);
+    const list = await request(this.vips.vipsGet());
     if (list) this.list.set(list);
-    if (cash) this.cash.set(cash);
   }
 
   async open(member: VipMember) {
@@ -133,19 +80,13 @@ export class VipListComponent {
   }
 
   newPayment(member?: VipMember) {
-    const plan = this.plans()?.find((item) => member ? item.id === member.plan.id : item.isDefault);
-    const value = plan ? plan.monthlyPrice : this.config()?.baseValue;
-    this.payment = { telegramId: member?.telegramId ?? null, amount: value ? value.toFixed(2).replace('.', ',') : '', months: 1, paymentMethod: 'pix', planId: plan?.id ?? null, linkAccount: false };
-    this.settling.set(null);
     this.selected.set(null);
-    this.dialog.set('payment');
+    this.paying.set(member ?? 'new');
   }
 
-  /** O valor acompanha o plano e os meses; quem registra ainda pode corrigir. */
-  suggestAmount() {
-    if (this.settling()) return;
-    const price = this.plans()?.find((plan) => plan.id === this.payment.planId)?.monthlyPrice;
-    this.payment.amount = price ? (price * (this.payment.months || 1)).toFixed(2).replace('.', ',') : '';
+  async paid() {
+    this.paying.set(null);
+    await Promise.all([this.loadPlans(), this.load()]);
   }
 
   async changePlan(planId: number) {
@@ -167,18 +108,6 @@ export class VipListComponent {
     this.syncing.set(false);
     if (!result) return;
     toast('success', `Sincronização concluída: ${result.promoted} promovidos, ${result.revoked} revogados${result.failed ? `, ${result.failed} falhas` : ''}.`);
-  }
-
-  async savePayment() {
-    if (this.saving()) return;
-    const amount = parseMoney(this.payment.amount);
-    if (!this.payment.telegramId || amount === null) return toast('warning', 'Informe a pessoa e o valor pago.');
-    this.saving.set(true);
-    const saved = await request(this.vips.createVipPayment({ telegramId: this.payment.telegramId, amount, months: this.payment.months, paymentMethod: this.payment.paymentMethod, planId: this.payment.planId ?? undefined, mpPaymentRecordId: this.settling()?.id, linkAccount: this.settling() ? this.payment.linkAccount : undefined }), 'Pagamento registrado.');
-    this.saving.set(false);
-    if (!saved) return;
-    this.dialog.set(null);
-    await Promise.all([this.plansChanged(), this.loadMpPayments(), this.accounts()?.load()]);
   }
 
   async saveExpiration() {
@@ -220,28 +149,5 @@ export class VipListComponent {
     if (result === undefined) return;
     this.selected.set(null);
     await this.load();
-  }
-
-  openConfig() {
-    const config = this.config();
-    if (!config) return;
-    this.configForm = { baseValue: config.baseValue.toFixed(2).replace('.', ','), rafflePercent: config.rafflePercent, pixKey: config.pixKey ?? '', pixHolder: config.pixHolder ?? '' };
-    this.dialog.set('config');
-  }
-
-  async saveConfig() {
-    if (this.saving()) return;
-    const baseValue = parseMoney(this.configForm.baseValue);
-    if (baseValue === null) return toast('warning', 'Informe um valor mínimo válido.');
-    const rafflePercent = Math.max(0, Math.min(100, Math.round(Number(this.configForm.rafflePercent) || 0)));
-    this.saving.set(true);
-    const saved = await request(this.vips.updateVipCashConfig({
-      baseValue, rafflePercent, communityPercent: 100 - rafflePercent,
-      pixKey: this.configForm.pixKey.trim() || null, pixHolder: this.configForm.pixHolder.trim() || null,
-    }), 'Configuração salva.');
-    this.saving.set(false);
-    if (!saved) return;
-    this.dialog.set(null);
-    await this.plansChanged();
   }
 }

@@ -18,6 +18,10 @@ const PLACES: Record<SiteTemplatePlace.PlaceEnum, { where: string; note: string;
     where: 'Os combos publicados, a prévia do montador e a imagem para baixar no Elementário.', fallback: 'Modelo padrão',
     note: 'Os combos já publicados são desenhados de novo aos poucos, e a imagem atual fica no ar até lá. O comando /combo do bot tem escolha própria, na resposta do comando.',
   },
+  elementario_collection: {
+    where: 'A imagem que cada pessoa baixa da própria coleção, em elementario.fortcards.me.', fallback: 'Modelo padrão',
+    note: 'O fundo e as artes seguem o tema publicado na temporada. A imagem é desenhada na hora em que a pessoa pede.',
+  },
 };
 
 /** Ferramentas → Sites: o logo de cada site e o modelo do Fabric que cada um mostra. */

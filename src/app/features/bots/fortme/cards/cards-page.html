@@ -48,10 +48,11 @@
 @if (previewing()) {
   <app-modal heading="Imagem final" subtitle="Desenhada pelo mesmo serviço do bot, com dados de exemplo" width="max-w-4xl" (closed)="previewing.set(false)">
     <div class="space-y-4">
-      @if (templateCode() === 'elemental_mosaic') {
+      @if (isMosaic()) {
         <div class="flex flex-wrap items-end gap-3">
-          <div><label class="field-label" for="sc-items">Elementais</label><select id="sc-items" class="field" [disabled]="scenario.isSingle" [(ngModel)]="scenario.items">@for (total of [1, 6, 24, 60, 100]; track total) { <option [ngValue]="total">{{ total }}</option> }</select></div>
+          <div><label class="field-label" for="sc-items">Elementais</label><select id="sc-items" class="field" [disabled]="!!scenario.isSingle" [(ngModel)]="scenario.items">@for (total of [1, 6, 24, 60, 100]; track total) { <option [ngValue]="total">{{ total }}</option> }</select></div>
           <div><label class="field-label" for="sc-owned">Coletados</label><select id="sc-owned" class="field" [(ngModel)]="scenario.ownedPercent">@for (percent of [0, 60, 100]; track percent) { <option [ngValue]="percent">{{ percent }}%</option> }</select></div>
+          @if (templateCode() === 'elementario_collection') { <div><label class="field-label" for="sc-theme">Tema</label><select id="sc-theme" class="field" [(ngModel)]="scenario.theme">@for (theme of themes; track theme.value) { <option [ngValue]="theme.value">{{ theme.label }}</option> }</select></div> }
           <label class="flex items-center gap-2 text-sm text-gray-300 h-10"><input type="checkbox" class="accent-purple-500" [(ngModel)]="scenario.isSingle"> Um só personagem</label>
           <button type="button" class="btn-primary" [disabled]="drawing()" (click)="drawPreview()">Desenhar</button>
         </div>

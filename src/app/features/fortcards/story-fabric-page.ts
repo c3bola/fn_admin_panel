@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideCopy as Copy, LucideDynamicIcon, LucideImage as ImageIcon, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideType as Type } from '@lucide/angular';
+import { LucideArrowLeft as ArrowLeft, LucideArrowRight as ArrowRight, LucideBookOpen as BookOpen, LucideCopy as Copy, LucideDynamicIcon, LucideImage as ImageIcon, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideType as Type } from '@lucide/angular';
 import { FortcardsService, FortcardsStory, FortcardsStoryCard, FortcardsStoryContent, FortcardsStoryDetail, FortcardsStoryPageDetail, RenderPreview } from '../../core/api/generated';
 import { ALBUM_TEMPLATE, CardCanvas } from '../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent, SlotCard } from '../../shared/components/fabric-editor/fabric-editor';
@@ -11,11 +11,13 @@ import { confirmAction, request } from '../../shared/utils/feedback';
 import { assetUrl } from '../../shared/utils/format';
 import { StoryCardPickerComponent } from './card-picker';
 import { bySeason, EFFECTS, pageNumber, pageTexts } from './stories';
+import { StoryAddPageComponent } from './story-add-page';
+import { StoryTextComponent } from './story-text';
 
 /** Fabric dos álbuns: cada página tem o próprio modelo. É separado do editor dos bots, que cuida das imagens enviadas no Telegram. */
 @Component({
   selector: 'app-story-fabric-page',
-  imports: [DatePipe, DecimalPipe, FabricEditorComponent, FormsModule, LucideDynamicIcon, ModalComponent, RouterLink, StoryCardPickerComponent],
+  imports: [DatePipe, DecimalPipe, FabricEditorComponent, FormsModule, LucideDynamicIcon, ModalComponent, RouterLink, StoryAddPageComponent, StoryCardPickerComponent, StoryTextComponent],
   host: { class: 'h-full flex flex-col', '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <header class="shrink-0 min-h-16 py-2 px-5 border-b border-gray-800/60 bg-[#0c0817] flex flex-wrap items-center justify-between gap-3">
@@ -27,6 +29,10 @@ import { bySeason, EFFECTS, pageNumber, pageTexts } from './stories';
         </select>
         <button type="button" class="btn-icon" title="Próxima página" aria-label="Próxima página" [disabled]="index() < 0 || index() >= (story()?.pages?.length ?? 0) - 1" (click)="step(1)"><svg [lucideIcon]="ArrowRight" class="h-4 w-4"></svg></button>
         @if (page() && !page()!.isCover) { <button type="button" class="btn-icon" title="Duplicar esta página, sem os cards" aria-label="Duplicar página" [disabled]="busy()" (click)="copy()"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button> }
+        @if (story()) {
+          <button type="button" class="btn-ghost" [disabled]="busy()" (click)="add()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Nova página</button>
+          <button type="button" class="btn-ghost" (click)="reading.set(true)"><svg [lucideIcon]="BookOpen" class="h-4 w-4"></svg> Ver a história</button>
+        }
         @if (story(); as item) { <a class="text-xs text-purple-400 underline" [routerLink]="['/fortcards/albuns', item.id]">Ver o álbum</a> }
       </div>
       @if (page(); as current) {
@@ -55,6 +61,8 @@ import { bySeason, EFFECTS, pageNumber, pageTexts } from './stories';
       <app-fabric-editor [template]="canvas()" [dimensions]="size" [templateCode]="template" [texts]="texts()" [slotCards]="cards()" (slotsWanted)="picking.set($event)"></app-fabric-editor>
     } @else { <p class="m-auto text-sm text-gray-500">{{ ready() ? 'Nenhuma página para editar.' : 'Carregando...' }}</p> }
 
+    @if (adding() && story(); as item) { <app-story-add-page [story]="item" [after]="page()?.id ?? null" (created)="created($event)" (closed)="adding.set(false)"></app-story-add-page> }
+    @if (reading() && story(); as item) { <app-story-text [story]="item" (changed)="loadStory(item.id)" (closed)="reading.set(false)"></app-story-text> }
     @if (picking(); as mode) { <app-story-card-picker [single]="mode === 'swap'" [used]="used()" (picked)="place($event, mode)" (closed)="picking.set(null)"></app-story-card-picker> }
     @if (previewing()) {
       <app-modal heading="Imagem final" subtitle="Como o site recebe. Os cards entram por cima, conforme a coleção de cada pessoa" width="max-w-6xl" (closed)="previewing.set(false)">
@@ -80,6 +88,8 @@ export class StoryFabricPageComponent implements OnInit {
   readonly ready = signal(false);
   readonly busy = signal(false);
   readonly writing = signal(false);
+  readonly adding = signal(false);
+  readonly reading = signal(false);
   readonly drawing = signal(false);
   readonly previewing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);
@@ -96,8 +106,10 @@ export class StoryFabricPageComponent implements OnInit {
   readonly number = pageNumber;
   readonly ArrowLeft = ArrowLeft;
   readonly ArrowRight = ArrowRight;
+  readonly BookOpen = BookOpen;
   readonly Copy = Copy;
   readonly ImageIcon = ImageIcon;
+  readonly Plus = Plus;
   readonly Rocket = Rocket;
   readonly RotateCcw = RotateCcw;
   readonly Save = Save;
@@ -113,7 +125,7 @@ export class StoryFabricPageComponent implements OnInit {
     this.ready.set(true);
   }
 
-  private async loadStory(id: number) {
+  async loadStory(id: number) {
     const story = await request(this.api.getFortcardsStory(id));
     if (story) this.story.set(story);
     return story;
@@ -214,6 +226,14 @@ export class StoryFabricPageComponent implements OnInit {
     const page = await this.run(() => request(this.api.createFortcardsStoryPage(storyId, { copyFrom: id, afterPageId: id }), 'Cópia criada como rascunho, sem os cards.'));
     if (!page) return;
     await this.loadStory(storyId);
+    this.show(page);
+  }
+
+  async add() { if (await this.canLeave()) this.adding.set(true); }
+
+  async created(page: FortcardsStoryPageDetail) {
+    this.adding.set(false);
+    await this.loadStory(page.storyId);
     this.show(page);
   }
 

@@ -38,7 +38,7 @@ const FIELDS: { key: NumberSetting; label: string; hint: string; min: number; ma
           <div><span class="field-label">Números na página inicial do site</span><span class="flex items-center gap-3 min-h-10 text-sm text-gray-300"><app-toggle label="Mostrar os números na página inicial" [checked]="item.homeStatsEnabled" (checkedChange)="form.set({ ...item, homeStatsEnabled: $event })" /> {{ item.homeStatsEnabled ? 'Aparecem' : 'Ocultos' }}</span><p class="text-[11px] text-gray-500 mt-1">Total de cards, de colecionadores e de trocas feitas, abaixo dos botões.</p></div>
           <div class="sm:col-span-2 lg:col-span-3"><label class="field-label" for="fc-s-signature">Assinatura do card</label><input id="fc-s-signature" name="signature" maxlength="80" class="field" [(ngModel)]="item.signature"><p class="text-[11px] text-gray-500 mt-1">Texto do rodapé de todos os cards. Vazio tira a assinatura. As imagens já enviadas são desenhadas de novo no próximo pedido.</p></div>
         </div>
-        <p class="text-xs text-gray-400">A quantidade de skins do Clube por mês é definida em cada plano, em <a routerLink="/vip" class="text-purple-400 underline">Clubinho (VIPs) &gt; Planos</a>.</p>
+        <p class="text-xs text-gray-400">A quantidade de skins do Clube por mês é definida em cada plano, em <a routerLink="/vip/planos" class="text-purple-400 underline">Clubinho (VIPs) &gt; Planos</a>.</p>
         <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar ajustes' }}</button></div>
       </form>
     } @else { <p class="p-8 text-center text-sm text-gray-500">Carregando...</p> }`,

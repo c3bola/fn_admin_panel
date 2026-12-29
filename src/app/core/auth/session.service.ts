@@ -33,12 +33,13 @@ export class SessionService {
   /** Primeira tela liberada: é para onde vai quem abre um endereço que não é dele. */
   readonly home = computed(() => this.navigation()[0]?.items[0]?.route ?? this.botsAccess().map((bot) => `/bots/${bot.id}`)[0] ?? '/sem-acesso');
 
-  /** SuperAdmin abre tudo; os demais, só as seções do próprio menu e os bots liberados. */
+  /** `/vip` é só a lista de assinantes: as outras telas do Clubinho têm permissão própria.
+   * SuperAdmin abre tudo; os demais, só as seções do próprio menu e os bots liberados. */
   canOpen(url: string): boolean {
     if (this.currentUser()?.is_owner) return true;
     const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
     const allowed = [...this.navigation().flatMap((section) => section.items.map((item) => item.route!)), ...this.botsAccess().map((bot) => `/bots/${bot.id}`)];
-    return allowed.some((route) => path === route || path.startsWith(`${route}/`));
+    return allowed.some((route) => path === route || (route !== '/vip' && path.startsWith(`${route}/`)));
   }
 
   get token(): string | null { return localStorage.getItem(TOKEN_KEY); }

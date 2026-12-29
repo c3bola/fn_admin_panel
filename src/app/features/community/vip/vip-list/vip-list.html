@@ -1,8 +1,6 @@
 <div class="p-6 max-w-[1600px] mx-auto space-y-6">
-  <app-page-header page="Clubinho VIP">
+  <app-page-header section="Clubinho" page="Assinantes">
     <button type="button" class="btn-ghost" [disabled]="syncing()" (click)="syncTelegram()"><svg [lucideIcon]="RefreshCw" [class]="'h-4 w-4' + (syncing() ? ' animate-spin' : '')"></svg> {{ syncing() ? 'Sincronizando...' : 'Sincronizar no Telegram' }}</button>
-    <a routerLink="/vip/beneficios" class="btn-ghost"><svg [lucideIcon]="Gift" class="h-4 w-4"></svg> Benefícios por plano</a>
-    <button type="button" class="btn-ghost" [disabled]="!config()" (click)="openConfig()"><svg [lucideIcon]="Settings" class="h-4 w-4"></svg> Valores e PIX</button>
     <button type="button" class="btn-primary" (click)="newPayment()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Registrar pagamento</button>
   </app-page-header>
 
@@ -19,7 +17,6 @@
         <button type="button" role="tab" [attr.aria-selected]="!showFormer()" [class]="showFormer() ? 'btn-ghost' : 'btn-primary'" (click)="showFormer.set(false)">Assinantes</button>
         <button type="button" role="tab" [attr.aria-selected]="showFormer()" [class]="showFormer() ? 'btn-primary' : 'btn-ghost'" (click)="showFormer.set(true)">Ex-assinantes</button>
       </div>
-      @if (config()) { <span class="text-xs text-gray-500">{{ config()!.pixKey ? 'Chave PIX cadastrada' : 'Nenhuma chave PIX cadastrada' }}</span> }
     </div>
     <div class="overflow-x-auto custom-scrollbar">
       <table class="w-full text-left text-sm text-gray-300 whitespace-nowrap">
@@ -50,88 +47,6 @@
             </tr>
           } @empty { <tr><td colspan="7" class="px-6 py-12 text-center text-gray-500">{{ !list() ? 'Carregando...' : showFormer() ? 'Ninguém deixou de assinar.' : 'Nenhuma assinatura vigente.' }}</td></tr> }
         </tbody>
-      </table>
-    </div>
-  </section>
-
-  <app-club-plans [plans]="plans()" [minimum]="config()?.baseValue ?? null" (changed)="plansChanged()"></app-club-plans>
-
-  <section class="panel overflow-hidden">
-    <h2 class="panel-title p-4 border-b border-gray-800/60">Pagamentos PIX (Mercado Pago)</h2>
-    <ul class="divide-y divide-gray-800/40 max-h-96 overflow-y-auto custom-scrollbar">
-      @for (item of mpPayments(); track item.id) {
-        <li class="px-6 py-3 flex items-center justify-between gap-4 text-sm">
-          <div class="min-w-0">
-            <p class="font-bold text-gray-200 truncate">
-              {{ item.user?.name ?? item.payerName ?? 'Pagador não identificado' }}
-              <span class="font-normal text-gray-500">· {{ item.createdAt | date:'short' }} · MP #{{ item.mpPaymentId }}</span>
-            </p>
-            <p class="text-xs text-gray-500 truncate">
-              @if (item.payerName) { Webhook: {{ item.payerName }} }
-              @if (item.payerCpf) { · {{ item.payerCpf }} }
-              @if (item.accountLabel ?? item.payerBank; as origin) { · {{ origin }} }
-              @if (item.endToEndId) { · Pix {{ item.endToEndId }} }
-              @if (item.chosenPlanName && item.chosenMonths) { · {{ item.chosenPlanName }} ({{ item.chosenMonths }} {{ item.chosenMonths === 1 ? 'mês' : 'meses' }}) }
-              @if (item.ticketId) { · Ticket #{{ item.ticketId.toUpperCase() }} }
-            </p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <strong class="text-yellow-500">{{ item.amount | currency }}</strong>
-            @if (item.isAutomatic) {
-              <span class="badge bg-blue-500/10 text-blue-400">Automático</span>
-            }
-            @if (item.planPending) {
-              <span class="badge bg-orange-500/10 text-orange-400">A definir plano</span>
-            }
-            <span class="badge" [class]="item.status === 'confirmed' ? 'bg-green-500/10 text-green-400' : item.status === 'awaiting_admin' || item.status === 'awaiting_choice' ? 'bg-orange-500/10 text-orange-400' : 'bg-gray-700/40 text-gray-400'">{{ mpStatusLabel[item.status] ?? item.status }}</span>
-            @if (canSettle(item)) {
-              <button type="button" class="btn-ghost" (click)="settle(item)">Vincular e registrar</button>
-              <button type="button" class="btn-ghost" (click)="dismiss(item)">Ignorar</button>
-            }
-          </div>
-        </li>
-      } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ mpPayments() ? 'Nenhum pagamento PIX recebido via Mercado Pago ainda.' : 'Carregando...' }}</li> }
-    </ul>
-  </section>
-
-  <app-payer-accounts (changed)="loadMpPayments()"></app-payer-accounts>
-
-  <section class="panel overflow-hidden">
-    <h2 class="panel-title p-4 border-b border-gray-800/60">Divulgações recentes</h2>
-    <ul class="divide-y divide-gray-800/40 max-h-96 overflow-y-auto custom-scrollbar">
-      @for (item of promotions(); track item.id) {
-        <li class="px-6 py-3 flex items-center gap-4 text-sm">
-          <img [src]="item.user | avatar" alt="" class="h-8 w-8 rounded-full">
-          <div class="flex-1 min-w-0"><p class="font-bold text-gray-200 truncate">{{ item.user.name }} <span class="font-normal text-gray-500">· {{ item.kind === 'channel' ? 'Canal de notícias' : item.groupName }} · {{ item.createdAt | date:'short' }}</span></p>
-            <p class="text-xs text-gray-500 truncate">{{ item.caption }}</p>
-            @if (item.reason) { <p class="text-xs text-orange-400 truncate">{{ item.reason }}</p> }</div>
-          <span class="badge shrink-0" [class]="item.status === 'consumed' ? 'bg-green-500/10 text-green-400' : item.status === 'in_review' || item.status === 'uncertain' ? 'bg-orange-500/10 text-orange-400' : 'bg-gray-700/40 text-gray-400'">{{ promotionStatus[item.status] }}</span>
-        </li>
-      } @empty { <li class="py-8 text-center text-sm text-gray-500">{{ promotions() ? 'Nenhuma divulgação ainda.' : 'Carregando...' }}</li> }
-    </ul>
-  </section>
-
-  <section class="panel overflow-hidden">
-    <h2 class="panel-title p-4 border-b border-gray-800/60">Caixinha</h2>
-    <div class="overflow-x-auto custom-scrollbar">
-      <table class="w-full text-left text-sm text-gray-300 whitespace-nowrap">
-        <thead class="bg-[#06040e] text-[10px] uppercase text-gray-500 tracking-wider">
-          <tr><th class="px-6 py-3">Mês</th><th class="px-6 py-3">Assinantes</th><th class="px-6 py-3">Arrecadado</th><th class="px-6 py-3">Para sorteios</th><th class="px-6 py-3">Gasto em sorteios</th><th class="px-6 py-3">Saldo de sorteios</th><th class="px-6 py-3">Para a comunidade</th></tr>
-        </thead>
-        <tbody class="divide-y divide-gray-800/40">
-          @for (month of cash()?.months; track month.month) {
-            <tr>
-              <td class="px-6 py-3">{{ month.month.slice(5, 7) }}/{{ month.month.slice(0, 4) }}</td><td class="px-6 py-3">{{ month.subscribers }}</td><td class="px-6 py-3">{{ month.income | currency }}</td>
-              <td class="px-6 py-3">{{ month.raffleIncome | currency }}</td><td class="px-6 py-3">{{ month.raffleCosts | currency }}</td>
-              <td class="px-6 py-3" [class.text-red-400]="month.raffleBalance < 0">{{ month.raffleBalance | currency }}</td><td class="px-6 py-3">{{ month.communityIncome | currency }}</td>
-            </tr>
-          } @empty { <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">{{ cash() ? 'Nenhum pagamento registrado.' : 'Carregando...' }}</td></tr> }
-        </tbody>
-        @if (cash()?.months?.length) {
-          <tfoot class="border-t border-gray-800 font-bold text-white">
-            <tr><td class="px-6 py-3" colspan="2">Total</td><td class="px-6 py-3">{{ cash()!.total.income | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleIncome | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleCosts | currency }}</td><td class="px-6 py-3">{{ cash()!.total.raffleBalance | currency }}</td><td class="px-6 py-3">{{ cash()!.total.communityIncome | currency }}</td></tr>
-          </tfoot>
-        }
       </table>
     </div>
   </section>
@@ -180,6 +95,7 @@
             <li class="py-2 flex justify-between items-center gap-3">
               <span class="text-gray-400">
                 {{ item.paidAt | date:'shortDate' }} · até {{ item.endDate | date:'shortDate' }}{{ item.planName ? ' · ' + item.planName : '' }}
+                @if (item.isUpgrade) { <span class="ml-1.5 px-1.5 py-0.5 rounded bg-yellow-500/10 text-yellow-400 text-[10px]">Upgrade</span> }
                 @if (item.isAutomatic) { <span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px]">Automático</span> }
                 @if (item.planPending) { <span class="ml-1.5 px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-400 text-[10px]">A definir plano</span> }
               </span>
@@ -216,35 +132,6 @@
   </app-modal>
 }
 
-@if (dialog() === 'payment') {
-  <app-modal heading="Registrar pagamento" subtitle="Cada mês soma 30 dias à assinatura" width="max-w-md" (closed)="dialog.set(null)">
-    <form id="payment" class="grid grid-cols-2 gap-4" (ngSubmit)="savePayment()">
-      <div class="col-span-2"><label class="field-label" for="pay-user">Pessoa</label><app-person-picker inputId="pay-user" [(telegramId)]="payment.telegramId"></app-person-picker></div>
-      <div class="col-span-2"><label class="field-label" for="pay-plan">Plano</label><select id="pay-plan" name="planId" class="field" [(ngModel)]="payment.planId" (ngModelChange)="suggestAmount()">@for (plan of sellable(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}{{ plan.monthlyPrice === null ? ' (preço a definir)' : '' }}</option> }</select></div>
-      <div><label class="field-label" for="pay-amount">Valor pago (R$)</label><input id="pay-amount" name="amount" inputmode="decimal" class="field" [disabled]="!!settling()" [(ngModel)]="payment.amount"></div>
-      <div><label class="field-label" for="pay-months">Meses</label><input id="pay-months" name="months" type="number" min="1" max="24" class="field" [(ngModel)]="payment.months" (ngModelChange)="suggestAmount()"></div>
-      <div class="col-span-2"><label class="field-label" for="pay-method">Forma de pagamento</label><select id="pay-method" name="method" class="field" [disabled]="!!settling()" [(ngModel)]="payment.paymentMethod"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="cortesia">Cortesia</option></select></div>
-      @if (settling()?.accountLabel; as account) {
-        @if (settling()?.accountOwner?.telegramId !== payment.telegramId || !payment.telegramId) {
-          <div class="col-span-2 flex items-center justify-between gap-3 text-sm text-gray-200">
-            <span>{{ settling()?.accountOwner ? 'Passar a conta para esta pessoa' : 'Lembrar a conta desta pessoa' }}<small class="block text-xs text-gray-500">{{ account }}{{ settling()?.accountOwner ? ' · hoje é de ' + settling()?.accountOwner?.name : '' }}. Os próximos Pix dela serão reconhecidos sozinhos.</small></span>
-            <app-toggle label="Vincular a conta de origem" [(checked)]="payment.linkAccount"></app-toggle>
-          </div>
-        }
-      }
-    </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="payment" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Registrando...' : 'Registrar' }}</button></div>
-  </app-modal>
-}
-
-@if (dialog() === 'config') {
-  <app-modal heading="Valores e PIX" subtitle="Piso dos planos, divisão da caixinha e chave que o bot mostra" width="max-w-md" (closed)="dialog.set(null)">
-    <form id="cash" class="space-y-4" (ngSubmit)="saveConfig()">
-      <div><label class="field-label" for="cash-base">Valor mínimo por mês (R$)</label><input id="cash-base" name="base" inputmode="decimal" class="field" [(ngModel)]="configForm.baseValue"><p class="text-[11px] text-gray-500 mt-1">Nenhum plano à venda pode custar menos que isto. O preço de cada plano é definido em Planos.</p></div>
-      <div><label class="field-label" for="cash-raffle">Parte dos sorteios (%)</label><input id="cash-raffle" name="raffle" type="number" min="0" max="100" class="field" [(ngModel)]="configForm.rafflePercent"><p class="text-[11px] text-gray-500 mt-1">Os outros {{ 100 - configForm.rafflePercent }}% ficam para a comunidade.</p></div>
-      <div><label class="field-label" for="cash-key">Chave PIX</label><input id="cash-key" name="key" class="field" [(ngModel)]="configForm.pixKey"></div>
-      <div><label class="field-label" for="cash-holder">Titular</label><input id="cash-holder" name="holder" class="field" [(ngModel)]="configForm.pixHolder"></div>
-    </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="dialog.set(null)">Cancelar</button><button type="submit" form="cash" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
-  </app-modal>
+@if (paying(); as target) {
+  <app-payment-dialog [plans]="plans() ?? []" [member]="target === 'new' ? null : target" (saved)="paid()" (closed)="paying.set(null)"></app-payment-dialog>
 }

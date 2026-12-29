@@ -3,7 +3,7 @@ import { Component, computed, inject, input, OnInit, signal, viewChild } from '@
 import { FormsModule } from '@angular/forms';
 import { LucideCopy as Copy, LucideImage as ImageIcon, LucideDynamicIcon, LucideGlobe as Globe, LucidePlus as Plus, LucideRocket as Rocket, LucideRotateCcw as RotateCcw, LucideSave as Save, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { version as fabricVersion } from 'fabric';
-import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderTemplate, RenderTemplateDetail, RenderTemplatesService, SiteTemplatePlace } from '../../../../core/api/generated';
+import { ContentsService, ContentSummary, SupporterCode, ElementalCategory, RenderPreview, RenderPreviewRequest, RenderTemplate, RenderTemplateDetail, RenderTemplatesService, SiteTemplatePlace } from '../../../../core/api/generated';
 import { CanvasSize, CARD, CardCanvas, raritiesFor } from '../../../../shared/components/fabric-editor/card-canvas';
 import { FabricEditorComponent } from '../../../../shared/components/fabric-editor/fabric-editor';
 import { ModalComponent } from '../../../../shared/ui/modal';
@@ -11,6 +11,8 @@ import { confirmAction, promptText, request, toast } from '../../../../shared/ut
 import { SessionService } from '../../../../core/auth/session.service';
 import { assetUrl } from '../../../../shared/utils/format';
 import { firstValueFrom } from 'rxjs';
+
+type PreviewScenario = NonNullable<RenderPreviewRequest['scenario']>;
 
 @Component({
   selector: 'app-cards-page',
@@ -58,6 +60,7 @@ export class CardsPageComponent implements OnInit {
       }).map(([field, file]) => [field, assetUrl(`/uploads/lojarl/${file}.webp`)])),
       // Os dois bots de loja têm campos com o mesmo nome.
       ...(this.templateCode().startsWith('lojafn_') ? { 'item.background': background, 'item.image': this.samples()['skin.image'] ?? null, 'art.vbuck': assetUrl('/uploads/lojafortnite/vbuck.png') } : {}),
+      'collection.background': assetUrl('/uploads/elementario/padrao/background.png'), 'collection.top': assetUrl('/uploads/elementario/padrao/top.webp'), 'collection.bottom': assetUrl('/uploads/elementario/padrao/bottom.webp'),
       ...Object.fromEntries(['give', 'take'].flatMap((side) => [
         [`trade.${side}.image`, this.samples()['card.image'] ?? null], [`trade.${side}.background`, background], [`trade.${side}.frame`, frame], [`trade.${side}.gradient`, gradient],
         [`trade.${side}.type`, assetUrl('/uploads/fortcards/types/itemshop.webp')]])),
@@ -78,7 +81,11 @@ export class CardsPageComponent implements OnInit {
   readonly previewing = signal(false);
   readonly drawing = signal(false);
   readonly preview = signal<RenderPreview | null>(null);
-  scenario = { items: 24, ownedPercent: 60, isSingle: false };
+  scenario: PreviewScenario = { items: 24, ownedPercent: 60, isSingle: false };
+  readonly isMosaic = computed(() => ['elemental_mosaic', 'elementario_collection'].includes(this.templateCode()));
+  readonly themes: { value: PreviewScenario['theme']; label: string }[] = [
+    { value: undefined, label: 'O da temporada ativa' }, { value: 'padrao', label: 'Padrão do site' }, { value: 'neon', label: 'Neon' }, { value: 'tesouro', label: 'Tesouro' }, { value: 'praia', label: 'Praia' },
+  ];
   private categories: ElementalCategory[] = [];
   sampleId = '';
 
@@ -231,7 +238,7 @@ export class CardsPageComponent implements OnInit {
   async drawPreview() {
     if (this.drawing()) return;
     this.drawing.set(true);
-    const scenario = this.templateCode() === 'elemental_mosaic' ? this.scenario : raritiesFor(this.templateCode()).length ? { rarity: this.rarity() } : null;
+    const scenario = this.isMosaic() ? this.scenario : raritiesFor(this.templateCode()).length ? { rarity: this.rarity() } : null;
     const preview = await request(this.api.previewRenderTemplate(this.template()!.id, {
       ...this.dimensions(), canvas: this.editor()!.exportCanvas(), ...(scenario ? { scenario } : {}) }));
     this.drawing.set(false);

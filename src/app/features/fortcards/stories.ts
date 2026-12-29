@@ -41,6 +41,11 @@ export function moved<T>(list: readonly T[], from: number, to: number): T[] {
   return result;
 }
 
+/** A história do álbum em texto corrido, na ordem de leitura. */
+export function storyText(title: string, pages: Pick<FortcardsStoryPage, 'isCover' | 'order' | 'title' | 'story' | 'season'>[]): string {
+  return [title, ...pages.map((page) => [`${pageNumber(page)} · ${page.title}`, page.story.trim()].filter(Boolean).join('\n'))].join('\n\n');
+}
+
 /** Páginas agrupadas por temporada, na ordem do álbum. A capa e as sem temporada ficam no grupo em que aparecem. */
 export function bySeason(pages: FortcardsStoryPage[]): { label: string; pages: FortcardsStoryPage[] }[] {
   const groups: { label: string; pages: FortcardsStoryPage[] }[] = [];

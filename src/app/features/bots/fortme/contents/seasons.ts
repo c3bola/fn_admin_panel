@@ -53,7 +53,7 @@ function formatSeasonPeriod(season: { chapter?: number | null; seasonNumber?: nu
               <p class="text-[11px] text-gray-500 flex flex-wrap items-center gap-2">
                 <span>{{ season.availableVariants }} variações liberadas</span>
                 <span>·</span>
-                <span>Mosaico do site: {{ season.mosaicConfig?.layout === 'categories' ? 'Por categorias' : 'Grade' }} ({{ season.mosaicConfig?.columns ? season.mosaicConfig?.columns + ' col.' : 'auto' }})</span>
+                <span>Mosaico do bot: {{ season.mosaicConfig?.columns ? season.mosaicConfig?.columns + ' colunas' : 'colunas automáticas' }}</span>
                 @if (season.themeColor) {
                   <span>·</span>
                   <span class="inline-flex items-center gap-1">

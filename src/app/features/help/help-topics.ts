@@ -62,9 +62,9 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
-        steps: ['Em Clubinho (VIPs), edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e selecione as skins do plano.', 'Na barra que aparece embaixo, escolha “Definir quem recebe” e “Clubinho: plano ...”, e confirme.'],
+        steps: ['Em Clubinho > Planos e benefícios, edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e selecione as skins do plano.', 'Na barra que aparece embaixo, escolha “Definir quem recebe” e “Clubinho: plano ...”, e confirme.'],
         notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Para liberar a mesma skin em mais de um plano, abra o card e marque os dois.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
-        links: [{ label: 'Abrir o Clubinho', route: '/vip' }, collection('Abrir os cards')],
+        links: [{ label: 'Abrir os planos', route: '/vip/planos' }, collection('Abrir os cards')],
       },
       {
         id: 'entregar-card', question: 'Como entrego um card específico para uma pessoa?',
@@ -163,8 +163,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'album-ilustrado', question: 'Como edito os álbuns ilustrados?',
-        steps: ['Abra FortCards > Álbuns para criar álbuns, mudar textos, ordem, efeitos e som.', 'O desenho de cada página fica em FortCards > Fabric do álbum. Publique a página para ela aparecer no site.'],
+        steps: ['Abra FortCards > Álbuns para criar álbuns, mudar textos, ordem, efeitos e som.', '“Nova página” cria uma página no lugar que você escolher, na tela do álbum ou no Fabric do álbum.', 'O desenho de cada página fica em FortCards > Fabric do álbum. Publique a página para ela aparecer no site.', '“Ver a história” mostra o texto de todas as páginas em ordem.'],
         notes: ['Os álbuns do Capítulo 2, do Capítulo 3 e “Dentro do Loop” já vêm prontos, mas fora do ar. Confira os textos e ligue cada um na página dele.'],
+        links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
+      },
+      {
+        id: 'album-audio', question: 'Como coloco trilha sonora e narração no álbum?',
+        steps: ['No álbum, ligue “Som” e envie a “Trilha sonora do álbum”. Ela toca em todas as páginas.', 'Para narrar, abra “Ver a história” e envie o áudio na página desejada.'],
+        notes: ['Enquanto a narração fala, a trilha abaixa sozinha.', 'No site, cada pessoa controla o volume da trilha e da narração. No “Virar sozinho”, a página espera a narração terminar.'],
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },
       {
@@ -187,7 +193,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'pacotinho', question: 'Como mudo a animação do pacotinho?',
-        steps: ['Abra FortCards > Efeitos. Em “Abertura do pacotinho”, escolha o modelo do cupom e o da estrela e ajuste os tempos, a sacudida, os pedaços e a saída dos cards.', 'Em “Quando vem mais de um card”, escolha como eles aparecem e os textos do bônus.', 'Toque em “Cupom” ou “Estrela” para ver a prévia e depois em Salvar.'],
+        steps: ['Abra FortCards > Efeitos. Em “Abertura do pacotinho”, escolha o modelo do cupom e o da estrela.', 'Em “Tempo e movimento” e “Tamanho e posição”, ajuste a velocidade, o tamanho do pacotinho, a altura em que ele para, quando sai da tela e até onde os cards sobem.', 'Em “Quando vem mais de um card”, escolha como eles aparecem. Em “Pacotinho por quantidade de cards”, crie faixas (1 card, 2 a 3, o máximo) com o pacotinho e o texto de cada uma.', 'Toque em “Cupom” ou “Estrela” para ver a prévia e depois em Salvar.'],
         notes: ['Aparece só no site, ao usar um cupom ou uma estrela. A loja e a skin do Clube mostram o card direto.', 'A chave desliga para todos. Cada pessoa pode desligar só para si, em Configurações > Aparência no site.', '“Animação padrão” volta aos valores originais.'],
         links: [{ label: 'Abrir os efeitos', route: '/fortcards/efeitos' }],
       },
@@ -302,14 +308,26 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'registrar-pagamento', question: 'Como registro um pagamento feito por fora?',
-        steps: ['Em Clubinho (VIPs), clique em “Registrar pagamento”.', 'Escolha a pessoa, o plano, os meses e o valor.'],
+        steps: ['Em Clubinho > Assinantes, clique em “Registrar pagamento”.', 'Escolha a pessoa, o plano, os meses e o valor.'],
         links: [{ label: 'Abrir o Clubinho', route: '/vip' }],
       },
       {
+        id: 'upgrade', question: 'Como alguém troca para um plano mais caro no meio da assinatura?',
+        steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença pelos dias que faltam.', 'Com a conta reconhecida pelo Mercado Pago, ela escolhe o upgrade e o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento” e ligue “É um upgrade”.'],
+        notes: ['O vencimento não muda. O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
+        links: [{ label: 'Abrir os assinantes', route: '/vip' }],
+      },
+      {
+        id: 'clubinho-nos-sites', question: 'Como mostro ou escondo a página do Clubinho nos sites?',
+        steps: ['Abra Clubinho > Página nos sites e ligue o FortCards, o Elementário ou os dois.', 'Escreva o texto de abertura, se quiser, e salve.'],
+        notes: ['Ela nasce desligada. O conteúdo é o mesmo nos dois; os planos vêm de Planos e benefícios e a chave PIX, de Caixa.'],
+        links: [{ label: 'Abrir a página', route: '/vip/site' }],
+      },
+      {
         id: 'beneficios', question: 'Como mudo os benefícios de um plano ou de uma pessoa?',
-        steps: ['Os do plano ficam em Clubinho (VIPs) > Benefícios por plano.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
+        steps: ['Os do plano ficam em Clubinho > Planos e benefícios > Benefícios por plano.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
         notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.'],
-        links: [{ label: 'Abrir os benefícios', route: '/vip/beneficios' }],
+        links: [{ label: 'Abrir os benefícios', route: '/vip/planos/beneficios' }],
       },
       {
         id: 'tag-vencida', question: 'A tag do Clubinho continua em quem já não assina. O que faço?',

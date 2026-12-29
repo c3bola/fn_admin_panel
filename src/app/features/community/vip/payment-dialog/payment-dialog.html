@@ -1,0 +1,22 @@
+<app-modal heading="Registrar pagamento" [subtitle]="payment.isUpgrade ? 'O plano muda agora e o vencimento continua o mesmo' : 'Cada mês soma 30 dias à assinatura'" width="max-w-md" (closed)="closed.emit()">
+  <form id="payment" class="grid grid-cols-2 gap-4" (ngSubmit)="savePayment()">
+    <div class="col-span-2"><label class="field-label" for="pay-user">Pessoa</label><app-person-picker inputId="pay-user" [(telegramId)]="payment.telegramId"></app-person-picker></div>
+    <div class="col-span-2"><label class="field-label" for="pay-plan">Plano</label><select id="pay-plan" name="planId" class="field" [(ngModel)]="payment.planId" (ngModelChange)="suggestAmount()">@for (plan of sellable(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}{{ plan.monthlyPrice === null ? ' (preço a definir)' : '' }}</option> }</select></div>
+    <div class="col-span-2 flex items-center justify-between gap-3 text-sm text-gray-200">
+      <span>É um upgrade<small class="block text-xs text-gray-500">Para quem já assina passar a um plano mais caro pelos dias que faltam, sem somar tempo.</small></span>
+      <app-toggle label="É um upgrade" [(checked)]="payment.isUpgrade" (checkedChange)="suggestAmount()"></app-toggle>
+    </div>
+    <div [class.col-span-2]="payment.isUpgrade"><label class="field-label" for="pay-amount">Valor pago (R$)</label><input id="pay-amount" name="amount" inputmode="decimal" class="field" [disabled]="!!settling()" [(ngModel)]="payment.amount"></div>
+    @if (!payment.isUpgrade) { <div><label class="field-label" for="pay-months">Meses</label><input id="pay-months" name="months" type="number" min="1" max="24" class="field" [(ngModel)]="payment.months" (ngModelChange)="suggestAmount()"></div> }
+    <div class="col-span-2"><label class="field-label" for="pay-method">Forma de pagamento</label><select id="pay-method" name="method" class="field" [disabled]="!!settling()" [(ngModel)]="payment.paymentMethod"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="cortesia">Cortesia</option></select></div>
+    @if (settling()?.accountLabel; as account) {
+      @if (settling()?.accountOwner?.telegramId !== payment.telegramId || !payment.telegramId) {
+        <div class="col-span-2 flex items-center justify-between gap-3 text-sm text-gray-200">
+          <span>{{ settling()?.accountOwner ? 'Passar a conta para esta pessoa' : 'Lembrar a conta desta pessoa' }}<small class="block text-xs text-gray-500">{{ account }}{{ settling()?.accountOwner ? ' · hoje é de ' + settling()?.accountOwner?.name : '' }}. Os próximos Pix dela serão reconhecidos sozinhos.</small></span>
+          <app-toggle label="Vincular a conta de origem" [(checked)]="payment.linkAccount"></app-toggle>
+        </div>
+      }
+    }
+  </form>
+  <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="closed.emit()">Cancelar</button><button type="submit" form="payment" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Registrando...' : 'Registrar' }}</button></div>
+</app-modal>
