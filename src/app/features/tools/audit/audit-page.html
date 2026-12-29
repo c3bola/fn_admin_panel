@@ -1,0 +1,78 @@
+<div class="p-6 max-w-[1300px] mx-auto space-y-6">
+  <app-page-header section="Ferramentas" page="Auditoria">
+    @if (session.currentUser()?.is_owner) { <button type="button" class="btn-ghost" [disabled]="!options()" (click)="openTelegram()"><svg [lucideIcon]="Send" class="h-4 w-4"></svg> Enviar ao Telegram</button> }
+  </app-page-header>
+
+  <section class="panel overflow-hidden">
+    <form class="p-4 border-b border-gray-800/60 flex flex-wrap items-end gap-3" (ngSubmit)="load()">
+      <input type="search" name="search" class="field flex-1 !min-w-52" placeholder="Ação, item ou pessoa" aria-label="Buscar" maxlength="100" [(ngModel)]="search">
+      <select name="area" aria-label="Área" class="field !w-48" [(ngModel)]="area" (ngModelChange)="load()">
+        <option value="">Todas as áreas</option>@for (item of options()?.areas; track item.code) { <option [value]="item.code">{{ item.label }}</option> }
+      </select>
+      <select name="actor" aria-label="Quem fez" class="field !w-48" [(ngModel)]="actorId" (ngModelChange)="load()">
+        <option value="">Todas as pessoas</option>@for (person of options()?.actors; track person.id) { <option [value]="person.id">{{ person.name }}</option> }
+      </select>
+      <select name="origin" aria-label="Origem" class="field !w-40" [(ngModel)]="origin" (ngModelChange)="load()">
+        <option value="">Painel e bots</option><option value="panel">Painel</option><option value="bot">Bots</option><option value="system">Automático</option>
+      </select>
+      <input type="date" name="from" class="field !w-40" aria-label="De" [(ngModel)]="from" (ngModelChange)="load()">
+      <input type="date" name="to" class="field !w-40" aria-label="Até" [(ngModel)]="to" (ngModelChange)="load()">
+      <button type="submit" class="btn-primary">Buscar</button>
+    </form>
+
+    <ul class="divide-y divide-gray-800/40 transition-opacity" [class.opacity-60]="loading()">
+      @for (event of events(); track event.id) {
+        <li class="px-5 py-3.5 text-sm">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+            <span class="badge bg-purple-500/10 text-purple-300">{{ areaLabel(event.area) }}</span>
+            <span class="text-gray-500">{{ originLabel[event.origin] }}{{ event.origin === 'bot' && event.botId ? ' · ' + event.botId : '' }}</span>
+            <time class="ml-auto text-gray-500">{{ event.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
+          </div>
+          <p class="mt-1 text-gray-300 break-words"><strong class="text-white">{{ event.actorName ?? 'Sistema' }}</strong> · {{ event.summary }}@if (event.target) {: <span class="text-gray-100">{{ event.target }}</span> }</p>
+          @if (event.changes.length) {
+            <details class="mt-1.5" [open]="event.changes.length <= 3">
+              <summary class="text-xs text-purple-400 hover:text-purple-300 cursor-pointer w-fit">{{ event.changes.length === 1 ? '1 campo mudou' : event.changes.length + ' campos mudaram' }}</summary>
+              <dl class="mt-2 space-y-1.5 text-xs">
+                @for (change of event.changes; track $index) {
+                  <div class="grid sm:grid-cols-[220px_1fr] gap-x-4"><dt class="text-gray-500 break-words">{{ change.field }}</dt>
+                    <dd class="text-gray-300 break-words min-w-0"><span class="text-gray-500 line-through">{{ change.before ?? 'vazio' }}</span> <span aria-hidden="true"> → </span><span class="sr-only">passou para</span> {{ change.after ?? 'vazio' }}</dd></div>
+                }
+              </dl>
+            </details>
+          }
+          @if (event.details.length) {
+            <details class="mt-1.5">
+              <summary class="text-xs text-purple-400 hover:text-purple-300 cursor-pointer w-fit">Dados enviados</summary>
+              <dl class="mt-2 space-y-1.5 text-xs">
+                @for (item of event.details; track $index) { <div class="grid sm:grid-cols-[220px_1fr] gap-x-4"><dt class="text-gray-500 break-words">{{ item.field }}</dt><dd class="text-gray-300 break-words min-w-0">{{ item.after }}</dd></div> }
+              </dl>
+            </details>
+          }
+        </li>
+      } @empty { <li class="px-6 py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nada registrado com estes filtros.' }}</li> }
+    </ul>
+    @if (hasMore()) { <div class="p-4 text-center border-t border-gray-800/60"><button type="button" class="btn-ghost" [disabled]="loading()" (click)="load(true)">Carregar mais</button></div> }
+  </section>
+  @if (options(); as current) { <p class="text-xs text-gray-500">Os registros ficam {{ current.retentionDays === 365 ? '12 meses' : current.retentionDays + ' dias' }}. Senhas, tokens, e-mails e documentos aparecem como [oculto].</p> }
+</div>
+
+@if (choosing(); as chosen) {
+  <app-modal heading="Enviar ao Telegram" subtitle="Tudo continua registrado aqui. Escolha o que também vira mensagem no grupo de logs." (closed)="choosing.set(null)">
+    <div class="space-y-4">
+      <div class="grid sm:grid-cols-2 gap-2">
+        @for (item of options()?.areas; track item.code) {
+          <label class="flex items-center gap-2.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" class="accent-purple-600 h-4 w-4" [checked]="chosen.includes(item.code)" (change)="toggle(item.code)"> {{ item.label }}</label>
+        }
+      </div>
+      <p class="text-xs" [class]="options()?.telegramStatus === 'missing' ? 'text-yellow-400' : 'text-gray-500'">
+        @switch (options()?.telegramStatus) {
+          @case ('configured') { As mensagens saem pelo GuardaOi, no destino “Auditoria do painel”. }
+          @case ('fallback') { As mensagens saem pelo GuardaOi, no destino padrão de logs. Para um tópico próprio, defina “Auditoria do painel” em Configurações do GuardaOi. }
+          @default { O GuardaOi ainda não tem destino de logs: defina “Auditoria do painel” em Configurações dele, ou nada será enviado. }
+        }
+      </p>
+      <p class="text-xs text-gray-500">O que a equipe faz pelos comandos não é enviado, porque os bots já publicam nos próprios logs.</p>
+    </div>
+    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="choosing.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving()" (click)="saveTelegram()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+  </app-modal>
+}

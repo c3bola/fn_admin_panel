@@ -1,0 +1,129 @@
+<div class="p-6 max-w-[1500px] mx-auto space-y-6">
+  <app-page-header page="Métricas dos grupos"></app-page-header>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="flex rounded-xl border border-gray-800 overflow-hidden" role="group" aria-label="Período">
+      @for (period of periods; track period.days) {
+        <button type="button" class="px-4 py-2 text-xs font-semibold transition-colors" [class]="days() === period.days ? 'bg-purple-600/20 text-purple-300' : 'text-gray-400 hover:text-white'"
+          [attr.aria-pressed]="days() === period.days" (click)="choose({ dias: period.days })">{{ period.label }}</button>
+      }
+    </div>
+    <select aria-label="Grupo" class="field !w-72" [ngModel]="grupo() ?? ''" (ngModelChange)="choose({ grupo: $event || null })">
+      <option value="">Todos os grupos</option>
+      @for (group of data()?.groups; track group.id) { <option [value]="group.id">{{ group.name }}</option> }
+    </select>
+    @if (data()?.since; as since) { <p class="text-xs text-gray-500">Contando desde {{ since | date:'dd/MM/yyyy' }}</p> }
+  </div>
+
+  @if (data(); as metrics) {
+    @if (!metrics.since) {
+      <section class="panel p-10 text-center space-y-2">
+        <p class="text-sm text-gray-300">Nenhuma mensagem contada ainda.</p>
+        <p class="text-xs text-gray-500">A contagem é feita pelo GuardaOi, nos grupos em que ele é administrador e está ligado. Os números chegam aqui a cada minuto.</p>
+      </section>
+    } @else {
+      <div class="space-y-6 transition-opacity" [class.opacity-60]="loading()">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <app-stat-card [icon]="MessageSquare" label="Mensagens" [value]="metrics.totals.messages | number" [hint]="trend()"></app-stat-card>
+          <app-stat-card [icon]="Users" label="Pessoas que escreveram" [value]="metrics.totals.activeMembers | number" color="blue"></app-stat-card>
+          <app-stat-card [icon]="LogIn" label="Entradas" [value]="metrics.totals.joins | number" color="green"></app-stat-card>
+          <app-stat-card [icon]="LogOut" label="Saídas" [value]="metrics.totals.leaves | number" color="orange"></app-stat-card>
+        </div>
+
+        <section class="panel p-5">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <h2 class="panel-title flex-1">Por dia</h2>
+            <select aria-label="O que mostrar por dia" class="field !w-56" [ngModel]="series()" (ngModelChange)="series.set($event)">
+              <option value="messages">Mensagens</option><option value="activeMembers">Pessoas que escreveram</option>
+            </select>
+          </div>
+          <div class="h-[260px]"><app-daily-chart [points]="points()" [label]="series() === 'messages' ? 'Mensagens' : 'Pessoas que escreveram'" [fromZero]="true"></app-daily-chart></div>
+          <details class="mt-3">
+            <summary class="text-xs text-purple-400 hover:text-purple-300 cursor-pointer w-fit">Ver em tabela</summary>
+            <div class="max-h-72 overflow-auto mt-3">
+              <table class="w-full text-xs text-right tabular-nums">
+                <thead class="text-gray-500 sticky top-0 bg-[#0c0817]"><tr><th class="text-left font-semibold py-2">Dia</th><th class="font-semibold">Mensagens</th><th class="font-semibold">Pessoas</th><th class="font-semibold">Entradas</th><th class="font-semibold">Saídas</th></tr></thead>
+                <tbody class="text-gray-300">
+                  @for (day of newestFirst(); track day.date) {
+                    <tr class="border-t border-gray-800/40"><td class="text-left py-1.5">{{ day.date | date:'dd/MM/yyyy' }}</td><td>{{ day.messages | number }}</td><td>{{ day.activeMembers | number }}</td><td>{{ day.joins | number }}</td><td>{{ day.leaves | number }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel p-5">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <h2 class="panel-title flex-1">Horários com mais conversa</h2>
+            <p class="text-xs text-gray-400 tabular-nums" aria-live="polite">
+              @if (pointed(); as cell) { <strong class="text-white">{{ cell.messages | number }}</strong> mensagens · {{ cell.weekday }}, {{ cell.hour }}h } @else { Horário de Brasília }
+            </p>
+          </div>
+          <div class="relative overflow-x-auto">
+            <table class="w-full min-w-[760px] table-fixed border-separate border-spacing-[2px]" (mouseleave)="pointed.set(null)">
+              <caption class="sr-only">Mensagens por dia da semana e hora</caption>
+              <thead><tr><th class="w-20"></th>@for (hour of hours; track hour) { <th scope="col" class="text-[10px] font-medium text-gray-500">{{ hour }}h</th> }</tr></thead>
+              <tbody>
+                @for (line of grid(); track line.weekday) {
+                  <tr>
+                    <th scope="row" class="text-left text-[11px] font-medium text-gray-400">{{ line.weekday }}</th>
+                    @for (cell of line.cells; track cell.hour) {
+                      <td class="h-7 rounded bg-gray-800/40 p-0 overflow-hidden outline-1 outline-white/60 hover:outline focus:outline" tabindex="0"
+                        (mouseenter)="pointed.set({ weekday: line.weekday, hour: cell.hour, messages: cell.messages })" (focus)="pointed.set({ weekday: line.weekday, hour: cell.hour, messages: cell.messages })">
+                        <div class="h-full w-full bg-purple-500" [style.opacity]="cell.messages ? 0.12 + cell.level * 0.88 : 0"></div><span class="sr-only">{{ cell.messages }}</span>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="flex items-center justify-end gap-1 mt-3 text-[10px] text-gray-500" aria-hidden="true">
+            menos @for (step of [0.12, 0.34, 0.56, 0.78, 1]; track step) { <span class="h-3 w-5 rounded-sm bg-purple-500" [style.opacity]="step"></span> } mais
+          </div>
+        </section>
+
+        <div class="grid xl:grid-cols-2 gap-6 items-start">
+          <section class="panel overflow-hidden">
+            <h2 class="panel-title p-5 border-b border-gray-800/60">Quem mais escreveu</h2>
+            <ol class="divide-y divide-gray-800/40">
+              @for (member of metrics.topMembers; track member.telegramId; let position = $index) {
+                <li class="px-5 py-2.5 flex items-center gap-3 text-sm">
+                  <span class="w-6 text-right text-xs text-gray-500 tabular-nums">{{ position + 1 }}</span>
+                  <span class="flex-1 min-w-0 truncate">
+                    @if (member.memberId && session.can('members.view')) { <a [routerLink]="['/members', member.memberId]" class="text-gray-200 hover:text-purple-300">{{ member.name }}</a> } @else { <span class="text-gray-200">{{ member.name }}</span> }
+                    @if (member.username) { <span class="text-xs text-gray-500"> {{ '@' + member.username }}</span> }
+                  </span>
+                  <span class="text-xs text-gray-500 tabular-nums">{{ member.activeDays }} {{ member.activeDays === 1 ? 'dia' : 'dias' }}</span>
+                  <span class="w-20 text-right font-semibold text-white tabular-nums">{{ member.messages | number }}</span>
+                </li>
+              } @empty { <li class="px-5 py-10 text-center text-sm text-gray-500">Ninguém escreveu neste período.</li> }
+            </ol>
+          </section>
+
+          <section class="panel overflow-hidden">
+            <h2 class="panel-title p-5 border-b border-gray-800/60">Grupos</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right tabular-nums">
+                <thead class="text-[11px] text-gray-500"><tr><th class="text-left font-semibold px-5 py-3">Grupo</th><th class="font-semibold px-2">Mensagens</th><th class="font-semibold px-2">Pessoas</th><th class="font-semibold px-2">Entradas</th><th class="font-semibold pl-2 pr-5">Saídas</th></tr></thead>
+                <tbody class="text-gray-300">
+                  @for (group of metrics.groups; track group.id) {
+                    <tr class="border-t border-gray-800/40" [class.bg-white/5]="group.id === grupo()">
+                      <td class="text-left px-5 py-2.5">
+                        <button type="button" class="text-left text-gray-200 hover:text-purple-300" (click)="choose({ grupo: group.id })">{{ group.name }}</button>
+                        @if (comparison(group.messages, group.previousMessages); as text) { <p class="text-[11px] text-gray-500">{{ text }}</p> }
+                      </td>
+                      <td class="px-2 font-semibold text-white">{{ group.messages | number }}</td><td class="px-2">{{ group.activeMembers | number }}</td><td class="px-2">{{ group.joins | number }}</td><td class="pl-2 pr-5">{{ group.leaves | number }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <p class="text-xs text-gray-500">Só a quantidade é guardada, nunca o texto. Comandos, mensagens apagadas pelos filtros e posts do canal vinculado não contam. Os números por pessoa ficam 12 meses.</p>
+      </div>
+    }
+  } @else { <p class="text-sm text-gray-500 text-center py-16">{{ loading() ? 'Carregando...' : 'Não foi possível carregar as métricas.' }}</p> }
+</div>

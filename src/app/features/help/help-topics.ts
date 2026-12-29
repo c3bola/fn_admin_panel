@@ -325,6 +325,22 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
     ],
   },
+  {
+    title: 'Auditoria e métricas',
+    questions: [
+      {
+        id: 'quem-mudou', question: 'Como descubro quem mudou alguma coisa?',
+        steps: ['Abra Ferramentas > Auditoria.', 'Filtre por área, pessoa ou data, ou busque pelo nome do item.', 'Abra “campos mudaram” para ver o valor de antes e o de depois.'],
+        notes: ['Entra o que é feito no painel e o que a equipe faz pelos comandos. O que os jogadores fazem, como abrir pacotinhos, não entra.', 'Os registros ficam 12 meses e começam na data em que a auditoria foi publicada.', 'Para receber parte disso no Telegram, clique em “Enviar ao Telegram” e marque as áreas.'],
+        links: [{ label: 'Abrir a Auditoria', route: '/auditoria' }],
+      },
+      {
+        id: 'metricas-grupos', question: 'De onde vêm as métricas dos grupos?',
+        notes: ['O GuardaOi conta as mensagens, as entradas e as saídas dos grupos em que está ligado como administrador. Só a quantidade é guardada, nunca o texto.', 'Comandos, mensagens apagadas pelos filtros e posts do canal vinculado não contam.', 'A contagem começa quando é publicada: o Telegram não informa o que passou.', 'A comparação só aparece quando o período anterior inteiro já foi contado.'],
+        links: [{ label: 'Abrir as Métricas', route: '/metricas' }],
+      },
+    ],
+  },
 ];
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

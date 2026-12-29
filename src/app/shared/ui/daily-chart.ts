@@ -19,6 +19,8 @@ export class DailyChartComponent {
   readonly points = input.required<DailyCount[]>();
   readonly label = input.required<string>();
   readonly color = input('#a855f7');
+  /** Contagens do dia partem do zero, para a altura ser proporcional ao valor. */
+  readonly fromZero = input(false);
   readonly summary = computed(() => `${this.label()}: ${this.points().map((point) => `${shortDay(point.date)} ${point.total}`).join(', ')}`);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   private chart?: ECharts;
@@ -38,7 +40,7 @@ export class DailyChartComponent {
           axisLine: { lineStyle: { color: '#374151' } }, axisTick: { show: false }, axisLabel: { color: '#9ca3af', fontSize: 11 },
         },
         // Crescimento de membros parte de um total alto: sem `scale`, a linha ficaria achatada no topo.
-        yAxis: { type: 'value', scale: true, minInterval: 1, splitLine: { lineStyle: { color: '#1f2937' } }, axisLabel: { color: '#9ca3af', fontSize: 11 } },
+        yAxis: { type: 'value', scale: !this.fromZero(), minInterval: 1, splitLine: { lineStyle: { color: '#1f2937' } }, axisLabel: { color: '#9ca3af', fontSize: 11 } },
         series: [{
           name: this.label(), type: 'line', data: this.points().map((point) => point.total), symbolSize: 8, showSymbol: this.points().length <= 31,
           lineStyle: { width: 2, color: this.color() }, itemStyle: { color: this.color() }, areaStyle: { color: this.color(), opacity: 0.1 },
