@@ -111,6 +111,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [collection('Abrir as chances', 'chances')],
       },
       {
+        id: 'cards-por-pacotinho', question: 'Como faço o pacotinho vir com mais de um card?',
+        steps: ['Na Coleção de Cards do FortCards, abra a aba Cards por pacotinho.', 'Em cada linha (quem não assina e cada plano do Clubinho), escolha “Fixa” e a quantidade, ou “Aleatória” com o mínimo e o máximo.', 'O cupom e a estrela têm quantidades separadas. Salve.'],
+        notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, a pessoa vê um por um.'],
+        links: [collection('Abrir as quantidades', 'pack-cards')],
+      },
+      {
+        id: 'missoes', question: 'Como crio missões que se repetem ou com data marcada?',
+        steps: ['Na aba Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
+        notes: ['O que a pessoa fez antes de a missão começar não conta.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
+        links: [collection('Abrir as missões', 'quests')],
+      },
+      {
         id: 'numeros-inicio', question: 'Como mostro ou escondo os números da página inicial do site?',
         steps: ['Na Coleção de Cards do FortCards, aba Ajustes, use “Números na página inicial do site” e salve.'],
         notes: ['São os totais de cards, colecionadores e trocas. Eles começam ocultos.'],
@@ -141,7 +153,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'missao-canal', question: 'O que acontece com quem sai do canal de uma missão?',
         steps: ['O bot confere quem saiu em cerca de um minuto, quando é administrador do canal, e revê todos a cada 6 horas.', 'A recompensa sai do saldo. Se já foi gasta, o card comprado com ela sai do álbum e fica bloqueado. O que ainda faltar é descontado dos próximos ganhos.', 'Quando a pessoa volta, tudo é devolvido.'],
         notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ninguém é punido.', 'O extrato da pessoa, na aba Jogadores, mostra a retirada e a devolução.'],
-        links: [collection('Abrir as missões')],
+        links: [collection('Abrir as missões', 'quests')],
       },
       {
         id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',
@@ -229,6 +241,17 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: ['Em Configurações do bot, veja se o status é Online.', 'Em Permissões, veja se o comando está ligado naquele grupo.', 'Em Logs, veja se há erros recentes.'],
         notes: ['Um bot que estava desligado quando o serviço dos bots iniciou só volta depois de esse serviço ser reiniciado no servidor.'],
       },
+      {
+        id: 'teste-de-log', question: 'O teste de log falhou. O que confiro?',
+        steps: ['Leia o aviso: ele diz qual bot tentou enviar e o motivo da recusa.', 'Adicione esse bot ao grupo ou canal do destino. Em canais, ele precisa ser administrador.', 'Confira o ID do grupo e o do tópico em Configurações do bot.'],
+        notes: ['Os erros de todos os bots saem por um bot registrador, quando o servidor tem um. FortCards, FortMe e as lojas só publicam erros, então é o registrador que precisa estar no grupo de logs.', 'Um botão “Testar” apagado quer dizer que aquele assunto ainda não tem destino.'],
+      },
+      {
+        id: 'links-atendimento', question: 'Como revogo os links do grupo de atendimento?',
+        steps: ['Em Atendimento, clique em “Revogar links do grupo”.'],
+        notes: ['Os links já são revogados sozinhos quando a pessoa entra, quando outro link é criado para ela e quando o atendimento é encerrado.', 'O número no botão são os links que ainda valem. Dos atendimentos antigos, só o último link de cada um é conhecido.', 'Links criados à mão no Telegram, ou por outro bot, não entram na conta.'],
+        links: [{ label: 'Abrir Atendimento', route: '/support' }],
+      },
     ],
   },
   {
@@ -263,6 +286,10 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: ['Os do plano ficam em Clubinho (VIPs) > Benefícios por plano.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
         notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.'],
         links: [{ label: 'Abrir os benefícios', route: '/vip/beneficios' }],
+      },
+      {
+        id: 'tag-vencida', question: 'A tag do Clubinho continua em quem já não assina. O que faço?',
+        notes: ['Ela sai na rotina diária, junto com o cargo e o acesso ao grupo exclusivo.', 'Se o Telegram recusar, o log de assinaturas mostra “Tag não retirada”, e o bot tenta de novo todo dia. Confira se o moderador do grupo é administrador com permissão para editar tags de membros.', 'Só sai a tag dada pelo Clubinho. A que a própria pessoa escolheu fica.'],
       },
     ],
   },

@@ -86,7 +86,7 @@ export class BotLogsComponent {
   }
 
   async test(destination: BotEventDestination) {
-    if (!(await confirmAction('Enviar mensagem de teste?', `O bot publica um aviso de teste no destino de "${destination.label}".`, 'Enviar', false))) return;
+    if (!(await confirmAction('Enviar mensagem de teste?', `Um aviso de teste sai no destino de "${destination.label}", pelo mesmo bot que publica esse log. Os erros saem pelo bot registrador, quando o servidor tem um.`, 'Enviar', false))) return;
     this.testing.set(destination.purpose);
     await request(this.api.testBotLog(this.botId(), { purpose: destination.purpose }), 'Mensagem de teste enviada.');
     this.testing.set(null);

@@ -1,4 +1,4 @@
-import { FortcardsCardStatus, FortcardsCoin, FortcardsQuestKind, FortcardsSchedule, FortcardsSeason, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
+import { FortcardsCardStatus, FortcardsCoin, FortcardsPackRange, FortcardsQuest, FortcardsQuestKind, FortcardsQuestRepeat, FortcardsSchedule, FortcardsSeason, FortcardsSource, FortcardsStatementEntry, FortcardsTrade, FortcardsTradeStatus } from '../../../core/api/generated';
 
 /** Como a skin foi lançada. O /card sorteia as da Loja de Itens e o /estrela, as do Passe de Batalha. */
 export const SOURCES: Record<FortcardsSource, string> = {
@@ -30,14 +30,55 @@ export function scheduleError(start: string, end: string, now = Date.now()): str
 export const COINS: Record<FortcardsCoin, string> = { coupon: '🎟 Cupom', star: '⭐️ Estrela', vbuck: '💰 V-Bucks' };
 export const COIN_OPTIONS = Object.entries(COINS).map(([value, label]) => ({ value: value as FortcardsCoin, label }));
 
-export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string }> = {
-  start: { label: 'Começar a jogar', hint: 'Concluída no primeiro contato com o bot.' },
-  album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa.' },
-  cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.' },
-  star: { label: 'Usar uma estrela', hint: 'Concluída ao abrir um card do Passe com /estrela.' },
-  join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.' },
+/** O mesmo limite da API (`fortcards.pack-cards.ts`). */
+export const MAX_PACK_CARDS = 10;
+export function packRangeError({ min, max }: FortcardsPackRange): string | null {
+  if (![min, max].every((value) => Number.isInteger(value) && value >= 1 && value <= MAX_PACK_CARDS)) return `Use números inteiros de 1 a ${MAX_PACK_CARDS}.`;
+  return min > max ? 'O mínimo não pode ser maior que o máximo.' : null;
+}
+
+/** `target` é o nome da quantidade; sem ele, a missão não tem quantidade. `once` são as que olham como a pessoa está agora e não se repetem. */
+export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string; target?: string; once?: boolean }> = {
+  start: { label: 'Começar a jogar', hint: 'Concluída no primeiro contato com o bot.', once: true },
+  album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa.', once: true },
+  cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.', target: 'Cards diferentes', once: true },
+  pack: { label: 'Abrir pacotinhos com cupom', hint: 'Conta cada pacotinho aberto com /card ou no site.', target: 'Pacotinhos' },
+  star: { label: 'Abrir pacotinhos com estrela', hint: 'Conta cada pacotinho do Passe aberto com /estrela ou no site.', target: 'Pacotinhos' },
+  receive: { label: 'Receber cards', hint: 'Conta cada card que entra no álbum, repetido ou não: pacotinho, loja, troca, Clube ou entrega da equipe.', target: 'Cards' },
+  crew: { label: 'Resgatar skins do Clube', hint: 'Conta cada skin recebida com /clube. Só para quem assina o Clubinho.', target: 'Skins' },
+  shop: { label: 'Comprar cards na loja', hint: 'Conta cada compra com V-Bucks, em /loja ou no site.', target: 'Compras' },
+  evolve: { label: 'Evoluir skins', hint: 'Conta cada evolução, em /evoluir ou no site.', target: 'Evoluções' },
+  trade: { label: 'Concluir trocas', hint: 'Conta para os dois lados quando a troca é aceita.', target: 'Trocas' },
+  offer: { label: 'Abrir trocas', hint: 'Conta cada troca proposta ou publicada na vitrine, mesmo que ninguém aceite. Um rascunho não conta.', target: 'Trocas abertas' },
+  wanted: { label: 'Pedir um card', hint: 'Conta cada pedido em que a pessoa diz só o card que quer, como /trocar > 34.', target: 'Pedidos' },
+  mark: { label: 'Marcar cards para troca', hint: 'Olha quantos cards diferentes estão marcados agora com /paratroca ou no site.', target: 'Cards marcados', once: true },
+  favorite: { label: 'Favoritar cards', hint: 'Olha quantos cards estão favoritados agora. Só dá para favoritar no site.', target: 'Cards favoritos', once: true },
+  like: { label: 'Curtir álbuns', hint: 'Conta cada álbum de outra pessoa curtido no site.', target: 'Curtidas dadas' },
+  liked: { label: 'Receber curtidas', hint: 'Conta as curtidas no álbum da pessoa. O perfil dela precisa ser público.', target: 'Curtidas recebidas' },
+  join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.', once: true },
 };
 export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));
+
+export const REPEAT_OPTIONS: { value: FortcardsQuestRepeat; label: string; one: string; many: string }[] = [
+  { value: 'hour', label: 'Horas', one: 'toda hora', many: 'horas' }, { value: 'day', label: 'Dias', one: 'todo dia', many: 'dias' },
+  { value: 'week', label: 'Semanas', one: 'toda semana', many: 'semanas' }, { value: 'month', label: 'Meses', one: 'todo mês', many: 'meses' },
+];
+export function repeatLabel(unit?: FortcardsQuestRepeat | null, every = 1): string {
+  const option = REPEAT_OPTIONS.find((item) => item.value === unit);
+  return !option ? '' : every === 1 ? option.one : `a cada ${every} ${option.many}`;
+}
+
+/** Em que ponto da agenda a missão está. Sem datas e ligada, ela só está no ar. */
+export function questState({ isActive, startsAt, endsAt }: Pick<FortcardsQuest, 'isActive' | 'startsAt' | 'endsAt'>, now = Date.now()): { label: string; badge: string } {
+  if (!isActive) return { label: 'Desligada', badge: 'bg-gray-700/40 text-gray-400' };
+  if (endsAt && new Date(endsAt).getTime() <= now) return { label: 'Encerrada', badge: 'bg-gray-700/40 text-gray-400' };
+  if (startsAt && new Date(startsAt).getTime() > now) return { label: 'Agendada', badge: 'bg-amber-500/10 text-amber-400' };
+  return { label: 'No ar', badge: 'bg-green-500/10 text-green-400' };
+}
+
+/** O campo `datetime-local` trabalha com a hora local, sem fuso. */
+export const toLocalInput = (value?: string | null): string =>
+  value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '';
 
 export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
   start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',

@@ -73,8 +73,16 @@ describe('card canvas', () => {
     // Só o quadrado opaco conta; uma imagem toda transparente fica inteira.
     const pixels = new Uint8ClampedArray(10 * 10 * 4);
     for (const [x, y] of [[3, 4], [6, 7]]) pixels[(y * 10 + x) * 4 + 3] = 255;
-    expect(visibleArea(pixels, 10, 10)).toEqual({ x: 3, y: 4, width: 4, height: 4 });
-    expect(visibleArea(new Uint8ClampedArray(400), 10, 10)).toEqual({ x: 0, y: 0, width: 10, height: 10 });
+    expect(visibleArea(pixels, 10, 10)).toEqual({ x: 3, y: 4, width: 4, height: 4, centerX: 5 });
+    expect(visibleArea(new Uint8ClampedArray(400), 10, 10)).toEqual({ x: 0, y: 0, width: 10, height: 10, centerX: 5 });
+    // A sombra à direita não tira o corpo do centro da caixa.
+    const shadow = new Uint8ClampedArray(10 * 10 * 4);
+    for (let y = 0; y < 10; y++) for (const x of [2, 3]) shadow[(y * 10 + x) * 4 + 3] = 255;
+    for (const x of [4, 5, 6, 7]) shadow[(9 * 10 + x) * 4 + 3] = 60;
+    const area = visibleArea(shadow, 10, 10);
+    expect(area).toEqual({ x: 2, y: 0, width: 6, height: 10, centerX: 3 });
+    // Escala 10: o corpo (20 px) fica de 40 a 60 numa caixa de 100.
+    expect(fitArt('livre', { width: 100, height: 100 }, area).target).toEqual({ x: 40, y: 0, width: 60, height: 100 });
   });
 
   it('places the art like the worker does', () => {

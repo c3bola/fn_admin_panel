@@ -56,7 +56,7 @@
               <p class="text-sm text-gray-200">{{ item.label }}</p>
               <p class="text-[11px]" [class]="destinationLabel[item.status].color">{{ destinationLabel[item.status].text }}<span class="text-gray-500">{{ item.threadId ? ' · tópico ' + item.threadId : '' }}</span></p>
             </div>
-            <button type="button" class="btn-ghost" [disabled]="item.status === 'missing' || testing() !== null" [attr.aria-label]="'Testar ' + item.label" (click)="test(item)">{{ testing() === item.purpose ? 'Enviando...' : 'Testar' }}</button>
+            <button type="button" class="btn-ghost" [disabled]="item.status === 'missing' || testing() !== null" [title]="item.status === 'missing' ? 'Configure um destino antes de testar' : ''" [attr.aria-label]="'Testar ' + item.label" (click)="test(item)">{{ testing() === item.purpose ? 'Enviando...' : 'Testar' }}</button>
           </li>
         }
       </ul>

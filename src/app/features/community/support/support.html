@@ -13,8 +13,9 @@
   @switch (tab()) {
     @case ('tickets') {
       <section class="panel overflow-hidden">
-        <div class="p-4 border-b border-gray-800/60">
+        <div class="p-4 border-b border-gray-800/60 flex flex-wrap items-center justify-between gap-3">
           <select aria-label="Filtrar por status" class="field md:w-56" [(ngModel)]="status" (ngModelChange)="loadTickets()"><option value="">Todos</option><option value="open">Aguardando</option><option value="in_progress">Em atendimento</option><option value="closed">Encerrados</option></select>
+          <button type="button" class="btn-ghost" [disabled]="revoking() || !activeInvites()" (click)="revokeInvites()"><svg [lucideIcon]="Unlink" class="h-4 w-4"></svg> {{ revoking() ? 'Revogando...' : 'Revogar links do grupo (' + activeInvites() + ')' }}</button>
         </div>
         <ul class="divide-y divide-gray-800/40">
           @for (ticket of tickets(); track ticket.id) {

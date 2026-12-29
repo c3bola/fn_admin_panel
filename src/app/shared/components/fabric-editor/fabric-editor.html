@@ -94,6 +94,11 @@
               <div><label class="field-label" [for]="'grid-' + setting.key">{{ setting.label }}</label><input [id]="'grid-' + setting.key" type="number" placeholder="Herdar" [min]="setting.min" [max]="setting.max" [step]="setting.step" class="field !px-2" [ngModel]="item.mosaic[setting.key]" (ngModelChange)="setMosaic(setting.key, $event)"></div>
             }
           </div>
+          <label class="flex items-start gap-2 text-xs text-gray-300"><input type="checkbox" class="mt-0.5" [ngModel]="item.mosaic.fitBackground ?? false" (ngModelChange)="setMosaic('fitBackground', $event)"> Encaixar o fundo no conteúdo</label>
+          @if (item.mosaic.fitBackground) {
+            <div><label class="field-label" for="grid-border">Borda (px)</label><input id="grid-border" type="number" min="0" max="500" step="5" placeholder="40" class="field !px-2" [ngModel]="item.mosaic.border" (ngModelChange)="setMosaic('border', $event)"></div>
+            <p class="text-[11px] text-gray-500">A imagem final diminui ou cresce com a quantidade de cartas. O que está acima da grade fica no lugar, o que está abaixo a acompanha, e o fundo e as molduras em volta dela esticam junto. Confira em “Ver imagem final”.</p>
+          }
         </fieldset>
       } @else if (item.kind === 'image') {
         <div>

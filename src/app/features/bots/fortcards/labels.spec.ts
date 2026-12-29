@@ -1,6 +1,19 @@
-import { changedCards, parseTimes, periodOptions, scheduleError, toggled } from './labels';
+import { changedCards, packRangeError, parseTimes, periodOptions, questState, repeatLabel, scheduleError, toggled } from './labels';
 
 describe('FortCards', () => {
+  it('confere a quantidade de cards do pacotinho', () => {
+    expect([{ min: 1, max: 3 }, { min: 3, max: 3 }].map(packRangeError)).toEqual([null, null]);
+    expect(packRangeError({ min: 3, max: 1 })).toMatch(/mínimo/);
+    for (const range of [{ min: 0, max: 1 }, { min: 1, max: 11 }, { min: 1.5, max: 2 }]) expect(packRangeError(range)).toMatch(/1 a 10/);
+  });
+
+  it('diz de quanto em quanto tempo a missão volta e em que ponto da agenda está', () => {
+    expect([repeatLabel(null), repeatLabel('day', 1), repeatLabel('week', 2)]).toEqual(['', 'todo dia', 'a cada 2 semanas']);
+    const now = new Date('2026-05-10T12:00:00Z').getTime();
+    const state = (startsAt: string | null, endsAt: string | null, isActive = true) => questState({ isActive, startsAt, endsAt }, now).label;
+    expect([state(null, null), state('2026-05-11T00:00:00Z', null), state('2026-05-01T00:00:00Z', '2026-05-10T12:00:00Z'), state(null, null, false)]).toEqual(['No ar', 'Agendada', 'Encerrada', 'Desligada']);
+  });
+
   it('lê os horários dos cupons e recusa o que não é horário', () => {
     expect(parseTimes('21:15, 9:15;03:15 09:15')).toEqual(['03:15', '09:15', '21:15']);
     expect(parseTimes('  ')).toEqual([]);

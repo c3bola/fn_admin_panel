@@ -9,9 +9,13 @@ export const SIZE_PRESETS: (CanvasSize & { label: string })[] = [
 ];
 
 /** Ajustes da grade guardados no modelo. O que fica de fora vem da temporada, do bot ou do padrão, nesta ordem. */
-export type MosaicOverrides = Partial<Record<'maxColumns' | 'itemGap' | 'rowGap' | 'categoryGap' | 'spriteScale' | 'missingOpacity' | 'missingDarken' | 'gradientIntensity', number>> & { autoColumns?: boolean };
+export type MosaicOverrides = Partial<Record<'maxColumns' | 'itemGap' | 'rowGap' | 'categoryGap' | 'spriteScale' | 'missingOpacity' | 'missingDarken' | 'gradientIntensity' | 'border', number>> & {
+  autoColumns?: boolean;
+  /** A imagem acompanha o conteúdo, com `border` pixels em volta (sem ela, 40). */
+  fitBackground?: boolean;
+};
 /** Os limites são os mesmos da API (`mosaic-theme.ts`). */
-export const MOSAIC_SETTINGS: { key: Exclude<keyof MosaicOverrides, 'autoColumns' | 'maxColumns'>; label: string; min: number; max: number; step: number }[] = [
+export const MOSAIC_SETTINGS: { key: Exclude<keyof MosaicOverrides, 'autoColumns' | 'maxColumns' | 'fitBackground' | 'border'>; label: string; min: number; max: number; step: number }[] = [
   { key: 'itemGap', label: 'Entre cartas', min: 0, max: 100, step: 1 }, { key: 'rowGap', label: 'Entre fileiras', min: 0, max: 200, step: 1 },
   { key: 'categoryGap', label: 'Entre categorias', min: 0, max: 500, step: 5 }, { key: 'spriteScale', label: 'Tamanho da arte', min: 0.1, max: 2, step: 0.05 },
   { key: 'missingOpacity', label: 'Opacidade do que falta', min: 0.1, max: 1, step: 0.1 }, { key: 'missingDarken', label: 'Escurecer o que falta', min: 0, max: 100, step: 5 },
@@ -358,11 +362,12 @@ export function resizePlan(from: CanvasSize, to: CanvasSize, mode: 'scale' | 'ar
   return { factor, x: (to.width - from.width * factor) / 2, y: (to.height - from.height * factor) / 2 };
 }
 
-export interface ArtArea { x: number; y: number; width: number; height: number }
+/** `centerX` é o meio do corpo da arte, sem as partes quase transparentes, como a sombra no chão. */
+export interface ArtArea { x: number; y: number; width: number; height: number; centerX?: number }
 
 /**
  * Onde a arte de um campo entra na caixa, com a mesma conta do worker (`fitArt` em image-worker/src/card.ts).
- * `art` é a parte visível da imagem; o que passa da caixa é recortado, e o desenho fica centrado nela.
+ * `art` é a parte visível da imagem; o que passa da caixa é recortado, e o desenho fica centrado nela pelo corpo da arte.
  */
 export function fitArt(fit: ImageFit, box: { width: number; height: number }, art: ArtArea) {
   const [ratioX, ratioY] = [box.width / art.width, box.height / art.height];
@@ -371,25 +376,40 @@ export function fitArt(fit: ImageFit, box: { width: number; height: number }, ar
   const width = Math.min(art.width, box.width / scaleX);
   const height = Math.min(art.height, box.height / scaleY);
   const [drawnWidth, drawnHeight] = [width * scaleX, height * scaleY];
+  const center = art.centerX ?? art.x + art.width / 2;
+  const sourceX = Math.min(art.x + art.width - width, Math.max(art.x, center - width / 2));
+  const shift = fit === 'cover' || fit === 'stretch' ? 0 : (sourceX + width / 2 - center) * scaleX;
   return {
-    source: { x: art.x + (art.width - width) / 2, y: art.y + (art.height - height) / 2, width, height },
-    target: { x: (box.width - drawnWidth) / 2, y: (box.height - drawnHeight) / 2, width: drawnWidth, height: drawnHeight },
+    source: { x: sourceX, y: art.y + (art.height - height) / 2, width, height },
+    target: { x: (box.width - drawnWidth) / 2 + shift, y: (box.height - drawnHeight) / 2, width: drawnWidth, height: drawnHeight },
   };
 }
 
-/** Retângulo com pixels visíveis (alfa acima de 8), como no worker. Uma imagem toda transparente fica inteira. */
+/**
+ * Retângulo com pixels visíveis (alfa acima de 8) e o centro do corpo (alfa de 200 em diante), como no worker. Uma imagem toda
+ * transparente fica inteira.
+ */
 export function visibleArea(pixels: Uint8ClampedArray, width: number, height: number): ArtArea {
   let [left, top, right, bottom] = [width, height, -1, -1];
+  let [bodyLeft, bodyRight, visible, body] = [width, -1, 0, 0];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (pixels[(y * width + x) * 4 + 3] <= 8) continue;
+      const alpha = pixels[(y * width + x) * 4 + 3];
+      if (alpha <= 8) continue;
+      visible++;
+      if (alpha >= 200) {
+        body++;
+        if (x < bodyLeft) bodyLeft = x;
+        if (x > bodyRight) bodyRight = x;
+      }
       if (x < left) left = x;
       if (x > right) right = x;
       if (y < top) top = y;
       if (y > bottom) bottom = y;
     }
   }
-  return right < 0 ? { x: 0, y: 0, width, height } : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+  if (right < 0) return { x: 0, y: 0, width, height, centerX: width / 2 };
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1, centerX: body >= visible * 0.2 ? (bodyLeft + bodyRight + 1) / 2 : (left + right + 1) / 2 };
 }
 
 /** Onde uma imagem enviada fica dentro da caixa (ou do card), com a mesma conta do worker. */
