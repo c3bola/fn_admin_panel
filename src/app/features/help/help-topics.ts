@@ -336,8 +336,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'upgrade', question: 'Como alguém troca para um plano mais caro no meio da assinatura?',
-        steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença.', 'Ela escolhe o plano e por quantos dos meses já pagos, confirma o valor e recebe a chave Pix.', 'Quando o Pix chega na conta do Mercado Pago, o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento”, ligue “É um upgrade” e diga os meses.'],
-        notes: ['O valor do pedido fica garantido por 3 dias.', 'O vencimento não muda. Se o upgrade for só de parte dos meses, a pessoa volta sozinha ao plano de antes no resto.', 'O reconhecimento automático precisa do cadastro de quem paga, no bot ou no site. Um valor diferente do pedido espera a escolha da pessoa.', 'O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
+        steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença.', 'Ela escolhe o plano e por quantos dos meses já pagos, confirma o valor e recebe a chave Pix.', 'Quando o Pix é reconhecido, o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento”, ligue “É um upgrade” e diga os meses.'],
+        notes: ['O valor do pedido fica garantido por 3 dias.', 'O vencimento não muda. Se o upgrade for só de parte dos meses, a pessoa volta sozinha ao plano de antes no resto.', 'No primeiro Pix de cada conta, a pessoa informa no bot ou no site o ID da transação do comprovante. Um valor diferente do pedido espera a escolha dela.', 'O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
         links: [{ label: 'Abrir os assinantes', route: '/vip' }],
       },
       {
