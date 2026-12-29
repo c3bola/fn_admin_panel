@@ -41,22 +41,22 @@ export function packRangeError({ min, max }: FortcardsPackRange): string | null 
   return min > max ? 'O mínimo não pode ser maior que o máximo.' : null;
 }
 
-/** `target` é o nome da quantidade; sem ele, a missão não tem quantidade. `once` são as que olham como a pessoa está agora e não se repetem. */
-export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string; target?: string; once?: boolean }> = {
-  start: { label: 'Começar a jogar', hint: 'Concluída no primeiro contato com o bot.', once: true },
-  album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa.', once: true },
-  cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.', target: 'Cards diferentes', once: true },
+/** `target` é o nome da quantidade; sem ele, a missão não tem quantidade. `once` não se repetem, e `now` são as que olham como a pessoa está agora. */
+export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string; target?: string; once?: boolean; now?: boolean }> = {
+  start: { label: 'Começar a jogar', hint: 'Concluída quando a pessoa abre a conta, no bot ou no site.', once: true, now: true },
+  album: { label: 'Criar o álbum', hint: 'Concluída ao escolher uma capa ou ao abrir o primeiro pacotinho no site.', once: true, now: true },
+  cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.', target: 'Cards diferentes', once: true, now: true },
   pack: { label: 'Abrir pacotinhos com cupom', hint: 'Conta cada pacotinho aberto com /card ou no site.', target: 'Pacotinhos' },
   star: { label: 'Abrir pacotinhos com estrela', hint: 'Conta cada pacotinho do Passe aberto com /estrela ou no site.', target: 'Pacotinhos' },
-  receive: { label: 'Receber cards', hint: 'Conta cada card que entra no álbum, repetido ou não: pacotinho, loja, troca, Clube ou entrega da equipe.', target: 'Cards' },
+  receive: { label: 'Receber cards', hint: 'Conta cada card que entra no álbum, repetido ou não: pacotinho, loja, troca, Clube ou entrega da equipe. Um card que as mesmas duas pessoas já trocaram entre si nos últimos 30 dias não conta de novo.', target: 'Cards' },
   crew: { label: 'Resgatar skins do Clube', hint: 'Conta cada skin recebida com /clube. Só para quem assina o Clubinho.', target: 'Skins' },
   shop: { label: 'Comprar cards na loja', hint: 'Conta cada compra com V-Bucks, em /loja ou no site.', target: 'Compras' },
   evolve: { label: 'Evoluir skins', hint: 'Conta cada evolução, em /evoluir ou no site.', target: 'Evoluções' },
-  trade: { label: 'Concluir trocas', hint: 'Conta para os dois lados quando a troca é aceita. Trocas dos mesmos cards entre as mesmas pessoas contam uma vez a cada 30 dias.', target: 'Trocas' },
-  offer: { label: 'Abrir trocas', hint: 'Conta a troca que foi aceita ou que ficou aberta por pelo menos 1 hora. Um rascunho, ou uma troca cancelada antes disso, não conta.', target: 'Trocas abertas' },
+  trade: { label: 'Concluir trocas', hint: 'Conta para os dois lados quando a troca é aceita. Precisa ter pelo menos um card que as duas pessoas ainda não trocaram entre si nos últimos 30 dias.', target: 'Trocas' },
+  offer: { label: 'Abrir trocas', hint: 'Conta a troca que foi aceita ou que ficou aberta por pelo menos 1 hora. Depois disso, cancelar não tira o que já contou. Um rascunho, ou uma troca cancelada antes, não conta. Propostas diretas e contrapropostas contam quando são aceitas.', target: 'Trocas abertas' },
   wanted: { label: 'Pedir um card', hint: 'Conta o pedido em que a pessoa diz só o card que quer, como /trocar > 34, depois de 1 hora aberto ou quando alguém aceita.', target: 'Pedidos' },
-  mark: { label: 'Marcar cards para troca', hint: 'Olha quantos cards diferentes estão marcados agora com /paratroca ou no site.', target: 'Cards marcados', once: true },
-  favorite: { label: 'Favoritar cards', hint: 'Olha quantos cards estão favoritados agora. Só dá para favoritar no site.', target: 'Cards favoritos', once: true },
+  mark: { label: 'Marcar cards para troca', hint: 'Olha quantos cards diferentes estão marcados agora com /paratroca ou no site.', target: 'Cards marcados', once: true, now: true },
+  favorite: { label: 'Favoritar cards', hint: 'Olha quantos cards estão favoritados agora. Só dá para favoritar no site.', target: 'Cards favoritos', once: true, now: true },
   like: { label: 'Curtir álbuns', hint: 'Conta cada álbum de outra pessoa curtido no site.', target: 'Curtidas dadas' },
   liked: { label: 'Receber curtidas', hint: 'Conta as curtidas no álbum da pessoa. O perfil dela precisa ser público.', target: 'Curtidas recebidas' },
   join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.', once: true },

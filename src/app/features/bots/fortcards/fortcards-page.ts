@@ -10,6 +10,7 @@ import { FortcardsCardsComponent } from './cards-tab';
 import { FortcardsChancesComponent } from './chances-tab';
 import { FortcardsCoinsComponent } from './coins-tab';
 import { FortcardsCoversComponent } from './covers-tab';
+import { FortcardsGuideComponent } from './guide-tab';
 import { FortcardsPackCardsComponent } from './pack-cards-tab';
 import { FortcardsPlayersComponent } from './players-tab';
 import { FortcardsQuestsComponent } from './quests-tab';
@@ -21,14 +22,14 @@ import { FortcardsTradesComponent } from './trades-tab';
 const TABS = [
   { id: 'cards', label: 'Cards' }, { id: 'chances', label: 'Chances' }, { id: 'pack-cards', label: 'Cards por pacotinho' }, { id: 'coins', label: 'Moedas' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
   { id: 'trade-limits', label: 'Limites de trocas' },
-  { id: 'site', label: 'Site' }, { id: 'settings', label: 'Ajustes' },
+  { id: 'site', label: 'Site' }, { id: 'guide', label: 'Como jogar' }, { id: 'settings', label: 'Ajustes' },
 ] as const;
 
 /** O que o bot antigo fazia por comandos administrativos no chat. As cópias do FortCards usam os mesmos dados. */
 @Component({
   selector: 'app-fortcards-page',
   imports: [
-    FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoinsComponent, FortcardsCoversComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsSiteComponent, FortcardsTradeLimitsComponent, FortcardsTradesComponent,
+    FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoinsComponent, FortcardsCoversComponent, FortcardsGuideComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsSiteComponent, FortcardsTradeLimitsComponent, FortcardsTradesComponent,
     LucideDynamicIcon, PageHeaderComponent, RouterLink, StatCardComponent,
   ],
   template: `
@@ -57,6 +58,7 @@ const TABS = [
         @case ('trades') { <app-fortcards-trades></app-fortcards-trades> }
         @case ('trade-limits') { <app-fortcards-trade-limits></app-fortcards-trade-limits> }
         @case ('site') { <app-fortcards-site></app-fortcards-site> }
+        @case ('guide') { <app-fortcards-guide></app-fortcards-guide> }
         @case ('settings') { <app-fortcards-settings></app-fortcards-settings> }
       }
     </div>`,

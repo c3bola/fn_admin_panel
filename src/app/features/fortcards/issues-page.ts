@@ -10,7 +10,7 @@ import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, confirmTwice, request, toast } from '../../shared/utils/feedback';
 import { AssetUrlPipe, AvatarPipe } from '../../shared/utils/format';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
-import { amountText, chosenCards, infoOf, KINDS, STATUSES } from './issues';
+import { amountText, chosenCards, infoOf, KINDS, mergeRows, STATUSES } from './issues';
 
 const PAGE_SIZE = 20;
 
@@ -57,6 +57,11 @@ const PAGE_SIZE = 20;
       <app-modal [heading]="info(issue.kind).label" [subtitle]="issue.user.name + ' · ' + amount(issue)" width="max-w-2xl" (closed)="deciding.set(null)">
         <div class="space-y-5">
           <p class="text-sm text-gray-300">{{ info(issue.kind).hint }}</p>
+          @if (issue.merge; as merge) {
+            <table class="w-full text-sm"><caption class="text-left field-label">União de contas em {{ merge.at | date: "dd/MM/yyyy 'às' HH:mm" }}</caption>
+              <thead><tr class="text-xs text-gray-500 text-right"><th scope="col" class="text-left font-normal py-1"></th><th scope="col" class="font-normal">Conta ligada</th><th scope="col" class="font-normal">Conta que ficou</th><th scope="col" class="font-normal">Depois</th></tr></thead>
+              <tbody>@for (row of rows(merge); track row.label) { <tr class="border-t border-gray-800/60 text-right"><th scope="row" class="text-left font-normal text-gray-400 py-1.5">{{ row.label }}</th><td>{{ row.from }}</td><td>{{ row.into }}</td><td class="font-bold">{{ row.after }}</td></tr> }</tbody></table>
+          }
           @if (issue.cards.length) {
             <div class="space-y-2">
               <div class="flex items-center gap-2"><span class="field-label !mb-0 flex-1">Em quais cards mexer</span><button type="button" class="btn-ghost !py-1 text-xs" (click)="setAll(issue, true)">Todos</button><button type="button" class="btn-ghost !py-1 text-xs" (click)="setAll(issue, false)">Nenhum</button></div>
@@ -93,6 +98,7 @@ export class FortcardsIssuesPageComponent {
   readonly statuses = STATUSES;
   readonly info = infoOf;
   readonly amount = amountText;
+  readonly rows = mergeRows;
   readonly pageSize = PAGE_SIZE;
   readonly Refresh = Refresh;
 

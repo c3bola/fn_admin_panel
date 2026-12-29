@@ -22,7 +22,8 @@ const PAGE_SIZE = 30;
             <img [src]="trade.owner | avatar" alt="" class="h-9 w-9 rounded-full">
             <div class="flex-1 min-w-60 space-y-0.5"><p class="font-bold">{{ trade.owner.name }}{{ trade.partner ? ' ⇄ ' + trade.partner.name : '' }}</p>
               <p class="text-xs text-gray-400">Dá {{ names(trade.give) || 'um card à escolha de quem aceitar' }} · Quer {{ names(trade.take) }}</p>
-              <p class="text-[11px] text-gray-500">{{ kinds[trade.kind] }}{{ trade.groupName ? ' · ' + trade.groupName : '' }} · {{ trade.createdAt | relativeTime }}</p></div>
+              <p class="text-[11px] text-gray-500">{{ kinds[trade.kind] }}{{ trade.groupName ? ' · ' + trade.groupName : '' }} · {{ trade.createdAt | relativeTime }}</p>
+              @if (repeated(trade); as text) { <p class="text-[11px] text-amber-300">Já trocados entre as duas pessoas em 30 dias, não contam de novo nas missões: {{ text }}</p> }</div>
             <span class="badge" [class]="labels[trade.status].badge">{{ labels[trade.status].label }}</span>
             @if (trade.status === 'open' || trade.status === 'draft') { <button type="button" class="btn-danger" [disabled]="saving()" (click)="cancel(trade)">Cancelar troca</button> }
           </li>
@@ -47,6 +48,8 @@ export class FortcardsTradesComponent {
   constructor() { void this.load(1); }
 
   names(cards: FortcardsTradeCard[]) { return cards.map((card) => `#${card.id} ${card.name}`).join(', '); }
+
+  repeated(trade: FortcardsTrade) { return this.names([...trade.give, ...trade.take].filter((card) => trade.repeatedCardIds?.includes(card.id))); }
 
   async load(page = this.page$()) {
     const current = ++this.lastLoad;

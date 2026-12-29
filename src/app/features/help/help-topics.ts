@@ -125,7 +125,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'chances', question: 'Qual é a chance de sair cada card?',
         steps: ['Na Coleção de Cards do FortCards, abra a aba Chances.', 'Em “Totalmente aleatório”, todo card liberado tem a mesma chance. Em “Por raridade ou série”, defina a chance de cada uma e confira a coluna “chance real” antes de salvar.'],
-        notes: ['A skin do Clube não segue essa tabela: primeiro saem as que a pessoa ainda não tem.', 'O site mostra as chances em vigor na página “Como jogar”.'],
+        notes: ['A skin do Clube não segue essa tabela: primeiro saem as que a pessoa ainda não tem.', 'O site mostra as chances em vigor na página “Como jogar”, as de quem não assina. Um plano ou grupo que libera outras skins muda um pouco as de quem participa.'],
         links: [collection('Abrir as chances', 'chances')],
       },
       {
@@ -137,8 +137,20 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'missoes', question: 'Como crio missões que se repetem ou com data marcada?',
         steps: ['Na aba Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
-        notes: ['O que a pessoa fez antes de a missão começar não conta.', 'Abrir uma troca ou um pedido só conta depois de 1 hora aberto, ou quando alguém aceita. Trocar os mesmos cards com a mesma pessoa conta uma vez a cada 30 dias.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
+        notes: ['O que a pessoa fez antes de a missão entrar no ar não conta, também quando não há data de início. Para contar, ligue “Contar também o que já foi feito”. As missões criadas antes desta opção continuam contando.', 'Desligar e ligar de novo não apaga o progresso nem paga outra vez a quem já recebeu.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só, e quem já cumpre recebe assim que elas entram no ar.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
         links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'missao-troca', question: 'Por que a troca de alguém não contou na missão?',
+        steps: ['Na aba Trocas, procure a pessoa e veja a troca. Os cards que não contam aparecem nela em amarelo.', 'Se faltar algum, entregue a recompensa em Jogadores, como bônus.'],
+        notes: ['Cada card conta uma vez a cada 30 dias entre as mesmas duas pessoas. Basta um card novo entre elas para a troca contar.', 'Receber um card repetido entre as duas também não conta nas missões de receber skins.', 'Abrir uma troca ou um pedido conta depois de 1 hora aberto, ou quando alguém aceita. Depois disso, cancelar não tira o que já contou.', 'Propostas diretas e contrapropostas só contam quando são aceitas.'],
+        links: [collection('Abrir as trocas', 'trades')],
+      },
+      {
+        id: 'como-jogar', question: 'Como edito a página “Como jogar” do site?',
+        steps: ['Na Coleção de Cards, abra a aba Como jogar.', 'Abra uma parte para mudar o título, o texto e os itens. As setas mudam a ordem, e o botão esconde ou mostra.', 'Use “Nova parte” para criar uma seção sua, com textos, imagens e links, e salve.'],
+        notes: ['Use as variáveis da lista, como {{copies}}, em vez de escrever os números: elas acompanham os ajustes.', 'Os treinos, as moedas e a tabela de chances são desenhados pelo site e ficam na parte de cada um.', '“Voltar ao texto original” desfaz as mudanças de uma parte.', 'O tutorial do bot é outro texto: fica em Comandos, no /ajuda.'],
+        links: [collection('Abrir Como jogar', 'guide')],
       },
       {
         id: 'ordem-missoes', question: 'Como mudo a ordem das missões?',
@@ -168,6 +180,15 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'inconsistencias', question: 'Como vejo se alguém recebeu cards ou moedas que não devia?',
         steps: ['Abra FortCards > Inconsistências. O sistema confere tudo a cada 6 horas, ou na hora em “Conferir agora”.', 'Em cada item, clique em “Decidir” e escolha em quais cards mexer.', 'Corrija, ou clique em “Ignorar, está certo assim”.'],
         notes: ['Nada é mudado sem a decisão de alguém da equipe, que fica registrada na auditoria.', '“Coleção de outra conta” aparece quando a mesma pessoa liga uma segunda conta do Google: a coleção dela não é mais somada sozinha.', 'Um item ignorado não volta. Dá para trazê-lo de novo em “Ignoradas”.'],
+        links: [{ label: 'Abrir as inconsistências', route: '/fortcards/inconsistencias' }],
+      },
+      {
+        id: 'uniao-contas', question: 'O que acontece quando alguém junta duas contas no FortCards?',
+        notes: [
+          'Na primeira vez, os cards, o saldo e as evoluções das duas são somados. O saldo de boas-vindas e as missões que valem uma vez só contam uma vez.',
+          'Se a pessoa já gastou nas duas o que só valia uma vez, a falta vira um item em Inconsistências, com o antes e o depois de cada conta. Isso não prova má-fé: compare os números antes de decidir.',
+          'Uma conta ligada depois da primeira não soma nada sozinha: ela também vira um item para a equipe decidir. A entrega devolve os cards; moedas e evoluções não voltam por ali. Para as moedas, dê um bônus em Jogadores.',
+        ],
         links: [{ label: 'Abrir as inconsistências', route: '/fortcards/inconsistencias' }],
       },
       {
@@ -230,7 +251,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'limite-trocas', question: 'Como limito quantas trocas cada pessoa pode abrir?',
         steps: ['Abra a aba Limites de trocas da Coleção de Cards.', 'Escolha quando o contador recomeça: todo dia, toda semana ou todo mês.', 'Preencha os números de quem não assina e de cada plano do Clubinho: um para as trocas com os cards definidos e outro para os pedidos em que a pessoa só diz o que quer.'],
-        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.'],
+        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.', 'O máximo de cards de cada lado é outro número: fica na aba Ajustes, e vale no bot e no site.'],
         links: [collection('Abrir os limites', 'trade-limits')],
       },
       {
@@ -260,6 +281,11 @@ export const HELP_TOPICS: HelpTopic[] = [
           'Recusas e erros são sempre efêmeros. Os avisos ao grupo, como uma punição, são sempre públicos.',
           'Para isso o bot precisa ser administrador do grupo: é uma exigência do Telegram. Onde ele não é, a resposta sai para todos.',
         ],
+      },
+      {
+        id: 'ajuda-do-bot', question: 'De onde vem a lista de comandos do /ajuda e do /help?',
+        steps: ['Para um comando sair da lista, desligue-o em Recursos ou, só em um grupo, em Permissões.', 'Para mudar a explicação dele, edite a descrição do comando em Recursos.'],
+        notes: ['A lista é montada na hora, separada por módulo: só mostra o que está ligado e o que a pessoa pode usar naquele grupo.', 'No FortCards, o /ajuda abre o tutorial, e “Ver só os comandos” (ou /ajuda comandos) mostra a lista.'],
       },
       {
         id: 'limitar-comando', question: 'Como limito um comando a certos grupos?',
@@ -361,7 +387,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'beneficios', question: 'Como mudo os benefícios de um plano ou de uma pessoa?',
         steps: ['Os do plano ficam em Clubinho > Planos, na aba Benefícios.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
-        notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.'],
+        notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.', 'A quantidade de divulgações é a cada tantos dias do plano, contados da assinatura, e não por mês do calendário. O bot mostra à pessoa quando renova.'],
         links: [{ label: 'Abrir os benefícios', route: '/vip/planos', query: { aba: 'beneficios' } }],
       },
       {
@@ -383,6 +409,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'combos-no-site', question: 'Por que um combo sumiu do site?',
         notes: ['O site mostra só os combos publicados cujo autor tem agora o benefício “Publicar combos no Elementário”. Quando a assinatura vence, o combo sai; quando ela volta, ele reaparece.', 'Um combo também pode ter sido ocultado pela equipe, na aba de combos do Elementário.'],
         links: [{ label: 'Abrir o Elementário', route: '/elementario' }],
+      },
+      {
+        id: 'pontos-ajuda', question: 'Quando uma ajuda dá pontos no ranking do Elementário?',
+        notes: ['Só quando o elemental é novo para quem agradece, e uma vez por elemental em cada temporada para o mesmo par de pessoas.', 'Agradecer de novo continua no histórico, sem pontos. As ajudas de antes desta regra mantêm os seus.', 'As coleções são marcadas por cada pessoa: o ranking mostra o que foi declarado, e não uma prova.'],
+      },
+      {
+        id: 'excluir-conta', question: 'O que some quando alguém exclui a conta no Elementário?',
+        notes: [
+          'Quem também joga o FortCards escolhe: só os dados do Elementário, que mantém o perfil e os cards, ou a conta inteira.',
+          'A conta inteira apaga também o perfil, que é o mesmo nos dois sites, e a ligação com o Google. Para quem só entra pelo Google, o FortCards vai junto.',
+          'O cadastro do Telegram continua, porque os bots, a moderação e as assinaturas dependem dele.',
+        ],
       },
       {
         id: 'ativar-elementais', question: 'Como ativo ou guardo vários elementais de uma vez?',

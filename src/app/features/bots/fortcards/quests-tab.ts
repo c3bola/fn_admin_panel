@@ -60,7 +60,9 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
               <div><label class="field-label" for="fc-q-start">Entra no ar em</label><input id="fc-q-start" type="datetime-local" class="field" [(ngModel)]="item.start"></div>
               <div><label class="field-label" for="fc-q-end">Sai do ar em</label><input id="fc-q-end" type="datetime-local" class="field" [(ngModel)]="item.end"></div>
             </div>
-            <p class="text-[11px] text-gray-500">Em branco, começa já e não tem prazo. O que a pessoa fez antes do início não conta. A missão precisa estar ligada para entrar no ar.</p>
+            <p class="text-[11px] text-gray-500">Em branco, começa quando for ligada e não tem prazo. O que a pessoa fez antes do início não conta.@if (item.activatedAt && !item.start && !item.isRetroactive) { No ar desde {{ item.activatedAt | date: "dd/MM/yyyy 'às' HH:mm" }}. }</p>
+            @if (kinds[item.kind].now) { <p class="text-[11px] text-amber-300">Este tipo olha como a pessoa está agora: quem já cumpre recebe assim que a missão entra no ar.</p> }
+            @else if (!item.start) { <div class="flex items-center justify-between gap-3 text-sm text-gray-300"><span>Contar também o que já foi feito<small class="block text-[11px] text-gray-500">{{ item.repeatUnit ? 'Vale desde o começo do período atual, mesmo antes de a missão existir.' : 'Quem já fez o que a missão pede recebe na hora, sem limite de data.' }}</small></span><app-toggle label="Contar também o que já foi feito" [checked]="!!item.isRetroactive" (checkedChange)="form.set({ ...item, isRetroactive: $event })"></app-toggle></div> }
           </fieldset>
           <div class="grid grid-cols-2 gap-4">
             <div><label class="field-label" for="fc-q-coin">Recompensa</label><select id="fc-q-coin" class="field" [(ngModel)]="item.rewardCoin">@for (option of coins.options(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
@@ -134,15 +136,15 @@ export class FortcardsQuestsComponent {
   create() {
     this.isTyping.set(false);
     this.form.set({
-      id: null, kind: 'cards', title: '', description: '', target: 10, chat: null, rewardCoin: 'coupon', rewardAmount: 1, isActive: true, displayOrder: this.quests()?.length ?? 0, completedBy: 0,
+      id: null, kind: 'cards', title: '', description: '', target: 10, chat: null, rewardCoin: 'coupon', rewardAmount: 1, isActive: true, displayOrder: this.quests()?.length ?? 0, completedBy: 0, isRetroactive: false, activatedAt: null,
       repeatUnit: null, repeatEvery: 1, start: '', end: '' });
   }
 
-  async save({ id, start, end, kind, title, description, target, chat, rewardCoin, rewardAmount, isActive, displayOrder, repeatUnit, repeatEvery }: QuestForm) {
+  async save({ id, start, end, kind, title, description, target, chat, rewardCoin, rewardAmount, isActive, displayOrder, repeatUnit, repeatEvery, isRetroactive }: QuestForm) {
     if (start && end && new Date(end) <= new Date(start)) return toast('warning', 'A missão precisa sair do ar depois de entrar.');
     const input = {
       kind, title: title.trim(), description, target: target || 1, chat: kind === 'join' ? chat?.trim() ?? null : null, rewardCoin, rewardAmount, isActive, displayOrder: displayOrder ?? 0,
-      repeatUnit: repeatUnit ?? null, repeatEvery: repeatEvery || 1, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null,
+      isRetroactive: Boolean(isRetroactive), repeatUnit: repeatUnit ?? null, repeatEvery: repeatEvery || 1, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null,
     };
     this.saving.set(true);
     const saved = await request(id ? this.api.updateFortcardsQuest(id, input) : this.api.createFortcardsQuest(input), 'Missão salva.');
