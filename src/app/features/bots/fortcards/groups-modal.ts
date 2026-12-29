@@ -3,7 +3,7 @@ import { afterNextRender, Component, computed, ElementRef, inject, Injector, inp
 import { FormsModule } from '@angular/forms';
 import { FortcardsGroup, FortcardsGroupKind, FortcardsService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
-import { confirmAction, request, toast } from '../../../shared/utils/feedback';
+import { confirmAction, confirmTwice, request, toast } from '../../../shared/utils/feedback';
 import { changedCards, PeriodOption, periodOptions } from './labels';
 
 interface GroupForm { id: number | null; name: string; kind: FortcardsGroupKind }
@@ -56,7 +56,7 @@ const EMPTY: GroupForm = { id: null, name: '', kind: 'custom' };
         @if (form().id) { <button type="button" class="btn-ghost" (click)="form.set(empty)">Cancelar</button> }
         <button type="submit" class="btn-primary" [disabled]="busy() || !form().name.trim()">{{ form().id ? 'Salvar' : 'Criar' }}</button>
       </form>
-      <p class="text-[11px] text-gray-500 mb-4">Eventos aparecem também no filtro do site; grupos do painel, só aqui. Para pôr cards em um grupo, filtre ou marque os cards na lista e use “Pôr no grupo”.</p>
+      <p class="text-[11px] text-gray-500 mb-4">Eventos aparecem também no filtro do site; grupos do painel, só aqui. Para pôr cards em um grupo, selecione os cards na lista e escolha “Pôr em um grupo”.</p>
       @for (section of sections(); track section.label) {
         <h4 class="field-label mt-4">{{ section.label }}</h4>
         <ul class="panel divide-y divide-gray-800/40">
@@ -109,7 +109,8 @@ export class FortcardsGroupsComponent {
     const text = isAvailable
       ? `Todos os cards do grupo passam a sair nos pacotinhos, inclusive os pendentes.`
       : `Nenhum card do grupo sai mais nos pacotinhos. Quem já tem continua com eles.`;
-    if (!(await confirmAction(`${isAvailable ? 'Liberar' : 'Recolher'} os cards de ${group.name}?`, text, isAvailable ? 'Liberar' : 'Recolher', !isAvailable))) return;
+    const count = isAvailable ? group.cards - group.availableCards : group.availableCards;
+    if (!(await confirmTwice(`${isAvailable ? 'Liberar' : 'Recolher'} os cards de ${group.name}?`, text, count, isAvailable ? 'Liberar' : 'Recolher'))) return;
     const result = await this.run(this.api.setFortcardsCardStatus({ filter: { groupId: group.id }, status: isAvailable ? 'available' : 'hidden' }));
     if (result) toast('success', changedCards(result.updated));
   }
@@ -121,7 +122,8 @@ export class FortcardsGroupsComponent {
     const text = isAvailable
       ? 'Os cards que estavam fora dos pacotinhos voltam a sair. Os pendentes continuam pendentes.'
       : 'Nenhum card daqui sai mais nos pacotinhos. Quem já tem continua com eles.';
-    if (!(await confirmAction(`${isAvailable ? 'Liberar' : 'Recolher'} ${period.label}?`, text, isAvailable ? 'Liberar' : 'Recolher', !isAvailable))) return;
+    const count = isAvailable ? period.cards - period.available - period.pending : period.available;
+    if (!(await confirmTwice(`${isAvailable ? 'Liberar' : 'Recolher'} ${period.label}?`, text, count, isAvailable ? 'Liberar' : 'Recolher'))) return;
     const filter = { chapter: period.chapter, ...(period.season ? { season: period.season } : {}), status: isAvailable ? 'hidden' as const : 'available' as const };
     const result = await this.run(this.api.setFortcardsCardStatus({ filter, status: isAvailable ? 'available' : 'hidden' }));
     if (result) toast('success', changedCards(result.updated));
@@ -136,6 +138,7 @@ export class FortcardsGroupsComponent {
 
   async keepOnly(period: PeriodOption) {
     const { chapter, season } = period;
+    if (!(await confirmAction('Realmente tem certeza?', `Só os cards de ${period.label} ficam disponíveis. Todos os outros capítulos e temporadas saem dos pacotinhos.`, 'Deixar só este'))) return;
     const result = await this.run(this.api.setOnlyFortcardsCards({ chapter, ...(season ? { season } : {}), keepCrew: this.keepCrew() }));
     if (!result) return;
     this.only.set(null);

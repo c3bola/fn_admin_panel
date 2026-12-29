@@ -14,8 +14,11 @@
       <div><label class="field-label" for="bot-name">Nome no painel</label><input id="bot-name" maxlength="100" class="field" [(ngModel)]="form.name"></div>
       <div><span class="field-label">Usuário no Telegram</span><p class="py-2 text-sm text-gray-300">{{ bot.username || 'Não informado' }}</p></div>
       <div><label class="field-label" for="bot-status">Status</label><select id="bot-status" class="field" [disabled]="needsActivation()" [(ngModel)]="form.status"><option value="online">Online</option><option value="maintenance">Em manutenção</option><option value="offline">Desligado</option></select>
-        <p class="text-[11px] text-gray-500 mt-1">A mudança entre Online, Manutenção e Desligado vale imediatamente nos bots já carregados no gateway. Um bot que estava desligado quando o gateway iniciou só volta depois de reiniciar o gateway.</p></div>
+        <p class="text-[11px] text-gray-500 mt-1">Vale assim que você salvar. Em manutenção, só quem administra o bot continua usando. Desligado, ele não atende ninguém nem publica nada.</p></div>
       <div><span class="field-label">Grupos ativos</span><p class="py-2 text-sm text-gray-300">{{ bot.activeGroups }}</p></div>
+      <div><label class="field-label" for="bot-maintenance">Mensagem em manutenção</label><textarea id="bot-maintenance" rows="3" maxlength="1000" class="field" [(ngModel)]="form.statusMessages.maintenance"></textarea></div>
+      <div><label class="field-label" for="bot-offline">Mensagem com o bot desligado</label><textarea id="bot-offline" rows="3" maxlength="1000" class="field" [(ngModel)]="form.statusMessages.offline"></textarea></div>
+      <p class="md:col-span-2 text-[11px] text-gray-500">É o que o bot responde a quem manda um comando, toca em um botão ou fala no privado. Nos grupos, só quem pediu vê. Aceita formatação do Telegram e botões. Vazia, volta a mensagem padrão.</p>
     </section>
 
     <section class="panel p-6 space-y-5">

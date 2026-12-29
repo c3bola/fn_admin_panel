@@ -40,7 +40,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'quem-recebe', question: 'Como defino quais skins cada grupo de jogadores pode receber?',
-        steps: ['Na Coleção de Cards do FortCards, aba Cards, filtre ou marque as skins.', 'Na barra de ações, escolha o grupo e clique em “Definir quem recebe”.', 'Para escolher mais de um grupo, abra o card e marque-os em “Quem pode receber”.'],
+        steps: ['Na Coleção de Cards do FortCards, aba Cards, filtre e selecione as skins, uma a uma ou com “Selecionar todos”.', 'Na barra que aparece embaixo, escolha “Definir quem recebe”, o grupo, e confirme.', 'Para escolher mais de um grupo, abra o card e marque-os em “Quem pode receber”.'],
         notes: ['Sem nenhum card marcado, a ação vale para todas as páginas do filtro. O painel mostra a quantidade antes de confirmar.', 'A regra vale para pacotinhos, loja e trocas. Quem já tem o card continua com ele.'],
         links: [collection('Abrir os cards')],
       },
@@ -62,7 +62,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
-        steps: ['Em Clubinho (VIPs), edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e marque as skins do plano.', 'Escolha “Clubinho: plano ...” e clique em “Definir quem recebe”.'],
+        steps: ['Em Clubinho (VIPs), edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Cards do FortCards, filtre a origem Clube do Fortnite e selecione as skins do plano.', 'Na barra que aparece embaixo, escolha “Definir quem recebe” e “Clubinho: plano ...”, e confirme.'],
         notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Para liberar a mesma skin em mais de um plano, abra o card e marque os dois.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
         links: [{ label: 'Abrir o Clubinho', route: '/vip' }, collection('Abrir os cards')],
       },
@@ -84,6 +84,12 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: 'FortCards: catálogo e pacotinhos',
     questions: [
       {
+        id: 'desfazer-cards', question: 'Alteraram muitos cards por engano. Dá para desfazer?',
+        steps: ['Na aba Cards do FortCards, clique em “Histórico”.', 'Ache a alteração pelo texto, pela pessoa ou pela hora e clique em “Desfazer”.'],
+        notes: ['Cada card volta ao que era. Os que alguém mudou de novo depois ficam como estão.', 'Desfazer também entra no histórico, então dá para voltar atrás.', 'O número dos cards e os álbuns das pessoas nunca mudam. O histórico guarda 180 dias.'],
+        links: [collection('Abrir os cards')],
+      },
+      {
         id: 'um-capitulo', question: 'Como deixo só um capítulo ou uma temporada disponível?',
         steps: ['Na aba Cards, clique em “Eventos e grupos”.', 'Abra o capítulo e clique em “Deixar só este” na linha do capítulo ou da temporada.', 'Marque se quer manter as skins do Clube e confirme.'],
         notes: ['As skins novas do jogo passam a chegar como pendentes. Isso muda em Ajustes, “Skins novas do jogo”.', 'Para reabrir outro capítulo, use “Liberar” na linha dele.'],
@@ -91,7 +97,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'agendar', question: 'Dá para agendar a entrada e a saída de cards?',
-        steps: ['Na aba Cards, filtre ou marque os cards e clique em “Agendar”.', 'Preencha a data de entrada, a de saída ou as duas.'],
+        steps: ['Na aba Cards, filtre e selecione os cards. Na barra que aparece embaixo, escolha “Agendar”.', 'Preencha a data de entrada, a de saída ou as duas.'],
         notes: ['A lista de cards é fixada na criação: mudar o filtro depois não muda o agendamento.'],
         links: [collection('Abrir os cards')],
       },
@@ -130,7 +136,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'conferir-origem', question: 'O que é “Conferir origem”?',
-        notes: ['Uma skin que chegou no dia em que uma temporada começou pode ser do Passe de Batalha. Até alguém conferir, ela sai no /card como Loja de Itens.', 'Marque as que são do passe e use “Mudar origem”.'],
+        notes: ['Uma skin que chegou no dia em que uma temporada começou pode ser do Passe de Batalha. Até alguém conferir, ela sai no /card como Loja de Itens.', 'Selecione as que são do passe e escolha “Mudar a origem”.'],
         links: [collection('Abrir os cards')],
       },
       {
@@ -157,7 +163,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',
-        steps: ['Para um card, abra-o na aba Cards e escolha a Raridade. Para vários, marque ou filtre os cards e use “Mudar raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
+        steps: ['Para um card, abra-o na aba Cards e escolha a Raridade. Para vários, selecione os cards e escolha “Mudar a raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
         notes: ['A escolha feita no card não é desfeita pela atualização do catálogo. “A do catálogo” volta à raridade do jogo.', 'As raridades são as do jogo: não dá para criar nem excluir. “Voltar ao original” desfaz as mudanças de uma delas.', 'Um asterisco na lista de cards marca a raridade escolhida no painel.'],
         links: [{ label: 'Abrir as raridades', route: '/fortcards/raridades' }, collection('Abrir os cards')],
       },
@@ -239,7 +245,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'bot-parado', question: 'O bot parou de responder. O que confiro?',
         steps: ['Em Configurações do bot, veja se o status é Online.', 'Em Permissões, veja se o comando está ligado naquele grupo.', 'Em Logs, veja se há erros recentes.'],
-        notes: ['Um bot que estava desligado quando o serviço dos bots iniciou só volta depois de esse serviço ser reiniciado no servidor.'],
+        notes: ['Em manutenção ou desligado, o bot responde com a mensagem escrita em Configurações do bot. Em manutenção, quem administra o bot continua usando.'],
       },
       {
         id: 'teste-de-log', question: 'O teste de log falhou. O que confiro?',

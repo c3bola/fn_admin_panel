@@ -42,7 +42,7 @@ export class BotSettingsComponent {
   readonly needsActivation = computed(() => (this.isCopy() || ['fortcards', 'lojarl', 'lojafortnite'].includes(this.botId())) && this.bot()?.status === 'offline');
   readonly channelPresets = signal<ChannelPreset[]>([]);
 
-  form: { name: string; status: BotDetail['status'] } = { name: '', status: 'online' };
+  form: Pick<BotDetail, 'name' | 'status' | 'statusMessages'> = { name: '', status: 'online', statusMessages: { maintenance: '', offline: '' } };
   newAdmin = this.emptyAdmin();
   newChannel = this.emptyChannel();
   readonly people = signal<Member[]>([]);
@@ -76,7 +76,7 @@ export class BotSettingsComponent {
       request(this.api.listBotEvents(botId)),
     ]);
     if (botId !== this.botId() || !bot) return;
-    this.form = { name: bot.name, status: bot.status };
+    this.fill(bot);
     this.bot.set(bot);
     this.admins.set(admins ?? []);
     this.channels.set(channels ?? []);
@@ -84,11 +84,14 @@ export class BotSettingsComponent {
     this.newChannel = { ...this.emptyChannel(), purpose: logs?.destinations[0]?.purpose ?? 'log' };
   }
 
+  private fill({ name, status, statusMessages }: BotDetail) { this.form = { name, status, statusMessages: { ...statusMessages } }; }
+
   async save() {
     this.saving.set(true);
     const bot = await request(this.api.updateBot(this.botId(), this.form), 'Configurações salvas.');
     this.saving.set(false);
     if (bot) {
+      this.fill(bot);
       this.bot.set(bot);
       void this.session.refresh();
     }
@@ -106,7 +109,7 @@ export class BotSettingsComponent {
     const bot = await request(this.api.activateBot(this.botId()), 'Bot ativado.');
     this.activating.set(false);
     if (!bot) return;
-    this.form = { name: bot.name, status: bot.status };
+    this.fill(bot);
     this.bot.set(bot);
     void this.session.refresh();
   }

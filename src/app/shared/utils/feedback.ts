@@ -63,6 +63,18 @@ export async function confirmAction(title: string, text: string, confirmButtonTe
   return result.isConfirmed;
 }
 
+/** Para o que altera muitos itens de uma vez: explica a mudança e depois pergunta de novo, com a quantidade e o foco em cancelar. */
+export async function confirmTwice(title: string, text: string, count: number, confirmButtonText: string): Promise<boolean> {
+  if (!(await confirmAction(title, text, 'Continuar', false))) return false;
+  const Swal = await loadSwal();
+  const items = count === 1 ? '1 item' : `${count.toLocaleString('pt-BR')} itens`;
+  const result = await Swal.fire({
+    ...DIALOG, titleText: 'Realmente tem certeza?', text: `Isso irá alterar ${items}.`, icon: 'warning', showCancelButton: true, focusCancel: true, reverseButtons: true,
+    confirmButtonText: `${confirmButtonText} ${items}`, confirmButtonColor: '#ef4444',
+  });
+  return result.isConfirmed;
+}
+
 /** Pede um texto curto. Devolve `null` se a pessoa cancelar. */
 export async function promptText(title: string, options: { label?: string; value?: string; placeholder?: string; confirm?: string; required?: boolean; maxLength?: number } = {}): Promise<string | null> {
   const Swal = await loadSwal();

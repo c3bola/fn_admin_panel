@@ -121,6 +121,9 @@ export function periodOptions(seasons: FortcardsSeason[]): { label: string; opti
 
 export const changedCards = (count: number) => !count ? 'Nenhum card precisou mudar.' : count === 1 ? '1 card alterado.' : `${count.toLocaleString('pt-BR')} cards alterados.`;
 
+export const undoneCards = ({ updated, skipped }: { updated: number; skipped: number }) =>
+  `${updated === 1 ? '1 card voltou' : `${updated.toLocaleString('pt-BR')} cards voltaram`} ao que era.${skipped ? ` ${skipped.toLocaleString('pt-BR')} mudaram de novo depois e ficaram como estão.` : ''}`;
+
 /** Um clique em `id`: entra na seleção ou sai dela. */
 export const toggled = (ids: ReadonlySet<number>, id: number): Set<number> => {
   const next = new Set(ids);
