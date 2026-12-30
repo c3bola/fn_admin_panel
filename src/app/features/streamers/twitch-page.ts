@@ -53,7 +53,7 @@ const PAGE_SIZE = 20;
                   <p class="text-xs text-gray-500">{{ channel.delivered | number: '1.0-0' : 'pt-BR' }} {{ channel.delivered === 1 ? 'pacotinho entregue' : 'pacotinhos entregues' }} · conectado em {{ channel.connectedAt | date: 'dd/MM/yy' }} · {{ channel.overlaySeenAt ? 'overlay aberto em ' + (channel.overlaySeenAt | date: "dd/MM 'às' HH:mm") : 'overlay nunca aberto' }}</p>
                 </div>
                 <dl class="text-xs text-gray-400 space-y-1 min-w-56">@for (reward of channel.rewards; track reward.coin) {
-                  <div><dt class="inline font-semibold text-gray-300">{{ coins[reward.coin] }}:</dt><dd class="inline ml-1">{{ usedText(channel, reward.coin) }} · {{ reward.cost | number: '1.0-0' : 'pt-BR' }} pontos · {{ rewardState(reward, hasQuota(channel, reward.coin)) }}<small class="block text-gray-500">{{ limitsOf(reward) }}</small></dd></div> }</dl>
+                  <div><dt class="inline font-semibold text-gray-300">{{ coins[reward.coin] }}:</dt><dd class="inline ml-1">{{ usedText(channel, reward.coin) }} · {{ reward.cost | number: '1.0-0' : 'pt-BR' }} pontos · {{ rewardState(reward, hasQuota(channel, reward.coin)) }}<small class="block text-gray-500">{{ limitsOf(reward) }}</small></dd></div> } @empty { <div><dt class="sr-only">Uso</dt><dd>Só permite conferir quem segue o canal, para as missões.</dd></div> }</dl>
                 <a class="btn-ghost" target="_blank" rel="noopener" [href]="'https://www.twitch.tv/' + channel.login">Abrir canal</a>
                 <button type="button" [class]="channel.isBlocked ? 'btn-ghost' : 'btn-danger'" [disabled]="busy()" (click)="block(channel)">{{ channel.isBlocked ? 'Desbloquear' : 'Bloquear' }}</button>
               </li>

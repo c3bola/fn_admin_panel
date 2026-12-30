@@ -221,10 +221,22 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os álbuns', route: '/fortcards/albuns' }],
       },
       {
-        id: 'missao-canal', question: 'O que acontece com quem sai do canal de uma missão?',
-        steps: ['O bot confere quem saiu em cerca de um minuto, quando é administrador do canal, e revê todos a cada 6 horas.', 'A recompensa sai do saldo. Se já foi gasta, o card comprado com ela sai do álbum e fica bloqueado. O que ainda faltar é descontado dos próximos ganhos.', 'Quando a pessoa volta, tudo é devolvido.'],
-        notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ninguém é punido.', 'O extrato da pessoa, na aba Jogadores, mostra a retirada e a devolução.'],
+        id: 'missao-canal', question: 'O que acontece com quem sai do canal de uma missão, ou deixa de segui-lo?',
+        steps: ['No Telegram, o bot confere quem saiu em cerca de um minuto, quando é administrador do canal. No Telegram e na Twitch, todos são revistos a cada 6 horas.', 'A recompensa sai do saldo. Se já foi gasta, o card comprado com ela sai do álbum e fica bloqueado. O que ainda faltar é descontado dos próximos ganhos.', 'Quando a pessoa volta, tudo é devolvido.'],
+        notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ou o streamer desconectar o canal dele, ninguém é punido.', 'Na missão de seguir qualquer canal de quem assina o Clubinho, deixar de seguir não tira nada.', 'O extrato da pessoa, na aba Jogadores, mostra a retirada e a devolução.'],
         links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'missao-twitch', question: 'Como crio uma missão de seguir um canal da Twitch?',
+        steps: ['Peça para a pessoa ligar a Twitch na conta do site, abrir Conta > Streamer, ativar “Sou streamer” e tocar em “Permitir a conferência”.', 'Na aba Missões, crie a missão “Seguir canais da Twitch” e escolha o canal na lista.', 'Salve ativa. O link da missão, no site, abre direto o canal.'],
+        notes: ['O canal pode ser de quem não assina o Clubinho, e não precisa ser Afiliado.', 'A Twitch só diz quem segue um canal ao dono dele: por isso a permissão é necessária.', 'Sem escolher um canal, valem todos os de quem assina o Clubinho.'],
+        links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'icones-origem', question: 'Como mudo os ícones que dizem de onde veio cada card?',
+        steps: ['Na aba Ícones de origem, mude o nome, o emoji ou envie uma imagem para cada origem.', 'Desligue as que não quiser mostrar, ou todas de uma vez.'],
+        notes: ['As missões não têm ícone: elas pagam moedas, e o card aparece como pacotinho ou loja.', 'Só o dono do álbum vê os ícones. Um card antigo, sem registro, fica sem ícone.'],
+        links: [collection('Abrir os ícones', 'card-origins')],
       },
       {
         id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon, LucidePlus as Plus } from '@lucide/angular';
-import { FortcardsChat, FortcardsQuest, FortcardsQuestKind, FortcardsQuestOrder, FortcardsQuestRepeat, FortcardsService } from '../../../core/api/generated';
+import { FortcardsChat, FortcardsQuest, FortcardsQuestChannel, FortcardsQuestKind, FortcardsQuestOrder, FortcardsQuestRepeat, FortcardsService } from '../../../core/api/generated';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { ToggleComponent } from '../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../shared/utils/feedback';
@@ -24,7 +24,7 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
     <ul class="panel divide-y divide-gray-800/40">
       @for (quest of quests(); track quest.id) {
         <li><button type="button" class="w-full p-4 flex items-center gap-4 text-left hover:bg-white/5 transition-colors" [class.opacity-50]="!quest.isActive" (click)="edit(quest)">
-          <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ kinds[quest.kind].target ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + chatName(quest.chat) : '' }}{{ quest.repeatUnit ? ' · ' + repeat(quest) : '' }}@if (quest.startsAt && state(quest).label === 'Agendada') { · começa em {{ quest.startsAt | date:'dd/MM HH:mm' }} }@if (quest.endsAt) { · até {{ quest.endsAt | date:'dd/MM HH:mm' }} }</span></span>
+          <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ kinds[quest.kind].target && !quest.chat ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + chatName(quest.chat) : '' }}{{ quest.repeatUnit ? ' · ' + repeat(quest) : '' }}@if (quest.startsAt && state(quest).label === 'Agendada') { · começa em {{ quest.startsAt | date:'dd/MM HH:mm' }} }@if (quest.endsAt) { · até {{ quest.endsAt | date:'dd/MM HH:mm' }} }</span></span>
           <span class="badge" [class]="state(quest).badge">{{ state(quest).label }}</span>
           <span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span>
           <span class="text-[11px] text-gray-500 w-24 text-right">{{ quest.completedBy }} {{ quest.completedBy === 1 ? 'concluiu' : 'concluíram' }}@if (quest.repeatUnit) { <span class="block">{{ quest.completions }} {{ quest.completions === 1 ? 'vez' : 'vezes' }}</span> }</span>
@@ -38,7 +38,16 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
           <div><label class="field-label" for="fc-q-text">Descrição</label><textarea id="fc-q-text" rows="2" maxlength="190" class="field resize-none" [(ngModel)]="item.description"></textarea></div>
           <div><label class="field-label" for="fc-q-kind">O que a pessoa precisa fazer</label><select id="fc-q-kind" class="field" [ngModel]="item.kind" (ngModelChange)="setKind($event)">@for (option of kindOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select>
             <p class="text-[11px] text-gray-500 mt-1">{{ kinds[item.kind].hint }}</p></div>
-          @if (kinds[item.kind].target; as label) { <div><label class="field-label" for="fc-q-target">{{ label }}</label><input id="fc-q-target" type="number" min="1" max="10000" class="field" [(ngModel)]="item.target"></div> }
+          @if (targetLabel(); as label) { <div><label class="field-label" for="fc-q-target">{{ label }}</label><input id="fc-q-target" type="number" min="1" max="10000" class="field" [(ngModel)]="item.target"></div> }
+          @if (item.kind === 'follow') {
+            <div><label class="field-label" for="fc-q-channel">Canal da Twitch</label>
+              <select id="fc-q-channel" class="field" [ngModel]="item.chat ?? null" (ngModelChange)="form.set({ ...item, chat: $event })">
+                <option [ngValue]="null">Qualquer canal de quem assina o Clubinho</option>
+                @for (channel of channels(); track channel.chat) { <option [ngValue]="channel.chat" [disabled]="channel.isBlocked">{{ channel.name }}{{ channel.login ? ' (twitch.tv/' + channel.login + ')' : '' }} · {{ channel.isBlocked ? 'bloqueado' : channel.isMember ? 'Clubinho' : 'fora do Clubinho' }}{{ channel.canCheck || channel.isBlocked ? '' : ' · falta permitir a conferência' }}</option> }
+                @if (item.chat && !channel()) { <option [ngValue]="item.chat">{{ chatName(item.chat) }} · não está mais na lista</option> }</select>
+              <p class="text-[11px] text-gray-500 mt-1">{{ item.chat ? 'O link da missão abre este canal. Quem deixa de seguir perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.' : 'O site mostra os canais que a pessoa ainda não segue. Deixar de seguir depois não tira a recompensa.' }} A lista tem todos os que ligaram “Sou streamer” em Conta > Streamer, no site.</p>
+              @if (item.chat && !channel()?.canCheck) { <p class="text-[11px] text-amber-400 mt-1" role="status">{{ channel()?.name ?? 'Este canal' }} ainda não permite conferir quem o segue, e a missão não pode ficar ativa. Peça para a pessoa abrir Conta > Streamer no site e tocar em “Permitir a conferência”.</p> }</div>
+          }
           @if (item.kind === 'join') {
             <div><label class="field-label" for="fc-q-community">Canal ou grupo</label>
               <select id="fc-q-community" class="field" [ngModel]="isTyping() ? 'other' : item.chat" (ngModelChange)="chooseChat($event)">
@@ -71,7 +80,7 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
             <div class="flex items-end justify-between text-sm text-gray-300 pb-2">Ativa <app-toggle label="Ativa" [checked]="item.isActive" (checkedChange)="item.isActive = $event"></app-toggle></div>
           </div>
         </div>
-        <div footer class="flex gap-2">@if (item.id && !item.completedBy) { <button type="button" class="btn-danger" [disabled]="saving()" (click)="remove(item)">Excluir</button> }<span class="flex-1"></span><button type="button" class="btn-ghost" (click)="form.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !item.title.trim() || !item.rewardAmount || (item.kind === 'join' && !item.chat?.trim()) || (!!kinds[item.kind].target && !item.target)" (click)="save(item)">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
+        <div footer class="flex gap-2">@if (item.id && !item.completedBy) { <button type="button" class="btn-danger" [disabled]="saving()" (click)="remove(item)">Excluir</button> }<span class="flex-1"></span><button type="button" class="btn-ghost" (click)="form.set(null)">Cancelar</button><button type="button" class="btn-primary" [disabled]="saving() || !item.title.trim() || !item.rewardAmount || (item.kind === 'join' && !item.chat?.trim()) || (!!targetLabel() && !item.target)" (click)="save(item)">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
       </app-modal>
     }`,
 })
@@ -82,6 +91,10 @@ export class FortcardsQuestsComponent {
   readonly saving = signal(false);
   readonly chats = signal<FortcardsChat[]>([]);
   readonly isTyping = signal(false);
+  readonly channels = signal<FortcardsQuestChannel[]>([]);
+  readonly channel = computed(() => this.channels().find(({ chat }) => chat === this.form()?.chat));
+  /** Seguir um canal escolhido é uma coisa só: não há quantidade para informar. */
+  readonly targetLabel = computed(() => { const item = this.form(); return item && !(item.kind === 'follow' && item.chat) ? QUEST_KINDS[item.kind].target : undefined; });
   readonly chosen = computed(() => this.findChat(this.form()?.chat));
   readonly chatSections = computed(() => [
     { label: 'Canais', chats: this.chats().filter((chat) => chat.type === 'channel') }, { label: 'Grupos', chats: this.chats().filter((chat) => chat.type === 'group') },
@@ -99,6 +112,7 @@ export class FortcardsQuestsComponent {
   constructor() {
     void this.load();
     void request(this.api.getFortcardsQuestOrder()).then((order) => order && this.order.set(order));
+    void request(this.api.listFortcardsQuestChannels()).then((channels) => this.channels.set(channels ?? []));
     void request(this.api.listFortcardsChats()).then((chats) => this.chats.set(chats ?? []));
   }
 
@@ -107,12 +121,12 @@ export class FortcardsQuestsComponent {
     return value ? this.chats().find((chat) => chat.chat === value || `@${chat.username}`.toLowerCase() === value.toLowerCase()) : undefined;
   }
   repeat({ repeatUnit, repeatEvery }: Pick<FortcardsQuest, 'repeatUnit' | 'repeatEvery'>) { return repeatLabel(repeatUnit as FortcardsQuestRepeat | null, repeatEvery ?? 1); }
-  setKind(kind: FortcardsQuestKind) { this.form.update((item) => item && { ...item, kind, repeatUnit: QUEST_KINDS[kind].once ? null : item.repeatUnit }); }
-  chatName(value: string) { return this.findChat(value)?.name ?? value; }
+  setKind(kind: FortcardsQuestKind) { this.isTyping.set(false); this.form.update((item) => item && { ...item, kind, chat: null, repeatUnit: QUEST_KINDS[kind].once ? null : item.repeatUnit }); }
+  chatName(value: string) { return this.findChat(value)?.name ?? this.channels().find(({ chat }) => chat === value)?.name ?? value; }
 
   edit(quest: FortcardsQuest) {
     const known = this.findChat(quest.chat);
-    this.isTyping.set(Boolean(quest.chat) && !known);
+    this.isTyping.set(quest.kind === 'join' && Boolean(quest.chat) && !known);
     this.form.set({ ...quest, chat: known?.chat ?? quest.chat, repeatUnit: quest.repeatUnit ?? null, repeatEvery: quest.repeatEvery ?? 1, start: toLocalInput(quest.startsAt), end: toLocalInput(quest.endsAt) });
   }
 
@@ -143,7 +157,7 @@ export class FortcardsQuestsComponent {
   async save({ id, start, end, kind, title, description, target, chat, rewardCoin, rewardAmount, isActive, displayOrder, repeatUnit, repeatEvery, isRetroactive }: QuestForm) {
     if (start && end && new Date(end) <= new Date(start)) return toast('warning', 'A missão precisa sair do ar depois de entrar.');
     const input = {
-      kind, title: title.trim(), description, target: target || 1, chat: kind === 'join' ? chat?.trim() ?? null : null, rewardCoin, rewardAmount, isActive, displayOrder: displayOrder ?? 0,
+      kind, title: title.trim(), description, target: target || 1, chat: kind === 'join' || kind === 'follow' ? chat?.trim() || null : null, rewardCoin, rewardAmount, isActive, displayOrder: displayOrder ?? 0,
       isRetroactive: Boolean(isRetroactive), repeatUnit: repeatUnit ?? null, repeatEvery: repeatEvery || 1, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null,
     };
     this.saving.set(true);

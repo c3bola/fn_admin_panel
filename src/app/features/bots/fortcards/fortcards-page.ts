@@ -7,6 +7,7 @@ import { PageHeaderComponent } from '../../../shared/ui/page-header';
 import { StatCardComponent } from '../../../shared/ui/stat-card';
 import { request } from '../../../shared/utils/feedback';
 import { FortcardsAlbumLevelsComponent } from './album-levels-tab';
+import { FortcardsCardOriginsComponent } from './card-origins-tab';
 import { FortcardsCardsComponent } from './cards-tab';
 import { FortcardsChancesComponent } from './chances-tab';
 import { FortcardsCoinsComponent } from './coins-tab';
@@ -23,7 +24,7 @@ import { FortcardsTradesComponent } from './trades-tab';
 
 const TABS = [
   { id: 'cards', label: 'Cards' }, { id: 'chances', label: 'Chances' }, { id: 'pack-cards', label: 'Cards por pacotinho' }, { id: 'coins', label: 'Moedas' }, { id: 'covers', label: 'Capas' }, { id: 'quests', label: 'Missões' }, { id: 'players', label: 'Jogadores' }, { id: 'trades', label: 'Trocas' },
-  { id: 'trade-limits', label: 'Limites de trocas' }, { id: 'trade-options', label: 'Opções de trocas' }, { id: 'album-levels', label: 'Níveis do álbum' },
+  { id: 'trade-limits', label: 'Limites de trocas' }, { id: 'trade-options', label: 'Opções de trocas' }, { id: 'album-levels', label: 'Níveis do álbum' }, { id: 'card-origins', label: 'Ícones de origem' },
   { id: 'site', label: 'Site' }, { id: 'guide', label: 'Como jogar' }, { id: 'settings', label: 'Ajustes' },
 ] as const;
 
@@ -31,7 +32,7 @@ const TABS = [
 @Component({
   selector: 'app-fortcards-page',
   imports: [
-    FortcardsAlbumLevelsComponent, FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoinsComponent, FortcardsCoversComponent, FortcardsGuideComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsSiteComponent, FortcardsTradeLimitsComponent, FortcardsTradeOptionsComponent, FortcardsTradesComponent,
+    FortcardsAlbumLevelsComponent, FortcardsCardOriginsComponent, FortcardsCardsComponent, FortcardsChancesComponent, FortcardsCoinsComponent, FortcardsCoversComponent, FortcardsGuideComponent, FortcardsPackCardsComponent, FortcardsPlayersComponent, FortcardsQuestsComponent, FortcardsSettingsComponent, FortcardsSiteComponent, FortcardsTradeLimitsComponent, FortcardsTradeOptionsComponent, FortcardsTradesComponent,
     LucideDynamicIcon, PageHeaderComponent, RouterLink, StatCardComponent,
   ],
   template: `
@@ -61,6 +62,7 @@ const TABS = [
         @case ('trade-limits') { <app-fortcards-trade-limits></app-fortcards-trade-limits> }
         @case ('trade-options') { <app-fortcards-trade-options></app-fortcards-trade-options> }
         @case ('album-levels') { <app-fortcards-album-levels></app-fortcards-album-levels> }
+        @case ('card-origins') { <app-fortcards-card-origins></app-fortcards-card-origins> }
         @case ('site') { <app-fortcards-site></app-fortcards-site> }
         @case ('guide') { <app-fortcards-guide></app-fortcards-guide> }
         @case ('settings') { <app-fortcards-settings></app-fortcards-settings> }

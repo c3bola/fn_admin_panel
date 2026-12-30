@@ -62,7 +62,7 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   accounts: { label: 'Conectar contas', hint: 'Conta quantas das três contas (Telegram, Google e Twitch) a pessoa já ligou no site. O máximo é 3.', target: 'Contas conectadas', once: true, now: true },
   live_coupon: { label: 'Resgatar cupom em uma live', hint: 'Conta cada pacotinho de cupom entregue por Pontos do Canal da Twitch. Um resgate recusado não conta.', target: 'Resgates' },
   live_star: { label: 'Resgatar estrela em uma live', hint: 'Conta cada pacotinho de estrela entregue por Pontos do Canal da Twitch. Um resgate recusado não conta.', target: 'Resgates' },
-  follow: { label: 'Seguir canais de membros do Clubinho', hint: 'A Twitch confirma quem segue. Só entram os canais de quem assina o Clubinho, ligou “Sou streamer” e permitiu a conferência ao conectar o canal no site. Deixar de seguir depois não tira a recompensa.', target: 'Canais seguidos', once: true, now: true },
+  follow: { label: 'Seguir canais da Twitch', hint: 'A Twitch confirma quem segue. Vale um canal escolhido, de qualquer pessoa com “Sou streamer” ligado, ou qualquer canal de quem assina o Clubinho.', target: 'Canais seguidos', once: true, now: true },
   join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.', once: true },
 };
 export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));

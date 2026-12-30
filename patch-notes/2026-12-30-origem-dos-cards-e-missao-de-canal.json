@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-30",
+  "title": "De onde veio cada card e missões de canal da Twitch",
+  "summary": "Os cards do álbum mostram como foram conseguidos, e a missão de seguir pode pedir um canal escolhido, também de quem não assina o Clubinho.",
+  "version": "1.66.0",
+  "news": [
+    {
+      "title": "Aba “Ícones de origem”",
+      "now": "Mostra as sete formas de conseguir um card hoje: pacotinho de cupom, pacotinho de estrela, loja, Clubinho, live da Twitch, troca e entrega da equipe. Em cada uma dá para mudar o nome, o emoji e a imagem, ou esconder. Um botão desliga todos.",
+      "link": {
+        "label": "Abrir os ícones",
+        "route": "/bots/fortcards/colecao",
+        "query": {
+          "aba": "card-origins"
+        }
+      }
+    },
+    {
+      "title": "Canal na missão de seguir",
+      "now": "A missão “Seguir canais da Twitch” aceita um canal da lista de quem ligou “Sou streamer”, com ou sem Clubinho. A lista avisa quem ainda precisa permitir a conferência.",
+      "link": {
+        "label": "Abrir as missões",
+        "route": "/bots/fortcards/colecao",
+        "query": {
+          "aba": "quests"
+        }
+      }
+    },
+    {
+      "title": "Duas respostas novas na Ajuda",
+      "now": "Como criar uma missão de seguir um canal da Twitch e como mudar os ícones de origem.",
+      "link": {
+        "label": "Abrir a Ajuda",
+        "route": "/ajuda"
+      }
+    }
+  ],
+  "todo": [
+    "Confira os nomes e as figuras dos ícones de origem: eles já saem ligados."
+  ]
+}
