@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { version } from '../../../../package.json';
 import { routes } from '../../app.routes';
+import { COLLECTION_PAGES } from '../bots/fortcards/collection-pages';
 import { cleanChanges } from './patch-note-form';
 
 interface Item { link?: { route: string } }
@@ -18,7 +19,8 @@ describe('patch notes', () => {
   });
 
   it('só aponta para telas que existem', () => {
-    const paths = routes.flatMap((route) => (route.children ?? []).map((child) => `/${[route.path, child.path].filter(Boolean).join('/')}`.replace(':botId', 'fortcards')));
+    const paths = routes.flatMap((route) => (route.children ?? []).map((child) => `/${[route.path, child.path].filter(Boolean).join('/')}`.replace(':botId', 'fortcards')))
+      .flatMap((path) => path.endsWith('/:aba') ? COLLECTION_PAGES.map(({ id }) => path.replace(':aba', id)) : path);
     for (const { name, note } of all) for (const { link } of [note.news, note.rules, note.fixes].flatMap((items) => items ?? [])) if (link) expect(paths, name).toContain(link.route);
   });
 

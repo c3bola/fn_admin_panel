@@ -7,7 +7,7 @@ export const MAX_ITEMS = 12;
 /** O que o site desenha sozinho em cada parte fixa, para quem edita saber o que o texto acompanha. */
 export const PART_HINTS: Record<string, string> = {
   pacotinhos: 'Ao lado do texto fica o treino do pacotinho, com as chances do cupom.',
-  moedas: 'Embaixo entram as três moedas, com o nome, a figura e a descrição da aba Moedas.',
+  moedas: 'Embaixo entram as três moedas, com o nome, a figura e a descrição da página Moedas.',
   evolucao: 'Embaixo fica o treino da evolução. Some do site quando a evolução está desligada em Ajustes.',
   trocas: 'Ao lado do texto fica o treino da troca.',
   chances: 'Ao lado do texto fica a tabela com as chances de quem não assina o Clubinho.',

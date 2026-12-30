@@ -24,12 +24,14 @@
       class="flex items-center gap-3 px-3 py-3 rounded-xl border border-transparent text-gray-400 hover:text-white hover:bg-white/5 transition-all text-sm font-semibold">
       <svg [lucideIcon]="Home" class="h-5 w-5 text-purple-400"></svg> Visão Geral
     </a>
-    <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase pt-5 pb-2 px-2">Gestão</h3>
-    @for (item of menu(); track item.path) {
-      <a [routerLink]="['/bots', botId(), item.path]" (click)="layoutService.closeOnMobile()" routerLinkActive="!text-white bg-purple-900/40 !border-purple-600/30"
-        class="flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent hover:bg-white/5 text-gray-400 hover:text-white transition-all text-sm font-medium">
-        <svg [lucideIcon]="item.icon" class="h-5 w-5"></svg> {{ item.label }}
-      </a>
+    @for (section of sections(); track section.title) {
+      <h3 class="text-[10px] text-gray-500 font-bold tracking-widest uppercase pt-5 pb-2 px-2">{{ section.title }}</h3>
+      @for (item of section.items; track item.path) {
+        <a [routerLink]="'/bots/' + botId() + '/' + item.path" (click)="layoutService.closeOnMobile()" routerLinkActive="!text-white bg-purple-900/40 !border-purple-600/30"
+          class="flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent hover:bg-white/5 text-gray-400 hover:text-white transition-all text-sm font-medium">
+          <svg [lucideIcon]="item.icon" class="h-5 w-5"></svg> {{ item.label }}
+        </a>
+      }
     }
   </nav>
 

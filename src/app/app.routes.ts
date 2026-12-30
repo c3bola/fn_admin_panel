@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanDeactivateFn, Router, Routes } from '@angular/router';
 import { accessGuard, authGuard } from './core/auth/auth.guard';
+import { collectionPage } from './features/bots/fortcards/collection-pages';
 import { confirmAction } from './shared/utils/feedback';
 
 export interface HasUnsavedChanges {
@@ -75,7 +76,9 @@ export const routes: Routes = [
       { path: 'logs', loadComponent: () => import('./features/bots/shared/bot-logs/bot-logs').then((m) => m.BotLogsComponent) },
       { path: 'configuracoes', loadComponent: () => import('./features/bots/shared/bot-settings/bot-settings').then((m) => m.BotSettingsComponent) },
       { path: 'conteudo', loadComponent: () => import('./features/bots/fortme/contents/contents-page').then((m) => m.ContentsPageComponent) },
-      { path: 'colecao', loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
+      // As abas de antes: `?aba=quests` ainda está em notas e favoritos.
+      { path: 'colecao', pathMatch: 'full', redirectTo: ({ params, queryParams }) => inject(Router).createUrlTree(['/bots', params['botId'], 'colecao', collectionPage(queryParams['aba']).id]) },
+      { path: 'colecao/:aba', loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
       { path: 'loja', loadComponent: () => import('./features/bots/lojarl/lojarl-page').then((m) => m.LojarlPageComponent) },
       { path: 'loja-fortnite', loadComponent: () => import('./features/bots/lojafortnite/lojafortnite-page').then((m) => m.LojafortnitePageComponent) },
       { path: 'cards', redirectTo: ({ params }) => inject(Router).createUrlTree(['/ferramentas/fabric'], { queryParams: { bot: params['botId'] } }) },

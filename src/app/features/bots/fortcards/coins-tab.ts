@@ -43,7 +43,7 @@ const PACK_SOURCES = SOURCE_OPTIONS.filter(({ value }) => value !== 'crew');
         </div>
         <div class="flex flex-wrap items-start justify-between gap-4">
           <ul class="text-xs text-gray-400 space-y-1 max-w-3xl list-disc pl-4">
-            <li>Mudar a origem vale no próximo pacotinho, no bot e no site. As chances de cada raridade são recalculadas: confira a aba Chances.</li>
+            <li>Mudar a origem vale no próximo pacotinho, no bot e no site. As chances de cada raridade são recalculadas: confira a página Chances.</li>
             <li>Os saldos das pessoas não mudam ao trocar o nome, e os comandos continuam /card e /estrela.</li>
             <li>Um texto que você escreveu em Comandos do bot fica como está: se ele cita o nome antigo, troque lá também.</li>
           </ul>

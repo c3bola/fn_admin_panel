@@ -35,7 +35,7 @@ const WHEN: Record<FortcardsCardOriginKey, string> = {
           <ul class="text-xs text-gray-400 space-y-1 max-w-3xl list-disc pl-4">
             <li>A imagem vale mais que o emoji. Sem mudar nenhum dos dois, o site usa o desenho dele.</li>
             <li>As missões não têm ícone porque pagam moedas, e não cards: o card aparece com o ícone do pacotinho ou da loja em que a moeda foi usada.</li>
-            <li>Os dois pacotinhos seguem o nome e a figura da aba Moedas enquanto você não mudar aqui.</li>
+            <li>Os dois pacotinhos seguem o nome e a figura da página Moedas enquanto você não mudar aqui.</li>
             <li>Quando a pessoa tem várias cópias e entrega uma, considera-se que saiu a mais antiga. Um card sem registro fica sem ícone.</li>
           </ul>
           <button type="submit" class="btn-primary" [disabled]="saving() || !isChanged()">{{ saving() ? 'Salvando...' : 'Salvar ícones' }}</button></div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../app.routes';
+import { COLLECTION_PAGES } from '../bots/fortcards/collection-pages';
 import { findQuestions, HELP_TOPICS } from './help-topics';
 
 const questions = HELP_TOPICS.flatMap((topic) => topic.questions);
@@ -17,7 +18,8 @@ describe('perguntas frequentes', () => {
   });
 
   it('só aponta para telas que existem', () => {
-    const paths = routes.flatMap((route) => (route.children ?? []).map((child) => `/${[route.path, child.path].filter(Boolean).join('/')}`.replace(':botId', 'fortcards')));
+    const paths = routes.flatMap((route) => (route.children ?? []).map((child) => `/${[route.path, child.path].filter(Boolean).join('/')}`.replace(':botId', 'fortcards')))
+      .flatMap((path) => path.endsWith('/:aba') ? COLLECTION_PAGES.map(({ id }) => path.replace(':aba', id)) : path);
     for (const link of questions.flatMap((item) => item.links ?? [])) expect(paths, link.route).toContain(link.route);
   });
 });

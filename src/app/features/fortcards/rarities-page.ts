@@ -17,7 +17,7 @@ import { RARITY_ARTS, RARITY_COLORS, sameStyle } from './rarities';
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" page="Raridades"></app-page-header>
-      <p class="text-sm text-gray-400 max-w-3xl">Nome, selo, ícone, cores e artes de cada raridade nos cards do bot e do site. As 15 raridades são as do jogo e não podem ser criadas nem excluídas. Para mudar a raridade de um card, abra a aba Cards da coleção.</p>
+      <p class="text-sm text-gray-400 max-w-3xl">Nome, selo, ícone, cores e artes de cada raridade nos cards do bot e do site. As 15 raridades são as do jogo e não podem ser criadas nem excluídas. Para mudar a raridade de um card, abra a página Cards da coleção.</p>
 
       @if (rarities(); as all) {
         <div class="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">

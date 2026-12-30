@@ -1,8 +1,10 @@
+import { CollectionPage } from '../bots/fortcards/collection-pages';
+
 export interface HelpLink { label: string; route: string; query?: Record<string, string> }
 export interface HelpQuestion { id: string; question: string; /** Passos, quando a resposta é um caminho a seguir. */ steps?: string[]; notes?: string[]; links?: HelpLink[] }
 export interface HelpTopic { title: string; questions: HelpQuestion[] }
 
-const collection = (label: string, aba?: string): HelpLink => ({ label, route: '/bots/fortcards/colecao', ...(aba ? { query: { aba } } : {}) });
+const collection = (label: string, page: CollectionPage = 'cards'): HelpLink => ({ label, route: `/bots/fortcards/colecao/${page}` });
 const SITES: HelpLink = { label: 'Abrir Sites', route: '/ferramentas/sites' };
 const FABRIC: HelpLink = { label: 'Abrir o Fabric', route: '/ferramentas/fabric' };
 
@@ -52,13 +54,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'quem-recebe', question: 'Como defino quais skins cada grupo de jogadores pode receber?',
-        steps: ['Na Coleção de Cards do FortCards, aba Cards, filtre e selecione as skins, uma a uma ou com “Selecionar todos”.', 'Na barra que aparece embaixo, escolha “Definir quem recebe”, o grupo, e confirme.', 'Para escolher mais de um grupo, abra o card e marque-os em “Quem pode receber”.'],
+        steps: ['Na Coleção de Cards do FortCards, página Cards, filtre e selecione as skins, uma a uma ou com “Selecionar todos”.', 'Na barra que aparece embaixo, escolha “Definir quem recebe”, o grupo, e confirme.', 'Para escolher mais de um grupo, abra o card e marque-os em “Quem pode receber”.'],
         notes: ['Sem nenhum card marcado, a ação vale para todas as páginas do filtro. O painel mostra a quantidade antes de confirmar.', 'A regra vale para pacotinhos, loja e trocas. Quem já tem o card continua com ele.'],
         links: [collection('Abrir os cards')],
       },
       {
         id: 'criar-grupo', question: 'Como crio um grupo de jogadores?',
-        steps: ['Na aba Cards, clique em “Quem pode receber”.', 'Dê um nome ao grupo, clique em “Criar” e adicione as pessoas pelo nome.'],
+        steps: ['Na página Cards, clique em “Quem pode receber”.', 'Dê um nome ao grupo, clique em “Criar” e adicione as pessoas pelo nome.'],
         notes: ['“Todos os jogadores”, “Membros do Clubinho” e um grupo para cada plano já existem e se atualizam sozinhos.', 'Um grupo que ainda tem cards não pode ser excluído, para que eles não abram para todos sem querer.'],
         links: [collection('Abrir os cards')],
       },
@@ -75,18 +77,18 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
         steps: ['Em Clubinho > Planos, edite o plano: ligue “Skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Skins do Clube, marque em cada skin os planos que podem recebê-la.', 'Para várias de uma vez, marque as skins à esquerda, escolha o plano e clique em “Aplicar”.'],
-        notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Também dá para fazer pela aba Cards do FortCards, em “Definir quem recebe”.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
+        notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Também dá para fazer pela página Cards do FortCards, em “Definir quem recebe”.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
         links: [{ label: 'Abrir as skins por plano', route: '/vip/planos', query: { aba: 'skins' } }, collection('Abrir os cards')],
       },
       {
         id: 'entregar-card', question: 'Como entrego um card específico para uma pessoa?',
-        steps: ['Na aba Jogadores, clique em “Entregar card”. Também dá para abrir a pessoa, ou o próprio card, e entregar por lá.', 'Escolha a pessoa, o card e a quantidade.', 'Escreva uma mensagem, se quiser, e clique em “Entregar”.'],
+        steps: ['Na página Jogadores, clique em “Entregar card”. Também dá para abrir a pessoa, ou o próprio card, e entregar por lá.', 'Escolha a pessoa, o card e a quantidade.', 'Escreva uma mensagem, se quiser, e clique em “Entregar”.'],
         notes: ['A entrega ignora as regras de quem pode receber e funciona até com cards fora dos pacotinhos.', 'O aviso no Telegram só chega a quem já abriu o bot. O card entra no álbum de qualquer forma.', 'O histórico, com o nome de quem entregou, fica na ficha do jogador.'],
         links: [collection('Abrir os jogadores', 'players')],
       },
       {
         id: 'dar-moedas', question: 'Como dou cupons, estrelas ou V-Bucks?',
-        steps: ['Na aba Jogadores, abra a pessoa.', 'Escolha a moeda e a quantidade e clique em “Aplicar”. Um número negativo retira.'],
+        steps: ['Na página Jogadores, abra a pessoa.', 'Escolha a moeda e a quantidade e clique em “Aplicar”. Um número negativo retira.'],
         notes: ['O lançamento fica no extrato com o seu nome.'],
         links: [collection('Abrir os jogadores', 'players')],
       },
@@ -97,19 +99,19 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'desfazer-cards', question: 'Alteraram muitos cards por engano. Dá para desfazer?',
-        steps: ['Na aba Cards do FortCards, clique em “Histórico”.', 'Ache a alteração pelo texto, pela pessoa ou pela hora e clique em “Desfazer”.'],
+        steps: ['Na página Cards do FortCards, clique em “Histórico”.', 'Ache a alteração pelo texto, pela pessoa ou pela hora e clique em “Desfazer”.'],
         notes: ['Cada card volta ao que era. Os que alguém mudou de novo depois ficam como estão.', 'Desfazer também entra no histórico, então dá para voltar atrás.', 'O número dos cards e os álbuns das pessoas nunca mudam. O histórico guarda 180 dias.'],
         links: [collection('Abrir os cards')],
       },
       {
         id: 'um-capitulo', question: 'Como deixo só um capítulo ou uma temporada disponível?',
-        steps: ['Na aba Cards, clique em “Eventos e grupos”.', 'Abra o capítulo e clique em “Deixar só este” na linha do capítulo ou da temporada.', 'Marque se quer manter as skins do Clube e confirme.'],
+        steps: ['Na página Cards, clique em “Eventos e grupos”.', 'Abra o capítulo e clique em “Deixar só este” na linha do capítulo ou da temporada.', 'Marque se quer manter as skins do Clube e confirme.'],
         notes: ['As skins novas do jogo passam a chegar como pendentes. Isso muda em Ajustes, “Skins novas do jogo”.', 'Para reabrir outro capítulo, use “Liberar” na linha dele.'],
         links: [collection('Abrir os cards')],
       },
       {
         id: 'agendar', question: 'Dá para agendar a entrada e a saída de cards?',
-        steps: ['Na aba Cards, filtre e selecione os cards. Na barra que aparece embaixo, escolha “Agendar”.', 'Preencha a data de entrada, a de saída ou as duas.'],
+        steps: ['Na página Cards, filtre e selecione os cards. Na barra que aparece embaixo, escolha “Agendar”.', 'Preencha a data de entrada, a de saída ou as duas.'],
         notes: ['A lista de cards é fixada na criação: mudar o filtro depois não muda o agendamento.'],
         links: [collection('Abrir os cards')],
       },
@@ -124,55 +126,55 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'chances', question: 'Qual é a chance de sair cada card?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Chances.', 'Em “Totalmente aleatório”, todo card liberado tem a mesma chance. Em “Por raridade ou série”, defina a chance de cada uma e confira a coluna “chance real” antes de salvar.'],
+        steps: ['Na Coleção de Cards do FortCards, abra a página Chances.', 'Em “Totalmente aleatório”, todo card liberado tem a mesma chance. Em “Por raridade ou série”, defina a chance de cada uma e confira a coluna “chance real” antes de salvar.'],
         notes: ['A skin do Clube não segue essa tabela: primeiro saem as que a pessoa ainda não tem.', 'O site mostra as chances em vigor na página “Como jogar”, as de quem não assina. Um plano ou grupo que libera outras skins muda um pouco as de quem participa.'],
         links: [collection('Abrir as chances', 'chances')],
       },
       {
         id: 'cards-por-pacotinho', question: 'Como faço o pacotinho vir com mais de um card?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Cards por pacotinho.', 'Em cada linha (quem não assina e cada plano do Clubinho), escolha “Fixa” e a quantidade, ou “Aleatória” com o mínimo e o máximo.', 'O cupom e a estrela têm quantidades separadas. Salve.'],
+        steps: ['Na Coleção de Cards do FortCards, abra a página Cards por pacotinho.', 'Em cada linha (quem não assina e cada plano do Clubinho), escolha “Fixa” e a quantidade, ou “Aleatória” com o mínimo e o máximo.', 'O cupom e a estrela têm quantidades separadas. Salve.'],
         notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'Os números de um plano só valem com o benefício “Mais cards por pacotinho no FortCards” ligado nele.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, eles aparecem todos juntos, com um texto de bônus.', 'O jeito de mostrar (lado a lado, em leque ou um de cada vez) e os textos do bônus ficam em FortCards > Efeitos.'],
         links: [collection('Abrir as quantidades', 'pack-cards')],
       },
       {
         id: 'missoes', question: 'Como crio missões que se repetem ou com data marcada?',
-        steps: ['Na aba Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
+        steps: ['Na página Missões, crie a missão e escolha o que a pessoa precisa fazer: abrir pacotinhos, comprar na loja, evoluir, trocar, marcar cards, curtir álbuns e outras.', 'Em “Repetição e datas”, escolha se ela vale uma vez só ou volta a cada tantas horas, dias, semanas ou meses.', 'Preencha “Entra no ar em” e “Sai do ar em” para agendar, e deixe a missão ligada.'],
         notes: ['O que a pessoa fez antes de a missão entrar no ar não conta, também quando não há data de início. Para contar, ligue “Contar também o que já foi feito”. As missões criadas antes desta opção continuam contando.', 'Desligar e ligar de novo não apaga o progresso nem paga outra vez a quem já recebeu.', 'As missões que olham como a pessoa está agora, como ter 50 cards diferentes, valem uma vez só, e quem já cumpre recebe assim que elas entram no ar.', 'O aviso de missão nova sai quando ela entra no ar, e não quando é criada.'],
         links: [collection('Abrir as missões', 'quests')],
       },
       {
         id: 'missao-troca', question: 'Por que a troca de alguém não contou na missão?',
-        steps: ['Na aba Trocas, procure a pessoa e veja a troca. Os cards que não contam aparecem nela em amarelo.', 'Se faltar algum, entregue a recompensa em Jogadores, como bônus.'],
+        steps: ['Na página Trocas, procure a pessoa e veja a troca. Os cards que não contam aparecem nela em amarelo.', 'Se faltar algum, entregue a recompensa em Jogadores, como bônus.'],
         notes: ['Cada card conta uma vez a cada 30 dias entre as mesmas duas pessoas. Basta um card novo entre elas para a troca contar.', 'Receber um card repetido entre as duas também não conta nas missões de receber skins.', 'Abrir uma troca ou um pedido conta depois de 1 hora aberto, ou quando alguém aceita. Depois disso, cancelar não tira o que já contou.', 'Propostas diretas e contrapropostas só contam quando são aceitas.'],
         links: [collection('Abrir as trocas', 'trades')],
       },
       {
         id: 'como-jogar', question: 'Como edito a página “Como jogar” do site?',
-        steps: ['Na Coleção de Cards, abra a aba Como jogar.', 'Abra uma parte para mudar o título, o texto e os itens. As setas mudam a ordem, e o botão esconde ou mostra.', 'Use “Nova parte” para criar uma seção sua, com textos, imagens e links, e salve.'],
+        steps: ['Na Coleção de Cards, abra a página Como jogar.', 'Abra uma parte para mudar o título, o texto e os itens. As setas mudam a ordem, e o botão esconde ou mostra.', 'Use “Nova parte” para criar uma seção sua, com textos, imagens e links, e salve.'],
         notes: ['Use as variáveis da lista, como {{copies}}, em vez de escrever os números: elas acompanham os ajustes.', 'Os treinos, as moedas e a tabela de chances são desenhados pelo site e ficam na parte de cada um.', '“Voltar ao texto original” desfaz as mudanças de uma parte.', 'O tutorial do bot é outro texto: fica em Comandos, no /ajuda.'],
         links: [collection('Abrir Como jogar', 'guide')],
       },
       {
         id: 'ordem-missoes', question: 'Como mudo a ordem das missões?',
-        steps: ['Na aba Missões, escolha em “Ordem”: pelo número de cada missão, crescente ou decrescente, ou pelas mais antigas ou mais novas.', 'O número é o campo “Número na ordem” de cada missão.'],
+        steps: ['Na página Missões, escolha em “Ordem”: pelo número de cada missão, crescente ou decrescente, ou pelas mais antigas ou mais novas.', 'O número é o campo “Número na ordem” de cada missão.'],
         notes: ['Vale no site e no /tarefas do bot assim que é escolhida.'],
         links: [collection('Abrir as missões', 'quests')],
       },
       {
         id: 'moedas', question: 'Como mudo o nome, a imagem ou o que cada moeda rende?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Moedas.', 'Mude o nome, o plural, o ícone, a imagem e a descrição. Nas duas que abrem pacotinhos, escolha de onde vêm as skins. Salve.'],
+        steps: ['Na Coleção de Cards do FortCards, abra a página Moedas.', 'Mude o nome, o plural, o ícone, a imagem e a descrição. Nas duas que abrem pacotinhos, escolha de onde vêm as skins. Salve.'],
         notes: ['O bot, o site e a página “Como jogar” mudam sozinhos.', 'Um texto que você escreveu em Comandos do bot não muda: confira se ele cita o nome antigo.'],
         links: [collection('Abrir as moedas', 'coins')],
       },
       {
         id: 'menu-site', question: 'Como escolho os cards da página inicial e os menus do site?',
-        steps: ['Na Coleção de Cards do FortCards, abra a aba Site.', 'Escolha até três cards para a abertura.', 'Escolha os links do menu superior e da barra lateral do computador. A prévia mostra como fica em cada tela.', 'Para o celular, monte a barra de baixo e, se quiser, ligue o menu lateral: ele já vem com as páginas do site, para você organizar, tirar ou colocar um link extra. Salve.'],
+        steps: ['Na Coleção de Cards do FortCards, abra a página Site.', 'Escolha até três cards para a abertura.', 'Escolha os links do menu superior e da barra lateral do computador. A prévia mostra como fica em cada tela.', 'Para o celular, monte a barra de baixo e, se quiser, ligue o menu lateral: ele já vem com as páginas do site, para você organizar, tirar ou colocar um link extra. Salve.'],
         notes: ['Se o menu superior tiver links demais, um aviso diz quais vão para o botão de menu da barra lateral quando a tela for pequena.', 'Ligar o menu lateral do celular só faz o botão “Menu” aparecer no fim da barra: os links dela continuam os mesmos.', 'Um lugar de card vazio é preenchido com um dos mais novos.'],
         links: [collection('Abrir o site', 'site')],
       },
       {
         id: 'numeros-inicio', question: 'Como mostro ou escondo os números da página inicial do site?',
-        steps: ['Na Coleção de Cards do FortCards, aba Ajustes, use “Números na página inicial do site” e salve.'],
+        steps: ['Na Coleção de Cards do FortCards, página Ajustes, use “Números na página inicial do site” e salve.'],
         notes: ['São os totais de cards, colecionadores e trocas. Eles começam ocultos.'],
         links: [collection('Abrir os ajustes', 'settings')],
       },
@@ -223,24 +225,30 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'missao-canal', question: 'O que acontece com quem sai do canal de uma missão, ou deixa de segui-lo?',
         steps: ['No Telegram, o bot confere quem saiu em cerca de um minuto, quando é administrador do canal. No Telegram e na Twitch, todos são revistos a cada 6 horas.', 'A recompensa sai do saldo. Se já foi gasta, o card comprado com ela sai do álbum e fica bloqueado. O que ainda faltar é descontado dos próximos ganhos.', 'Quando a pessoa volta, tudo é devolvido.'],
-        notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ou o streamer desconectar o canal dele, ninguém é punido.', 'Na missão de seguir qualquer canal de quem assina o Clubinho, deixar de seguir não tira nada.', 'O extrato da pessoa, na aba Jogadores, mostra a retirada e a devolução.'],
+        notes: ['Vale também para missões desativadas. Se o bot perder o acesso ao canal, ou o streamer desconectar o canal dele, ninguém é punido.', 'Na missão de seguir qualquer canal de quem assina o Clubinho, deixar de seguir não tira nada.', 'O extrato da pessoa, na página Jogadores, mostra a retirada e a devolução.'],
+        links: [collection('Abrir as missões', 'quests')],
+      },
+      {
+        id: 'missao-conectar-twitch', question: 'Por que uma missão de conectar contas aparece concluída para quem não fez nada?',
+        steps: ['Na página Missões, abra a missão e confira o que a pessoa precisa fazer.', 'Para pedir a Twitch, escolha “Conectar a Twitch”: só ela conta.'],
+        notes: ['“Conectar contas” conta qualquer login, e quem usa o bot já tem o Telegram. Com a quantidade 1, ela se conclui sozinha.', 'A missão de seguir um canal conclui na hora para quem já seguia o canal.', 'Quem já concluiu continua com a missão concluída e com a recompensa, mesmo que você mude o tipo dela. Para todos cumprirem de novo, crie outra.'],
         links: [collection('Abrir as missões', 'quests')],
       },
       {
         id: 'missao-twitch', question: 'Como crio uma missão de seguir um canal da Twitch?',
-        steps: ['Peça para a pessoa ligar a Twitch na conta do site, abrir Conta > Streamer, ativar “Sou streamer” e tocar em “Permitir a conferência”.', 'Na aba Missões, crie a missão “Seguir canais da Twitch” e escolha o canal na lista.', 'Salve ativa. O link da missão, no site, abre direto o canal.'],
+        steps: ['Peça para a pessoa ligar a Twitch na conta do site, abrir Conta > Streamer, ativar “Sou streamer” e tocar em “Permitir a conferência”.', 'Na página Missões, crie a missão “Seguir canais da Twitch” e escolha o canal na lista.', 'Salve ativa. O link da missão, no site, abre direto o canal.'],
         notes: ['O canal pode ser de quem não assina o Clubinho, e não precisa ser Afiliado.', 'A Twitch só diz quem segue um canal ao dono dele: por isso a permissão é necessária.', 'Sem escolher um canal, valem todos os de quem assina o Clubinho.'],
         links: [collection('Abrir as missões', 'quests')],
       },
       {
         id: 'icones-origem', question: 'Como mudo os ícones que dizem de onde veio cada card?',
-        steps: ['Na aba Ícones de origem, mude o nome, o emoji ou envie uma imagem para cada origem.', 'Desligue as que não quiser mostrar, ou todas de uma vez.'],
+        steps: ['Na página Ícones de origem, mude o nome, o emoji ou envie uma imagem para cada origem.', 'Desligue as que não quiser mostrar, ou todas de uma vez.'],
         notes: ['As missões não têm ícone: elas pagam moedas, e o card aparece como pacotinho ou loja.', 'Só o dono do álbum vê os ícones. Um card antigo, sem registro, fica sem ícone.'],
         links: [collection('Abrir os ícones', 'card-origins')],
       },
       {
         id: 'raridades', question: 'Como mudo a raridade de um card, ou o nome e as cores de uma raridade?',
-        steps: ['Para um card, abra-o na aba Cards e escolha a Raridade. Para vários, selecione os cards e escolha “Mudar a raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
+        steps: ['Para um card, abra-o na página Cards e escolha a Raridade. Para vários, selecione os cards e escolha “Mudar a raridade”.', 'Para mudar o nome, o selo, o ícone, as cores e as artes de uma raridade, abra FortCards > Raridades.'],
         notes: ['A escolha feita no card não é desfeita pela atualização do catálogo. “A do catálogo” volta à raridade do jogo.', 'As raridades são as do jogo: não dá para criar nem excluir. “Voltar ao original” desfaz as mudanças de uma delas.', 'Um asterisco na lista de cards marca a raridade escolhida no painel.'],
         links: [{ label: 'Abrir as raridades', route: '/fortcards/raridades' }, collection('Abrir os cards')],
       },
@@ -259,30 +267,30 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'avisar-jogadores', question: 'Como aviso os jogadores do FortCards?',
         steps: ['Abra FortCards > Notificações e escreva o título e a mensagem.', 'Escolha quem recebe (todos, Clubinho ou uma pessoa) e onde: no site, no bot ou nos dois.', 'Clique em “Enviar agora” ou preencha a data para agendar.'],
-        notes: ['Troca aceita, bônus, missões novas e álbum novo já avisam sozinhos. Cada um pode ser desligado na mesma página, no site e no bot.', 'O bot só consegue escrever para quem já o abriu no privado. Quem bloqueou aparece como “sem entrega”.', 'Excluir tira o aviso do site, mas não apaga o que já chegou no Telegram.'],
+        notes: ['Troca aceita, bônus, missões novas e álbum novo já avisam sozinhos. Cada um pode ser desligado na mesma página, no site e no bot.', 'Os avisos de troca levam a imagem das skins e, quando a pessoa pode decidir, os botões de aceitar e recusar.', 'O bot só consegue escrever para quem já o abriu no privado. Quem bloqueou aparece como “sem entrega”.', 'Excluir tira o aviso do site, mas não apaga o que já chegou no Telegram.'],
         links: [{ label: 'Abrir as notificações', route: '/fortcards/notificacoes' }],
       },
       {
         id: 'limite-trocas', question: 'Como limito quantas trocas cada pessoa pode abrir?',
-        steps: ['Abra a aba Limites de trocas da Coleção de Cards.', 'Escolha quando o contador recomeça: todo dia, toda semana ou todo mês.', 'Preencha os números de quem não assina e de cada plano do Clubinho: um para as trocas com os cards definidos e outro para os pedidos em que a pessoa só diz o que quer.'],
-        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Os números de um plano só valem com o benefício “Mais trocas no FortCards” ligado nele.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.', 'O máximo de cards de cada lado é outro número: fica na aba Ajustes, e vale no bot e no site.'],
+        steps: ['Abra a página Limites de trocas da Coleção de Cards.', 'Escolha quando o contador recomeça: todo dia, toda semana ou todo mês.', 'Preencha os números de quem não assina e de cada plano do Clubinho: um para as trocas com os cards definidos e outro para os pedidos em que a pessoa só diz o que quer.'],
+        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Os números de um plano só valem com o benefício “Mais trocas no FortCards” ligado nele.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.', 'O máximo de cards de cada lado é outro número: fica na página Ajustes, e vale no bot e no site.'],
         links: [collection('Abrir os limites', 'trade-limits')],
       },
       {
         id: 'opcoes-trocas', question: 'Como mudo o que aparece nas trocas do site?',
-        steps: ['Abra a aba Opções de trocas da Coleção de Cards.', 'Ligue ou desligue a quantidade de cards, os filtros, o “Só os que não tenho” e o aviso do único card.', 'Em Contraproposta, escolha se dá para pedir só os cards marcados para troca ou qualquer um de um álbum público.', 'Clique em “Salvar opções”.'],
+        steps: ['Abra a página Opções de trocas da Coleção de Cards.', 'Ligue ou desligue a quantidade de cards, os filtros, o “Só os que não tenho” e o aviso do único card.', 'Em Contraproposta, escolha se dá para pedir só os cards marcados para troca ou qualquer um de um álbum público.', 'Clique em “Salvar opções”.'],
         notes: ['As propostas que já estavam abertas não mudam.', 'De um álbum privado, só dá para pedir os cards marcados e, com a opção ligada, os da própria oferta.'],
         links: [collection('Abrir as opções', 'trade-options')],
       },
       {
         id: 'niveis-album', question: 'Como mudo os níveis do álbum?',
-        steps: ['Abra a aba Níveis do álbum da Coleção de Cards.', 'Mude os nomes e quantos cards diferentes cada nível pede, adicione ou exclua níveis.', 'Para ter níveis dentro do álbum, ligue “Níveis por temporada” e defina a porcentagem de cada um.', 'Se uma temporada precisa de outra regra, adicione-a em “Temporadas diferentes”: com níveis próprios ou sem nível.', 'Clique em “Salvar níveis”.'],
+        steps: ['Abra a página Níveis do álbum da Coleção de Cards.', 'Mude os nomes e quantos cards diferentes cada nível pede, adicione ou exclua níveis.', 'Para ter níveis dentro do álbum, ligue “Níveis por temporada” e defina a porcentagem de cada um.', 'Se uma temporada precisa de outra regra, adicione-a em “Temporadas diferentes”: com níveis próprios ou sem nível.', 'Clique em “Salvar níveis”.'],
         notes: ['Os níveis por temporada começam desligados.', 'Ao salvar, todo mundo passa na hora para o nível que corresponde aos cards que já tem, para cima ou para baixo.', 'O nível de uma temporada pode descer quando mais cards dela são liberados, porque a conta é em porcentagem.'],
         links: [collection('Abrir os níveis', 'album-levels')],
       },
       {
         id: 'evolucao', question: 'Como funciona a evolução das skins?',
-        steps: ['A pessoa junta cópias do mesmo card (4, no padrão) e evolui no site, em Evoluções, ou no bot, com /evoluir.', 'As cópias são gastas e o próximo estilo da skin é liberado. Para o seguinte, são necessárias cópias desse estilo.', 'Para mudar quantas cópias são necessárias ou desligar a evolução, abra a aba Ajustes da Coleção de Cards.'],
+        steps: ['A pessoa junta cópias do mesmo card (4, no padrão) e evolui no site, em Evoluções, ou no bot, com /evoluir.', 'As cópias são gastas e o próximo estilo da skin é liberado. Para o seguinte, são necessárias cópias desse estilo.', 'Para mudar quantas cópias são necessárias ou desligar a evolução, abra a página Ajustes da Coleção de Cards.'],
         notes: ['Só evoluem as skins que têm estilos no catálogo do jogo. Os estilos evoluídos não podem ser trocados.', 'Com muitas skins liberadas, repetir a mesma quatro vezes é raro. Liberar menos skins de cada vez ou pedir menos cópias torna a evolução mais frequente.'],
         links: [collection('Abrir os ajustes', 'settings')],
       },
@@ -434,7 +442,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'cards-na-live', question: 'Como deixo um assinante dar pacotinhos na live dele?',
         steps: ['Em Streamers > Twitch, ligue “Pacotinhos por Pontos do Canal” e defina o mínimo de pontos do cupom e da estrela.', 'Em Clubinho > Planos, edite o plano, ligue o benefício “Pacotinhos para dar na live da Twitch” e diga quantos pacotinhos de cupom e de estrela ele dá por ciclo.', 'O assinante entra no FortCards, abre Conta > Streamer, conecta o canal, liga os resgates que quiser e escolhe o preço, quantos pacotinhos dar por live e quantos cada pessoa resgata.'],
-        notes: ['Cada resgate gasta um pacotinho da cota, e os cards que saem dele seguem o plano de quem resgata, na aba Cards por pacotinho.', 'A cota é do streamer e volta inteira a cada ciclo do plano, sem acumular. Quando acaba, o resgate fica pausado no canal.', 'De início, os resgates só valem com a live no ar. O streamer pode mudar isso na página dele.', 'Só canais Afiliados ou Parceiros têm Pontos do Canal.', 'O espectador não precisa assinar nada, só ligar a Twitch à conta do site. Sem isso, os pontos dele voltam.', 'As chances são as mesmas dos pacotinhos, da aba Chances.'],
+        notes: ['Cada resgate gasta um pacotinho da cota, e os cards que saem dele seguem o plano de quem resgata, na página Cards por pacotinho.', 'A cota é do streamer e volta inteira a cada ciclo do plano, sem acumular. Quando acaba, o resgate fica pausado no canal.', 'De início, os resgates só valem com a live no ar. O streamer pode mudar isso na página dele.', 'Só canais Afiliados ou Parceiros têm Pontos do Canal.', 'O espectador não precisa assinar nada, só ligar a Twitch à conta do site. Sem isso, os pontos dele voltam.', 'As chances são as mesmas dos pacotinhos, da página Chances.'],
         links: [{ label: 'Abrir a Twitch', route: '/streamers/twitch' }, { label: 'Abrir os planos', route: '/vip/planos' }],
       },
       {
@@ -478,7 +486,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'skin-nova', question: 'Uma skin nova do jogo ainda não apareceu. O que faço?',
-        steps: ['O catálogo se atualiza sozinho todo dia, pouco depois das 21h (Brasília).', 'Para não esperar, use “Sincronizar agora” na Base de conhecimento.', 'No FortCards, use “Trazer skins novas” na aba Cards.'],
+        steps: ['O catálogo se atualiza sozinho todo dia, pouco depois das 21h (Brasília).', 'Para não esperar, use “Sincronizar agora” na Base de conhecimento.', 'No FortCards, use “Trazer skins novas” na página Cards.'],
         links: [{ label: 'Abrir a Base de conhecimento', route: '/ferramentas/base-de-conhecimento' }],
       },
     ],
