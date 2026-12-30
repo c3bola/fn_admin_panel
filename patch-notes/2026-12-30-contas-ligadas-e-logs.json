@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-30",
+  "title": "Contas ligadas sem restrição e avisos do grupo de logs",
+  "summary": "Telegram, Google e Twitch se ligam livremente à mesma conta, com o Clubinho junto. O resultado dos deploys sai pelo bot registrador, e botões antigos não geram mais erro.",
+  "version": "1.63.2",
+  "rules": [
+    {
+      "title": "Quem envia o resultado dos deploys",
+      "before": "O aviso dependia de um destino “Deploys” ou padrão configurado no GuardaOi, que também podia enviá-lo.",
+      "now": "Quem envia é sempre o bot registrador. Sem destino próprio, o aviso sai no mesmo lugar dos erros. A ajuda também explica as novas regras de união de contas.",
+      "link": {
+        "label": "Abrir a ajuda",
+        "route": "/ajuda"
+      }
+    }
+  ],
+  "todo": [
+    "Para o resultado dos deploys sair em um tópico próprio, configure o destino “Deploys (GitHub Actions)” nos logs do GuardaOi. Sem isso, ele sai junto com os erros."
+  ]
+}

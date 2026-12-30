@@ -185,9 +185,11 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'uniao-contas', question: 'O que acontece quando alguém junta duas contas no FortCards?',
         notes: [
-          'Na primeira vez, os cards, o saldo e as evoluções das duas são somados. O saldo de boas-vindas e as missões que valem uma vez só contam uma vez.',
+          'Telegram, Google e Twitch se ligam livremente, um de cada por conta. Com contas separadas, as duas viram uma: fica a que tem Telegram ou, sem ele, a que a pessoa está usando.',
+          'O Clubinho vai junto. Se as duas assinarem, os dias que faltam se somam, cada um no plano em que foi pago.',
+          'Na primeira vez de cada Google e de cada Twitch, os cards, o saldo e as evoluções das duas são somados. O saldo de boas-vindas e as missões que valem uma vez só contam uma vez.',
           'Se a pessoa já gastou nas duas o que só valia uma vez, a falta vira um item em Inconsistências, com o antes e o depois de cada conta. Isso não prova má-fé: compare os números antes de decidir.',
-          'Uma conta ligada depois da primeira não soma nada sozinha: ela também vira um item para a equipe decidir. A entrega devolve os cards; moedas e evoluções não voltam por ali. Para as moedas, dê um bônus em Jogadores.',
+          'Um Google ou uma Twitch que já foi somado antes, ou que entra no lugar de outro, não soma nada sozinho: vira um item para a equipe decidir. A entrega devolve os cards; moedas e evoluções não voltam por ali. Para as moedas, dê um bônus em Jogadores.',
         ],
         links: [{ label: 'Abrir as inconsistências', route: '/fortcards/inconsistencias' }],
       },
