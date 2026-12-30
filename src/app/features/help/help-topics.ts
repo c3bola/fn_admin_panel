@@ -318,7 +318,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'teste-de-log', question: 'O teste de log falhou. O que confiro?',
         steps: ['Leia o aviso: ele diz qual bot tentou enviar e o motivo da recusa.', 'Adicione esse bot ao grupo ou canal do destino. Em canais, ele precisa ser administrador.', 'Confira o ID do grupo e o do tópico em Configurações do bot.'],
-        notes: ['Os erros de todos os bots saem por um bot registrador, quando o servidor tem um. FortCards, FortMe e as lojas só publicam erros, então é o registrador que precisa estar no grupo de logs.', 'Um botão “Testar” apagado quer dizer que aquele assunto ainda não tem destino.'],
+        notes: ['Os erros de todos os bots e os avisos de deploy saem por um bot registrador, quando o servidor tem um. FortCards, FortMe e as lojas só publicam erros, então é o registrador que precisa estar no grupo de logs.', 'Um botão “Testar” apagado quer dizer que aquele assunto ainda não tem destino.'],
       },
       {
         id: 'topico-do-log', question: 'Como mando os logs para um tópico do grupo?',

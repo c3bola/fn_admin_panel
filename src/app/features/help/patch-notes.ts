@@ -33,6 +33,22 @@ const plans = (label: string, aba?: string): HelpLink => ({ label, route: '/vip/
  */
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: '2026-12-30-deploys', date: '2026-12-30', title: 'Resultado das publicações no grupo de logs',
+    summary: 'Cada publicação feita pelo GitHub avisa no grupo de logs se deu certo ou por que falhou. A publicação dos bots, que estava travada, também foi corrigida.',
+    versions: { API: '1.75.0', Bots: '1.12.0', Painel: '1.60.2' },
+    todo: [
+      'Para separar esses avisos num tópico, defina o destino “Deploys (GitHub Actions)” nas configurações do GuardaOi. Sem ele, os avisos vão para o destino padrão de logs.',
+      'Confira se o bot registrador, o mesmo que publica os erros, está no grupo escolhido. Se ele não conseguir enviar, o GuardaOi envia.',
+      'Confira os bots depois desta publicação: as novidades que estavam paradas podem entrar todas de uma vez.',
+    ],
+    news: [
+      { title: 'Aviso de publicação', now: 'O grupo de logs recebe o que foi publicado, a mudança, o tempo e o link do GitHub. Quando falha, mostra também onde parou e o erro.' },
+    ],
+    fixes: [
+      { title: 'Publicação dos bots travada', before: 'Quando uma mudança já enviada era refeita no GitHub, o servidor recusava todas as seguintes.', now: 'O servidor adota a versão refeita sozinho. Se houver uma mudança feita direto nele, a publicação para e diz qual é, sem apagar nada.' },
+    ],
+  },
+  {
     id: '2026-12-29-lojas', date: '2026-12-29', title: 'Lojas sem postagens repetidas e textos do Pix atualizados',
     summary: 'Os bots das lojas publicavam a mesma loja várias vezes, e textos do Clubinho ainda falavam do cadastro antigo ou mandavam procurar um administrador.',
     versions: { API: '1.74.1', Bots: '1.11.1', Painel: '1.60.1' },
