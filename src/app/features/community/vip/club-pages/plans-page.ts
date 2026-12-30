@@ -30,7 +30,7 @@ type Tab = (typeof TABS)[number]['id'];
       </nav>
       @switch (tab()) {
         @case ('planos') { <app-club-plans [plans]="plans()" [minimum]="minimum()" (changed)="load()"></app-club-plans> }
-        @case ('beneficios') { <app-club-benefits-page [embedded]="true"></app-club-benefits-page> }
+        @case ('beneficios') { <app-club-benefits-page class="block" [embedded]="true"></app-club-benefits-page> }
         @case ('pacotinhos') { <app-fortcards-pack-cards></app-fortcards-pack-cards> }
         @case ('trocas') { <app-fortcards-trade-limits></app-fortcards-trade-limits> }
         @case ('skins') { <app-plan-cards [plans]="plans() ?? []"></app-plan-cards> }
@@ -45,6 +45,7 @@ export class ClubPlansPageComponent {
   readonly tabs = TABS;
   readonly tab = linkedSignal<Tab>(() => TABS.find((item) => item.id === this.aba())?.id ?? 'planos');
   private readonly benefits = viewChild(ClubBenefitsPageComponent);
+  private readonly editor = viewChild(ClubPlansComponent);
   readonly plans = signal<ClubPlan[] | null>(null);
   /** Piso do preço, definido em Caixa. */
   readonly minimum = signal<number | null>(null);
@@ -55,13 +56,13 @@ export class ClubPlansPageComponent {
 
   async open(tab: Tab) {
     if (tab === this.tab()) return;
-    if (this.hasUnsavedChanges() && !(await confirmAction('Sair sem salvar?', 'As mudanças nos benefícios ainda não foram salvas.', 'Sair'))) return;
+    if (this.hasUnsavedChanges() && !(await confirmAction('Sair sem salvar?', 'As mudanças desta aba ainda não foram salvas.', 'Sair'))) return;
     this.tab.set(tab);
     // Os benefícios criam versões novas dos planos.
     if (tab === 'planos') void this.load();
   }
 
-  hasUnsavedChanges(): boolean { return Boolean(this.benefits()?.hasUnsavedChanges()); }
+  hasUnsavedChanges(): boolean { return Boolean(this.benefits()?.hasUnsavedChanges() || this.editor()?.hasUnsavedChanges()); }
 
   async load() {
     const [plans, config] = await Promise.all([request(this.api.listClubPlans()), request(this.api.getVipCashConfig())]);

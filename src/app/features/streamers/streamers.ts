@@ -8,10 +8,10 @@ const REASONS: Record<string, string> = {
 };
 
 /** O que aconteceu com o resgate e com os pontos de quem resgatou. */
-export function redemptionText({ status, reason, isSettled, cardName }: Pick<StreamRedemption, 'status' | 'reason' | 'isSettled' | 'cardName'>): { label: string; detail: string; tone: string } {
+export function redemptionText({ status, reason, isSettled, cardName, extraCards }: Pick<StreamRedemption, 'status' | 'reason' | 'isSettled' | 'cardName' | 'extraCards'>): { label: string; detail: string; tone: string } {
   if (status === 'received') return { label: 'Na fila', detail: '', tone: 'bg-gray-700/40 text-gray-400' };
   if (status === 'delivered') {
-    return { label: 'Entregue', detail: `${cardName ?? 'Card'}${isSettled ? '' : ' · a Twitch ainda não foi avisada'}`, tone: 'bg-green-500/10 text-green-400' };
+    return { label: 'Entregue', detail: `${[cardName ?? 'Card', ...extraCards].join(', ')}${isSettled ? '' : ' · a Twitch ainda não foi avisada'}`, tone: 'bg-green-500/10 text-green-400' };
   }
   const points = isSettled === null ? 'os pontos podem não ter voltado' : isSettled ? (reason === 'gone' ? '' : 'pontos devolvidos') : 'devolvendo os pontos';
   return { label: 'Recusado', detail: [REASONS[reason ?? ''] ?? 'Não entregue', points].filter(Boolean).join(' · '), tone: 'bg-orange-500/10 text-orange-400' };

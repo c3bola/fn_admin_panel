@@ -3,10 +3,10 @@ import { channelText, redemptionText, rewardText, settingsProblem } from './stre
 
 describe('streamers', () => {
   it('says what happened to the points of a refused redemption', () => {
-    const refused = { status: 'refused', cardName: null } as const;
+    const refused = { status: 'refused', cardName: null, extraCards: [] as string[] } as const;
     expect(redemptionText({ ...refused, reason: 'quota', isSettled: true }).detail).toBe('Cota do streamer no fim · pontos devolvidos');
     expect(redemptionText({ ...refused, reason: 'quota', isSettled: null }).detail).toContain('podem não ter voltado');
-    expect(redemptionText({ status: 'delivered', reason: null, isSettled: true, cardName: 'Midas' }).detail).toBe('Midas');
+    expect(redemptionText({ status: 'delivered', reason: null, isSettled: true, cardName: 'Midas', extraCards: ['Brutus'] }).detail).toBe('Midas, Brutus');
   });
   it('shows the block before the connection, and the error before the state', () => {
     expect(channelText({ status: 'connected', isBlocked: true }).label).toBe('Bloqueado');

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-30",
+  "title": "Pacotinhos na live, streamers e benefícios do Clubinho",
+  "summary": "O resgate na live agora abre um pacotinho inteiro, streamers mostram o canal no perfil, há missões da Twitch e os benefícios dos planos ficaram em uma tela só.",
+  "version": "1.64.0",
+  "news": [
+    {
+      "title": "Por que um benefício não aparece no site",
+      "now": "A aba Benefícios mostra, em cada plano, se a frase está no site e, quando não está, o motivo e onde resolver: quantidade em zero, álbum sem páginas do Clubinho ou plano sem selo.",
+      "link": {
+        "label": "Abrir os benefícios",
+        "route": "/vip/planos",
+        "query": {
+          "aba": "beneficios"
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Textos e liga/desliga juntos",
+      "before": "Os textos ficavam separados do liga/desliga e das quantidades.",
+      "now": "Uma linha por benefício, com o emoji, o texto, o liga/desliga de cada plano e as quantidades, e um só botão de salvar.",
+      "link": {
+        "label": "Abrir os benefícios",
+        "route": "/vip/planos",
+        "query": {
+          "aba": "beneficios"
+        }
+      }
+    },
+    {
+      "title": "Editar um plano",
+      "before": "O lápis abria uma janela por cima dos planos.",
+      "now": "As opções abrem abaixo do plano, e os outros se escondem até você tocar em “Ver todos os planos”. Com algo sem salvar, o painel pergunta antes de sair.",
+      "link": {
+        "label": "Abrir os planos",
+        "route": "/vip/planos"
+      }
+    }
+  ],
+  "todo": [
+    "Se você escreveu um texto próprio para o benefício da live, troque “card” por “pacotinho”: textos escritos à mão não mudam sozinhos.",
+    "Veja na aba Benefícios o que está como “Não aparece” e preencha as quantidades ou desligue."
+  ]
+}

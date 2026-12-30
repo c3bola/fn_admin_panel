@@ -1,54 +1,57 @@
 <section class="panel p-4 space-y-4">
   <div class="flex items-center justify-between gap-3">
     <div><h2 class="panel-title">Planos</h2><p class="text-xs text-gray-500 mt-1">As cotas de divulgação valem por ciclo, somam todos os grupos oficiais e não acumulam.</p></div>
-    <button type="button" class="btn-ghost" (click)="open()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo plano</button>
+    @if (editing()) { <button type="button" class="btn-ghost" [disabled]="saving()" (click)="close()">Ver todos os planos</button> }
+    @else { <button type="button" class="btn-ghost" (click)="open()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo plano</button> }
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-    @for (plan of plans(); track plan.id) {
-      <article class="rounded-xl border border-gray-800/60 bg-[#06040e] p-4 space-y-3" [class.opacity-50]="!plan.isActive">
+    @for (plan of visible(); track plan.id) {
+      <article class="rounded-xl border border-gray-800/60 bg-[#06040e] p-4 space-y-3" [class.opacity-50]="!plan.isActive" [class.!border-purple-500]="editing()">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-start gap-3">@if (plan.badgeImageUrl) { <img [src]="plan.badgeImageUrl | assetUrl" alt="" class="h-9 w-9 object-contain"> } @else if (plan.badgeIcon) { <span class="text-2xl leading-9" aria-hidden="true">{{ plan.badgeIcon }}</span> }<div><h3 class="text-sm font-bold text-white">{{ plan.name }}</h3><p class="text-[11px] text-gray-500">{{ plan.subscribers }} assinante(s){{ plan.isDefault ? ' · padrão' : '' }}{{ plan.isActive ? '' : ' · fora de venda' }}</p></div></div>
-          <button type="button" class="btn-icon" [attr.aria-label]="'Editar o plano ' + plan.name" (click)="open(plan)"><svg [lucideIcon]="Pencil" class="h-4 w-4"></svg></button>
+          <button type="button" class="btn-icon" [attr.aria-label]="(editing() ? 'Fechar o plano ' : 'Editar o plano ') + plan.name" [attr.aria-expanded]="editing() !== null" (click)="editing() ? close() : open(plan)"><svg [lucideIcon]="Pencil" class="h-4 w-4"></svg></button>
         </div>
         <p class="text-lg font-bold" [class]="plan.monthlyPrice === null ? 'text-gray-500' : 'text-yellow-500'">{{ plan.monthlyPrice === null ? 'Preço a definir' : (plan.monthlyPrice | currency) }}</p>
         <dl class="text-xs text-gray-400 space-y-1">
           <div class="flex justify-between"><dt>Nos grupos</dt><dd class="text-gray-200">{{ plan.groupQuota }}</dd></div>
           <div class="flex justify-between"><dt>No canal de notícias</dt><dd class="text-gray-200">{{ plan.channelQuota }}</dd></div>
           <div class="flex justify-between"><dt>Skins do Clube por mês</dt><dd class="text-gray-200">{{ plan.benefits.receberCards ? plan.cardQuota : 0 }}</dd></div>
-          <div class="flex justify-between"><dt>Cards na live (cupom / estrela)</dt><dd class="text-gray-200">{{ plan.benefits.cardsLive ? (plan.streamCouponQuota ?? 0) + ' / ' + (plan.streamStarQuota ?? 0) : 0 }}</dd></div>
+          <div class="flex justify-between"><dt>Pacotinhos na live (cupom / estrela)</dt><dd class="text-gray-200 whitespace-nowrap">{{ plan.benefits.cardsLive ? (plan.streamCouponQuota ?? 0) + ' / ' + (plan.streamStarQuota ?? 0) : 0 }}</dd></div>
           <div class="flex justify-between"><dt>Ciclo</dt><dd class="text-gray-200">{{ plan.cycleDays }} dias</dd></div>
         </dl>
       </article>
-    } @empty { <p class="col-span-full py-6 text-center text-sm text-gray-500">{{ plans() ? 'Nenhum plano.' : 'Carregando...' }}</p> }
+    } @empty { @if (!editing()) { <p class="col-span-full py-6 text-center text-sm text-gray-500">{{ plans() ? 'Nenhum plano.' : 'Carregando...' }}</p> } }
   </div>
-</section>
 
-@if (editing()) {
-  <app-modal [heading]="editing() === 'new' ? 'Novo plano' : 'Editar plano'" width="max-w-lg" (closed)="editing.set(null)">
-    <form id="plan" class="space-y-5" (ngSubmit)="save()">
-      <div class="grid grid-cols-2 gap-4">
+  @if (editing()) {
+    <form class="space-y-6 rounded-xl border border-gray-800/60 bg-[#0c0817] p-5" aria-labelledby="plan-title" (ngSubmit)="save()">
+      <h3 id="plan-title" class="text-sm font-bold text-white">{{ editing() === 'new' ? 'Novo plano' : 'Opções do plano' }}</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
         <div><label class="field-label" for="plan-name">Nome</label><input id="plan-name" name="name" maxlength="60" class="field" [(ngModel)]="form.name"></div>
         <div><label class="field-label" for="plan-price">Preço por mês (R$)</label><input id="plan-price" name="price" inputmode="decimal" class="field" placeholder="A definir" [(ngModel)]="form.price">@if (minimum() !== null) { <p class="text-[11px] text-gray-500 mt-1">Mínimo: {{ minimum() | currency }}</p> }</div>
         <div><label class="field-label" for="plan-group">Divulgações nos grupos</label><input id="plan-group" name="groupQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.groupQuota"></div>
         <div><label class="field-label" for="plan-channel">Divulgações no canal</label><input id="plan-channel" name="channelQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.channelQuota"></div>
         <div><label class="field-label" for="plan-cards">Skins do Clube por mês</label><input id="plan-cards" name="cardQuota" type="number" min="0" max="31" class="field" [disabled]="!form.benefits.receberCards" [(ngModel)]="form.cardQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.receberCards ? 'No FortCards, com /clube. Volta ao total no dia 1º.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
-        <div><label class="field-label" for="plan-live-coupon">Cards de cupom na live</label><input id="plan-live-coupon" name="streamCouponQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamCouponQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Por ciclo do plano, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
-        <div><label class="field-label" for="plan-live-star">Cards de estrela na live</label><input id="plan-live-star" name="streamStarQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamStarQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Por ciclo do plano, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
+        <div><label class="field-label" for="plan-live-coupon">Pacotinhos de cupom na live</label><input id="plan-live-coupon" name="streamCouponQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamCouponQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Um por resgate, por ciclo, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
+        <div><label class="field-label" for="plan-live-star">Pacotinhos de estrela na live</label><input id="plan-live-star" name="streamStarQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamStarQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Um por resgate, por ciclo, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
         <div><label class="field-label" for="plan-cycle">Ciclo (dias)</label><input id="plan-cycle" name="cycleDays" type="number" min="1" max="366" class="field" [(ngModel)]="form.cycleDays"></div>
       </div>
-      <fieldset class="grid grid-cols-[1fr_120px] gap-4"><legend class="field-label">No perfil de quem assina, nos sites</legend>
+      <fieldset class="grid grid-cols-[1fr_120px] gap-4 max-w-xl"><legend class="field-label">No perfil de quem assina, nos sites</legend>
         <app-image-input height="h-24" fit="object-contain p-2" label="Imagem quadrada, com fundo transparente" [url]="form.badgeImageUrl" (urlChange)="form.badgeImageUrl = $event ?? null"></app-image-input>
         <div><label class="field-label" for="plan-icon">Ou um emoji</label><input id="plan-icon" name="badgeIcon" maxlength="16" class="field text-center" placeholder="👑" [(ngModel)]="form.badgeIcon"></div>
         <p class="col-span-2 text-[11px] text-gray-500">Com a imagem, o emoji não aparece. Sem nenhum dos dois, o perfil não mostra o plano. Precisa do benefício “selo do plano” ligado. A imagem vale na hora, sem criar uma versão nova do plano.</p>
       </fieldset>
-      <div class="space-y-3">
+      <div>
         <h4 class="field-label">Benefícios incluídos</h4>
+        <p class="text-[11px] text-gray-500 mb-3">Os textos que as pessoas leem, e o que aparece nos sites, ficam na aba Benefícios.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-10 gap-y-3">
         @for (benefit of benefits(); track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
             <span class="flex items-center gap-2.5"><svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500"></svg>{{ benefit.label }}</span>
             <app-toggle [label]="benefit.label" color="bg-yellow-500" [(checked)]="form.benefits[benefit.key]"></app-toggle>
           </div>
         }
+        </div>
       </div>
       @if (editing() !== 'new') {
         <div class="pt-4 border-t border-gray-800/60 space-y-3 text-sm text-gray-200">
@@ -56,7 +59,7 @@
           <div class="flex items-center justify-between gap-3"><span>Aplicar a quem já assina<small class="block text-xs text-gray-500">Sem isto, quem já assina mantém o que contratou até o próximo pagamento.</small></span><app-toggle label="Aplicar a quem já assina" [(checked)]="form.applyToCurrent"></app-toggle></div>
         </div>
       }
+      <div class="flex justify-end gap-2"><button type="button" class="btn-ghost" [disabled]="saving()" (click)="close()">Cancelar</button><button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
     </form>
-    <div footer class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="editing.set(null)">Cancelar</button><button type="submit" form="plan" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button></div>
-  </app-modal>
-}
+  }
+</section>

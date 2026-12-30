@@ -48,7 +48,7 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   cards: { label: 'Juntar cards diferentes', hint: 'Concluída ao chegar na quantidade de cards diferentes.', target: 'Cards diferentes', once: true, now: true },
   pack: { label: 'Abrir pacotinhos com cupom', hint: 'Conta cada pacotinho aberto com /card ou no site.', target: 'Pacotinhos' },
   star: { label: 'Abrir pacotinhos com estrela', hint: 'Conta cada pacotinho do Passe aberto com /estrela ou no site.', target: 'Pacotinhos' },
-  receive: { label: 'Receber cards', hint: 'Conta cada card que entra no álbum, repetido ou não: pacotinho, loja, troca, Clube ou entrega da equipe. Um card que as mesmas duas pessoas já trocaram entre si nos últimos 30 dias não conta de novo.', target: 'Cards' },
+  receive: { label: 'Receber cards', hint: 'Conta cada card que entra no álbum, repetido ou não: pacotinho, loja, troca, Clube, live da Twitch ou entrega da equipe. Um card que as mesmas duas pessoas já trocaram entre si nos últimos 30 dias não conta de novo.', target: 'Cards' },
   crew: { label: 'Resgatar skins do Clube', hint: 'Conta cada skin recebida com /clube. Só para quem assina o Clubinho.', target: 'Skins' },
   shop: { label: 'Comprar cards na loja', hint: 'Conta cada compra com V-Bucks, em /loja ou no site.', target: 'Compras' },
   evolve: { label: 'Evoluir skins', hint: 'Conta cada evolução, em /evoluir ou no site.', target: 'Evoluções' },
@@ -59,6 +59,10 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   favorite: { label: 'Favoritar cards', hint: 'Olha quantos cards estão favoritados agora. Só dá para favoritar no site.', target: 'Cards favoritos', once: true, now: true },
   like: { label: 'Curtir álbuns', hint: 'Conta cada álbum de outra pessoa curtido no site.', target: 'Curtidas dadas' },
   liked: { label: 'Receber curtidas', hint: 'Conta as curtidas no álbum da pessoa. O perfil dela precisa ser público.', target: 'Curtidas recebidas' },
+  accounts: { label: 'Conectar contas', hint: 'Conta quantas das três contas (Telegram, Google e Twitch) a pessoa já ligou no site. O máximo é 3.', target: 'Contas conectadas', once: true, now: true },
+  live_coupon: { label: 'Resgatar cupom em uma live', hint: 'Conta cada pacotinho de cupom entregue por Pontos do Canal da Twitch. Um resgate recusado não conta.', target: 'Resgates' },
+  live_star: { label: 'Resgatar estrela em uma live', hint: 'Conta cada pacotinho de estrela entregue por Pontos do Canal da Twitch. Um resgate recusado não conta.', target: 'Resgates' },
+  follow: { label: 'Seguir canais de membros do Clubinho', hint: 'A Twitch confirma quem segue. Só entram os canais de quem assina o Clubinho, ligou “Sou streamer” e permitiu a conferência ao conectar o canal no site. Deixar de seguir depois não tira a recompensa.', target: 'Canais seguidos', once: true, now: true },
   join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.', once: true },
 };
 export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));

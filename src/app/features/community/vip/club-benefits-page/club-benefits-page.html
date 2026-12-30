@@ -1,35 +1,33 @@
 <ng-template #actions>
-    <button type="button" class="btn-ghost" [disabled]="!changed().length || saving()" (click)="discard()">Descartar</button>
-    <button type="button" class="btn-primary" [disabled]="!changed().length || saving()" (click)="save()">
-      {{ saving() ? 'Salvando...' : changed().length > 1 ? 'Salvar ' + changed().length + ' planos' : 'Salvar' }}
-    </button>
+    <button type="button" class="btn-ghost" [disabled]="!hasUnsavedChanges() || saving()" (click)="discard()">Descartar</button>
+    <button type="button" class="btn-primary" [disabled]="!hasUnsavedChanges() || saving()" (click)="save()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button>
 </ng-template>
 <div [class]="embedded() ? 'space-y-6' : 'p-6 max-w-[1600px] mx-auto space-y-6'">
-  @if (embedded()) { <div class="flex justify-end gap-2"><ng-container [ngTemplateOutlet]="actions"></ng-container></div> }
-  @else { <app-page-header section="Clubinho" page="Benefícios" [parent]="{ label: 'Planos', link: '/vip/planos' }"><ng-container [ngTemplateOutlet]="actions"></ng-container></app-page-header> }
+  @if (!embedded()) { <app-page-header section="Clubinho" page="Benefícios" [parent]="{ label: 'Planos', link: '/vip/planos' }"></app-page-header> }
 
   <section class="panel overflow-hidden">
     <div class="p-4 border-b border-gray-800/60 flex flex-wrap items-start justify-between gap-4">
       <div>
         <h2 class="panel-title">Benefícios por plano</h2>
-        <p class="text-xs text-gray-500 mt-1 max-w-2xl">
-          Marque o que cada plano inclui. Os automáticos são aplicados pelos bots e pelos sites; os de controle interno dependem da equipe ou de outro benefício, como diz a explicação de cada um.
+        <p class="text-xs text-gray-500 mt-1 max-w-3xl">
+          Escreva o texto que as pessoas leem nos sites e no bot, e ligue nos planos que o incluem. “No site” quer dizer que a frase aparece agora na página do Clubinho; o emoji só aparece no Telegram.
           Exceções de uma pessoa continuam em Gerenciar assinatura.
         </p>
+        <p class="text-xs text-gray-500 mt-1 max-w-3xl">{{ note }}</p>
       </div>
       <div class="flex items-center gap-3 text-sm text-gray-200">
         <span>Aplicar a quem já assina<small class="block text-xs text-gray-500">Sem isto, vale a partir do próximo pagamento de cada um.</small></span>
         <app-toggle label="Aplicar a quem já assina" [checked]="applyToCurrent()" (checkedChange)="applyToCurrent.set($event)"></app-toggle>
       </div>
     </div>
-    @if (plans(); as plans) {
+    @if (plans() && groups(); as list) {
       <div class="overflow-x-auto custom-scrollbar">
         <table class="w-full text-left text-sm text-gray-300">
           <thead class="bg-[#06040e] text-[10px] uppercase text-gray-500 tracking-wider">
             <tr>
-              <th class="px-6 py-4">Benefício</th>
-              @for (plan of plans; track plan.id) {
-                <th class="px-4 py-4 text-center" [class.opacity-50]="!plan.isActive">
+              <th class="px-6 py-4">Benefício e texto</th>
+              @for (plan of plans(); track plan.id) {
+                <th class="px-3 py-4 text-center" [class.opacity-50]="!plan.isActive">
                   <span class="block text-xs normal-case tracking-normal font-bold text-gray-200">{{ plan.name }}</span>
                   <span class="block normal-case tracking-normal font-normal">{{ plan.subscribers }} assinante(s){{ plan.isActive ? '' : ' · fora de venda' }}</span>
                 </th>
@@ -37,35 +35,53 @@
               <th class="px-4 py-4 text-center">Todos</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800/60">
-            @for (benefit of benefits(); track benefit.key) {
+          @for (benefit of list; track benefit.key) {
+            <tbody class="border-t border-gray-800/60">
               <tr>
-                <td class="px-6 py-3">
-                  <span class="flex items-center gap-2.5">
-                    <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500 shrink-0"></svg>
-                    <span class="text-gray-200 min-w-52 max-w-md">{{ benefit.label }}<small class="block text-[11px] text-gray-500">{{ benefit.hint }}</small></span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>
-                  </span>
+                <td class="px-6 py-3 min-w-[26rem]">
+                  <div class="grid grid-cols-[1.25rem_3.5rem_1fr] gap-2.5 items-center">
+                    <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500"></svg>
+                    <ng-container [ngTemplateOutlet]="wording" [ngTemplateOutletContext]="{ $implicit: benefit.row }"></ng-container>
+                  </div>
+                  <p class="pl-[1.875rem] mt-1.5 text-[11px] text-gray-500"><span class="mr-1.5 px-1.5 py-0.5 rounded whitespace-nowrap" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>{{ benefit.hint }}@if (benefit.lines.length) { Este nome só aparece no painel: as pessoas leem as frases abaixo. }</p>
+                  @if (missing(benefit.key); as reason) { <p class="pl-[1.875rem] mt-1 text-[11px] text-amber-300">{{ reason }}</p> }
                 </td>
-                @for (plan of plans; track plan.id) {
-                  <td class="px-4 py-3">
-                    <div class="flex justify-center rounded-lg py-1" [class]="isChanged(plan, benefit.key) ? 'bg-purple-500/10 ring-1 ring-purple-500/40' : ''" [title]="isChanged(plan, benefit.key) ? 'Alterado, ainda não salvo' : ''">
-                      <app-toggle [label]="benefit.label + ' no plano ' + plan.name" color="bg-yellow-500" [disabled]="saving()"
-                                  [checked]="has(plan.id, benefit.key)" (checkedChange)="set(plan.id, benefit.key, $event)"></app-toggle>
+                @for (plan of plans(); track plan.id) {
+                  @let state = states[this.state(plan, benefit.key)];
+                  <td class="px-3 py-3 align-top">
+                    <div class="flex flex-col items-center gap-1.5 pt-2">
+                      <app-toggle [label]="benefit.row.name + ' no plano ' + plan.name" color="bg-yellow-500" [disabled]="saving()" [checked]="has(plan.id, benefit.key)" (checkedChange)="set(plan.id, benefit.key, $event)"></app-toggle>
+                      <span class="text-[10px] whitespace-nowrap" [class]="state.tone">{{ state.label }}</span>
                     </div>
                   </td>
                 }
-                <td class="px-4 py-3">
-                  <div class="flex justify-center">
-                    <button type="button" class="btn-ghost !py-1 !px-2 text-xs" [disabled]="saving()" (click)="setAll(benefit.key, !allOn(benefit.key))">{{ allOn(benefit.key) ? 'Tirar de todos' : 'Dar a todos' }}</button>
-                  </div>
-                </td>
+                <td class="px-4 py-3 align-top text-center"><button type="button" class="btn-ghost !py-1 !px-2 text-xs whitespace-nowrap" [disabled]="saving()" (click)="setAll(benefit.key, !allOn(benefit.key))">{{ allOn(benefit.key) ? 'Desligar em todos' : 'Ligar em todos' }}</button></td>
               </tr>
-            }
-          </tbody>
+              @for (line of benefit.lines; track line.id) {
+                <tr>
+                  <td class="px-6 pb-3">
+                    <div class="grid grid-cols-[1.25rem_3.5rem_1fr] gap-2.5 items-center"><span></span><ng-container [ngTemplateOutlet]="wording" [ngTemplateOutletContext]="{ $implicit: line }"></ng-container></div>
+                  </td>
+                  @for (plan of plans(); track plan.id) {
+                    <td class="px-3 pb-3 align-top"><input type="number" min="0" [max]="quotas[line.id].max" class="field !w-20 text-center mx-auto block" [attr.aria-label]="'Quantidade no plano ' + plan.name + ': ' + line.name" [disabled]="saving() || !has(plan.id, benefit.key)"
+                      [ngModel]="amount(plan.id, line.id)" (ngModelChange)="setAmount(plan.id, line.id, $event)"></td>
+                  }
+                  <td></td>
+                </tr>
+              }
+            </tbody>
+          }
         </table>
       </div>
+      <div class="p-4 border-t border-gray-800/60 flex justify-end gap-2 sticky bottom-0 bg-[#0c0817]"><ng-container [ngTemplateOutlet]="actions"></ng-container></div>
     } @else { <p class="py-10 text-center text-sm text-gray-500">Carregando...</p> }
   </section>
-  <app-benefit-names></app-benefit-names>
 </div>
+
+<ng-template #wording let-row>
+  <input class="field text-center !px-1" maxlength="16" [disabled]="saving()" [attr.aria-label]="'Emoji de ' + original(row.id).name" [placeholder]="original(row.id).icon" [ngModel]="row.icon" (ngModelChange)="edit(row.id, { icon: $event })">
+  <div class="space-y-1.5">
+    <input class="field" maxlength="80" [disabled]="saving()" [attr.aria-label]="'Texto de ' + original(row.id).name" [placeholder]="original(row.id).name" [ngModel]="row.name" (ngModelChange)="edit(row.id, { name: $event })">
+    @if (row.singular !== null) { <input class="field" maxlength="80" [disabled]="saving()" title="Quando a quantidade é 1" [attr.aria-label]="'Quando a quantidade é 1: ' + original(row.id).singular" [placeholder]="original(row.id).singular ?? ''" [ngModel]="row.singular" (ngModelChange)="edit(row.id, { singular: $event })"> }
+  </div>
+</ng-template>

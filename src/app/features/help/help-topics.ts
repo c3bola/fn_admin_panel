@@ -406,7 +406,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'nomes-dos-beneficios', question: 'Como mudo o nome dos benefícios que as pessoas leem?',
-        steps: ['Abra Clubinho > Planos, na aba Benefícios, e desça até “Nomes dos benefícios”.', 'Mude o nome ou o emoji e clique em “Salvar nomes”.'],
+        steps: ['Abra Clubinho > Planos, na aba Benefícios.', 'Mude o texto ou o emoji ao lado do benefício e clique em Salvar.'],
         notes: ['Vale na hora nos dois sites, no /meuplano, no /pix e na confirmação da assinatura, para todos os planos.', 'Nas frases com número, mantenha {{quantidade}}: é onde entra a quantidade do plano.', 'Para voltar ao original, apague o texto e salve.'],
         links: [{ label: 'Abrir os nomes', route: '/vip/planos', query: { aba: 'beneficios' } }],
       },
@@ -420,9 +420,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: 'Streamers e Twitch',
     questions: [
       {
-        id: 'cards-na-live', question: 'Como deixo um assinante dar cards na live dele?',
-        steps: ['Em Streamers > Twitch, ligue “Cards por Pontos do Canal” e defina o mínimo de pontos do cupom e da estrela.', 'Em Clubinho > Planos, edite o plano, ligue o benefício “Cards para dar na live da Twitch” e diga quantos cards de cupom e de estrela ele dá por ciclo.', 'O assinante entra no FortCards, abre Conta > Streamer, conecta o canal e liga os resgates que quiser.'],
-        notes: ['A cota é do streamer e volta inteira a cada ciclo do plano, sem acumular. Quando acaba, o resgate fica pausado no canal.', 'Só canais Afiliados ou Parceiros têm Pontos do Canal.', 'O espectador não precisa assinar nada, só ligar a Twitch à conta do site. Sem isso, os pontos dele voltam.', 'As chances são as mesmas dos pacotinhos, da aba Chances.'],
+        id: 'cards-na-live', question: 'Como deixo um assinante dar pacotinhos na live dele?',
+        steps: ['Em Streamers > Twitch, ligue “Pacotinhos por Pontos do Canal” e defina o mínimo de pontos do cupom e da estrela.', 'Em Clubinho > Planos, edite o plano, ligue o benefício “Pacotinhos para dar na live da Twitch” e diga quantos pacotinhos de cupom e de estrela ele dá por ciclo.', 'O assinante entra no FortCards, abre Conta > Streamer, conecta o canal e liga os resgates que quiser.'],
+        notes: ['Cada resgate gasta um pacotinho da cota, e os cards que saem dele seguem o plano de quem resgata, na aba Cards por pacotinho.', 'A cota é do streamer e volta inteira a cada ciclo do plano, sem acumular. Quando acaba, o resgate fica pausado no canal.', 'Só canais Afiliados ou Parceiros têm Pontos do Canal.', 'O espectador não precisa assinar nada, só ligar a Twitch à conta do site. Sem isso, os pontos dele voltam.', 'As chances são as mesmas dos pacotinhos, da aba Chances.'],
         links: [{ label: 'Abrir a Twitch', route: '/streamers/twitch' }, { label: 'Abrir os planos', route: '/vip/planos' }],
       },
       {
