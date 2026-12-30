@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-30",
+  "title": "Trocas e níveis do álbum pelo painel",
+  "summary": "O painel liga e desliga o que aparece nas trocas do FortCards e edita os níveis do álbum, também por temporada. Ao trocar, dá para ver só os cards que faltam.",
+  "version": "1.62.0",
+  "news": [
+    {
+      "title": "Opções de trocas",
+      "now": "Uma aba nova da Coleção liga e desliga a quantidade de cards, os filtros, o “Só os que não tenho” e o aviso do único card, e define o que uma contraproposta pode pedir.",
+      "link": {
+        "label": "Abrir as opções",
+        "route": "/bots/fortcards/colecao",
+        "query": {
+          "aba": "trade-options"
+        }
+      }
+    },
+    {
+      "title": "Níveis do álbum",
+      "now": "Outra aba nova muda os nomes e os números dos níveis, cria e exclui níveis ou desliga tudo.",
+      "link": {
+        "label": "Abrir os níveis",
+        "route": "/bots/fortcards/colecao",
+        "query": {
+          "aba": "album-levels"
+        }
+      }
+    },
+    {
+      "title": "Níveis dentro do álbum",
+      "now": "Dá para ligar um nível para cada temporada, em porcentagem dos cards dela, e escolher temporadas com níveis próprios ou sem nível.",
+      "link": {
+        "label": "Abrir os níveis",
+        "route": "/bots/fortcards/colecao",
+        "query": {
+          "aba": "album-levels"
+        }
+      }
+    }
+  ],
+  "todo": [
+    "Os níveis por temporada começam desligados. Antes de ligar, confira os que sugerimos: Começando (0%), Bronze (25%), Prata (50%), Ouro (75%) e Completa (100%).",
+    "Mudar os números de um nível vale na hora para todo mundo, e quem ficar abaixo do novo número desce de nível."
+  ]
+}

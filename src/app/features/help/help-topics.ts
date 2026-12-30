@@ -255,6 +255,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [collection('Abrir os limites', 'trade-limits')],
       },
       {
+        id: 'opcoes-trocas', question: 'Como mudo o que aparece nas trocas do site?',
+        steps: ['Abra a aba Opções de trocas da Coleção de Cards.', 'Ligue ou desligue a quantidade de cards, os filtros, o “Só os que não tenho” e o aviso do único card.', 'Em Contraproposta, escolha se dá para pedir só os cards marcados para troca ou qualquer um de um álbum público.', 'Clique em “Salvar opções”.'],
+        notes: ['As propostas que já estavam abertas não mudam.', 'De um álbum privado, só dá para pedir os cards marcados e, com a opção ligada, os da própria oferta.'],
+        links: [collection('Abrir as opções', 'trade-options')],
+      },
+      {
+        id: 'niveis-album', question: 'Como mudo os níveis do álbum?',
+        steps: ['Abra a aba Níveis do álbum da Coleção de Cards.', 'Mude os nomes e quantos cards diferentes cada nível pede, adicione ou exclua níveis.', 'Para ter níveis dentro do álbum, ligue “Níveis por temporada” e defina a porcentagem de cada um.', 'Se uma temporada precisa de outra regra, adicione-a em “Temporadas diferentes”: com níveis próprios ou sem nível.', 'Clique em “Salvar níveis”.'],
+        notes: ['Os níveis por temporada começam desligados.', 'Ao salvar, todo mundo passa na hora para o nível que corresponde aos cards que já tem, para cima ou para baixo.', 'O nível de uma temporada pode descer quando mais cards dela são liberados, porque a conta é em porcentagem.'],
+        links: [collection('Abrir os níveis', 'album-levels')],
+      },
+      {
         id: 'evolucao', question: 'Como funciona a evolução das skins?',
         steps: ['A pessoa junta cópias do mesmo card (4, no padrão) e evolui no site, em Evoluções, ou no bot, com /evoluir.', 'As cópias são gastas e o próximo estilo da skin é liberado. Para o seguinte, são necessárias cópias desse estilo.', 'Para mudar quantas cópias são necessárias ou desligar a evolução, abra a aba Ajustes da Coleção de Cards.'],
         notes: ['Só evoluem as skins que têm estilos no catálogo do jogo. Os estilos evoluídos não podem ser trocados.', 'Com muitas skins liberadas, repetir a mesma quatro vezes é raro. Liberar menos skins de cada vez ou pedir menos cópias torna a evolução mais frequente.'],
