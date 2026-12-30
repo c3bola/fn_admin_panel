@@ -16,7 +16,7 @@ const REFRESH_MS = 5000;
 @Component({
   selector: 'app-fortcards-notices-page',
   imports: [DatePipe, FormsModule, LucideDynamicIcon, PageHeaderComponent, PersonPickerComponent, ToggleComponent],
-  host: { '(window:beforeunload)': 'hasUnsavedChanges() && $event.preventDefault()' },
+  host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" page="Notificações"></app-page-header>
@@ -109,6 +109,8 @@ export class NoticesPageComponent {
     inject(DestroyRef).onDestroy(() => clearTimeout(timer));
   }
 
+  /** Sem devolver `false`: o Angular entenderia como um pedido para segurar a página, mesmo sem mudanças. */
+  warnUnsaved(event: Event): void { if (this.hasUnsavedChanges()) event.preventDefault(); }
   hasUnsavedChanges(): boolean { return Boolean(this.form().title.trim() || this.form().body.trim()); }
 
   change(changes: Partial<FortcardsNoticeInput>) { this.form.update((form) => ({ ...form, ...changes })); }

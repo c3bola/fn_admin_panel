@@ -13,7 +13,7 @@ import { RARITY_ARTS, RARITY_COLORS, sameStyle } from './rarities';
 @Component({
   selector: 'app-fortcards-rarities-page',
   imports: [AssetUrlPipe, DecimalPipe, FormsModule, ImageInputComponent, LucideDynamicIcon, PageHeaderComponent],
-  host: { '(window:beforeunload)': 'hasUnsavedChanges() && $event.preventDefault()' },
+  host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" page="Raridades"></app-page-header>
@@ -92,6 +92,8 @@ export class RaritiesPageComponent {
     });
   }
 
+  /** Sem devolver `false`: o Angular entenderia como um pedido para segurar a página, mesmo sem mudanças. */
+  warnUnsaved(event: Event): void { if (this.hasUnsavedChanges()) event.preventDefault(); }
   hasUnsavedChanges(): boolean {
     const [form, rarity] = [this.form(), this.selected()];
     return Boolean(form && rarity && !sameStyle(form, rarity.style));

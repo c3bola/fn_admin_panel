@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-30",
+  "title": "Aviso ao sair da página e resultado dos deploys",
+  "summary": "Três páginas do FortCards pediam confirmação para sair mesmo sem mudanças, e o resultado dos deploys podia não chegar ao grupo de logs.",
+  "version": "1.63.1",
+  "fixes": [
+    {
+      "title": "Aviso ao sair sem ter mudado nada",
+      "before": "Efeitos, Notificações e Raridades pediam confirmação ao recarregar ou fechar a aba, mesmo sem nenhuma mudança.",
+      "now": "O aviso só aparece quando há algo que ainda não foi salvo.",
+      "link": { "label": "Abrir os efeitos", "route": "/fortcards/efeitos" }
+    },
+    {
+      "title": "Resultado dos deploys no grupo de logs",
+      "before": "O aviso se perdia quando o tópico tinha sido apagado, quando o grupo mudava de ID ou quando nenhum bot tinha acesso ao destino “Deploys”.",
+      "now": "Nesses casos o aviso é enviado de novo: sem o tópico, para o ID novo ou para o destino padrão dos logs."
+    }
+  ],
+  "todo": [
+    "Confira se o resultado do próximo deploy chega ao grupo de logs. Se não chegar, o GuardaOi e o bot registrador precisam estar no grupo, com permissão para enviar mensagens."
+  ]
+}

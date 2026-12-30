@@ -14,7 +14,7 @@ import { DESIGNS, editable, ENTRANCES, GROUPS, MAX_COLORS, MAX_DESIGNS, newEffec
 @Component({
   selector: 'app-fortcards-effects-page',
   imports: [FormsModule, LucideDynamicIcon, PackAnimationComponent, PageHeaderComponent, ToggleComponent],
-  host: { '(window:beforeunload)': 'hasUnsavedChanges() && $event.preventDefault()' },
+  host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="FortCards" page="Efeitos"><button type="button" class="btn-primary" (click)="create()"><svg [lucideIcon]="Plus" class="h-4 w-4"></svg> Novo efeito</button></app-page-header>
@@ -122,6 +122,8 @@ export class EffectsPageComponent {
     });
   }
 
+  /** Sem devolver `false`: o Angular entenderia como um pedido para segurar a página, mesmo sem mudanças. */
+  warnUnsaved(event: Event): void { if (this.hasUnsavedChanges()) event.preventDefault(); }
   /** Para sair da página, contam o efeito e o pacotinho; para trocar de efeito, só o efeito. */
   hasUnsavedChanges(): boolean { return this.isEffectChanged() || Boolean(this.packs()?.hasUnsavedChanges()); }
   isEffectChanged(): boolean { return this.form() !== null && JSON.stringify(this.form()) !== this.saved(); }
