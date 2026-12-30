@@ -13,7 +13,7 @@
       <div>
         <h2 class="panel-title">Benefícios por plano</h2>
         <p class="text-xs text-gray-500 mt-1 max-w-2xl">
-          Marque o que cada plano inclui. Os automáticos são aplicados pelos bots e pelo site; os de controle interno só servem de referência para a equipe.
+          Marque o que cada plano inclui. Os automáticos são aplicados pelos bots e pelos sites; os de controle interno dependem da equipe ou de outro benefício, como diz a explicação de cada um.
           Exceções de uma pessoa continuam em Gerenciar assinatura.
         </p>
       </div>
@@ -38,12 +38,12 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-800/60">
-            @for (benefit of benefits; track benefit.key) {
+            @for (benefit of benefits(); track benefit.key) {
               <tr>
                 <td class="px-6 py-3">
                   <span class="flex items-center gap-2.5">
                     <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500 shrink-0"></svg>
-                    <span class="text-gray-200">{{ benefit.label }}</span>
+                    <span class="text-gray-200 min-w-52 max-w-md">{{ benefit.label }}<small class="block text-[11px] text-gray-500">{{ benefit.hint }}</small></span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap" [class]="benefit.isAutomatic ? 'bg-green-500/10 text-green-400' : 'bg-gray-800 text-gray-500'">{{ benefit.isAutomatic ? 'Automático' : 'Controle interno' }}</span>
                   </span>
                 </td>
@@ -67,4 +67,5 @@
       </div>
     } @else { <p class="py-10 text-center text-sm text-gray-500">Carregando...</p> }
   </section>
+  <app-benefit-names></app-benefit-names>
 </div>

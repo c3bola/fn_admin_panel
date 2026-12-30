@@ -36,11 +36,11 @@
       <fieldset class="grid grid-cols-[1fr_120px] gap-4"><legend class="field-label">No perfil de quem assina, nos sites</legend>
         <app-image-input height="h-24" fit="object-contain p-2" label="Imagem quadrada, com fundo transparente" [url]="form.badgeImageUrl" (urlChange)="form.badgeImageUrl = $event ?? null"></app-image-input>
         <div><label class="field-label" for="plan-icon">Ou um emoji</label><input id="plan-icon" name="badgeIcon" maxlength="16" class="field text-center" placeholder="👑" [(ngModel)]="form.badgeIcon"></div>
-        <p class="col-span-2 text-[11px] text-gray-500">Com a imagem, o emoji não aparece. Sem nenhum dos dois, o perfil não mostra o plano. Vale na hora, sem criar uma versão nova do plano.</p>
+        <p class="col-span-2 text-[11px] text-gray-500">Com a imagem, o emoji não aparece. Sem nenhum dos dois, o perfil não mostra o plano. Precisa do benefício “selo do plano” ligado. A imagem vale na hora, sem criar uma versão nova do plano.</p>
       </fieldset>
       <div class="space-y-3">
         <h4 class="field-label">Benefícios incluídos</h4>
-        @for (benefit of benefits; track benefit.key) {
+        @for (benefit of benefits(); track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
             <span class="flex items-center gap-2.5"><svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500"></svg>{{ benefit.label }}</span>
             <app-toggle [label]="benefit.label" color="bg-yellow-500" [(checked)]="form.benefits[benefit.key]"></app-toggle>

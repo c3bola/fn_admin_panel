@@ -1,0 +1,134 @@
+import type { HelpLink } from './help-topics';
+
+export interface PatchChange {
+  title: string;
+  /** Como era. Só quando algo que já existia mudou. */
+  before?: string;
+  /** Como ficou, dito pelo que a pessoa vê, sem nome de arquivo, tabela ou rota. */
+  now: string;
+  link?: HelpLink;
+}
+export interface PatchNote {
+  id: string;
+  /** Dia da entrega, `AAAA-MM-DD`. */
+  date: string;
+  title: string;
+  summary: string;
+  /** Só os projetos que mudaram, com a versão que aparece no rodapé. */
+  versions: Partial<Record<'API' | 'Bots' | 'Painel' | 'FortCards' | 'Elementário' | 'Awards', string>>;
+  /** O que a equipe precisa fazer, decidir ou conferir depois da publicação. */
+  todo?: string[];
+  news?: PatchChange[];
+  /** O que passou a funcionar de outro jeito para as pessoas ou para a equipe. */
+  rules?: PatchChange[];
+  fixes?: PatchChange[];
+}
+
+const collection = (label: string, aba: string): HelpLink => ({ label, route: '/bots/fortcards/colecao', query: { aba } });
+const plans = (label: string, aba?: string): HelpLink => ({ label, route: '/vip/planos', ...(aba ? { query: { aba } } : {}) });
+
+/**
+ * Patch notes, da mais nova para a mais antiga. Toda entrega ganha uma nota aqui, na mesma mudança que o código.
+ * Escreva para quem administra a comunidade: o que mudou na prática, como era antes e o que precisa ser conferido.
+ */
+export const PATCH_NOTES: PatchNote[] = [
+  {
+    id: '2026-12-29-beneficios', date: '2026-12-29', title: 'Nomes dos benefícios do Clubinho e patch notes',
+    summary: 'Os benefícios do Clubinho agora têm nomes editáveis, e cinco vantagens que não podiam ser desligadas viraram benefícios. Esta página também é nova.',
+    versions: { API: '1.74.0', Bots: '1.11.0', Painel: '1.60.0', FortCards: '1.25.1', Elementário: '1.15.1' },
+    todo: [
+      'Confira os cinco benefícios novos na aba Benefícios. Eles começam ligados em todos os planos, para ninguém perder o que já tinha.',
+      'Se algum plano não deve ter uma dessas vantagens, desligue e escolha se vale também para quem já assina.',
+    ],
+    news: [
+      { title: 'Editar os nomes dos benefícios', now: 'Dá para mudar o nome e o emoji de cada benefício. O texto vale na hora nos dois sites, no /meuplano, no /pix e na confirmação da assinatura, sem criar versão nova dos planos. Em branco, volta ao original.', link: plans('Abrir os nomes', 'beneficios') },
+      { title: 'Cinco benefícios novos para ligar e desligar', before: 'Estas vantagens dependiam só da assinatura, ou de um número em outra tela. Não dava para tirar de um plano ou de uma pessoa.', now: 'Mais cards por pacotinho, mais trocas, páginas exclusivas dos álbuns, selo do plano no perfil e capa personalizada no Jardim agora são benefícios, por plano e por pessoa.', link: plans('Abrir os benefícios', 'beneficios') },
+      { title: 'Explicação em cada benefício', now: 'Cada linha diz o que o benefício faz, onde fica a quantidade e se um bot aplica sozinho ou se depende da equipe.' },
+      { title: 'Patch notes', now: 'Esta página conta o que mudou em cada entrega. Fica em Ajuda, só para SuperAdmins.' },
+    ],
+    rules: [
+      { title: 'Números por plano só valem com o benefício ligado', now: 'Com “Mais cards por pacotinho” ou “Mais trocas” desligado, a pessoa segue os números de quem não assina, mesmo que o plano tenha outros.' },
+      { title: 'Só aparece o que o plano entrega', now: 'Os sites e o bot só citam mais cards e mais trocas quando os números do plano são melhores que os de quem não assina, e as páginas exclusivas quando algum álbum no ar tem páginas do Clubinho.' },
+    ],
+    fixes: [
+      { title: 'Aviso ao publicar um combo sem o benefício', before: 'O bot falava só em exclusivo do Clubinho, mesmo para quem assina um plano sem esse benefício.', now: 'O aviso diz que falta o benefício no plano da pessoa.' },
+    ],
+  },
+  {
+    id: '2026-12-29-auditoria', date: '2026-12-29', title: 'Correções da auditoria do sistema',
+    summary: 'A auditoria apontou dez situações em que cards, moedas ou pontos podiam ser perdidos, contados errado ou ganhos duas vezes. Todas foram tratadas, menos o item que você retirou da lista.',
+    versions: { API: '1.73.0', Bots: '1.10.0', Painel: '1.59.0', FortCards: '1.25.0', Elementário: '1.15.0' },
+    todo: [
+      'Olhe a página Inconsistências de vez em quando: a união de contas agora pode criar itens para você decidir.',
+      'Ao criar uma missão, decida se ela conta também o que as pessoas já fizeram. O normal agora é não contar.',
+    ],
+    news: [
+      { title: 'Como jogar editável', before: 'Os textos da página só mudavam no código.', now: 'Textos, ordem e o que aparece são editados no painel. Números como chances e preços entram sozinhos.', link: collection('Abrir Como jogar', 'guide') },
+      { title: '/help por assunto', before: 'A lista de comandos podia ficar diferente dos comandos que existiam.', now: 'Em todos os bots, o /help é montado com os comandos ligados, separados por assunto. Desligar um comando ou mudar a descrição dele já muda a lista.' },
+      { title: 'Perguntas frequentes revisadas', now: 'Ganhou seis perguntas e teve as respostas antigas conferidas.', link: { label: 'Abrir as perguntas', route: '/ajuda' } },
+    ],
+    rules: [
+      { title: 'Missões contam só depois de irem ao ar', before: 'Uma missão nova podia ser paga na hora por algo feito antes de ela existir.', now: 'Conta o que for feito depois que ela foi ligada. A opção “Contar também o que já foi feito” muda isso em cada missão. As que já existiam continuam contando tudo.', link: collection('Abrir as missões', 'quests') },
+      { title: 'Um card repetido na troca não conta de novo', before: 'Cada tipo de missão de troca tinha um critério, e dava para trocar o mesmo card de lá para cá.', now: 'Em todas, um card só conta uma vez a cada 30 dias entre as mesmas duas pessoas. A lista de trocas mostra quais cards não contam.', link: collection('Abrir as trocas', 'trades') },
+      { title: 'Missão de abrir ofertas', before: 'O resultado dependia da hora em que a pessoa olhava as missões.', now: 'A oferta conta depois de uma hora no ar ou quando é aceita, e continua contando se for cancelada depois.' },
+      { title: 'Pontos por ajuda no Elementário e no FortMe', before: 'Qualquer agradecimento dava ponto, mesmo por um elemental que a pessoa já tinha.', now: 'Só dá ponto quando o elemental é novo para quem agradece, uma vez por temporada. Os pontos antigos foram mantidos.' },
+      { title: 'Excluir a conta no Elementário', before: 'A exclusão podia levar junto a coleção do FortCards.', now: 'A pessoa escolhe entre apagar só o Elementário ou a conta inteira, e lê o que perde em cada opção.' },
+    ],
+    fixes: [
+      { title: 'União da conta do Telegram com a do Google', before: 'Quem gastava nas duas contas um bônus que se ganha uma vez só ficava com os dois.', now: 'O painel guarda como cada conta estava antes e depois. Um bônus gastado em dobro vira um item em Inconsistências, e quem decide é uma pessoa: nada é tirado sozinho.', link: { label: 'Abrir Inconsistências', route: '/fortcards/inconsistencias' } },
+      { title: 'Reiniciar um jogador sem saldo', before: 'Uma recompensa antiga de canal ainda podia ser cobrada depois do reinício.', now: 'Reiniciar encerra também essas recompensas.' },
+      { title: 'Marcar vários cards para troca de uma vez', before: 'Uma missão podia ser paga por uma quantidade que só existiu no meio da operação.', now: 'A missão olha só o resultado final.' },
+      { title: 'Limite de cinco ofertas abertas', before: 'Dois pedidos ao mesmo tempo podiam passar do limite.', now: 'O limite vale mesmo com pedidos simultâneos.' },
+      { title: 'Avisos de missão e curtidas', before: 'O saldo, o aviso de missão concluída e o total de curtidas podiam não bater.', now: 'Os três usam a mesma conta.' },
+      { title: 'Textos do bot e dos sites', now: 'Ficou mais claro quando o cupom volta, o que é a estrela, de onde vêm os cards, como funcionam as chances, os limites de trocas e a renovação das divulgações.' },
+    ],
+  },
+  {
+    id: '2026-12-29-propostas', date: '2026-12-29', title: 'Propostas nas trocas, menus do site e /meuplano',
+    summary: 'As trocas ganharam negociação, os menus do FortCards passaram a ser escolhidos no painel e o bot mostra o plano de cada pessoa.',
+    versions: { API: '1.72.0', Bots: '1.9.0', Painel: '1.58.0', FortCards: '1.24.0' },
+    news: [
+      { title: 'Propor outra troca', now: 'Quem vê uma oferta pode pedir outros cards ao dono. Ao aceitar um dos lados, a oferta e as outras propostas se encerram.' },
+      { title: 'Link de uma troca', now: 'Cada oferta tem um link para compartilhar, e dá para cancelar as próprias trocas pelo site.' },
+      { title: 'Menus do FortCards no painel', now: 'Você escolhe os links do topo e da lateral no computador, com prévia e aviso quando não cabem.', link: collection('Abrir os menus', 'site') },
+      { title: '/meuplano', now: 'No bot de assinaturas, mostra o plano, a validade e os benefícios de quem pergunta.' },
+    ],
+  },
+  {
+    id: '2026-12-29-pix', date: '2026-12-29', title: 'Pix com valor preenchido e reconhecido pelo comprovante',
+    summary: 'Pagar o Clubinho ficou mais simples, e a pessoa não precisa mais informar nome e CPF.',
+    versions: { API: '1.71.0', Bots: '1.8.0', Painel: '1.57.1', FortCards: '1.23.0', Elementário: '1.14.0' },
+    news: [
+      { title: 'QR Code e copia e cola com o valor', now: 'Os sites mostram o Pix de cada período já com o valor certo, sem taxa.' },
+    ],
+    rules: [
+      { title: 'Reconhecer quem pagou', before: 'A pessoa cadastrava nome e CPF para o pagamento ser reconhecido.', now: 'No primeiro Pix, ela informa o ID da transação que está no comprovante, no site ou no privado do bot. Os próximos da mesma conta bancária são reconhecidos sozinhos.', link: { label: 'Abrir os pagamentos', route: '/vip/pagamentos' } },
+    ],
+  },
+  {
+    id: '2026-12-29-desejos', date: '2026-12-29', title: 'Lista de desejos e narração dos álbuns',
+    summary: 'Novidades para quem troca cards e para quem monta os álbuns.',
+    versions: { API: '1.70.0', Bots: '1.7.0', Painel: '1.57.0', FortCards: '1.22.0', Elementário: '1.13.1' },
+    news: [
+      { title: 'Lista de desejos', now: 'A pessoa marca os cards que quer e é avisada quando um deles entra para troca. A lista é particular.' },
+      { title: 'Trocas que dá para fazer', now: 'O site destaca e mostra primeiro as ofertas em que a pessoa já tem o que é pedido.' },
+      { title: 'Pedido em aberto com mais cards', now: 'Quem abre o pedido escolhe quantos cards entrega em troca do que quer.' },
+      { title: 'Narração em cada página do álbum', now: 'O áudio é enviado na página do álbum ou no Fabric dela, e a trilha abaixa enquanto a narração toca.', link: { label: 'Abrir os álbuns', route: '/fortcards/albuns' } },
+    ],
+    rules: [
+      { title: '“Ação promocional” no lugar de “sorteio”', now: 'É o nome usado nos sites e nos bots. No painel, continua “sorteio”.' },
+    ],
+  },
+  {
+    id: '2026-12-29-upgrade', date: '2026-12-29', title: 'Upgrade por meses e central de planos',
+    summary: 'A troca para um plano mais caro ficou flexível, e tudo o que muda por plano foi reunido em uma página.',
+    versions: { API: '1.69.0', Bots: '1.6.0', Painel: '1.56.0', FortCards: '1.21.0', Elementário: '1.13.0' },
+    news: [
+      { title: 'Upgrade por quantos meses quiser', now: 'A pessoa escolhe por quantos dos meses já pagos quer o plano mais caro e paga só a diferença. O preço fica guardado por 3 dias, e o fim da assinatura não muda.' },
+      { title: 'Central de planos', now: 'Preços, benefícios, cards por pacotinho, limites de trocas, skins do Clube e álbuns ficam em abas da mesma página.', link: plans('Abrir os planos') },
+      { title: 'Inconsistências de cards e moedas', now: 'O sistema compara álbuns e saldos com o histórico e aponta o que não bate. Nada é corrigido sozinho.', link: { label: 'Abrir Inconsistências', route: '/fortcards/inconsistencias' } },
+      { title: 'Marca d’água e cópia de modelos entre bots', now: 'As duas opções ficam no Fabric.', link: { label: 'Abrir o Fabric', route: '/ferramentas/fabric' } },
+      { title: 'Imagem do plano no perfil', now: 'Cada plano pode ter uma imagem ou um emoji, que aparece no perfil de quem assina.' },
+    ],
+  },
+];

@@ -45,6 +45,7 @@ const COINS: { value: Coin; hint: string }[] = [
             <li>Na quantidade aleatória, cada valor do intervalo tem a mesma chance, e o sorteio é feito a cada pacotinho.</li>
             <li>Com mais de um card, o site mostra todos juntos e um texto de bônus, que muda quando sai o máximo do intervalo. Os textos e o jeito de mostrar ficam em FortCards &gt; Efeitos.</li>
             <li>Quem assina mais de um plano fica com o que dá mais cards. Sem o Clubinho em dia, vale a linha de quem não assina.</li>
+            <li>Os números de um plano só valem com o benefício “Mais cards por pacotinho no FortCards” ligado nele. Sem o benefício, valem os de quem não assina.</li>
             <li>Não vale para a loja, as entregas da equipe nem a skin do Clube (/clube), que tem a cota no próprio plano.</li>
           </ul>
           <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar quantidades' }}</button>

@@ -66,7 +66,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'skins-do-clube', question: 'As skins do Clube do Fortnite são só para o Clubinho?',
         notes: [
           'Sim, é a regra automática: elas saem pelo /clube (ou pelo botão do site), só para quem tem assinatura ativa, e só podem ser trocadas entre dois assinantes.',
-          'A quantidade por mês fica em cada plano do Clubinho. Um plano com o benefício “Receber skins do Clube no FortCards” desligado não recebe nenhuma.',
+          'A quantidade por mês fica em cada plano do Clubinho. Um plano com o benefício “Skins do Clube no FortCards” desligado não recebe nenhuma.',
           'Se você liberar uma delas para “Todos os jogadores” ou para um grupo seu, ela também passa a sair no /card para essas pessoas.',
           'Elas nunca aparecem na loja da coleção.',
         ],
@@ -74,7 +74,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'skins-por-plano', question: 'Como libero skins do Clube diferentes para cada plano?',
-        steps: ['Em Clubinho > Planos, edite o plano: ligue “Receber skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Skins do Clube, marque em cada skin os planos que podem recebê-la.', 'Para várias de uma vez, marque as skins à esquerda, escolha o plano e clique em “Aplicar”.'],
+        steps: ['Em Clubinho > Planos, edite o plano: ligue “Skins do Clube no FortCards” e diga quantas por mês.', 'Na aba Skins do Clube, marque em cada skin os planos que podem recebê-la.', 'Para várias de uma vez, marque as skins à esquerda, escolha o plano e clique em “Aplicar”.'],
         notes: ['Uma skin sem escolha continua valendo para todos os planos.', 'Também dá para fazer pela aba Cards do FortCards, em “Definir quem recebe”.', 'Mudar um plano só vale agora para quem já assina se você marcar “Aplicar a quem já assina”.'],
         links: [{ label: 'Abrir as skins por plano', route: '/vip/planos', query: { aba: 'skins' } }, collection('Abrir os cards')],
       },
@@ -131,7 +131,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'cards-por-pacotinho', question: 'Como faço o pacotinho vir com mais de um card?',
         steps: ['Na Coleção de Cards do FortCards, abra a aba Cards por pacotinho.', 'Em cada linha (quem não assina e cada plano do Clubinho), escolha “Fixa” e a quantidade, ou “Aleatória” com o mínimo e o máximo.', 'O cupom e a estrela têm quantidades separadas. Salve.'],
-        notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, eles aparecem todos juntos, com um texto de bônus.', 'O jeito de mostrar (lado a lado, em leque ou um de cada vez) e os textos do bônus ficam em FortCards > Efeitos.'],
+        notes: ['Exemplo: Clubinho Ouro fixo em 3, ou aleatório de 1 a 3, em que a quantidade é sorteada a cada pacotinho.', 'O pacotinho continua custando 1 cupom ou 1 estrela.', 'Os números de um plano só valem com o benefício “Mais cards por pacotinho no FortCards” ligado nele.', 'No bot, os cards além do primeiro são citados na legenda, e no privado as imagens deles também chegam. No site, eles aparecem todos juntos, com um texto de bônus.', 'O jeito de mostrar (lado a lado, em leque ou um de cada vez) e os textos do bônus ficam em FortCards > Efeitos.'],
         links: [collection('Abrir as quantidades', 'pack-cards')],
       },
       {
@@ -251,7 +251,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'limite-trocas', question: 'Como limito quantas trocas cada pessoa pode abrir?',
         steps: ['Abra a aba Limites de trocas da Coleção de Cards.', 'Escolha quando o contador recomeça: todo dia, toda semana ou todo mês.', 'Preencha os números de quem não assina e de cada plano do Clubinho: um para as trocas com os cards definidos e outro para os pedidos em que a pessoa só diz o que quer.'],
-        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.', 'O máximo de cards de cada lado é outro número: fica na aba Ajustes, e vale no bot e no site.'],
+        notes: ['Em branco é sem limite, e zero não deixa abrir. Enquanto nada for salvo, ninguém tem limite.', 'Os números de um plano só valem com o benefício “Mais trocas no FortCards” ligado nele.', 'Só conta para quem abre a troca. Recusada, cancelada ou vencida, ela devolve a vez.', 'O máximo de cards de cada lado é outro número: fica na aba Ajustes, e vale no bot e no site.'],
         links: [collection('Abrir os limites', 'trade-limits')],
       },
       {
@@ -381,7 +381,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'imagem-do-plano', question: 'Como coloco uma imagem ou um ícone do plano no perfil das pessoas?',
         steps: ['Em Clubinho > Planos, edite o plano.', 'Em “No perfil de quem assina, nos sites”, envie uma imagem ou escreva um emoji, e salve.'],
-        notes: ['Aparece no perfil do FortCards e do Elementário e na lista de planos.', 'Sem imagem e sem emoji, nada é mostrado. Quem não tem uma assinatura vigente também não mostra.'],
+        notes: ['Aparece no perfil do FortCards e do Elementário e na lista de planos.', 'Sem imagem e sem emoji, nada é mostrado. Quem não tem uma assinatura vigente, ou está sem o benefício “Selo do plano no perfil dos sites”, também não mostra.'],
         links: [{ label: 'Abrir os planos', route: '/vip/planos' }],
       },
       {
@@ -389,6 +389,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: ['Os do plano ficam em Clubinho > Planos, na aba Benefícios.', 'Os de uma pessoa ficam em “Gerenciar”, na linha dela: dá para retirar um benefício sem cancelar a assinatura.'],
         notes: ['Quem está banido ou silenciado fica sem os benefícios enquanto a punição durar. Eles voltam sozinhos.', 'A quantidade de divulgações é a cada tantos dias do plano, contados da assinatura, e não por mês do calendário. O bot mostra à pessoa quando renova.'],
         links: [{ label: 'Abrir os benefícios', route: '/vip/planos', query: { aba: 'beneficios' } }],
+      },
+      {
+        id: 'nomes-dos-beneficios', question: 'Como mudo o nome dos benefícios que as pessoas leem?',
+        steps: ['Abra Clubinho > Planos, na aba Benefícios, e desça até “Nomes dos benefícios”.', 'Mude o nome ou o emoji e clique em “Salvar nomes”.'],
+        notes: ['Vale na hora nos dois sites, no /meuplano, no /pix e na confirmação da assinatura, para todos os planos.', 'Nas frases com número, mantenha {{quantidade}}: é onde entra a quantidade do plano.', 'Para voltar ao original, apague o texto e salve.'],
+        links: [{ label: 'Abrir os nomes', route: '/vip/planos', query: { aba: 'beneficios' } }],
       },
       {
         id: 'tag-vencida', question: 'A tag do Clubinho continua em quem já não assina. O que faço?',

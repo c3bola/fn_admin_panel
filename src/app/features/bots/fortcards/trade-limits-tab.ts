@@ -42,6 +42,7 @@ const isLimit = (value: number | null) => value === null || (Number.isInteger(va
             <li>Deixe em branco para não ter limite. Zero não deixa abrir esse tipo de troca.</li>
             <li>Conta para quem abre a troca, no bot e no site. Aceitar a troca de outra pessoa não conta.</li>
             <li>Uma troca recusada, cancelada ou vencida devolve a vez.</li>
+            <li>Os números de um plano só valem com o benefício “Mais trocas no FortCards” ligado nele. Sem o benefício, valem os de quem não assina.</li>
             <li>Um plano criado depois segue os números de quem não assina, até você salvar os dele aqui.</li>
           </ul>
           <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar limites' }}</button>

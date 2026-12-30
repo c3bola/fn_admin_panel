@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { ClubPlan, VipBenefits, VIPsService } from '../../../../core/api/generated';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
-import { BenefitKey, BENEFITS } from '../club-benefits';
+import { BenefitKey, BENEFITS, ClubBenefitNames } from '../club-benefits';
+import { BenefitNamesComponent } from './benefit-names';
 
 /**
  * Quais benefícios cada plano inclui, num quadro só. Salvar cria uma versão nova de cada plano alterado
@@ -13,14 +14,16 @@ import { BenefitKey, BENEFITS } from '../club-benefits';
  */
 @Component({
   selector: 'app-club-benefits-page',
-  imports: [LucideDynamicIcon, NgTemplateOutlet, PageHeaderComponent, ToggleComponent],
+  imports: [BenefitNamesComponent, LucideDynamicIcon, NgTemplateOutlet, PageHeaderComponent, ToggleComponent],
   templateUrl: './club-benefits-page.html',
 })
 export class ClubBenefitsPageComponent {
   private readonly api = inject(VIPsService);
   /** Dentro da central de planos, sem o próprio cabeçalho. */
   readonly embedded = input(false);
-  readonly benefits = BENEFITS;
+  private readonly names = inject(ClubBenefitNames);
+  private readonly editor = viewChild(BenefitNamesComponent);
+  readonly benefits = this.names.list;
   readonly plans = signal<ClubPlan[] | null>(null);
   /** Benefícios marcados na tela, por plano. */
   readonly draft = signal<Record<number, VipBenefits>>({});
@@ -28,11 +31,12 @@ export class ClubBenefitsPageComponent {
   readonly saving = signal(false);
 
   /** Planos com alguma chave diferente da versão atual. */
-  readonly changed = computed(() => (this.plans() ?? []).filter((plan) => this.benefits.some(({ key }) => this.draft()[plan.id]?.[key] !== plan.benefits[key])));
+  readonly changed = computed(() => (this.plans() ?? []).filter((plan) => BENEFITS.some(({ key }) => this.draft()[plan.id]?.[key] !== plan.benefits[key])));
   readonly affected = computed(() => this.changed().reduce((total, plan) => total + plan.subscribers, 0));
 
   constructor() {
     void this.load();
+    void this.names.load();
   }
 
   async load() {
@@ -64,7 +68,7 @@ export class ClubBenefitsPageComponent {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.changed().length > 0;
+    return this.changed().length > 0 || Boolean(this.editor()?.isChanged());
   }
 
   discard() {

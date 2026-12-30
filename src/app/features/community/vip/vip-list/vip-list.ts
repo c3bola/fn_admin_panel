@@ -9,7 +9,7 @@ import { StatCardComponent } from '../../../../shared/ui/stat-card';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { AvatarPipe } from '../../../../shared/utils/format';
-import { BenefitKey, BENEFITS, PROMOTION_STATUS } from '../club-benefits';
+import { BenefitKey, ClubBenefitNames, PROMOTION_STATUS } from '../club-benefits';
 import { PaymentDialogComponent } from '../payment-dialog/payment-dialog';
 
 @Component({
@@ -32,7 +32,8 @@ export class VipListComponent {
   readonly saving = signal(false);
   readonly syncing = signal(false);
 
-  readonly benefits = BENEFITS;
+  private readonly names = inject(ClubBenefitNames);
+  readonly benefits = this.names.list;
   readonly promotionStatus = PROMOTION_STATUS;
   expiresAt = '';
 
@@ -47,6 +48,7 @@ export class VipListComponent {
   constructor() {
     void this.load();
     void this.loadPlans();
+    void this.names.load();
   }
 
   async loadPlans() {
@@ -127,11 +129,11 @@ export class VipListComponent {
 
   changeText(change: ClubChange): string {
     if (change.kind === 'plan') return `Plano: ${change.item}`;
-    return `${BENEFITS.find((item) => item.key === change.item)?.label ?? change.item}: ${change.isActive ? 'ligado' : 'retirado'}`;
+    return `${this.benefits().find((item) => item.key === change.item)?.label ?? change.item}: ${change.isActive ? 'ligado' : 'retirado'}`;
   }
 
   async setBenefit(benefitKey: BenefitKey, isActive: boolean) {
-    const { label } = BENEFITS.find((item) => item.key === benefitKey)!;
+    const { label } = this.benefits().find((item) => item.key === benefitKey)!;
     const reason = isActive ? null : await promptText(`Retirar: ${label}`, { label: 'Motivo (fica no histórico, só para a equipe)', required: false, maxLength: 300, confirm: 'Retirar' });
     if (!isActive && reason === null) return;
     await this.refresh(await request(this.vips.vipsMemberIdBenefitsPatch(this.selected()!.id, { benefitKey, isActive, reason: reason || null })));

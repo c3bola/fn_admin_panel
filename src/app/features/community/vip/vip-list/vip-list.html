@@ -38,7 +38,7 @@
               <td class="px-6 py-3 text-xs text-gray-400">{{ member.expiresAt | date:'shortDate' }}</td>
               <td class="px-6 py-3">
                 <div class="flex items-center gap-2">
-                  @for (benefit of benefits; track benefit.key) {
+                  @for (benefit of benefits(); track benefit.key) {
                     <span [title]="benefit.label + (member.benefits[benefit.key] ? '' : ' (desligado)')"><svg [lucideIcon]="benefit.icon" [class]="'h-4 w-4 ' + (member.benefits[benefit.key] ? 'text-yellow-500' : 'text-gray-700')"></svg></span>
                   }
                 </div>
@@ -77,7 +77,7 @@
       </div>
       <div class="space-y-3">
         <div><h4 class="field-label">Benefícios</h4><p class="text-[11px] text-gray-500">Os automáticos são aplicados pelos bots. Os de controle interno só servem de referência para a equipe.</p></div>
-        @for (benefit of benefits; track benefit.key) {
+        @for (benefit of benefits(); track benefit.key) {
           <div class="flex items-center justify-between gap-3 text-sm text-gray-200">
             <span class="flex items-center gap-2.5">
               <svg [lucideIcon]="benefit.icon" class="h-4 w-4 text-yellow-500"></svg>

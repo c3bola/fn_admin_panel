@@ -45,6 +45,7 @@ export const routes: Routes = [
       { path: 'ferramentas/sites', loadComponent: () => import('./features/tools/sites/sites-page').then((m) => m.SitesPageComponent) },
       { path: 'auditoria', loadComponent: () => import('./features/tools/audit/audit-page').then((m) => m.AuditPageComponent) },
       { path: 'ajuda', loadComponent: () => import('./features/help/help-page').then((m) => m.HelpPageComponent) },
+      { path: 'ajuda/patch-notes', loadComponent: () => import('./features/help/patch-notes-page').then((m) => m.PatchNotesPageComponent) },
       { path: 'ferramentas/base-de-conhecimento', loadComponent: () => import('./features/tools/knowledge/knowledge-page').then((m) => m.KnowledgePageComponent) },
       { path: 'apoiadores', loadComponent: () => import('./features/community/supporter-codes/supporter-codes-page').then((m) => m.SupporterCodesPageComponent) },
       { path: 'fortcards', redirectTo: 'fortcards/albuns', pathMatch: 'full' },

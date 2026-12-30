@@ -8,7 +8,7 @@ import { ModalComponent } from '../../../../shared/ui/modal';
 import { ToggleComponent } from '../../../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../../../shared/utils/feedback';
 import { AssetUrlPipe, parseMoney } from '../../../../shared/utils/format';
-import { BENEFITS } from '../club-benefits';
+import { BENEFITS, ClubBenefitNames } from '../club-benefits';
 
 @Component({
   selector: 'app-club-plans',
@@ -21,13 +21,16 @@ export class ClubPlansComponent {
   readonly plans = input.required<ClubPlan[] | null>();
   readonly minimum = input<number | null>(null);
   readonly changed = output<void>();
-  readonly benefits = BENEFITS;
+  private readonly names = inject(ClubBenefitNames);
+  readonly benefits = this.names.list;
   readonly editing = signal<ClubPlan | 'new' | null>(null);
   readonly saving = signal(false);
   form = this.emptyForm();
 
   readonly Pencil = Pencil;
   readonly Plus = Plus;
+
+  constructor() { void this.names.load(); }
 
   private emptyForm() {
     return {
