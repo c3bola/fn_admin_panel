@@ -85,7 +85,7 @@ export class ClubBenefitsPageComponent {
     // Um plano por vez: se um falhar, os anteriores já estão gravados e a tela mostra o que ainda falta.
     for (const plan of plans) {
       const result = await request(this.api.updateClubPlan(plan.id, {
-        name: plan.name, monthlyPrice: plan.monthlyPrice, groupQuota: plan.groupQuota, channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, cycleDays: plan.cycleDays,
+        name: plan.name, monthlyPrice: plan.monthlyPrice, groupQuota: plan.groupQuota, channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, streamCouponQuota: plan.streamCouponQuota, streamStarQuota: plan.streamStarQuota, cycleDays: plan.cycleDays,
         isActive: plan.isActive, applyToCurrent: this.applyToCurrent(), benefits: this.draft()[plan.id],
       }));
       if (!result) break;

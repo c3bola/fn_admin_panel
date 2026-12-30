@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-30",
+  "title": "Cards na live da Twitch",
+  "summary": "Quem assina o Clubinho pode dar cards do FortCards na própria live, pelos Pontos do Canal. Também dá para entrar nos sites com a Twitch.",
+  "version": "1.63.0",
+  "news": [
+    {
+      "title": "Página da Twitch",
+      "now": "Uma seção nova do menu, Streamers, liga a integração, define o mínimo de pontos do cupom e da estrela e quantas vezes cada pessoa resgata por live. Mostra também os canais conectados, com a opção de bloquear, e todos os resgates.",
+      "link": { "label": "Abrir a Twitch", "route": "/streamers/twitch" }
+    },
+    {
+      "title": "Benefício “Cards para dar na live da Twitch”",
+      "now": "Cada plano do Clubinho diz quantos cards de cupom e de estrela o assinante pode dar por ciclo. A cota volta inteira na renovação e não acumula.",
+      "link": { "label": "Abrir os planos", "route": "/vip/planos" }
+    }
+  ],
+  "todo": [
+    "A integração começa desligada, e todos os planos começam com zero cards para a live. Ligue-a e defina as quantidades de cada plano.",
+    "Confira os valores que escolhemos: mínimo de 500 pontos para o cupom, 1.500 para a estrela e um resgate de cada por pessoa em cada live.",
+    "Só os SuperAdmins veem a página nova. Libere a permissão “Twitch” para quem mais for cuidar dela."
+  ]
+}

@@ -56,6 +56,8 @@ export const routes: Routes = [
       { path: 'fortcards/raridades', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/rarities-page').then((m) => m.RaritiesPageComponent) },
       { path: 'fortcards/notificacoes', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/notices-page').then((m) => m.NoticesPageComponent) },
       { path: 'fortcards/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/story-fabric-page').then((m) => m.StoryFabricPageComponent) },
+      { path: 'streamers', redirectTo: 'streamers/twitch', pathMatch: 'full' },
+      { path: 'streamers/twitch', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/streamers/twitch-page').then((m) => m.TwitchPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
       { path: 'awards', loadComponent: () => import('./features/community/awards/awards-list-page').then((m) => m.AwardsListPageComponent) },
       { path: 'awards/:eventId', loadComponent: () => import('./features/community/awards/awards-detail-page').then((m) => m.AwardsDetailPageComponent) },

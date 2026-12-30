@@ -15,6 +15,7 @@
           <div class="flex justify-between"><dt>Nos grupos</dt><dd class="text-gray-200">{{ plan.groupQuota }}</dd></div>
           <div class="flex justify-between"><dt>No canal de notícias</dt><dd class="text-gray-200">{{ plan.channelQuota }}</dd></div>
           <div class="flex justify-between"><dt>Skins do Clube por mês</dt><dd class="text-gray-200">{{ plan.benefits.receberCards ? plan.cardQuota : 0 }}</dd></div>
+          <div class="flex justify-between"><dt>Cards na live (cupom / estrela)</dt><dd class="text-gray-200">{{ plan.benefits.cardsLive ? (plan.streamCouponQuota ?? 0) + ' / ' + (plan.streamStarQuota ?? 0) : 0 }}</dd></div>
           <div class="flex justify-between"><dt>Ciclo</dt><dd class="text-gray-200">{{ plan.cycleDays }} dias</dd></div>
         </dl>
       </article>
@@ -31,6 +32,8 @@
         <div><label class="field-label" for="plan-group">Divulgações nos grupos</label><input id="plan-group" name="groupQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.groupQuota"></div>
         <div><label class="field-label" for="plan-channel">Divulgações no canal</label><input id="plan-channel" name="channelQuota" type="number" min="0" max="1000" class="field" [(ngModel)]="form.channelQuota"></div>
         <div><label class="field-label" for="plan-cards">Skins do Clube por mês</label><input id="plan-cards" name="cardQuota" type="number" min="0" max="31" class="field" [disabled]="!form.benefits.receberCards" [(ngModel)]="form.cardQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.receberCards ? 'No FortCards, com /clube. Volta ao total no dia 1º.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
+        <div><label class="field-label" for="plan-live-coupon">Cards de cupom na live</label><input id="plan-live-coupon" name="streamCouponQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamCouponQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Por ciclo do plano, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
+        <div><label class="field-label" for="plan-live-star">Cards de estrela na live</label><input id="plan-live-star" name="streamStarQuota" type="number" min="0" max="10000" class="field" [disabled]="!form.benefits.cardsLive" [(ngModel)]="form.streamStarQuota"><p class="text-[11px] text-gray-500 mt-1">{{ form.benefits.cardsLive ? 'Por ciclo do plano, sem acumular.' : 'Ligue o benefício abaixo para usar.' }}</p></div>
         <div><label class="field-label" for="plan-cycle">Ciclo (dias)</label><input id="plan-cycle" name="cycleDays" type="number" min="1" max="366" class="field" [(ngModel)]="form.cycleDays"></div>
       </div>
       <fieldset class="grid grid-cols-[1fr_120px] gap-4"><legend class="field-label">No perfil de quem assina, nos sites</legend>

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { LucideBadgeCheck as Badge, LucideBan as Ban, LucideBookOpen as Book, LucideCheckSquare as CheckSquare, LucideFlower2 as Flower, LucideGalleryVerticalEnd as Cards, LucideGauge as Gauge, LucideGift as Gift, LucideIconInput, LucideImages as Images, LucideMegaphone as Megaphone, LucidePackage as Package, LucideRepeat as Repeat, LucideTag as Tag, LucideUnlock as Unlock } from '@lucide/angular';
+import { LucideBadgeCheck as Badge, LucideBan as Ban, LucideBookOpen as Book, LucideCheckSquare as CheckSquare, LucideFlower2 as Flower, LucideGalleryVerticalEnd as Cards, LucideGauge as Gauge, LucideGift as Gift, LucideIconInput, LucideImages as Images, LucideMegaphone as Megaphone, LucidePackage as Package, LucideRepeat as Repeat, LucideTag as Tag, LucideTv as Tv, LucideUnlock as Unlock } from '@lucide/angular';
 import { ClubBenefitText, Promotion, VipBenefitPatch, VIPsService } from '../../../core/api/generated';
 import { request } from '../../../shared/utils/feedback';
 
@@ -23,6 +23,7 @@ export const BENEFITS: readonly Benefit[] = [
   { key: 'receberCards', label: 'Skins do Clube no FortCards', icon: Cards, isAutomatic: true, hint: 'A quantidade por mês fica em cada plano, na aba Planos.' },
   { key: 'maisCards', label: 'Mais cards por pacotinho no FortCards', icon: Package, isAutomatic: true, hint: 'Os números ficam na aba Cards por pacotinho. Sem ele, valem os de quem não assina.' },
   { key: 'maisTrocas', label: 'Mais trocas no FortCards', icon: Repeat, isAutomatic: true, hint: 'Os números ficam na aba Limites de trocas. Sem ele, valem os de quem não assina.' },
+  { key: 'cardsLive', label: 'Cards para dar na live da Twitch', icon: Tv, isAutomatic: true, hint: 'As quantidades ficam em cada plano, na aba Planos. Com zero nas duas, o plano não dá cards.' },
   { key: 'paginasAlbum', label: 'Páginas exclusivas nos álbuns do FortCards', icon: Book, isAutomatic: true, hint: 'As páginas ficam na aba Álbuns. Sem ele, elas aparecem borradas.' },
   { key: 'seloPerfil', label: 'Selo do plano no perfil dos sites', icon: Badge, isAutomatic: true, hint: 'A imagem ou o emoji fica em cada plano, na aba Planos.' },
 ];

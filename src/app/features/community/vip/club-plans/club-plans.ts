@@ -34,7 +34,7 @@ export class ClubPlansComponent {
 
   private emptyForm() {
     return {
-      name: '', price: '', groupQuota: 0, channelQuota: 0, cardQuota: 1, cycleDays: 30, isActive: true, applyToCurrent: false,
+      name: '', price: '', groupQuota: 0, channelQuota: 0, cardQuota: 1, streamCouponQuota: 0, streamStarQuota: 0, cycleDays: 30, isActive: true, applyToCurrent: false,
       badgeImageUrl: null as string | null, badgeIcon: '',
       benefits: Object.fromEntries(BENEFITS.map(({ key }) => [key, true])) as unknown as VipBenefits,
     };
@@ -53,7 +53,7 @@ export class ClubPlansComponent {
   open(plan?: ClubPlan) {
     this.form = plan ? {
       name: plan.name, price: plan.monthlyPrice === null ? '' : plan.monthlyPrice.toFixed(2).replace('.', ','), groupQuota: plan.groupQuota,
-      channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, cycleDays: plan.cycleDays, isActive: plan.isActive, applyToCurrent: false, benefits: { ...plan.benefits }, badgeImageUrl: plan.badgeImageUrl, badgeIcon: plan.badgeIcon ?? '',
+      channelQuota: plan.channelQuota, cardQuota: plan.cardQuota, streamCouponQuota: plan.streamCouponQuota ?? 0, streamStarQuota: plan.streamStarQuota ?? 0, cycleDays: plan.cycleDays, isActive: plan.isActive, applyToCurrent: false, benefits: { ...plan.benefits }, badgeImageUrl: plan.badgeImageUrl, badgeIcon: plan.badgeIcon ?? '',
     } : this.emptyForm();
     this.editing.set(plan ?? 'new');
   }
@@ -61,7 +61,7 @@ export class ClubPlansComponent {
   async save() {
     const plan = this.editing();
     if (!plan || this.saving()) return;
-    const { name, price, groupQuota, channelQuota, cardQuota, cycleDays, benefits, isActive, applyToCurrent, badgeImageUrl, badgeIcon } = this.form;
+    const { name, price, groupQuota, channelQuota, cardQuota, streamCouponQuota, streamStarQuota, cycleDays, benefits, isActive, applyToCurrent, badgeImageUrl, badgeIcon } = this.form;
     const monthlyPrice = price.trim() ? parseMoney(price) : null;
     if (!name.trim()) return toast('warning', 'Informe o nome do plano.');
     if (price.trim() && monthlyPrice === null) return toast('warning', 'Informe um preço válido ou deixe em branco.');
@@ -72,9 +72,10 @@ export class ClubPlansComponent {
     }
     if (![groupQuota, channelQuota, cycleDays].every((value) => Number.isInteger(value) && value >= 0) || cycleDays < 1) return toast('warning', 'Use números inteiros nas cotas e no ciclo.');
     if (!Number.isInteger(cardQuota) || cardQuota < 0 || cardQuota > 31) return toast('warning', 'Skins do Clube por mês: use de 0 a 31.');
+    if (![streamCouponQuota, streamStarQuota].every((value) => Number.isInteger(value) && value >= 0 && value <= 10_000)) return toast('warning', 'Cards na live: use de 0 a 10.000.');
     if (applyToCurrent && this.subscribers() && !(await confirmAction(
       `Aplicar a ${this.subscribers()} assinante(s)?`, 'As novas cotas e benefícios passam a valer agora para quem já assina. O que já foi usado no ciclo continua contando.', 'Aplicar', false))) return;
-    const body = { name: name.trim(), monthlyPrice, groupQuota, channelQuota, cardQuota, cycleDays, benefits, badgeImageUrl: badgeImageUrl || null, badgeIcon: badgeIcon.trim() || null };
+    const body = { name: name.trim(), monthlyPrice, groupQuota, channelQuota, cardQuota, streamCouponQuota, streamStarQuota, cycleDays, benefits, badgeImageUrl: badgeImageUrl || null, badgeIcon: badgeIcon.trim() || null };
     this.saving.set(true);
     const saved = await request(plan === 'new' ? this.api.createClubPlan(body) : this.api.updateClubPlan(plan.id, { ...body, isActive, applyToCurrent }), 'Plano salvo.');
     this.saving.set(false);

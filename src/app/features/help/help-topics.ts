@@ -415,6 +415,23 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    title: 'Streamers e Twitch',
+    questions: [
+      {
+        id: 'cards-na-live', question: 'Como deixo um assinante dar cards na live dele?',
+        steps: ['Em Streamers > Twitch, ligue “Cards por Pontos do Canal” e defina o mínimo de pontos do cupom e da estrela.', 'Em Clubinho > Planos, edite o plano, ligue o benefício “Cards para dar na live da Twitch” e diga quantos cards de cupom e de estrela ele dá por ciclo.', 'O assinante entra no FortCards, abre Conta > Streamer, conecta o canal e liga os resgates que quiser.'],
+        notes: ['A cota é do streamer e volta inteira a cada ciclo do plano, sem acumular. Quando acaba, o resgate fica pausado no canal.', 'Só canais Afiliados ou Parceiros têm Pontos do Canal.', 'O espectador não precisa assinar nada, só ligar a Twitch à conta do site. Sem isso, os pontos dele voltam.', 'As chances são as mesmas dos pacotinhos, da aba Chances.'],
+        links: [{ label: 'Abrir a Twitch', route: '/streamers/twitch' }, { label: 'Abrir os planos', route: '/vip/planos' }],
+      },
+      {
+        id: 'resgate-recusado', question: 'Alguém gastou os pontos na live e não recebeu o card. O que aconteceu?',
+        steps: ['Abra Streamers > Twitch, na aba Resgates, e busque pelo nome do espectador ou do canal.', 'A linha mostra o motivo e se os pontos já voltaram.'],
+        notes: ['“Os pontos podem não ter voltado” aparece quando a Twitch não aceitou a devolução por 3 dias, quase sempre porque o canal foi desconectado. Nesse caso, só o streamer resolve, pela fila de resgates da Twitch.'],
+        links: [{ label: 'Abrir os resgates', route: '/streamers/twitch', query: { aba: 'redemptions' } }],
+      },
+    ],
+  },
+  {
     title: 'Elementário e apoiadores',
     questions: [
       {
