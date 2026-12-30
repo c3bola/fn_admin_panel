@@ -7,7 +7,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
-import { channelText, COIN_NAMES, redemptionText, rewardText, settingsProblem } from './streamers';
+import { channelText, COIN_NAMES, limitsText, redemptionText, rewardText, settingsProblem } from './streamers';
 
 type Tab = 'settings' | 'channels' | 'redemptions';
 const PAGE_SIZE = 20;
@@ -32,12 +32,11 @@ const PAGE_SIZE = 20;
               @if (!saved()!.isConfigured) { <p class="rounded-lg border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-orange-300">Faltam as credenciais da Twitch no servidor. Sem elas, a integração não pode ser ligada.</p> }
               <div class="flex items-center justify-between gap-4 text-sm text-gray-200"><span>Pacotinhos por Pontos do Canal<small class="block text-xs text-gray-500">Desligado, os resgates somem de todos os canais. O login pela Twitch continua.</small></span>
                 <app-toggle label="Pacotinhos por Pontos do Canal" [checked]="item.isEnabled" [disabled]="!saved()!.isConfigured && !item.isEnabled" (checkedChange)="change({ isEnabled: $event })"></app-toggle></div>
-              <div class="grid sm:grid-cols-3 gap-4">
+              <div class="grid sm:grid-cols-2 gap-4">
                 <div><label class="field-label" for="tw-coupon">Mínimo do cupom (pontos)</label><input id="tw-coupon" name="coupon" type="number" min="1" max="10000000" class="field" [ngModel]="item.coupon.minCost" (ngModelChange)="change({ coupon: { minCost: $event } })"></div>
                 <div><label class="field-label" for="tw-star">Mínimo da estrela (pontos)</label><input id="tw-star" name="star" type="number" min="1" max="10000000" class="field" [ngModel]="item.star.minCost" (ngModelChange)="change({ star: { minCost: $event } })"></div>
-                <div><label class="field-label" for="tw-max">Resgates por pessoa em cada live</label><input id="tw-max" name="max" type="number" min="0" max="1000" class="field" [ngModel]="item.maxPerViewer" (ngModelChange)="change({ maxPerViewer: $event })"><p class="text-[11px] text-gray-500 mt-1">Vale para cada um dos dois. Zero não limita.</p></div>
               </div>
-              <p class="text-xs text-gray-500">O streamer escolhe o preço, mas nunca abaixo do mínimo: ao subir um mínimo, os preços menores sobem junto nos canais. As chances dos cards são as mesmas dos pacotinhos.</p>
+              <p class="text-xs text-gray-500">O streamer escolhe o preço, mas nunca abaixo do mínimo: ao subir um mínimo, os preços menores sobem junto nos canais. Quantos resgates cada live e cada pessoa têm, e se eles só valem com a live no ar, também é escolha de cada streamer, na página dele. As chances dos cards são as mesmas dos pacotinhos.</p>
               <div><span class="field-label">Endereço que recebe os avisos da Twitch</span><code class="block break-all rounded-lg bg-[#06040e] border border-gray-800 p-3 text-xs text-gray-300">{{ saved()!.callbackUrl }}</code></div>
               <div class="flex justify-end"><button type="submit" class="btn-primary" [disabled]="busy() || !hasUnsavedChanges()">{{ busy() ? 'Salvando...' : 'Salvar' }}</button></div>
             </form>
@@ -54,7 +53,7 @@ const PAGE_SIZE = 20;
                   <p class="text-xs text-gray-500">{{ channel.delivered | number: '1.0-0' : 'pt-BR' }} {{ channel.delivered === 1 ? 'pacotinho entregue' : 'pacotinhos entregues' }} · conectado em {{ channel.connectedAt | date: 'dd/MM/yy' }} · {{ channel.overlaySeenAt ? 'overlay aberto em ' + (channel.overlaySeenAt | date: "dd/MM 'às' HH:mm") : 'overlay nunca aberto' }}</p>
                 </div>
                 <dl class="text-xs text-gray-400 space-y-1 min-w-56">@for (reward of channel.rewards; track reward.coin) {
-                  <div><dt class="inline font-semibold text-gray-300">{{ coins[reward.coin] }}:</dt><dd class="inline ml-1">{{ usedText(channel, reward.coin) }} · {{ reward.cost | number: '1.0-0' : 'pt-BR' }} pontos · {{ rewardState(reward) }}</dd></div> }</dl>
+                  <div><dt class="inline font-semibold text-gray-300">{{ coins[reward.coin] }}:</dt><dd class="inline ml-1">{{ usedText(channel, reward.coin) }} · {{ reward.cost | number: '1.0-0' : 'pt-BR' }} pontos · {{ rewardState(reward, hasQuota(channel, reward.coin)) }}<small class="block text-gray-500">{{ limitsOf(reward) }}</small></dd></div> }</dl>
                 <a class="btn-ghost" target="_blank" rel="noopener" [href]="'https://www.twitch.tv/' + channel.login">Abrir canal</a>
                 <button type="button" [class]="channel.isBlocked ? 'btn-ghost' : 'btn-danger'" [disabled]="busy()" (click)="block(channel)">{{ channel.isBlocked ? 'Desbloquear' : 'Bloquear' }}</button>
               </li>
@@ -92,7 +91,7 @@ export class TwitchPageComponent {
   readonly busy = signal(false);
   readonly hasUnsavedChanges = computed(() => {
     const [form, saved] = [this.form(), this.saved()];
-    return Boolean(form && saved && (form.isEnabled !== saved.isEnabled || form.coupon.minCost !== saved.coupon.minCost || form.star.minCost !== saved.star.minCost || form.maxPerViewer !== saved.maxPerViewer));
+    return Boolean(form && saved && (form.isEnabled !== saved.isEnabled || form.coupon.minCost !== saved.coupon.minCost || form.star.minCost !== saved.star.minCost));
   });
   channelSearch = '';
   redemptionSearch = '';
@@ -101,6 +100,7 @@ export class TwitchPageComponent {
   readonly coins = COIN_NAMES;
   readonly stateOf = channelText;
   readonly rewardState = rewardText;
+  readonly limitsOf = limitsText;
   readonly textOf = redemptionText;
 
   constructor() { void this.loadSettings(); }
@@ -126,8 +126,8 @@ export class TwitchPageComponent {
 
   private show(settings: StreamerSettingsView) {
     this.saved.set(settings);
-    const { isEnabled, coupon, star, maxPerViewer } = settings;
-    this.form.set({ isEnabled, coupon, star, maxPerViewer });
+    const { isEnabled, coupon, star } = settings;
+    this.form.set({ isEnabled, coupon, star });
   }
 
   private async loadSettings() {
@@ -149,6 +149,8 @@ export class TwitchPageComponent {
   warnUnsaved(event: Event): void { if (this.hasUnsavedChanges()) event.preventDefault(); }
 
   change(changes: Partial<StreamerSettings>) { this.form.update((form) => form && { ...form, ...changes }); }
+
+  hasQuota(channel: Streamer, coin: string): boolean { return Boolean(channel.quotas.find((item) => item.coin === coin)?.available); }
 
   usedText(channel: Streamer, coin: string): string {
     const quota = channel.quotas.find((item) => item.coin === coin);

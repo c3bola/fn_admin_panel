@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-30",
+  "title": "Cada streamer com a própria estratégia",
+  "summary": "O streamer decide quantos pacotinhos dar por live e por pessoa, e os resgates passam a valer só com a live no ar.",
+  "version": "1.65.0",
+  "rules": [
+    {
+      "title": "Limite por pessoa saiu da página da Twitch",
+      "before": "A equipe escolhia um limite por pessoa que valia para todos os canais.",
+      "now": "Cada streamer escolhe o seu. A equipe continua definindo o preço mínimo e a cota de cada plano, e vê na aba Canais o que cada um escolheu.",
+      "link": {
+        "label": "Abrir os canais",
+        "route": "/streamers/twitch",
+        "query": {
+          "aba": "channels"
+        }
+      }
+    }
+  ]
+}
