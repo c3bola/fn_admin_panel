@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-30",
+  "title": "Patch notes registrados pela publicação",
+  "summary": "As notas saíram do código do painel e agora ficam no banco. Cada projeto registra a sua parte quando a mudança entra no ar.",
+  "version": "1.61.0",
+  "todo": [
+    "Confira se as notas antigas continuam na lista: elas foram levadas para o banco nesta publicação."
+  ],
+  "news": [
+    {
+      "title": "Corrigir uma nota pelo painel",
+      "now": "O botão “Corrigir texto” muda o que está escrito, sem publicar nada. O que você salvar não é trocado pelas próximas publicações.",
+      "link": {
+        "label": "Abrir os patch notes",
+        "route": "/ajuda/patch-notes"
+      }
+    },
+    {
+      "title": "Busca nas notas",
+      "now": "A página encontra por qualquer trecho e carrega as notas aos poucos."
+    },
+    {
+      "title": "Nota no aviso de publicação",
+      "now": "O aviso no grupo de logs diz qual nota foi registrada, ou por que não foi."
+    }
+  ],
+  "rules": [
+    {
+      "title": "Quando a nota aparece",
+      "before": "Todas chegavam com a versão nova do painel, mesmo que a mudança do bot ou do site ainda não estivesse no ar.",
+      "now": "Cada projeto acrescenta a sua parte depois de publicado. Uma entrega que mexe em vários continua sendo uma nota só."
+    },
+    {
+      "title": "Quem consegue ler",
+      "before": "Só SuperAdmins abriam a página, mas o texto ia junto com os arquivos públicos do painel.",
+      "now": "O texto só é entregue a SuperAdmins."
+    }
+  ]
+}
