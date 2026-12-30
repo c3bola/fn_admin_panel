@@ -33,6 +33,23 @@ const plans = (label: string, aba?: string): HelpLink => ({ label, route: '/vip/
  */
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: '2026-12-29-lojas', date: '2026-12-29', title: 'Lojas sem postagens repetidas e textos do Pix atualizados',
+    summary: 'Os bots das lojas publicavam a mesma loja várias vezes, e textos do Clubinho ainda falavam do cadastro antigo ou mandavam procurar um administrador.',
+    versions: { API: '1.74.1', Bots: '1.11.1', Painel: '1.60.1' },
+    todo: [
+      'Logo depois da publicação, a Loja Fortnite pode postar mais uma vez, porque as postagens anteriores não foram registradas. Depois disso, ela para.',
+      'Se você escreveu um texto próprio para o /pix ou o /start do bot do Clubinho, leia de novo: só as frases antigas conhecidas foram trocadas.',
+    ],
+    rules: [
+      { title: 'Loja do Rocket League no mesmo dia', before: 'Qualquer mudança na loja, até de preço ou de prazo, gerava outra postagem.', now: 'No mesmo dia, o bot só posta de novo quando entra um item que ainda não tinha aparecido.' },
+    ],
+    fixes: [
+      { title: 'Loja e previsão do Fortnite repetidas', before: 'A confirmação de cada postagem era recusada, e o bot publicava tudo outra vez.', now: 'Cada loja, previsão e resultado sai uma vez por destino. Se a confirmação falhar, o bot repete só a confirmação.' },
+      { title: 'Texto do /cadastro', before: 'Um texto salvo no painel ainda podia pedir nome e CPF.', now: 'O texto antigo sai, e o comando explica como informar o ID da transação do Pix, como nos sites.' },
+      { title: 'Outros textos do Clubinho', now: 'O /pix, o /assinatura e o aviso de Pix recebido seguem os mesmos passos dos sites: ID da transação primeiro e /comprovante para quem não achar o ID.' },
+    ],
+  },
+  {
     id: '2026-12-29-beneficios', date: '2026-12-29', title: 'Nomes dos benefícios do Clubinho e patch notes',
     summary: 'Os benefícios do Clubinho agora têm nomes editáveis, e cinco vantagens que não podiam ser desligadas viraram benefícios. Esta página também é nova.',
     versions: { API: '1.74.0', Bots: '1.11.0', Painel: '1.60.0', FortCards: '1.25.1', Elementário: '1.15.1' },
