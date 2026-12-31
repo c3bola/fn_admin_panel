@@ -590,6 +590,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir Imagens e sons', route: '/jogos/infinito/arquivos' }],
       },
       {
+        id: 'posicao-do-efeito', question: 'O efeito não aparece em cima do elemental. Como ajusto?',
+        steps: ['Abra Jogos > Posição dos efeitos e escolha o elemental.', 'Arraste o efeito na prévia, ou use as barras dos dois eixos, até a cruz amarela ficar onde você quer. Depois salve.'],
+        notes: ['Pare num quadro para acertar com calma, e confira também em “Ver no celular”.', 'Só vale para efeitos com imagem própria: os do jogo ocupam a tela inteira.'],
+        links: [{ label: 'Abrir a Posição dos efeitos', route: '/jogos/infinito/posicao' }],
+      },
+      {
         id: 'textos-do-jogo', question: 'Como mudo os nomes e as frases do jogo?',
         steps: ['O nome, a raridade e o poder de cada elemental ficam em Jogos > Elementais; os personagens e as músicas, nas páginas deles; o resto, em Jogos > Textos e guia.', 'Escreva e salve. Em branco, volta ao original.'],
         notes: ['Os nomes das moedas em branco seguem o FortCards.'],

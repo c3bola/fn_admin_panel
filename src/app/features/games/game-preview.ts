@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, input, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { environment } from '../../../environments/environment';
 import { PreviewOrder } from './games';
@@ -15,6 +15,8 @@ export class GamePreviewComponent {
   readonly order = input.required<PreviewOrder>();
   /** Na forma de um celular em pé. */
   readonly isTall = input(false);
+  /** O efeito foi arrastado na prévia. */
+  readonly placed = output<{ elemental: string; x: number; y: number }>();
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
   readonly source = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.siteUrl}/previa/jogo/${encodeURIComponent(this.code())}`));
   private isReady = false;
@@ -29,7 +31,9 @@ export class GamePreviewComponent {
   }
 
   ready({ source, data }: MessageEvent) {
-    if (source !== this.frame().nativeElement.contentWindow || data?.type !== 'elementario:jogo:pronto') return;
+    if (source !== this.frame().nativeElement.contentWindow) return;
+    if (data?.type === 'elementario:jogo:efeito' && Number.isFinite(data.x) && Number.isFinite(data.y)) return this.placed.emit({ elemental: String(data.elemental), x: data.x, y: data.y });
+    if (data?.type !== 'elementario:jogo:pronto') return;
     this.isReady = true;
     this.send();
   }

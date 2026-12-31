@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, sceneSettings, spriteOf, supporterRows, withAsset, withSceneSettings, withSize, withText } from './games';
+import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, sceneSettings, spriteOf, supporterRows, withAsset, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -128,5 +128,11 @@ describe('jogos', () => {
     expect(pasted.scenes!['floresta']).toEqual(from.scenes.floresta);
     // Um cenário sem camadas continua com o fundo do jogo.
     expect(withSceneSettings(config, 'gelo', pieces, sceneSettings(from, 'floresta', pieces)).scenes).toEqual(config.scenes);
+  });
+
+  it('a posição do efeito só fica guardada fora do centro, e vai na prévia', () => {
+    const moved = withOffset(config, 'effects/seta', { x: 10, y: -5 });
+    expect(draftOrder(moved, [], []).offsets).toEqual({ 'effects/seta': { x: 10, y: -5 } });
+    expect(withOffset(moved, 'effects/seta', { x: 0, y: 0 }).offsets).toEqual({});
   });
 });

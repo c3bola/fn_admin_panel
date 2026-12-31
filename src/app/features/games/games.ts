@@ -1,4 +1,4 @@
-import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -156,6 +156,12 @@ export function withSize(config: GameConfig, key: string, size: number): GameCon
   return { ...config, sizes: size === 100 ? sizes : { ...sizes, [key]: size } };
 }
 
+/** A distância entre o efeito e o elemental. No centro, nada fica guardado. */
+export function withOffset(config: GameConfig, key: string, { x, y }: GameOffset): GameConfig {
+  const { [key]: _old, ...offsets } = config.offsets ?? {};
+  return { ...config, offsets: x || y ? { ...offsets, [key]: { x, y } } : offsets };
+}
+
 type LayerNumber = { [Key in keyof GameLayer]: GameLayer[Key] extends number ? Key : never }[keyof GameLayer];
 /** Os limites são os do contrato. */
 export const LAYER_CONTROLS: { key: LayerNumber; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }[] = [
@@ -198,7 +204,7 @@ export const newLayer = (name: string, imageUrl: string, taken: string[]): GameL
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
 export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
-  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
+  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
@@ -207,7 +213,7 @@ export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: Ga
     elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
     assets: Object.fromEntries([...slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; }), ...layers.map(({ biome, key, imageUrl }) => [`scenes/${biome}/layer-${key}`, imageUrl])]),
     sprites: Object.fromEntries(slots.filter(({ sprite }) => sprite).map((slot) => [slot.key, spriteOf(config, slot)])),
-    sizes: config.sizes ?? {},
+    sizes: config.sizes ?? {}, offsets: config.offsets ?? {},
     scenes: Object.fromEntries(Object.keys(config.scenes ?? {}).map((biome) => [biome, layers.filter((layer) => layer.biome === biome).map(({ biome: _in, key, name: _name, imageUrl: _url, isEnabled: _on, ...motion }) => ({ asset: `scenes/${biome}/layer-${key}`, ...motion }))])),
     texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };

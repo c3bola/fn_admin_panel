@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-31",
+  "title": "Posição dos efeitos do jogo",
+  "summary": "O efeito de cada elemental aparece em cima dele, e o painel tem uma tela para ajustar os dois eixos com prévia.",
+  "version": "1.77.0",
+  "news": [
+    {
+      "title": "Tela para posicionar os efeitos",
+      "now": "Escolha o elemental e arraste o efeito na prévia, ou use as barras de esquerda e direita, cima e baixo e tamanho. Dá para parar em cada quadro e ver no formato do celular.",
+      "link": {
+        "label": "Abrir Posição dos efeitos",
+        "route": "/jogos/infinito/posicao"
+      }
+    }
+  ],
+  "todo": [
+    "Conferir os efeitos com imagem própria: agora eles começam centralizados no elemental."
+  ]
+}

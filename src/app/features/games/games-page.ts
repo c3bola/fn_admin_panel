@@ -10,6 +10,7 @@ import { GameElementalsComponent } from './sections/elementals-section';
 import { GameFilesComponent } from './sections/files-section';
 import { GameGlidersComponent } from './sections/gliders-section';
 import { GameOverviewComponent } from './sections/overview-section';
+import { GamePlacingComponent } from './sections/placing-section';
 import { GamePrizesComponent } from './sections/prizes-section';
 import { GameRaceComponent } from './sections/race-section';
 import { GameScenesComponent } from './sections/scenes-section';
@@ -22,7 +23,7 @@ import { GameTracksComponent } from './sections/tracks-section';
 /** Um jogo. O componente é o mesmo em todas as páginas dela: o que não foi salvo continua ali ao passar de uma para outra. */
 @Component({
   selector: 'app-games-page',
-  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameOverviewComponent, GamePrizesComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
+  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameOverviewComponent, GamePlacingComponent, GamePrizesComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
   providers: [GameDraft],
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
@@ -36,7 +37,7 @@ import { GameTracksComponent } from './sections/tracks-section';
       @if (draft.form()) {
         @switch (current().id) {
           @case ('visao-geral') { <app-game-overview /> } @case ('corrida') { <app-game-race /> } @case ('cenarios') { <app-game-scenes /> } @case ('paraquedas') { <app-game-gliders /> } @case ('elementais') { <app-game-elementals /> } @case ('personagens') { <app-game-characters /> }
-          @case ('loja') { <app-game-shop /> } @case ('musicas') { <app-game-tracks /> } @case ('premios') { <app-game-prizes /> } @case ('efeitos') { <app-game-effects /> } @case ('apoiadores') { <app-game-supporters /> }
+          @case ('loja') { <app-game-shop /> } @case ('musicas') { <app-game-tracks /> } @case ('premios') { <app-game-prizes /> } @case ('efeitos') { <app-game-effects /> } @case ('posicao') { <app-game-placing /> } @case ('apoiadores') { <app-game-supporters /> }
           @case ('textos') { <app-game-texts /> } @case ('arquivos') { <app-game-files /> } @case ('telegram') { <app-game-telegram /> }
           @case ('partidas') { <app-game-runs [code]="draft.saved()!.code" (decided)="draft.refreshStats()" /> }
         }
@@ -54,7 +55,7 @@ export class GamesPageComponent {
   readonly current = computed(() => gamePage(this.page()));
   readonly ExternalLink = ExternalLink;
   readonly Shrink = Shrink;
-  readonly hasImages = computed(() => ['arquivos', 'cenarios', 'paraquedas', 'personagens', 'elementais'].includes(this.current().id));
+  readonly hasImages = computed(() => ['arquivos', 'posicao', 'cenarios', 'paraquedas', 'personagens', 'elementais'].includes(this.current().id));
 
   constructor() { effect(() => { const code = this.code(); untracked(() => void this.draft.open(code)); }); }
 
