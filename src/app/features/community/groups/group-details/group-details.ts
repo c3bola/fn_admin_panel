@@ -78,6 +78,7 @@ function normalizeConfig(raw: Partial<ModerationConfig>): ModerationConfig {
     },
     welcome: Object.assign({ status: false, deletePrevious: false, deleteNative: true, mediaType: 'photo' as const, media: '' }, raw.welcome),
     nightMode: Object.assign({ status: false, start: '23:00', end: '07:00' }, raw.nightMode),
+    profileCheck: Object.assign({ status: false, firstName: true, lastName: true, bio: true, words: [], action: 'ban' as const }, raw.profileCheck),
     banVote: Object.assign({ status: false, minutes: 10, votes: 3 }, raw.banVote),
     buttons: Array.isArray(raw.buttons) ? raw.buttons : [],
     topics: Array.isArray(raw.topics) ? raw.topics : [],
@@ -134,6 +135,8 @@ export class GroupDetailsComponent {
     { key: 'sendPolls', label: 'Criar enquetes' }, { key: 'embedLinks', label: 'Prévia de links' }, { key: 'addUsers', label: 'Adicionar membros' },
     { key: 'pinMessages', label: 'Fixar mensagens' }, { key: 'changeInfo', label: 'Alterar dados do grupo' }];
   readonly scripts = [{ key: 'russian', label: 'Cirílico (russo)' }, { key: 'arabic', label: 'Árabe' }, { key: 'oriental', label: 'Chinês, japonês e coreano' }] as const;
+
+  readonly profileFields = [{ key: 'firstName', label: 'Nome' }, { key: 'lastName', label: 'Sobrenome' }, { key: 'bio', label: 'Bio' }] as const;
 
   readonly Ban = Ban;
   readonly Lock = Lock;
@@ -225,6 +228,8 @@ export class GroupDetailsComponent {
     if (group) this.apply(group);
     const config = this.config();
     if (group && config) {
+      const check = config.profileCheck;
+      if (check) check.words = [...new Set(check.words.map((word) => word.trim().slice(0, 100)).filter((word) => word.length > 1))];
       const saved = await request(this.api.groupsGroupIdModerationBotsBotIdConfigPut(this.id(), this.botId(), config));
       if (saved) {
         this.config.set(normalizeConfig(saved));

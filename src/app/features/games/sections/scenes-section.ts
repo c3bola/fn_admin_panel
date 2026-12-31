@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideChevronDown as Down, LucideChevronUp as Up, LucideDynamicIcon, LucideTrash2 as Trash2 } from '@lucide/angular';
+import { LucideChevronDown as Down, LucideChevronUp as Up, LucideClipboardPaste as Paste, LucideCopy as Copy, LucideDynamicIcon, LucideTrash2 as Trash2 } from '@lucide/angular';
 import { GameLayer } from '../../../core/api/generated';
 import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { ToggleComponent } from '../../../shared/ui/toggle';
@@ -19,6 +19,10 @@ import { hasSeam } from '../sprite-strip';
   host: { class: 'block space-y-6' },
   template: `
     <div class="flex flex-wrap gap-2" role="group" aria-label="Cenário">@for (item of scenes(); track item.key) { <button type="button" [class]="item.key === scene() ? 'btn-primary' : 'btn-ghost'" [attr.aria-pressed]="item.key === scene()" (click)="scene.set(item.key)">{{ item.name }}</button> }</div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-ghost" (click)="draft.copyScene(scene(), sceneName())"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg> Copiar parâmetros</button>
+      @if (draft.copiedScene(); as copied) { @if (copied.biome !== scene()) { <button type="button" class="btn-ghost" (click)="draft.pasteScene(scene())"><svg [lucideIcon]="Paste" class="h-4 w-4"></svg> Colar os de {{ copied.name }}</button> } }
+      <p class="text-xs text-gray-500">Leva os números das camadas, pela ordem, e o tamanho e a velocidade das peças. As imagens não mudam.</p></div>
     <div class="grid xl:grid-cols-2 gap-6 items-start">
       <section class="space-y-4">
         <div><h2 class="panel-title">Fundo em camadas</h2><p class="text-xs text-gray-500 mt-1">Da mais longe para a mais perto. Cada uma anda no próprio ritmo, e é isso que dá a profundidade (paralaxe). Use imagens contínuas: as laterais se encaixam, porque elas se repetem. Sem nenhuma, o jogo desenha o fundo dele.</p></div>
@@ -30,6 +34,8 @@ import { hasSeam } from '../sprite-strip';
               <div class="flex items-center gap-3"><input class="field" maxlength="40" aria-label="Nome da camada" [ngModel]="layer.name" (ngModelChange)="draft.setLayer(scene(), layer.key, { name: $event })"><app-toggle [label]="layer.name + ' no jogo'" [checked]="layer.isEnabled" (checkedChange)="draft.setLayer(scene(), layer.key, { isEnabled: $event })" /></div>
               <app-image-input fit="object-contain" [clearable]="false" [url]="layer.imageUrl" (urlChange)="$event && draft.setLayer(scene(), layer.key, { imageUrl: $event })" />
               @if (seams()[layer.imageUrl] && !layer.gap) { <p class="text-xs text-amber-300">As laterais desta imagem não se encaixam: vai aparecer uma linha a cada repetição. <button type="button" class="underline disabled:opacity-50" [disabled]="!!draft.fitting()" (click)="draft.mirrorLayer(scene(), layer)">{{ draft.fitting() === layer.key ? 'Espelhando...' : 'Encaixar com o espelho' }}</button></p> }
+              <div class="flex flex-wrap gap-4 text-xs text-purple-300"><button type="button" class="hover:underline" (click)="draft.copyLayer(layer)">Copiar parâmetros</button>
+                @if (draft.copiedLayer(); as copied) { @if (copied.key !== layer.key) { <button type="button" class="hover:underline" (click)="draft.pasteLayer(scene(), layer.key)">Colar os de “{{ copied.name || 'Sem nome' }}”</button> } }</div>
               @for (group of controls; track group.name) { <div><h3 class="text-xs font-bold text-gray-300 mb-2">{{ group.name }}</h3><div class="grid sm:grid-cols-2 gap-x-6 gap-y-3">@for (control of group.slots; track control.key) {
                 <app-game-slider [label]="control.label" [hint]="control.hint" [unit]="control.unit" [min]="control.min" [max]="control.max" [step]="control.step" [value]="layer[control.key]" (valueChange)="setNumber(layer.key, control.key, $event)" /> }</div></div> }
             </div>
@@ -61,6 +67,9 @@ export class GameScenesComponent {
   /** As imagens que deixariam uma linha na emenda, já conferidas. */
   readonly seams = signal<Record<string, boolean>>({});
   readonly link = assetUrl;
+  readonly sceneName = computed(() => this.scenes().find(({ key }) => key === this.scene())?.name ?? '');
+  readonly Copy = Copy;
+  readonly Paste = Paste;
   readonly Up = Up;
   readonly Down = Down;
   readonly Trash2 = Trash2;

@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-31",
+  "title": "Palavras no perfil, logs mais limpos e controle das mídias",
+  "summary": "O GuardaOi passa a agir por palavras no nome, no sobrenome e na bio. Os logs mostram a equipe só pelo nome e o ID como hashtag. No painel dá para renomear, substituir e excluir imagens, e ajustar o tamanho das imagens e o volume dos sons do jogo.",
+  "version": "1.76.0",
+  "news": [
+    {
+      "title": "Moderação por palavras no perfil",
+      "now": "Em cada grupo, na aba Moderação, escolha as palavras, onde procurar (nome, sobrenome e bio) e o que fazer: banir, silenciar ou só avisar no log. Vale ao entrar e a cada mensagem, e a equipe fica de fora.",
+      "link": {
+        "label": "Abrir os grupos",
+        "route": "/groups"
+      }
+    },
+    {
+      "title": "Renomear, substituir e excluir imagens",
+      "now": "Cada imagem da Biblioteca tem os três botões. A substituta entra em todos os lugares onde a antiga estava. Ao excluir uma imagem em uso, o painel mostra onde ela aparece e pergunta se você quer mesmo excluir.",
+      "link": {
+        "label": "Abrir Mídias",
+        "route": "/ferramentas/midias"
+      }
+    },
+    {
+      "title": "Tamanho das imagens e volume dos sons do jogo",
+      "now": "Em Imagens e sons, cada imagem tem um ajuste de tamanho e cada som, um de volume, com prévia antes de salvar. Botões, molduras e fundos ficam de fora, porque acompanham o que está dentro deles.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos/infinito/arquivos"
+      }
+    },
+    {
+      "title": "Compactar imagens do jogo",
+      "now": "Envie as artes em PNG e clique em “Compactar imagens”, no alto das páginas de imagens do jogo. Todas são convertidas para WebP, e as maiores que o necessário para um celular são reduzidas. O painel mostra quanto ficou mais leve, e só vale depois de salvar.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos/infinito/arquivos"
+      }
+    },
+    {
+      "title": "Copiar parâmetros nos cenários",
+      "now": "Copie os números de um cenário e cole em outro: movimento e lugar das camadas, pela ordem, e tamanho e velocidade das peças. Cada camada também tem o próprio copiar e colar. As imagens não mudam.",
+      "link": {
+        "label": "Abrir Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    }
+  ],
+  "todo": [
+    "As palavras no perfil começam desligadas em todos os grupos: ligue onde quiser. Para testar uma lista nova sem punir ninguém, comece com “Só avisar no log”.",
+    "Quem for liberado com a palavra ainda no perfil é punido de novo. Peça que a pessoa mude o perfil antes, ou tire a palavra da lista.",
+    "Só quem tem acesso a Mídias pode renomear, substituir e excluir imagens.",
+    "Depois de compactar e salvar, os PNG originais continuam em Mídias. Guarde-os para editar depois, ou exclua os que não quiser mais."
+  ]
+}

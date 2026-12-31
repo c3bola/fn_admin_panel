@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, spriteOf, supporterRows, withAsset, withText } from './games';
+import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, sceneSettings, spriteOf, supporterRows, withAsset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -16,8 +16,8 @@ const config = {
 } as GameConfig;
 const input = (changes: Partial<GameConfig> = {}): GameInput => ({ title: 'Corrida', description: '', imageUrl: null, isEnabled: true, config: { ...config, ...changes } });
 const slots = [
-  { key: 'elementals/seta', group: 'Elementais', label: 'Setinha', kind: 'image', hint: '', defaultUrl: '/uploads/a.webp', sprite: null, frame: null },
-  { key: 'audio/pulo', group: 'Sons', label: 'Pulo', kind: 'audio', hint: '', defaultUrl: null, sprite: null, frame: null },
+  { key: 'elementals/seta', group: 'Elementais', label: 'Setinha', kind: 'image', hint: '', defaultUrl: '/uploads/a.webp', sprite: null, frame: null, canResize: true },
+  { key: 'audio/pulo', group: 'Sons', label: 'Pulo', kind: 'audio', hint: '', defaultUrl: null, sprite: null, frame: null, canResize: true },
 ] as const;
 
 const texts: GameTextSlot[] = [
@@ -109,5 +109,24 @@ describe('jogos', () => {
   it('traduz tempo e preço', () => {
     expect([duration(600), duration(7500)]).toEqual(['10 s', '2 min 5 s']);
     expect([daysFor(150, config.rewards), daysFor(450, config.rewards), daysFor(1, { ...config.rewards, maxPointsPerDay: 0 })]).toEqual([0.5, 1.5, Infinity]);
+  });
+
+  it('o tamanho só fica guardado quando difere, e vai na prévia', () => {
+    const bigger = withSize(config, 'ui/coin', 150);
+    expect(bigger.sizes).toEqual({ 'ui/coin': 150 });
+    expect(draftOrder(bigger, [], []).sizes).toEqual({ 'ui/coin': 150 });
+    expect(withSize(bigger, 'ui/coin', 100).sizes).toEqual({});
+  });
+
+  it('os parâmetros de um cenário vão para outro, sem as imagens nem os quadros', () => {
+    const layer = (key: string, speed: number) => ({ key, name: key, imageUrl: `/uploads/${key}.webp`, isEnabled: true, speed, drift: 0, rise: 0, sway: 0, height: 100, bottom: 0, gap: 0, opacity: 100 });
+    const pieces = ['floresta', 'gelo'].map((biome) => ({ key: `scenes/${biome}/spring`, sprite: { frames: 6, fps: 12, size: 100 } }));
+    const from = { ...config, scenes: { floresta: [layer('a', 40)], gelo: [layer('b', 5), layer('c', 7)] }, sprites: { 'scenes/floresta/spring': { frames: 6, fps: 20, size: 150 }, 'scenes/gelo/spring': { frames: 4, fps: 8, size: 90 } } };
+    const pasted = withSceneSettings(from, 'gelo', pieces, sceneSettings(from, 'floresta', pieces));
+    expect(pasted.scenes!['gelo']).toEqual([{ ...layer('b', 5), speed: 40 }, layer('c', 7)]);
+    expect(pasted.sprites!['scenes/gelo/spring']).toEqual({ frames: 4, fps: 20, size: 150 });
+    expect(pasted.scenes!['floresta']).toEqual(from.scenes.floresta);
+    // Um cenário sem camadas continua com o fundo do jogo.
+    expect(withSceneSettings(config, 'gelo', pieces, sceneSettings(from, 'floresta', pieces)).scenes).toEqual(config.scenes);
   });
 });

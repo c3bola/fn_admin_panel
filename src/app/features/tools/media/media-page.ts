@@ -3,13 +3,13 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideCopy as Copy, LucideDynamicIcon, LucideSearch as Search, LucideUpload as Upload } from '@lucide/angular';
+import { LucideCopy as Copy, LucideDynamicIcon, LucidePencil as Pencil, LucideReplace as Replace, LucideSearch as Search, LucideTrash2 as Trash2, LucideUpload as Upload } from '@lucide/angular';
 import { debounceTime, Subject } from 'rxjs';
-import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService, RenderAssetPage, RenderTemplatesService } from '../../../core/api/generated';
+import { CosmeticDetail, CosmeticFilters, CosmeticPage, CosmeticsService, LibraryAsset, RenderAssetPage, RenderAssetUsage, RenderTemplatesService } from '../../../core/api/generated';
 import { SessionService } from '../../../core/auth/session.service';
 import { ModalComponent } from '../../../shared/ui/modal';
 import { PageHeaderComponent } from '../../../shared/ui/page-header';
-import { request, toast } from '../../../shared/utils/feedback';
+import { confirmAction, promptText, request, toast } from '../../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../../shared/utils/format';
 
 const PAGE_SIZE = 40;
@@ -31,6 +31,13 @@ export class MediaPageComponent {
   readonly source = signal<'cosmetics' | 'uploads'>('cosmetics');
   readonly uploads = signal<RenderAssetPage | null>(null);
   readonly busy = signal(false);
+  /** Quem só envia imagens vê a biblioteca, mas não mexe no que outros usam. */
+  readonly canManage = inject(SessionService).can('tools.media');
+  /** A imagem que está para ser excluída e os lugares que ficariam sem ela. */
+  readonly removing = signal<{ asset: LibraryAsset; usage: RenderAssetUsage } | null>(null);
+  readonly Pencil = Pencil;
+  readonly Replace = Replace;
+  readonly Trash2 = Trash2;
   readonly Upload = Upload;
   readonly result = signal<CosmeticPage | null>(null);
   readonly filters = signal<CosmeticFilters | null>(null);
@@ -102,6 +109,51 @@ export class MediaPageComponent {
     if (!saved) return;
     toast('success', saved === 1 ? 'Imagem enviada.' : `${saved} imagens enviadas.`);
     this.show('uploads');
+  }
+
+  async rename({ id, fileName }: LibraryAsset) {
+    const name = await promptText('Renomear imagem', { label: 'Nome na biblioteca', value: fileName });
+    if (!name || name === fileName) return;
+    if (await request(this.library.renameRenderAsset(id, { fileName: name }), 'Imagem renomeada.')) await this.load();
+  }
+
+  /** A nova entra em todos os lugares onde a antiga está. */
+  async replace(asset: LibraryAsset, event: Event) {
+    const field = event.target as HTMLInputElement;
+    const file = field.files?.[0];
+    field.value = '';
+    if (!file) return;
+    this.busy.set(true);
+    const usage = await request(this.library.getRenderAssetUsage(asset.id));
+    this.busy.set(false);
+    if (!usage) return;
+    const where = usage.total ? `Ela troca em ${this.count(usage.total)}, inclusive no que já está publicado.` : 'Hoje ela não é usada em nenhum lugar.';
+    if (!(await confirmAction(`Substituir "${asset.fileName}"?`, `${where} A imagem atual é apagada e não dá para desfazer.`, 'Substituir'))) return;
+    this.busy.set(true);
+    const saved = await request(this.library.replaceRenderAsset(asset.id, file), 'Imagem substituída.');
+    this.busy.set(false);
+    if (saved) await this.load();
+  }
+
+  count(total: number) { return total === 1 ? '1 lugar' : `${total} lugares`; }
+
+  async remove(asset: LibraryAsset) {
+    this.busy.set(true);
+    const usage = await request(this.library.getRenderAssetUsage(asset.id));
+    this.busy.set(false);
+    if (!usage) return;
+    if (usage.total) return this.removing.set({ asset, usage });
+    if (await confirmAction(`Excluir "${asset.fileName}"?`, 'Ela não é usada em nenhum lugar. Não dá para desfazer.', 'Excluir')) await this.erase(asset, false);
+  }
+
+  async erase({ id }: LibraryAsset, force: boolean) {
+    this.busy.set(true);
+    const done = await request(this.library.deleteRenderAsset(id, force), 'Imagem excluída.');
+    this.busy.set(false);
+    if (done === undefined) return;
+    this.removing.set(null);
+    // A última da página deixa a página vazia.
+    await this.load(this.uploads()?.data.length === 1 ? Math.max(1, this.page - 1) : this.page);
   }
 
   /** Copia a arte para a biblioteca, de onde os modelos e os conteúdos podem usá-la. */

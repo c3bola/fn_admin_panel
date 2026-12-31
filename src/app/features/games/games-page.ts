@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
-import { LucideDynamicIcon, LucideExternalLink as ExternalLink } from '@lucide/angular';
+import { LucideDynamicIcon, LucideExternalLink as ExternalLink, LucideShrink as Shrink } from '@lucide/angular';
 import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { GameDraft } from './game-draft';
 import { gamePage } from './game-pages';
@@ -28,6 +28,10 @@ import { GameTracksComponent } from './sections/tracks-section';
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="Jogos" [parent]="{ label: draft.saved()?.title ?? code(), link: '/jogos' }" [page]="current().label">
+        @if (draft.form() && hasImages()) {
+          <button type="button" class="btn-ghost" title="Converte as imagens enviadas para WebP e reduz as grandes demais, para o jogo abrir mais rápido no celular" [disabled]="!!draft.compressing() || !!draft.fitting() || draft.busy()" (click)="draft.compressImages()">
+            <svg [lucideIcon]="Shrink" class="h-4 w-4"></svg> @if (draft.compressing(); as state) { Compactando {{ state.done }} de {{ state.total }} } @else { Compactar imagens }</button>
+        }
         @if (draft.saved(); as game) { <a class="btn-ghost" target="_blank" rel="noopener" [href]="game.playUrl"><svg [lucideIcon]="ExternalLink" class="h-4 w-4"></svg> Abrir no site</a> }</app-page-header>
       @if (draft.form()) {
         @switch (current().id) {
@@ -38,7 +42,7 @@ import { GameTracksComponent } from './sections/tracks-section';
         }
         @if (draft.hasChanges()) {
           <div class="sticky bottom-4 z-10 panel p-3 flex flex-wrap items-center justify-end gap-3 shadow-xl"><span class="text-xs text-gray-400 mr-auto">Mudanças sem salvar, desta e das outras páginas do jogo.</span>
-            <button type="button" class="btn-primary" [disabled]="draft.busy()" (click)="draft.save()">{{ draft.busy() ? 'Salvando...' : 'Salvar' }}</button></div>
+            <button type="button" class="btn-primary" [disabled]="draft.busy() || !!draft.compressing()" (click)="draft.save()">{{ draft.busy() ? 'Salvando...' : 'Salvar' }}</button></div>
         }
       } @else { <p class="p-8 text-center text-sm text-gray-500">{{ draft.loading() ? 'Carregando...' : 'Não foi possível carregar este jogo.' }}</p> }
     </div>`,
@@ -49,6 +53,8 @@ export class GamesPageComponent {
   readonly page = input<string>();
   readonly current = computed(() => gamePage(this.page()));
   readonly ExternalLink = ExternalLink;
+  readonly Shrink = Shrink;
+  readonly hasImages = computed(() => ['arquivos', 'cenarios', 'paraquedas', 'personagens', 'elementais'].includes(this.current().id));
 
   constructor() { effect(() => { const code = this.code(); untracked(() => void this.draft.open(code)); }); }
 

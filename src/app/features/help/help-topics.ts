@@ -413,7 +413,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'desfazer-banimento', question: 'Bani alguém por engano. Como desfaço?',
-        steps: ['Em Membros, abra a pessoa e clique em “Desfazer banimento”.', 'Ou, no Telegram, use o botão “Desbanir” do log ou /unban com o ID da pessoa.'],
+        steps: ['Em Membros, abra a pessoa e clique em “Desfazer banimento”.', 'Ou, no Telegram, use o botão “Desbanir” do log ou /unban com o ID da pessoa, que pode ser colado do log como #BR1234.'],
         notes: ['Pelo painel, a pessoa é liberada em todos os grupos, incluindo o do Clubinho.', 'Ela é avisada no privado. Quem assina recupera os benefícios e recebe o convite do grupo do Clubinho.', 'Se o banimento foi feito à mão no Telegram, ele não aparece no painel: use “Liberar em todos os grupos”, embaixo das punições.', 'O Telegram não devolve a pessoa ao grupo sozinho: ela precisa entrar de novo.'],
         links: [{ label: 'Abrir Membros', route: '/members' }],
       },
@@ -585,8 +585,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',
-        steps: ['Abra Jogos > Imagens e sons.', 'Escolha o grupo, envie o arquivo na medida indicada e salve.'],
-        notes: ['Remover volta ao original.', 'Em “Telas” ficam o logotipo e os fundos do menu, da loja, dos elementais e do ranking. Sem arquivo, o jogo desenha o fundo.', 'Personagens e elementais são folhas com vários quadros: a quantidade e a ordem deles precisam continuar iguais.'],
+        steps: ['Abra Jogos > Imagens e sons.', 'Escolha o grupo, envie o arquivo na medida indicada e salve.', 'Para mudar só o tamanho de uma imagem, ou o volume de um som, mova o ajuste embaixo dela.', 'Se enviou PNG, clique em “Compactar imagens” antes de salvar: o jogo abre mais rápido no celular.'],
+        notes: ['Remover volta ao original.', 'O tamanho não muda a dificuldade. Botões, molduras e fundos não têm esse ajuste, porque acompanham o que está dentro deles.', 'Em “Telas” ficam o logotipo e os fundos do menu, da loja, dos elementais e do ranking. Sem arquivo, o jogo desenha o fundo.', 'Personagens e elementais são folhas com vários quadros: a quantidade e a ordem deles precisam continuar iguais.'],
         links: [{ label: 'Abrir Imagens e sons', route: '/jogos/infinito/arquivos' }],
       },
       {

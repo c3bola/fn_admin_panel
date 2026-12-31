@@ -77,6 +77,19 @@
             @for (script of scripts; track script.key) { <div class="flex items-center justify-between text-sm text-gray-300">{{ script.label }} <app-toggle [label]="script.label" [(checked)]="config.autoDetection[script.key].status"></app-toggle></div> }
             <div><label class="field-label" for="script-action">Ação</label><select id="script-action" class="field" [(ngModel)]="config.autoDetection.globalAction"><option value="ban">Banir</option><option value="mute">Silenciar</option><option value="delete">Só apagar a mensagem</option></select></div>
           </section>
+          @if (config.profileCheck; as check) {
+            <section class="panel p-6 space-y-4">
+              <div class="flex items-center justify-between"><h3 class="panel-title">Palavras no perfil</h3><app-toggle label="Palavras no perfil" [(checked)]="check.status"></app-toggle></div>
+              <p class="text-xs text-gray-500">Age quando o perfil da pessoa tem uma destas palavras, ao entrar e a cada mensagem. Administradores e a equipe ficam de fora.</p>
+              <fieldset class="flex flex-wrap gap-x-5 gap-y-2"><legend class="field-label">Onde procurar</legend>
+                @for (field of profileFields; track field.key) { <label class="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" class="accent-purple-500" [disabled]="!check.status" [(ngModel)]="check[field.key]"> {{ field.label }}</label> }</fieldset>
+              <div><label class="field-label" for="profile-words">Palavras ou expressões, uma por linha</label>
+                <textarea id="profile-words" rows="6" class="field" [disabled]="!check.status" [ngModel]="check.words.join('\n')" (ngModelChange)="check.words = $event.split('\n')"></textarea>
+                <p class="text-xs text-gray-500 mt-1">Vale a palavra inteira, com ou sem acento e maiúsculas: “vendo” não pega “vendor”.</p></div>
+              <div><label class="field-label" for="profile-action">Ação</label><select id="profile-action" class="field" [disabled]="!check.status" [(ngModel)]="check.action"><option value="ban">Banir</option><option value="mute">Silenciar</option><option value="notify">Só avisar no log</option></select></div>
+              <p class="text-xs text-gray-500">Quem for liberado com a palavra ainda no perfil é punido de novo na mensagem seguinte ou ao voltar. A bio é relida a cada 6 horas, e uma bio escondida não pune ninguém.</p>
+            </section>
+          }
           <section class="panel p-6 space-y-4">
             <h3 class="panel-title">Advertências</h3>
             <div class="grid grid-cols-2 gap-4">

@@ -42,6 +42,13 @@
           <li class="bg-[#06040e] border border-gray-800 rounded-xl overflow-hidden">
             <a [href]="item.url | assetUrl" target="_blank" rel="noopener"><img [src]="item.url | assetUrl" [alt]="item.fileName" loading="lazy" decoding="async" class="w-full aspect-square object-contain"></a>
             <span class="block p-2"><span class="block text-xs font-bold text-gray-200 truncate" [title]="item.fileName">{{ item.fileName }}</span>@if (item.origin === 'fabric') { <span class="block text-[11px] text-amber-300 truncate" [title]="'Montada pelo Fabric' + (item.templateName ? ': ' + item.templateName : '')">Fabric{{ item.templateName ? ' · ' + item.templateName : '' }}</span> } @else if (item.origin === 'knowledge') { <span class="block text-[11px] text-sky-300 truncate">Base de conhecimento</span> }<span class="block text-[11px] text-gray-500 truncate">{{ item.width }} × {{ item.height }} · {{ item.createdAt | date:'dd/MM/yy' }}</span></span>
+            @if (canManage) {
+              <div class="flex justify-end gap-1 px-2 pb-2">
+                <button type="button" class="btn-icon" title="Renomear" [attr.aria-label]="'Renomear: ' + item.fileName" [disabled]="busy()" (click)="rename(item)"><svg [lucideIcon]="Pencil" class="h-4 w-4"></svg></button>
+                <label class="btn-icon cursor-pointer" title="Substituir"><input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" [attr.aria-label]="'Substituir: ' + item.fileName" [disabled]="busy()" (change)="replace(item, $event)"><svg [lucideIcon]="Replace" class="h-4 w-4"></svg></label>
+                <button type="button" class="btn-icon hover:!text-red-400" title="Excluir" [attr.aria-label]="'Excluir: ' + item.fileName" [disabled]="busy()" (click)="remove(item)"><svg [lucideIcon]="Trash2" class="h-4 w-4"></svg></button>
+              </div>
+            }
           </li>
         } @empty { <li class="col-span-full py-12 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : 'Nenhuma imagem enviada.' }}</li> }
       } @else {
@@ -74,6 +81,24 @@
     </div>
   </div>
 </div>
+
+@if (removing(); as target) {
+  <app-modal heading="Esta imagem está em uso" [subtitle]="target.asset.fileName" (closed)="removing.set(null)">
+    <div class="space-y-4">
+      <div class="flex gap-4 items-start"><img [src]="target.asset.url | assetUrl" alt="" class="h-20 w-20 object-contain rounded-lg bg-[#06040e] border border-gray-800">
+        <p class="text-sm text-gray-300">Ela aparece em <b>{{ count(target.usage.total) }}</b>. Se excluir, eles ficam sem imagem, e um modelo do Fabric que a usa deixa de ser desenhado. Para trocar por outra, use Substituir.</p></div>
+      <ul class="max-h-72 overflow-y-auto divide-y divide-gray-800/60 text-sm">
+        @for (place of target.usage.places; track $index) {
+          <li class="py-2 flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-gray-200 truncate">{{ place.name }}</span><span class="block text-xs text-gray-500">{{ place.kind }}{{ place.isOld ? ' · só no histórico' : '' }}</span></span>
+            @if (place.route) { <a class="text-xs text-purple-300 hover:underline shrink-0" [routerLink]="place.route" target="_blank">Abrir</a> }</li>
+        }
+      </ul>
+      @if (target.usage.total > target.usage.places.length) { <p class="text-xs text-gray-500">E mais {{ target.usage.total - target.usage.places.length }}.</p> }
+      <p class="text-sm font-bold text-red-300">Quer realmente excluir? Não dá para desfazer.</p>
+      <div class="flex justify-end gap-2"><button type="button" class="btn-ghost" (click)="removing.set(null)">Cancelar</button><button type="button" class="btn-danger" [disabled]="busy()" (click)="erase(target.asset, true)">Excluir mesmo assim</button></div>
+    </div>
+  </app-modal>
+}
 
 @if (detail(); as item) {
   <app-modal [heading]="item.name" [subtitle]="item.gameId" width="max-w-3xl" (closed)="detail.set(null)">

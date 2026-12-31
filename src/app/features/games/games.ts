@@ -148,6 +148,14 @@ export const FIXED: GameSprite = { frames: 1, fps: 10, size: 100 };
 /** Como a imagem de uma vaga é desenhada agora. Uma trocada é fixa enquanto ninguém disser que é animada. */
 export const spriteOf = ({ sprites, assets }: Pick<GameConfig, 'sprites' | 'assets'>, { key, sprite }: Pick<GameAssetSlot, 'key'> & Partial<Pick<GameAssetSlot, 'sprite'>>): GameSprite => sprites?.[key] ?? (assets[key] ? FIXED : sprite ?? FIXED);
 
+/** Quanto o tamanho de uma imagem, ou o volume de um som, pode mudar. Os limites são os da API. */
+export const sizeRange = (kind: GameAssetSlot['kind']) => kind === 'audio' ? { label: 'Volume', min: 0, max: 200 } : { label: 'Tamanho no jogo', min: 30, max: 300 };
+/** Em 100% volta ao original, e nada fica guardado. */
+export function withSize(config: GameConfig, key: string, size: number): GameConfig {
+  const { [key]: _old, ...sizes } = config.sizes ?? {};
+  return { ...config, sizes: size === 100 ? sizes : { ...sizes, [key]: size } };
+}
+
 type LayerNumber = { [Key in keyof GameLayer]: GameLayer[Key] extends number ? Key : never }[keyof GameLayer];
 /** Os limites são os do contrato. */
 export const LAYER_CONTROLS: { key: LayerNumber; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }[] = [
@@ -161,13 +169,36 @@ export const LAYER_CONTROLS: { key: LayerNumber; group: string; label: string; h
   { key: 'opacity', group: 'Lugar', label: 'Opacidade', hint: '', min: 5, max: 100, step: 5, unit: '%' },
 ];
 export const MAX_LAYERS = 8;
+
+export type LayerMotion = Pick<GameLayer, LayerNumber>;
+/** O movimento e o lugar de uma camada, sem a imagem, o nome nem se está ligada. */
+export const motionOf = (layer: GameLayer): LayerMotion => Object.fromEntries(LAYER_CONTROLS.map(({ key }) => [key, layer[key]])) as unknown as LayerMotion;
+export interface SceneSettings { layers: LayerMotion[]; /** Pelo fim da vaga, que é igual em todos os cenários. Uma peça fixa não tem velocidade. */ pieces: Record<string, { size: number; fps: number | null }> }
+type PieceSlot = Pick<GameAssetSlot, 'key' | 'sprite'>;
+const piecesOf = (biome: string, slots: PieceSlot[]) => slots.filter(({ key, sprite }) => sprite && key.startsWith(`scenes/${biome}/`)).map((slot) => ({ slot, name: slot.key.slice(`scenes/${biome}/`.length) }));
+/** Os números de um cenário, para colar em outro. */
+export function sceneSettings(config: GameConfig, biome: string, slots: PieceSlot[]): SceneSettings {
+  return { layers: (config.scenes?.[biome] ?? []).map(motionOf), pieces: Object.fromEntries(piecesOf(biome, slots).map(({ slot, name }) => { const { frames, fps, size } = spriteOf(config, slot); return [name, { size, fps: frames > 1 ? fps : null }]; })) };
+}
+/** Cola no cenário: as camadas pela ordem, e as peças pelo nome. As imagens e a quantidade de quadros ficam como estão, e o que não tem par também. */
+export function withSceneSettings(config: GameConfig, biome: string, slots: PieceSlot[], { layers, pieces }: SceneSettings): GameConfig {
+  const sprites = { ...config.sprites };
+  for (const { slot, name } of piecesOf(biome, slots)) {
+    const [now, copied] = [spriteOf(config, slot), pieces[name]];
+    if (!copied) continue;
+    const next = { ...now, size: copied.size, fps: now.frames > 1 && copied.fps ? copied.fps : now.fps };
+    if (next.size !== now.size || next.fps !== now.fps) sprites[slot.key] = next;
+  }
+  const own = config.scenes?.[biome];
+  return { ...config, sprites, ...(own ? { scenes: { ...config.scenes, [biome]: own.map((layer, index) => ({ ...layer, ...layers[index] })) } } : {}) };
+}
 /** O lugar de costume de cada camada, da mais longe para a mais perto: a primeira cobre a tela, e as outras ficam no pé dela. */
 export const newLayer = (name: string, imageUrl: string, taken: string[]): GameLayer => ({
   key: newKey(name, taken), name: name.slice(0, 40), imageUrl, isEnabled: true, speed: Math.min(60, 10 + taken.length * 15), drift: 0, rise: taken.length * 10, sway: 0, height: taken.length ? 60 : 100, bottom: 0, gap: 0, opacity: 100 });
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
 export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
-  sprites?: Record<string, GameSprite>; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
+  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
@@ -176,6 +207,7 @@ export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: Ga
     elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
     assets: Object.fromEntries([...slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; }), ...layers.map(({ biome, key, imageUrl }) => [`scenes/${biome}/layer-${key}`, imageUrl])]),
     sprites: Object.fromEntries(slots.filter(({ sprite }) => sprite).map((slot) => [slot.key, spriteOf(config, slot)])),
+    sizes: config.sizes ?? {},
     scenes: Object.fromEntries(Object.keys(config.scenes ?? {}).map((biome) => [biome, layers.filter((layer) => layer.biome === biome).map(({ biome: _in, key, name: _name, imageUrl: _url, isEnabled: _on, ...motion }) => ({ asset: `scenes/${biome}/layer-${key}`, ...motion }))])),
     texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };
