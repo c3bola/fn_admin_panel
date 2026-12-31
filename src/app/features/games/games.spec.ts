@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, sceneSettings, spriteOf, supporterRows, withAsset, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -49,6 +49,14 @@ describe('jogos', () => {
   it('mostra a chance de cada elemental pelo peso', () => {
     expect(chances(config)).toEqual([75, 25]);
     expect(chances({ ...config, rules: { ...config.rules, elementals: config.rules.elementals.map((item) => ({ ...item, weight: 0 })) } })).toEqual([0, 0]);
+  });
+
+  it('oferece os ajustes da sequência, da palavra e da invasão, e aceita os jogos salvos antes deles', () => {
+    expect(groupsOf(CONTROLS).map(({ name }) => name)).toEqual(expect.arrayContaining(['Sequência e estilo', 'Palavra FORTCARDS', 'Invasão']));
+    expect([gameProblem(input()), gameProblem(input({ rules: { ...config.rules, letterEvery: 0, invasionSeconds: 0 } }))]).toEqual([null, null]);
+    expect(gameProblem(input({ rules: { ...config.rules, comboMax: 0 } }))).toContain('Sequência máxima');
+    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 4, rivals: [{ seed: 2, path: [1, 2] }] };
+    expect(replayOrder(replay).replay?.rivals).toHaveLength(1);
   });
 
   it('explica o que impede de salvar', () => {

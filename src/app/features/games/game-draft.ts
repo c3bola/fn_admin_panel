@@ -234,6 +234,18 @@ export class GameDraft {
   url(key: string): string | null { return this.config()?.assets[key] ?? this.slot(key).defaultUrl; }
   readonly sendAudio = (file: File) => this.api.uploadGameAudio(file);
 
+  /** Faz os jogos abertos recarregarem. O que está sendo editado aqui fica como está. */
+  async release() {
+    const saved = this.saved();
+    if (!saved || this.busy()) return;
+    const unsaved = this.hasChanges() ? ' As mudanças que você ainda não salvou não vão junto.' : '';
+    if (!(await confirmAction('Forçar a atualização?', `Quem está com o jogo aberto recarrega ao terminar a corrida, ou logo, se estiver no menu.${unsaved}`, 'Forçar atualização', false))) return;
+    this.busy.set(true);
+    const result = await request(this.api.releaseGame(saved.code), 'Pronto. Os jogos abertos atualizam em até um minuto, ou no fim da corrida.');
+    this.busy.set(false);
+    if (result) this.saved.update((now) => now && { ...now, release: result.release, releasedAt: result.releasedAt });
+  }
+
   async save() {
     const [form, saved] = [this.form(), this.saved()];
     if (!form || !saved || this.busy()) return;

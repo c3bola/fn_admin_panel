@@ -14,7 +14,7 @@ import { ANIMATIONS, isOwnKey } from '../games';
   host: { class: 'block space-y-5' },
   template: `
     @let list = draft.config()!.characters;
-    <p class="text-sm text-gray-400 max-w-3xl">A ordem daqui é a da tela de personagens. “Ao juntar pontos” conta tudo que a pessoa já ganhou no jogo, mesmo o que gastou. “Comprado” desconta dos pontos dela, uma vez só, e quem já comprou fica com o personagem mesmo se o preço mudar.</p>
+    <p class="text-sm text-gray-400 max-w-3xl">A ordem daqui é a da tela de personagens. “Ao juntar pontos” conta tudo que a pessoa já ganhou no jogo, mesmo o que gastou. “Comprado” desconta dos pontos dela, uma vez só, e quem já comprou fica com o personagem mesmo se o preço mudar. Desligar tira só de quem ainda não tem: quem comprou ou já correu com ele continua jogando.</p>
     <div class="grid md:grid-cols-2 2xl:grid-cols-3 gap-4">
       @for (character of list; track character.key; let index = $index) {
         <section class="panel p-5 space-y-4" [class.opacity-60]="!character.isEnabled">

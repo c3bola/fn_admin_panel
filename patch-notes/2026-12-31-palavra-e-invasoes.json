@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita: palavra FORTCARDS, invasões e placar novo",
+  "summary": "A corrida ganhou as letras de FORTCARDS, que abrem um voo e a invasão da corrida de outro jogador. O placar passou a premiar quem coleta, o jogo trava menos perto dos portais, e você pode mandar os jogos abertos atualizarem.",
+  "version": "1.78.0",
+  "news": [
+    {
+      "title": "Forçar a atualização do jogo",
+      "now": "Um botão na Visão geral faz os jogos abertos recarregarem no menu ou depois da derrota. Use depois de publicar uma versão do site.",
+      "link": {
+        "label": "Abrir a Visão geral",
+        "route": "/jogos/infinito/visao-geral"
+      }
+    },
+    {
+      "title": "Ajustes da sequência, da palavra e da invasão",
+      "now": "Em Corrida e fases dá para mudar cada número, ou desligar cada parte com zero.",
+      "link": {
+        "label": "Abrir Corrida e fases",
+        "route": "/jogos/infinito/corrida"
+      }
+    },
+    {
+      "title": "Artes e sons da palavra",
+      "now": "Há lugares para a moldura das letras, o card em que se voa e quatro sons. São opcionais: sem arquivo, o jogo usa os dele.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos/infinito/arquivos"
+      }
+    }
+  ]
+}

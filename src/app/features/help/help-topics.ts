@@ -532,7 +532,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'personagens-do-jogo', question: 'Como faço um personagem ser desbloqueado com pontos?',
         steps: ['Abra Jogos > Personagens.', 'Escolha “Ao juntar pontos” ou “Comprado com pontos” e diga quantos.', 'Salve.'],
-        notes: ['Pelo menos um personagem precisa ficar grátis.', 'Os personagens só mudam a aparência: nenhum dá vantagem na corrida.', 'As setas mudam a ordem na tela do jogo, e a animação é a que aparece nos menus.'],
+        notes: ['Pelo menos um personagem precisa ficar grátis.', 'Os personagens só mudam a aparência: nenhum dá vantagem na corrida.', 'Quem comprou ou já usou um personagem, uma música ou um paraquedas continua com ele quando você o desliga.', 'As setas mudam a ordem na tela do jogo, e a animação é a que aparece nos menus.'],
         links: [{ label: 'Abrir os Personagens', route: '/jogos/infinito/personagens' }],
       },
       {
@@ -557,6 +557,24 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'dificuldade-do-jogo', question: 'O jogo está fácil ou difícil demais. O que mudo?',
         steps: ['Abra Jogos > Corrida e fases.', '“Quanto a pista aperta” muda os buracos, os obstáculos e os trechos difíceis de uma fase para a outra.', '“Velocidade a mais por fase” continua acelerando depois da velocidade máxima.', 'Experimente no quadro ao lado antes de salvar.'],
         notes: ['Cada fase troca o cenário, os perigos e a mecânica. Para os portais aparecerem mais vezes, diminua “Tamanho da fase”.', '“Voltar tudo ao original” desfaz só os números desta página.'],
+        links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
+      },
+      {
+        id: 'atualizar-jogo', question: 'Mudei o jogo e tem gente vendo a versão antiga. O que faço?',
+        steps: ['Espere um minuto: o jogo aberto busca sozinho o que você salvou, entre uma corrida e outra.', 'Se continuar antigo, abra Jogos > Visão geral e clique em “Forçar atualização”.'],
+        notes: ['O jogo recarrega no menu ou depois que a pessoa perde, nunca no meio de uma corrida.', 'Salvar não precisa do botão. Ele serve para depois de publicar uma versão do site.'],
+        links: [{ label: 'Abrir a Visão geral', route: '/jogos/infinito/visao-geral' }],
+      },
+      {
+        id: 'placar-do-jogo', question: 'O que faz alguém subir no ranking do jogo?',
+        steps: ['O placar soma três partes: a distância, o que a pessoa coleta e o estilo, que é passar raspando nos obstáculos.', 'Quem pega coisas em seguida multiplica o que coleta.', 'Para mudar o peso de cada parte, abra Jogos > Corrida e fases.'],
+        notes: ['O ranking mostra também os metros, as moedas e os elementais de cada corrida.', 'Um placar maior rende mais pontos por corrida. O máximo por corrida e por dia, em Pontos e loja, continua valendo.'],
+        links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }, { label: 'Abrir Pontos e loja', route: '/jogos/infinito/loja' }],
+      },
+      {
+        id: 'palavra-e-invasao', question: 'O que acontece ao completar FORTCARDS na corrida?',
+        steps: ['As letras aparecem na pista, uma de cada vez e na ordem. A que passou volta mais à frente.', 'Com a palavra completa, a pessoa voa por uma trilha de cards e nada a derruba.', 'Depois do voo ela invade a corrida de outro jogador: cai 50 metros atrás, mais rápida, e ganha placar se ultrapassar.'],
+        notes: ['O rival é a gravação de uma corrida de verdade, de uma pessoa do mesmo grupo quando houver. Ele não é atrapalhado nem perde nada: só vê no menu que foi invadido.', 'Quem saiu dos rankings nunca aparece como rival.', 'Logo depois da publicação ainda há poucas corridas gravadas. Sem um rival, fica só o voo.', 'Os números ficam em Corrida e fases. Zero em “Duração da fúria” desliga a invasão, e zero em “Distância entre as letras” desliga tudo.'],
         links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },
       {

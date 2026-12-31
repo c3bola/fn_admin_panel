@@ -17,6 +17,15 @@ export const CONTROLS: Control[] = [
   { key: 'coinRate', group: 'Pista', label: 'Moedas', hint: 'Chance de cada plataforma receber moedas.', min: 0, max: 100, step: 5, unit: '%' },
   { key: 'coinPoints', group: 'Placar', label: 'Placar por moeda', hint: 'As moedas da corrida só contam no placar.', min: 0, max: 100, step: 1, unit: '' },
   { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
+  { key: 'comboMax', group: 'Sequência e estilo', label: 'Sequência máxima', hint: 'Quem pega coisas em seguida multiplica o que coleta até este número. Em 1, não há sequência.', min: 1, max: 10, step: 1, unit: '×' },
+  { key: 'comboSeconds', group: 'Sequência e estilo', label: 'Tempo para continuar', hint: 'Sem pegar nada por este tempo, a sequência cai um nível.', min: 1, max: 20, step: 0.5, unit: 's' },
+  { key: 'closeCall', group: 'Sequência e estilo', label: 'Placar por passar raspando', hint: 'Pular um obstáculo por pouco. Em zero, não conta.', min: 0, max: 200, step: 5, unit: '' },
+  { key: 'letterEvery', group: 'Palavra FORTCARDS', label: 'Distância entre as letras', hint: 'As letras vêm na ordem, e a que passou volta mais à frente. Em zero, elas não aparecem.', min: 0, max: 200, step: 1, unit: 'm' },
+  { key: 'letterPoints', group: 'Palavra FORTCARDS', label: 'Placar por letra', hint: '', min: 0, max: 200, step: 5, unit: '' },
+  { key: 'wordBonus', group: 'Palavra FORTCARDS', label: 'Placar por completar', hint: '', min: 0, max: 3000, step: 50, unit: '' },
+  { key: 'flightSeconds', group: 'Palavra FORTCARDS', label: 'Duração do voo', hint: 'Quem completa a palavra voa por uma trilha de cards e nada derruba. Em zero, fica só o placar.', min: 0, max: 20, step: 1, unit: 's' },
+  { key: 'invasionSeconds', group: 'Invasão', label: 'Duração da fúria', hint: 'Depois do voo, a pessoa cai 50 metros atrás de outro jogador, mais rápida, e pode ultrapassá-lo. Em zero, não há invasão. Só acontece em corridas de verdade, não na prévia.', min: 0, max: 60, step: 1, unit: 's' },
+  { key: 'invasionBonus', group: 'Invasão', label: 'Placar por ultrapassar', hint: '', min: 0, max: 3000, step: 50, unit: '' },
   { key: 'elementalEvery', group: 'Pista', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
 /** Como a pessoa consegue um personagem. */
@@ -61,7 +70,7 @@ export function chances(config: GameConfig): number[] {
 export function gameProblem({ title, config, telegram }: GameInput): string | null {
   const { rules, characters, tracks, prizes, shop, rewards, assets, supporters, gliders, scenes } = config;
   if (!title.trim()) return 'Dê um título ao jogo.';
-  for (const { key, label, min } of CONTROLS) if (!(rules[key] >= min)) return `${label}: use um número a partir de ${min}.`;
+  for (const { key, label, min } of CONTROLS) if (rules[key] !== undefined && !(rules[key]! >= min)) return `${label}: use um número a partir de ${min}.`;
   if (rules.maxSpeed < rules.startSpeed) return 'A velocidade máxima não pode ser menor que a do começo.';
   if (rules.elementals.some(({ name }) => !name.trim()) || characters.some(({ name }) => !name.trim())) return 'Todo elemental e personagem precisa de um nome.';
   if (tracks.some(({ name }) => !name.trim())) return 'Toda música precisa de um nome.';

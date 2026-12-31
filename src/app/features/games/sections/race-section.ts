@@ -16,7 +16,7 @@ import { CONTROLS, groupsOf } from '../games';
           <section class="panel p-5 space-y-4"><h2 class="panel-title">{{ group.name }}</h2>
             @if (group.name === 'Fases') { <p class="text-xs text-gray-500">Com estes números, a fase {{ sample().stage }} começa aos {{ sample().metres }} metros.</p> }
             <div class="grid sm:grid-cols-2 gap-x-6 gap-y-4">@for (control of group.slots; track control.key) {
-              <app-game-slider [label]="control.label" [hint]="control.hint" [unit]="control.unit" [min]="control.min" [max]="control.max" [step]="control.step" [value]="rules[control.key]" (valueChange)="draft.setRule(control, $event)" /> }</div></section>
+              <app-game-slider [label]="control.label" [hint]="control.hint" [unit]="control.unit" [min]="control.min" [max]="control.max" [step]="control.step" [value]="rules[control.key] ?? control.min" (valueChange)="draft.setRule(control, $event)" /> }</div></section>
         }
         <button type="button" class="btn-ghost" (click)="draft.resetRules()">Voltar tudo ao original</button>
       </div>
