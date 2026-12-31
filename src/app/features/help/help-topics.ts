@@ -492,12 +492,24 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
-    title: 'Jogos do Elementário',
+    title: 'Jogos',
     questions: [
       {
         id: 'abrir-jogo', question: 'Como abro o jogo para todo mundo?',
         steps: ['Abra Comunidade > Jogos.', 'Em Ajustes, experimente o jogo no quadro ao lado e confira a aba “Pontos e loja”.', 'Ligue “Jogo aberto para todos” e salve.'],
-        notes: ['Fechado, só os administradores jogam no site e veem o jogo no /games.', 'Quem não entrou na conta pode treinar, sem ganhar pontos.'],
+        notes: ['Fechado, só os administradores jogam, no Telegram e no site, e veem o jogo no /games.', 'Quem não entrou na conta pode treinar, sem ganhar pontos.'],
+        links: [{ label: 'Abrir os Jogos', route: '/jogos' }],
+      },
+      {
+        id: 'jogo-no-telegram', question: 'Como coloco o jogo dentro do Telegram?',
+        steps: ['No BotFather, envie /newgame, escolha o bot e mande título, descrição e a capa de 640 × 360.', 'Escolha um nome curto e escreva o mesmo nome em Comunidade > Jogos, na aba “Telegram”.', 'Ainda no BotFather, envie /setinline para o botão “Desafiar amigos” funcionar.', 'Salve e envie /games no grupo.'],
+        notes: ['Cada grupo tem o próprio ranking, que começa quando alguém joga pela mensagem enviada nele.', 'O placar só vai para o grupo depois da conferência. Se você recusar uma partida já aprovada, o placar dela sai.', 'Quem saiu dos rankings no Elementário joga e ganha pontos, mas não aparece no grupo.'],
+        links: [{ label: 'Abrir a aba Telegram', route: '/jogos', query: { aba: 'telegram' } }],
+      },
+      {
+        id: 'personagens-do-jogo', question: 'Como faço um personagem ser desbloqueado com pontos?',
+        steps: ['Abra Comunidade > Jogos. Em Ajustes, vá até Personagens.', 'Escolha “Ao juntar pontos” ou “Comprado com pontos” e diga quantos.', 'Salve.'],
+        notes: ['Pelo menos um personagem precisa ficar grátis.', 'Os personagens só mudam a aparência: nenhum dá vantagem na corrida.'],
         links: [{ label: 'Abrir os Jogos', route: '/jogos' }],
       },
       {

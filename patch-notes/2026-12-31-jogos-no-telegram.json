@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "title": "Jogos dentro do Telegram",
+  "summary": "A Corrida Infinita agora roda dentro do Telegram: o /games envia o jogo, a pessoa joga ali mesmo e cada grupo tem o próprio ranking. O site do Elementário continua como segunda opção.",
+  "version": "1.69.0",
+  "news": [
+    {
+      "title": "Aba Telegram nos Jogos",
+      "now": "Tem o passo a passo do BotFather, a capa no tamanho certo e o lugar para escrever o nome curto do jogo em cada bot.",
+      "link": {
+        "label": "Abrir a aba Telegram",
+        "route": "/jogos",
+        "query": {
+          "aba": "telegram"
+        }
+      }
+    },
+    {
+      "title": "Personagens desbloqueados com pontos",
+      "now": "Cada personagem pode ser grátis, liberado ao juntar X pontos ou comprado por X pontos. Pelo menos um fica grátis.",
+      "link": {
+        "label": "Abrir os Jogos",
+        "route": "/jogos"
+      }
+    },
+    {
+      "title": "Origem de cada partida",
+      "now": "As partidas suspeitas dizem se a pessoa jogou no site ou no Telegram, e em qual grupo.",
+      "link": {
+        "label": "Abrir as partidas suspeitas",
+        "route": "/jogos",
+        "query": {
+          "aba": "runs"
+        }
+      }
+    }
+  ],
+  "todo": [
+    "No BotFather, crie o jogo com /newgame e escreva aqui o mesmo nome curto. Até lá, o /games mostra o link do site.",
+    "Todos os personagens começam grátis. Escolha quais bloquear e quanto cada um pede."
+  ]
+}

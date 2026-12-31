@@ -9,22 +9,23 @@ import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { StatCardComponent } from '../../shared/ui/stat-card';
 import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
+import { AssetUrlPipe } from '../../shared/utils/format';
 import { AudioInputComponent } from '../fortcards/audio-input';
 import { GamePreviewComponent } from './game-preview';
 import { GameRunsComponent } from './game-runs';
-import { chances, COINS, Control, CONTROLS, daysFor, draftOrder, gameProblem, groupsOf, inputOf, POWERS, withAsset } from './games';
+import { chances, COINS, Control, CONTROLS, daysFor, draftOrder, gameProblem, groupsOf, inputOf, POWERS, UNLOCKS, withAsset } from './games';
 
-type Tab = 'settings' | 'elementals' | 'shop' | 'files' | 'runs';
+type Tab = 'settings' | 'telegram' | 'elementals' | 'shop' | 'files' | 'runs';
 
 /** Jogos do Elementário: ajustes, arquivos, loja de pontos e as partidas suspeitas. */
 @Component({
   selector: 'app-games-page',
-  imports: [AudioInputComponent, DecimalPipe, FormsModule, GamePreviewComponent, GameRunsComponent, ImageInputComponent, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, ToggleComponent],
+  imports: [AssetUrlPipe, AudioInputComponent, DecimalPipe, FormsModule, GamePreviewComponent, GameRunsComponent, ImageInputComponent, LucideDynamicIcon, PageHeaderComponent, StatCardComponent, ToggleComponent],
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       <app-page-header section="Comunidade" page="Jogos">@if (saved(); as game) { <a class="btn-ghost" target="_blank" rel="noopener" [href]="game.playUrl"><svg [lucideIcon]="ExternalLink" class="h-4 w-4"></svg> Abrir no site</a> }</app-page-header>
-      <p class="text-sm text-gray-400 max-w-3xl">Os jogos do Elementário, que o comando /games do FortMe divulga. Quem joga ganha pontos e troca por moedas do FortCards.</p>
+      <p class="text-sm text-gray-400 max-w-3xl">Os jogos que o /games do FortMe abre dentro do Telegram, com um ranking em cada grupo, e que também estão no site do Elementário. Quem joga ganha pontos e troca por moedas do FortCards.</p>
       @if (games().length > 1) { <select class="field !w-72" aria-label="Jogo" [ngModel]="saved()?.code" (ngModelChange)="choose($event)">@for (game of games(); track game.code) { <option [value]="game.code">{{ game.title }}</option> }</select> }
 
       @if (form(); as item) {
@@ -45,7 +46,7 @@ type Tab = 'settings' | 'elementals' | 'shop' | 'files' | 'runs';
                 <div class="grid xl:grid-cols-2 gap-6 items-start">
                   <div class="space-y-6">
                     <section class="panel p-5 space-y-4">
-                      <div class="flex items-center justify-between gap-4 text-sm text-gray-200"><span>Jogo aberto para todos<small class="block text-xs text-gray-500">Fechado, só os administradores jogam, para testar.</small></span><app-toggle label="Jogo aberto para todos" [checked]="item.isEnabled" (checkedChange)="change({ isEnabled: $event })" /></div>
+                      <div class="flex items-center justify-between gap-4 text-sm text-gray-200"><span>Jogo aberto para todos<small class="block text-xs text-gray-500">Vale para o Telegram e o site. Fechado, só os administradores jogam, para testar.</small></span><app-toggle label="Jogo aberto para todos" [checked]="item.isEnabled" (checkedChange)="change({ isEnabled: $event })" /></div>
                       <div><label class="field-label" for="gm-title">Título</label><input id="gm-title" name="title" class="field" maxlength="80" required [ngModel]="item.title" (ngModelChange)="change({ title: $event })"></div>
                       <div><label class="field-label" for="gm-text">Descrição (site e /games)</label><textarea id="gm-text" name="description" rows="3" class="field" maxlength="600" [ngModel]="item.description" (ngModelChange)="change({ description: $event })"></textarea></div>
                       <div><span class="field-label">Capa (site e /games)</span><app-image-input height="aspect-video max-h-56" [clearable]="item.imageUrl !== null" [url]="item.imageUrl ?? saved()!.defaults.imageUrl" (urlChange)="change({ imageUrl: $event ?? null })" /></div>
@@ -54,10 +55,30 @@ type Tab = 'settings' | 'elementals' | 'shop' | 'files' | 'runs';
                       <div class="grid sm:grid-cols-2 gap-x-6 gap-y-4">@for (control of controls; track control.key) {
                         <div><label class="field-label" [for]="'gm-' + control.key">{{ control.label }}: {{ item.config.rules[control.key] | number: '1.0-1' : 'pt-BR' }} {{ control.unit }}</label><input [id]="'gm-' + control.key" [name]="control.key" type="range" class="w-full accent-purple-500" [min]="control.min" [max]="control.max" [step]="control.step" [ngModel]="item.config.rules[control.key]" (ngModelChange)="setRule(control, +$event)">
                           @if (control.hint) { <p class="text-[11px] text-gray-500 mt-1">{{ control.hint }}</p> }</div> }</div></section>
-                    <section class="panel p-5 space-y-3"><h2 class="panel-title">Personagens</h2>
-                      @for (character of item.config.characters; track character.key; let index = $index) { <div class="flex items-center gap-3"><input class="field" maxlength="30" [name]="'char-' + character.key" [attr.aria-label]="'Nome de ' + character.name" [ngModel]="character.name" (ngModelChange)="setCharacter(index, { name: $event })"><app-toggle [label]="character.name + ' disponível'" [checked]="character.isEnabled" (checkedChange)="setCharacter(index, { isEnabled: $event })" /></div> }</section>
+                    <section class="panel p-5 space-y-3"><h2 class="panel-title">Personagens</h2><p class="text-xs text-gray-500">“Ao juntar pontos” libera sozinho e conta tudo que a pessoa já ganhou no jogo, mesmo o que gastou. “Comprado” desconta dos pontos dela, uma vez só. Quem já comprou fica com o personagem mesmo se você mudar o preço.</p>
+                      @for (character of item.config.characters; track character.key; let index = $index) { <div class="flex flex-wrap sm:flex-nowrap items-center gap-3"><input class="field" maxlength="30" [name]="'char-' + character.key" [attr.aria-label]="'Nome de ' + character.name" [ngModel]="character.name" (ngModelChange)="setCharacter(index, { name: $event })">
+                        <select class="field !w-auto" [name]="'char-u-' + character.key" [attr.aria-label]="'Como conseguir ' + character.name" [ngModel]="character.unlock" (ngModelChange)="setCharacter(index, { unlock: $event })">@for (option of unlocks; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select>
+                        @if (character.unlock !== 'free') { <input type="number" min="1" class="field !w-28" [name]="'char-a-' + character.key" [attr.aria-label]="'Pontos para ' + character.name" [ngModel]="character.amount" (ngModelChange)="setCharacter(index, { amount: $event })"> }
+                        <app-toggle [label]="character.name + ' disponível'" [checked]="character.isEnabled" (checkedChange)="setCharacter(index, { isEnabled: $event })" /></div> }</section>
                   </div>
                   @if (order(); as draft) { <div class="panel overflow-hidden xl:sticky xl:top-6"><div class="px-5 py-3"><h2 class="panel-title">Experimente</h2><p class="text-xs text-gray-500 mt-1">Já com as mudanças que você ainda não salvou. Não vale pontos.</p></div><app-game-preview [code]="saved()!.code" [order]="draft" /></div> }
+                </div>
+              }
+              @case ('telegram') {
+                <div class="grid xl:grid-cols-2 gap-6 items-start">
+                  <section class="panel p-5 space-y-4"><h2 class="panel-title">Nome curto em cada bot</h2>
+                    <p class="text-xs text-gray-400">O mesmo nome que você criou no BotFather. Sem ele, o /games daquele bot mostra só o link do site.</p>
+                    @for (bot of saved()!.bots; track bot.id) { <div><label class="field-label" [for]="'tg-' + bot.id">{{ bot.name }} ({{ bot.username }})</label><input [id]="'tg-' + bot.id" [name]="'tg-' + bot.id" class="field" maxlength="30" autocomplete="off" placeholder="infinito" [ngModel]="item.telegram?.[bot.id] ?? ''" (ngModelChange)="setShortName(bot.id, $event)"></div> }
+                    @empty { <p class="text-sm text-gray-500">Nenhum bot da família do FortMe está ativo.</p> }</section>
+                  <section class="panel p-5 space-y-4"><h2 class="panel-title">Como criar o jogo no Telegram</h2>
+                    <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-300">
+                      <li>Abra o <a class="text-purple-300 hover:underline" href="https://t.me/BotFather" target="_blank" rel="noopener">BotFather</a>, envie <b>/newgame</b>, aceite as regras e escolha o bot.</li>
+                      <li>Mande o título e a descrição. São eles que aparecem na mensagem do jogo, e não os daqui.</li>
+                      <li>Mande a capa de 640 × 360 abaixo. Quando ele pedir um GIF, envie <b>/empty</b>.</li>
+                      <li>Escolha o nome curto, como <b>infinito</b>, e escreva o mesmo nome aqui ao lado.</li>
+                      <li>Envie <b>/setinline</b>, escolha o bot e escreva um texto como “Escolha um jogo”. É o que faz funcionar o botão “Desafiar amigos”.</li>
+                      <li>Salve e envie <b>/games</b> num grupo. O placar daquele grupo começa ali.</li></ol>
+                    <a class="block" target="_blank" rel="noopener" [href]="saved()!.telegramCoverUrl | assetUrl"><img [src]="saved()!.telegramCoverUrl | assetUrl" alt="Capa do jogo para o BotFather" class="w-full max-w-sm rounded-xl border border-gray-800"><span class="text-xs text-purple-300">Abrir a capa para salvar</span></a></section>
                 </div>
               }
               @case ('elementals') {
@@ -113,7 +134,7 @@ export class GamesPageComponent {
   private readonly api = inject(GamesService);
   private readonly router = inject(Router);
   readonly aba = input<string>();
-  readonly tabs: { value: Tab; label: string }[] = [{ value: 'settings', label: 'Ajustes' }, { value: 'elementals', label: 'Elementais' }, { value: 'shop', label: 'Pontos e loja' }, { value: 'files', label: 'Imagens e sons' }, { value: 'runs', label: 'Partidas suspeitas' }];
+  readonly tabs: { value: Tab; label: string }[] = [{ value: 'settings', label: 'Ajustes' }, { value: 'telegram', label: 'Telegram' }, { value: 'elementals', label: 'Elementais' }, { value: 'shop', label: 'Pontos e loja' }, { value: 'files', label: 'Imagens e sons' }, { value: 'runs', label: 'Partidas suspeitas' }];
   readonly tab = linkedSignal<Tab>(() => this.tabs.find(({ value }) => value === this.aba())?.value ?? 'settings');
   readonly games = signal<GameListItem[]>([]);
   readonly saved = signal<GameDetails | null>(null);
@@ -129,6 +150,7 @@ export class GamesPageComponent {
   readonly controls = CONTROLS;
   readonly powers = POWERS;
   readonly coins = COINS;
+  readonly unlocks = UNLOCKS;
   readonly Coins = Coins;
   readonly ExternalLink = ExternalLink;
   readonly Gamepad2 = Gamepad2;
@@ -177,6 +199,7 @@ export class GamesPageComponent {
   resetRules() { const { elementals: _kept, ...rules } = this.saved()!.defaults.rules; this.setRules(rules); }
   setElemental(index: number, changes: Partial<GameRulesSettings['elementals'][number]>) { this.setRules({ elementals: this.form()!.config.rules.elementals.map((item, at) => at === index ? { ...item, ...changes } : item) }); }
   setCharacter(index: number, changes: Partial<GameConfig['characters'][number]>) { this.configure((config) => ({ ...config, characters: config.characters.map((item, at) => at === index ? { ...item, ...changes } : item) })); }
+  setShortName(bot: string, name: string) { this.form.update((form) => { if (!form) return form; const { [bot]: _old, ...others } = form.telegram ?? {}; return { ...form, telegram: name.trim() ? { ...form.telegram, [bot]: name.trim() } : others }; }); }
   setReward(changes: Partial<GameConfig['rewards']>) { this.configure((config) => ({ ...config, rewards: { ...config.rewards, ...changes } })); }
   setShop(isEnabled: boolean) { this.configure((config) => ({ ...config, shop: { ...config.shop, isEnabled } })); }
   setOffer(index: number, changes: Partial<GameConfig['shop']['items'][number]>) { this.configure((config) => ({ ...config, shop: { ...config.shop, items: config.shop.items.map((item, at) => at === index ? { ...item, ...changes } : item) } })); }

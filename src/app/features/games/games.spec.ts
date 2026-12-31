@@ -5,7 +5,7 @@ import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, withAsse
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7,
     elementals: [{ key: 'seta', name: 'Setinha', weight: 3, points: 20, seconds: 8 }, { key: 'rocha', name: 'Rocha', weight: 1, points: 400, seconds: 9 }] },
-  characters: [{ key: 'jonesy', name: 'Jonesy', isEnabled: true }, { key: 'demi', name: 'Demi', isEnabled: false }],
+  characters: [{ key: 'jonesy', name: 'Jonesy', isEnabled: true, unlock: 'free', amount: 300 }, { key: 'demi', name: 'Demi', isEnabled: false, unlock: 'price', amount: 300 }],
   rewards: { scorePerPoint: 50, maxPointsPerRun: 150, maxPointsPerDay: 300, reviewAbove: 0 },
   shop: { isEnabled: true, items: [{ coin: 'coupon', isEnabled: true, amount: 1, price: 150, perDay: 1 }] },
   assets: {},
@@ -27,6 +27,11 @@ describe('jogos', () => {
     expect(gameProblem({ ...input(), title: ' ' })).toContain('título');
     expect(gameProblem(input({ rules: { ...config.rules, maxSpeed: 300 } }))).toContain('velocidade máxima');
     expect(gameProblem(input({ characters: config.characters.map((item) => ({ ...item, isEnabled: false })) }))).toContain('personagem');
+    const [jonesy, demi] = config.characters;
+    expect(gameProblem(input({ characters: [{ ...jonesy, unlock: 'total' }, demi] }))).toContain('grátis');
+    expect(gameProblem(input({ characters: [jonesy, { ...demi, amount: 0 }] }))).toContain('pontos');
+    expect(gameProblem({ ...input(), telegram: { fortme: 'nome com espaço' } })).toContain('BotFather');
+    expect(gameProblem({ ...input(), telegram: { fortme: 'infinito' } })).toBeNull();
     expect(gameProblem(input({ shop: { isEnabled: true, items: [{ ...config.shop.items[0], price: 0 }] } }))).toContain('loja');
   });
 
