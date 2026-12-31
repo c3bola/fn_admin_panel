@@ -37,7 +37,7 @@ export class GlobalDashboardComponent {
   readonly shortcuts = [
     { label: 'Grupos', route: '/groups', icon: Users, color: 'purple' },
     { label: 'Anúncios', route: '/announcements', icon: Megaphone, color: 'blue' },
-    { label: 'Sorteios', route: '/giveaways', icon: Gift, color: 'pink' },
+    { label: 'Sorteios', route: '/vip/sorteios', icon: Gift, color: 'pink' },
     { label: 'Clubinho', route: '/vip', icon: Crown, color: 'yellow' },
   ];
 

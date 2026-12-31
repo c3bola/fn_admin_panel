@@ -330,7 +330,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         id: 'so-no-privado', question: 'Como faço um comando funcionar só no privado?',
         steps: ['Em Recursos, abra o comando e, na aba Geral, ligue “Só no privado”.'],
         notes: ['Vem desligada em todos os comandos. Ligada, quem usa o comando no grupo recebe um botão que abre a conversa com o bot.',
-          'O /atendimento, o /cadastro e o /comprovante funcionam nos grupos, mas o que a pessoa precisa escrever ou enviar continua no privado: o que se digita num grupo todos veem.'],
+          'O /atendimento e o /paguei funcionam nos grupos, mas o que a pessoa precisa escrever ou enviar continua no privado: o que se digita num grupo todos veem.'],
       },
       {
         id: 'copiar-bot', question: 'Como crio uma cópia de um bot?',
@@ -395,6 +395,17 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir o Clubinho', route: '/vip' }],
       },
       {
+        id: 'chances-sorteio', question: 'Como escolho as chances de um sorteio?',
+        steps: ['Em Clubinho > Sorteios, crie ou edite um sorteio aberto e escolha o modo em “Chances deste sorteio”.', 'Ajuste os números e clique em “Ver a chance de cada pessoa” para conferir antes de salvar.', 'O padrão dos sorteios novos fica na aba Chances.'],
+        notes: ['Equilibrado: a chance cresce a cada participação sem ganhar, quem está chegando tem um bônus e quem ganhou há pouco descansa.', 'Rodízio: ganha primeiro quem ganhou menos vezes no período. 100% aleatório: todos têm a mesma chance.', 'Contam os sorteios do mesmo grupo e, nos do Clubinho, todos os do Clubinho. “Conta para as próximas chances” desligado deixa um sorteio de fora dessa conta.', 'Num sorteio só para assinantes, quem está sem a assinatura ativa na hora de sortear não concorre.'],
+        links: [{ label: 'Abrir as chances', route: '/vip/sorteios', query: { aba: 'chances' } }],
+      },
+      {
+        id: 'entrada-grupo-clubinho', question: 'Por que o bot retirou alguém do grupo do Clubinho?',
+        notes: ['Só fica no grupo exclusivo quem está com a assinatura ativa. O bot confere cada entrada, retira sem banir e avisa a pessoa no privado, com o botão para assinar.', 'Quem tem um papel nos bots, os administradores do grupo com poderes e os SuperAdmins podem ficar sem assinar. Um assinante punido também fica.', 'As retiradas aparecem no log de assinaturas. Quem já estava no grupo antes dessa regra não é conferido.', 'O bot do sorteio ou o moderador precisa ser administrador do grupo com permissão para banir.'],
+        links: [{ label: 'Abrir os assinantes', route: '/vip' }],
+      },
+      {
         id: 'upgrade', question: 'Como alguém troca para um plano mais caro no meio da assinatura?',
         steps: ['A pessoa vê os valores em /upgrade no bot ou na página do Clubinho do site e paga só a diferença.', 'Ela escolhe o plano e por quantos dos meses já pagos, confirma o valor e recebe a chave Pix.', 'Quando o Pix é reconhecido, o plano muda sozinho.', 'Se pagou por fora, use “Registrar pagamento”, ligue “É um upgrade” e diga os meses.'],
         notes: ['O valor do pedido fica garantido por 3 dias.', 'O vencimento não muda. Se o upgrade for só de parte dos meses, a pessoa volta sozinha ao plano de antes no resto.', 'No primeiro Pix de cada conta, a pessoa informa no bot ou no site o ID da transação do comprovante. Um valor diferente do pedido espera a escolha dela.', 'O valor dos upgrades fica inteiro com a comunidade na Caixa.'],
@@ -427,7 +438,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'nomes-dos-beneficios', question: 'Como mudo o nome dos benefícios que as pessoas leem?',
         steps: ['Abra Clubinho > Planos, na aba Benefícios.', 'Mude o texto ou o emoji ao lado do benefício e clique em Salvar.'],
-        notes: ['Vale na hora nos dois sites, no /meuplano, no /pix e na confirmação da assinatura, para todos os planos.', 'Nas frases com número, mantenha {{quantidade}}: é onde entra a quantidade do plano.', 'Para voltar ao original, apague o texto e salve.'],
+        notes: ['Vale na hora nos dois sites, no /plano, no /pix e na confirmação da assinatura, para todos os planos.', 'Nas frases com número, mantenha {{quantidade}}: é onde entra a quantidade do plano.', 'Para voltar ao original, apague o texto e salve.'],
         links: [{ label: 'Abrir os nomes', route: '/vip/planos', query: { aba: 'beneficios' } }],
       },
       {

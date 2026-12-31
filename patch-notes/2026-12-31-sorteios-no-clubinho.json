@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-31",
+  "title": "Sorteios no Clubinho e bot mais simples",
+  "summary": "Os sorteios agora ficam no Clubinho, com chances que você escolhe em cada um. No bot, os comandos do Clubinho foram simplificados, e o grupo exclusivo só aceita quem está com a assinatura ativa.",
+  "version": "1.72.0",
+  "news": [
+    {
+      "title": "Escolha das chances",
+      "now": "Cada sorteio pode ser Equilibrado, Rodízio (ganha primeiro quem ganhou menos vezes) ou 100% aleatório. A aba Chances guarda o padrão dos novos, e cada sorteio pode ter o próprio modo e os próprios números.",
+      "link": {
+        "label": "Abrir as chances",
+        "route": "/vip/sorteios",
+        "query": {
+          "aba": "chances"
+        }
+      }
+    },
+    {
+      "title": "Chance de cada pessoa antes de sortear",
+      "now": "Uma tabela mostra quem concorre, quantas vezes participou e ganhou, a última vitória e a chance de agora. Ela muda junto com os números, sem salvar nada.",
+      "link": {
+        "label": "Abrir as chances",
+        "route": "/vip/sorteios",
+        "query": {
+          "aba": "chances"
+        }
+      }
+    },
+    {
+      "title": "Editar e duplicar sorteios",
+      "now": "Um sorteio aberto pode ter título, data, prêmio, ganhadores e chances mudados, e a mensagem do grupo acompanha. “Duplicar” começa um novo com os mesmos dados.",
+      "link": {
+        "label": "Abrir os sorteios",
+        "route": "/vip/sorteios"
+      }
+    },
+    {
+      "title": "Sorteio que não conta para os próximos",
+      "now": "Para brindes pequenos, dá para desligar “Conta para as próximas chances”: ganhar ali não diminui a chance da pessoa no sorteio do mês.",
+      "link": {
+        "label": "Abrir os sorteios",
+        "route": "/vip/sorteios"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Sorteios no menu do Clubinho",
+      "before": "A página ficava em Comunidade.",
+      "now": "Fica em Clubinho > Sorteios, com a mesma permissão de antes. Os links antigos levam para lá.",
+      "link": {
+        "label": "Abrir os sorteios",
+        "route": "/vip/sorteios"
+      }
+    },
+    {
+      "title": "Sorteio novo já vem só para assinantes",
+      "before": "A opção “Só para assinantes” vinha desligada.",
+      "now": "Ela vem ligada. Desligue para fazer um sorteio aberto a todos do grupo.",
+      "link": {
+        "label": "Abrir os sorteios",
+        "route": "/vip/sorteios"
+      }
+    }
+  ]
+}
