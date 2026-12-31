@@ -5,7 +5,7 @@ import { LucideAlertTriangle as AlertTriangle, LucideBan as Ban, LucideClock as 
 import { Member, MembersService, ModerationRecord, ModerationRequest, Role, StaffNote, TimelineEvent } from '../../../../core/api/generated';
 import { SessionService } from '../../../../core/auth/session.service';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header';
-import { confirmAction, promptText, request } from '../../../../shared/utils/feedback';
+import { confirmAction, promptText, request, toast } from '../../../../shared/utils/feedback';
 import { AvatarPipe, RelativeTimePipe } from '../../../../shared/utils/format';
 import { themeClasses } from '../../../../shared/utils/icons';
 import { ModerationDialogComponent } from '../moderation-dialog';
@@ -38,6 +38,7 @@ export class MemberDetailsComponent {
   readonly roles = signal<Role[]>([]);
   readonly moderating = signal<ModerationRequest['actionType'] | null>(null);
   readonly savingNote = signal(false);
+  readonly undoing = signal(false);
   readonly isOwner = computed(() => Boolean(this.session.currentUser()?.is_owner));
   readonly canChangeRole = computed(() => {
     const member = this.member();
@@ -101,6 +102,22 @@ export class MemberDetailsComponent {
   async revoke(action: ModerationRecord) {
     if (!(await confirmAction(`Retirar ${this.actionLabel[action.type].toLowerCase()}?`, 'O bot também desfaz a restrição no Telegram.', 'Retirar'))) return;
     if (await request(this.members.membersMemberIdActionsActionIdDelete(this.id(), action.id), 'Punição retirada.')) await this.load();
+  }
+
+  /** Em todos os grupos, o do Clubinho incluído. Serve também para quem foi banido direto no Telegram, de que o painel não tem registro. */
+  async undoBan() {
+    const member = this.member();
+    if (!member || this.undoing()) return;
+    if (!(await confirmAction('Desfazer o banimento?', `${member.name} é liberado em todos os grupos, incluindo o do Clubinho, e recebe um aviso no privado. Quem assina recupera os benefícios e recebe o convite do grupo.`, 'Desfazer banimento'))) return;
+    this.undoing.set(true);
+    const result = await request(this.members.membersMemberIdReleaseBanPost(member.id));
+    this.undoing.set(false);
+    if (!result) return;
+    const notice = result.isNotified ? 'A pessoa foi avisada no privado.' : 'A pessoa não pôde ser avisada: ela nunca iniciou o bot ou o bloqueou.';
+    if (result.failedGroups.length) toast('warning', `O Telegram recusou em: ${result.failedGroups.join(', ')}. Confira se o bot é administrador e tente de novo.`);
+    else if (!result.wasBanned) toast('info', 'Esta pessoa não estava banida em nenhum grupo.');
+    else toast('success', `Banimento desfeito. ${notice}`);
+    await this.load(member.id);
   }
 
   async editReason(action: ModerationRecord) {

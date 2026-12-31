@@ -397,13 +397,25 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'chances-sorteio', question: 'Como escolho as chances de um sorteio?',
         steps: ['Em Clubinho > Sorteios, crie ou edite um sorteio aberto e escolha o modo em “Chances deste sorteio”.', 'Ajuste os números e clique em “Ver a chance de cada pessoa” para conferir antes de salvar.', 'O padrão dos sorteios novos fica na aba Chances.'],
-        notes: ['Equilibrado: a chance cresce a cada participação sem ganhar, quem está chegando tem um bônus e quem ganhou há pouco descansa.', 'Rodízio: ganha primeiro quem ganhou menos vezes no período. 100% aleatório: todos têm a mesma chance.', 'Contam os sorteios do mesmo grupo e, nos do Clubinho, todos os do Clubinho. “Conta para as próximas chances” desligado deixa um sorteio de fora dessa conta.', 'Num sorteio só para assinantes, quem está sem a assinatura ativa na hora de sortear não concorre.'],
+        notes: ['Equilibrado: a chance cresce a cada participação sem ganhar, quem está chegando tem um bônus e quem ganhou há pouco descansa.', 'Rodízio: ganha primeiro quem ganhou menos vezes no período. 100% aleatório: todos têm a mesma chance.', 'Contam os sorteios do mesmo grupo e, nos do Clubinho, todos os do Clubinho. “Conta para as próximas chances” desligado deixa um sorteio de fora dessa conta.', '“Só para assinantes” vem ligado num sorteio novo e pode ser mudado a qualquer momento enquanto ele está aberto. Com ele, quem está sem a assinatura ativa na hora de sortear não concorre.', 'As chances e os números só aparecem aqui. No bot, a pessoa vê entre quantos participantes ela está.'],
         links: [{ label: 'Abrir as chances', route: '/vip/sorteios', query: { aba: 'chances' } }],
       },
       {
         id: 'entrada-grupo-clubinho', question: 'Por que o bot retirou alguém do grupo do Clubinho?',
-        notes: ['Só fica no grupo exclusivo quem está com a assinatura ativa. O bot confere cada entrada, retira sem banir e avisa a pessoa no privado, com o botão para assinar.', 'Quem tem um papel nos bots, os administradores do grupo com poderes e os SuperAdmins podem ficar sem assinar. Um assinante punido também fica.', 'As retiradas aparecem no log de assinaturas. Quem já estava no grupo antes dessa regra não é conferido.', 'O bot do sorteio ou o moderador precisa ser administrador do grupo com permissão para banir.'],
+        notes: ['Só fica no grupo exclusivo quem está com a assinatura ativa. O bot confere cada entrada, retira sem banir e avisa a pessoa no privado, com o botão para assinar.', 'Sem assinar, só os SuperAdmins podem ficar. Ter um papel nos bots ou ser administrador do grupo não basta. Um assinante punido também fica.', 'O Telegram não deixa o bot retirar um administrador do grupo: nesse caso o log pede que a equipe faça isso à mão.', 'As retiradas aparecem no log de assinaturas. Quem já estava no grupo antes dessa regra não é conferido.', 'O bot do sorteio ou o moderador precisa ser administrador do grupo com permissão para banir.'],
         links: [{ label: 'Abrir os assinantes', route: '/vip' }],
+      },
+      {
+        id: 'regulamento', question: 'Como mudo o regulamento?',
+        steps: ['Em Clubinho > Sorteios, abra a aba Regulamento.', 'Escreva o texto, confira a prévia, diga o que mudou e clique em “Publicar”.'],
+        notes: ['O /regulamento responde com o texto novo na hora.', 'Toda versão fica no histórico, com data e autor. Para voltar a uma, abra-a, clique em “Usar este texto” e publique.', 'Os planos, a chave Pix e as porcentagens entram por variáveis e acompanham o painel.'],
+        links: [{ label: 'Abrir o regulamento', route: '/vip/sorteios', query: { aba: 'regulamento' } }],
+      },
+      {
+        id: 'desfazer-banimento', question: 'Bani alguém por engano. Como desfaço?',
+        steps: ['Em Membros, abra a pessoa e clique em “Desfazer banimento”.', 'Ou, no Telegram, use o botão “Desbanir” do log ou /unban com o ID da pessoa.'],
+        notes: ['Pelo painel, a pessoa é liberada em todos os grupos, incluindo o do Clubinho.', 'Ela é avisada no privado. Quem assina recupera os benefícios e recebe o convite do grupo do Clubinho.', 'Se o banimento foi feito à mão no Telegram, ele não aparece no painel: use “Liberar em todos os grupos”, embaixo das punições.', 'O Telegram não devolve a pessoa ao grupo sozinho: ela precisa entrar de novo.'],
+        links: [{ label: 'Abrir Membros', route: '/members' }],
       },
       {
         id: 'upgrade', question: 'Como alguém troca para um plano mais caro no meio da assinatura?',

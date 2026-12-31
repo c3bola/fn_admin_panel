@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { LucideCalendar as Calendar, LucideCopy as Copy, LucideCrown as Crown, LucideGift as Gift, LucideDynamicIcon, LucidePencil as Pencil, LucidePlus as Plus, LucideScale as Scale, LucideSearch as Search, LucideSend as Send, LucideTrophy as Trophy, LucideUsers as Users } from '@lucide/angular';
@@ -13,9 +13,11 @@ import { AssetUrlPipe, AvatarPipe, parseMoney } from '../../../../shared/utils/f
 import { ChanceEditorComponent } from './chance-editor';
 import { ChanceTableComponent } from './chance-table';
 import { modeLabel, toLocalInput } from './chances';
+import { RulesEditorComponent } from './rules-editor';
 
 type Status = Giveaway['status'];
-type Tab = Status | 'chances';
+type Tab = Status | 'chances' | 'regulamento';
+const EXTRA_TABS: Tab[] = ['chances', 'regulamento'];
 
 /** Um sorteio novo nasce só para assinantes e com as chances do padrão. */
 const emptyForm = () => ({
@@ -25,15 +27,17 @@ type Form = ReturnType<typeof emptyForm>;
 
 @Component({
   selector: 'app-giveaways-page',
-  imports: [ChanceEditorComponent, ChanceTableComponent, DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, AssetUrlPipe, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent, ToggleComponent],
+  imports: [ChanceEditorComponent, ChanceTableComponent, DatePipe, DecimalPipe, FormsModule, LucideDynamicIcon, AssetUrlPipe, AvatarPipe, ImageInputComponent, ModalComponent, PageHeaderComponent, RulesEditorComponent, ToggleComponent],
   templateUrl: './giveaways-page.html',
 })
 export class GiveawaysPageComponent {
   private readonly api = inject(GiveawaysService);
+  private readonly route = inject(ActivatedRoute);
   readonly giveaways = signal<Giveaway[] | null>(null);
   readonly groups = signal<GroupSummary[]>([]);
-  readonly tab = signal<Tab>(inject(ActivatedRoute).snapshot.queryParamMap.get('aba') === 'chances' ? 'chances' : 'Ativo');
-  readonly tabs: { status: Tab; label: string }[] = [{ status: 'Ativo', label: 'Abertos' }, { status: 'Finalizado', label: 'Finalizados' }, { status: 'Cancelado', label: 'Cancelados' }, { status: 'chances', label: 'Chances' }];
+  readonly tab = signal<Tab>(EXTRA_TABS.find((tab) => tab === this.route.snapshot.queryParamMap.get('aba')) ?? 'Ativo');
+  private readonly rules = viewChild(RulesEditorComponent);
+  readonly tabs: { status: Tab; label: string }[] = [{ status: 'Ativo', label: 'Abertos' }, { status: 'Finalizado', label: 'Finalizados' }, { status: 'Cancelado', label: 'Cancelados' }, { status: 'chances', label: 'Chances' }, { status: 'regulamento', label: 'Regulamento' }];
   readonly visible = computed(() => (this.giveaways() ?? []).filter((giveaway) => giveaway.status === this.tab()));
 
   readonly selectedId = signal<string | null>(null);
@@ -43,6 +47,9 @@ export class GiveawaysPageComponent {
     const text = this.search().trim().toLowerCase();
     return (this.selected()?.participants ?? []).filter((person) => `${person.name} ${person.username ?? ''}`.toLowerCase().includes(text));
   });
+
+  /** O editor do regulamento fica montado depois de aberto. */
+  readonly hasOpenedRules = signal(this.tab() === 'regulamento');
 
   /** As chances padrão: as salvas e as que estão sendo editadas na aba. */
   readonly saved = signal<GiveawayChances | null>(null);
@@ -62,7 +69,7 @@ export class GiveawaysPageComponent {
     const { groupId, winnersCount, requiresSubscription } = this.form();
     return {
       chances: this.formChances()!, winnersCount: this.winners(winnersCount),
-      ...(this.editing() ? { giveawayId: this.editing()!.id } : { requiresSubscription, ...(groupId ? { groupId } : {}) }),
+      requiresSubscription, ...(this.editing() ? { giveawayId: this.editing()!.id } : groupId ? { groupId } : {}),
     };
   });
   readonly modeLabel = modeLabel;
@@ -96,7 +103,7 @@ export class GiveawaysPageComponent {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.isChanged();
+    return this.isChanged() || Boolean(this.rules()?.hasUnsavedChanges());
   }
 
   async saveDefaults() {
@@ -107,6 +114,11 @@ export class GiveawaysPageComponent {
     if (!chances) return;
     this.openDefaults(chances);
     await this.load();
+  }
+
+  openTab(tab: Tab) {
+    this.tab.set(tab);
+    if (tab === 'regulamento') this.hasOpenedRules.set(true);
   }
 
   patch(changes: Partial<Form>) {
@@ -158,11 +170,11 @@ export class GiveawaysPageComponent {
     if (this.saving()) return;
     const common = {
       title: form.title.trim(), type: form.type, value: form.value.trim() || null, description: form.description.trim() || null, date: form.date ? new Date(form.date).toISOString() : null,
-      winnersCount: this.winners(form.winnersCount), cost, countsInHistory: form.countsInHistory, ...(this.formChances() ? { chances: this.formChances()! } : {}),
+      winnersCount: this.winners(form.winnersCount), cost, countsInHistory: form.countsInHistory, requiresSubscription: form.requiresSubscription, ...(this.formChances() ? { chances: this.formChances()! } : {}),
     };
     this.saving.set(true);
     const saved = editing ? await request(this.api.giveawaysIdPatch(editing.id, common), 'Sorteio atualizado, também no grupo.')
-      : await request(this.api.giveawaysPost({ ...common, groupId: form.groupId, requiresSubscription: form.requiresSubscription, imageUrl: form.imageUrl ?? null }), 'Sorteio publicado no grupo.');
+      : await request(this.api.giveawaysPost({ ...common, groupId: form.groupId, imageUrl: form.imageUrl ?? null }), 'Sorteio publicado no grupo.');
     this.saving.set(false);
     if (!saved) return;
     this.creating.set(false);

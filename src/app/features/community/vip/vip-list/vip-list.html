@@ -55,6 +55,9 @@
 @if (selected(); as member) {
   <app-modal heading="Gerenciar assinatura" [subtitle]="member.name" width="max-w-lg" (closed)="selected.set(null)">
     <div class="space-y-6">
+      @if (member.isSuspended) {
+        <p class="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-300">Há um banimento ou silenciamento em vigor, e os benefícios estão suspensos. <a [routerLink]="['/members', member.id]" class="font-bold text-white underline">Ver a punição e desfazer</a></p>
+      }
       <div class="flex items-end gap-2">
         <div class="flex-1"><label class="field-label" for="vip-expires">Vencimento</label><input id="vip-expires" type="date" class="field" [(ngModel)]="expiresAt" [disabled]="member.status === 'Inativo'"></div>
         <button type="button" class="btn-primary" [disabled]="saving() || !expiresAt || expiresAt === member.expiresAt" (click)="saveExpiration()">Alterar</button>

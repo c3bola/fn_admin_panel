@@ -27,7 +27,8 @@
         @if (canModerate()) {
           <button type="button" class="btn-ghost" (click)="moderating.set('warn')"><svg [lucideIcon]="AlertTriangle" class="h-4 w-4"></svg> Advertir</button>
           <button type="button" class="btn-ghost" (click)="moderating.set('mute')"><svg [lucideIcon]="VolumeX" class="h-4 w-4"></svg> Silenciar</button>
-          <button type="button" class="btn-danger" (click)="moderating.set('ban')"><svg [lucideIcon]="Ban" class="h-4 w-4"></svg> Banir</button>
+          @if (member.status === 'Banido') { <button type="button" class="btn-primary" [disabled]="undoing()" (click)="undoBan()"><svg [lucideIcon]="Undo2" class="h-4 w-4"></svg> {{ undoing() ? 'Desfazendo...' : 'Desfazer banimento' }}</button> }
+          @else { <button type="button" class="btn-danger" (click)="moderating.set('ban')"><svg [lucideIcon]="Ban" class="h-4 w-4"></svg> Banir</button> }
         }
         @if (canChangeRole()) {
           <select #roleSelect class="field" aria-label="Alterar papel" (change)="changeRole(roleSelect)">
@@ -83,6 +84,9 @@
             </li>
           } @empty { <li class="text-sm text-gray-500">Nenhuma punição.</li> }
         </ul>
+        @if (canModerate() && member()?.status !== 'Banido' && member()?.telegramId) {
+          <p class="text-[11px] text-gray-500 mt-4">Um banimento feito à mão no Telegram não aparece aqui. <button type="button" class="text-purple-400 hover:text-purple-300 font-semibold" [disabled]="undoing()" (click)="undoBan()">Liberar em todos os grupos</button></p>
+        }
       </section>
 
       <section class="panel p-5">

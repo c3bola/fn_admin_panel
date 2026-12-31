@@ -5,7 +5,7 @@
 
   <div class="flex gap-6 border-b border-gray-800/60" role="tablist">
     @for (item of tabs; track item.status) {
-      <button type="button" role="tab" [attr.aria-selected]="tab() === item.status" (click)="tab.set(item.status)" class="pb-3 text-sm font-bold border-b-2 transition-colors"
+      <button type="button" role="tab" [attr.aria-selected]="tab() === item.status" (click)="openTab(item.status)" class="pb-3 text-sm font-bold border-b-2 transition-colors"
         [class]="tab() === item.status ? 'text-pink-400 border-pink-500' : 'text-gray-500 border-transparent hover:text-gray-300'">{{ item.label }}</button>
     }
   </div>
@@ -24,7 +24,10 @@
         <app-chance-table [rules]="defaultRules()"></app-chance-table>
       </section>
     } @else { <p class="text-sm text-gray-500 py-12 text-center">Carregando...</p> }
-  } @else {
+  }
+  <!-- Continua montado ao trocar de aba, para não perder o que foi escrito. -->
+  @if (tab() === 'regulamento' || hasOpenedRules()) { <div [hidden]="tab() !== 'regulamento'"><app-rules-editor></app-rules-editor></div> }
+  @if (tab() !== 'chances' && tab() !== 'regulamento') {
   <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
     @for (giveaway of visible(); track giveaway.id) {
       <article class="panel overflow-hidden flex flex-col hover:border-pink-500/30 transition-colors">
@@ -70,7 +73,7 @@
         <div><label class="field-label" for="g-value">Valor do prêmio</label><input id="g-value" name="value" maxlength="100" class="field" placeholder="Ex: R$ 38,00" [ngModel]="form().value" (ngModelChange)="patch({ value: $event })"></div>
         <div><label class="field-label" for="g-cost">Custo (R$)</label><input id="g-cost" name="cost" inputmode="decimal" class="field" placeholder="Descontado da caixinha" [ngModel]="form().cost" (ngModelChange)="patch({ cost: $event })"></div>
         <div><label class="field-label" for="g-winners">Ganhadores</label><input id="g-winners" name="winners" type="number" min="1" max="50" class="field" [ngModel]="form().winnersCount" (ngModelChange)="patch({ winnersCount: $event })"></div>
-        <div class="flex items-center justify-between gap-3 self-end pb-2 text-sm text-gray-300">Só para assinantes <app-toggle label="Só para assinantes" color="bg-pink-600" [disabled]="!!editing()" [checked]="form().requiresSubscription" (checkedChange)="patch({ requiresSubscription: $event })"></app-toggle></div>
+        <div class="flex items-center justify-between gap-3 self-end pb-2 text-sm text-gray-300"><span>Só para assinantes<span class="block text-[11px] text-gray-500">{{ form().requiresSubscription ? 'Só concorre quem assina na hora do resultado.' : 'Qualquer pessoa do grupo pode participar.' }}</span></span> <app-toggle label="Só para assinantes" color="bg-pink-600" [checked]="form().requiresSubscription" (checkedChange)="patch({ requiresSubscription: $event })"></app-toggle></div>
         <div class="col-span-2"><label class="field-label" for="g-text">Descrição do prêmio</label><textarea id="g-text" name="description" rows="4" maxlength="2000" class="field resize-none" [ngModel]="form().description" (ngModelChange)="patch({ description: $event })"></textarea></div>
         @if (!editing()) { <div class="col-span-2"><span class="field-label">Imagem</span><app-image-input [url]="form().imageUrl" (urlChange)="patch({ imageUrl: $event })"></app-image-input></div> }
       </form>

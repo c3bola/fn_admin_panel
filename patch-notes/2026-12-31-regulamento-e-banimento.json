@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-31",
+  "title": "Regulamento no painel e banimento por engano",
+  "summary": "O regulamento passa a ser escrito no painel, com histórico. Um banimento feito por engano se desfaz com um botão, e o grupo do Clubinho fica só com assinantes e SuperAdmins.",
+  "version": "1.74.0",
+  "news": [
+    {
+      "title": "Regulamento escrito no painel",
+      "now": "A aba Regulamento, em Sorteios, tem o editor com prévia. Cada publicação guarda uma versão, com data, autor e o que mudou, e dá para voltar a qualquer uma.",
+      "link": {
+        "label": "Abrir o regulamento",
+        "route": "/vip/sorteios",
+        "query": {
+          "aba": "regulamento"
+        }
+      }
+    },
+    {
+      "title": "Desfazer banimento",
+      "now": "Na página de uma pessoa banida há o botão “Desfazer banimento”, que a libera em todos os grupos, incluindo o do Clubinho. Embaixo das punições, “Liberar em todos os grupos” serve para quem foi banido à mão no Telegram, que não aparece no painel.",
+      "link": {
+        "label": "Abrir Membros",
+        "route": "/members"
+      }
+    },
+    {
+      "title": "Da assinatura para a punição",
+      "now": "Ao abrir um assinante com os benefícios suspensos, um aviso leva direto à punição dele.",
+      "link": {
+        "label": "Abrir os assinantes",
+        "route": "/vip"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "“Só para assinantes” pode mudar depois",
+      "before": "A opção só podia ser escolhida ao criar o sorteio.",
+      "now": "Ela continua vindo ligada num sorteio novo e pode ser mudada enquanto ele estiver aberto. Se for ligada depois, quem não assina continua na lista, mas não concorre.",
+      "link": {
+        "label": "Abrir os sorteios",
+        "route": "/vip/sorteios"
+      }
+    }
+  ]
+}
