@@ -1,4 +1,4 @@
-import { GameAssetSlot, GameCharacterUnlock, GameConfig, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus } from '../../core/api/generated';
+import { GameAssetSlot, GameCharacterUnlock, GameConfig, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -15,11 +15,6 @@ export const CONTROLS: Control[] = [
   { key: 'pointsPerMetre', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
   { key: 'elementalEvery', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
-/** Na ordem do contrato, do mais comum ao mais raro. */
-export const POWERS: Record<string, string> = {
-  seta: 'Pula mais alto e ganha um terceiro pulo.', galaxia: 'Puxa as moedas de longe.', pimentao: 'Queima os obstáculos no caminho.',
-  doutor: 'Dá um escudo que salva de uma batida ou queda (até dois).', banana: 'Dobra o que a pessoa pontua.', rocha: 'Não cai, nada machuca, puxa as moedas e triplica os pontos.',
-};
 /** Como a pessoa consegue um personagem. */
 export const UNLOCKS: { value: GameCharacterUnlock; label: string }[] = [{ value: 'free', label: 'Grátis' }, { value: 'total', label: 'Ao juntar pontos' }, { value: 'price', label: 'Comprado com pontos' }];
 /** O que o BotFather aceita como nome curto. */
@@ -62,11 +57,28 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
 /** Dias de jogo no limite para pagar uma troca. */
 export const daysFor = (price: number, { maxPointsPerDay }: GameRewardSettings): number => maxPointsPerDay ? Math.ceil(price / maxPointsPerDay * 10) / 10 : Infinity;
 
-export interface AssetGroup { name: string; slots: GameAssetSlot[] }
-export function groupsOf(slots: GameAssetSlot[]): AssetGroup[] {
+export interface SlotGroup<Slot> { name: string; slots: Slot[] }
+export function groupsOf<Slot extends { group: string }>(slots: Slot[]): SlotGroup<Slot>[] {
   const names = [...new Set(slots.map(({ group }) => group))];
   return names.map((name) => ({ name, slots: slots.filter(({ group }) => group === name) }));
 }
+/** As vagas levam o nome que o elemental, o personagem ou o cenário tem hoje. */
+export function namedSlots(slots: GameAssetSlot[], config: GameConfig, texts: GameTextSlot[]): GameAssetSlot[] {
+  const names = new Map<string, string>([...config.rules.elementals.map(({ key, name }) => [`elementals/${key}`, name] as const), ...config.characters.map(({ key, name }) => [`players/${key}`, name] as const)]);
+  return slots.map((slot) => {
+    const biome = /^scenes\/(\w+)\//.exec(slot.key)?.[1];
+    const text = biome && texts.find(({ key }) => key === `biome.${biome}`);
+    return { ...slot, label: names.get(slot.key) ?? slot.label, group: text ? slot.group.replace(text.defaultText, textOf(config, text)) : slot.group };
+  });
+}
+
+export const textOf = ({ texts }: GameConfig, { key, defaultText }: GameTextSlot): string => texts?.[key]?.trim() || defaultText;
+/** Troca um texto. Em branco, ou igual ao original, volta ao original. */
+export function withText(config: GameConfig, { key, defaultText }: GameTextSlot, text: string): GameConfig {
+  const { [key]: _old, ...texts } = config.texts ?? {};
+  return { ...config, texts: text.trim() && text !== defaultText ? { ...texts, [key]: text } : texts };
+}
+
 /** Troca um arquivo. Nulo volta ao original. */
 export function withAsset(config: GameConfig, { key, defaultUrl }: GameAssetSlot, url: string | null | undefined): GameConfig {
   const { [key]: _old, ...assets } = config.assets;
@@ -74,13 +86,14 @@ export function withAsset(config: GameConfig, { key, defaultUrl }: GameAssetSlot
 }
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
-export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string }[]; assets?: Record<string, string>; replay?: GameReplay }
-export function draftOrder(config: GameConfig, slots: GameAssetSlot[]): PreviewOrder {
+export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay }
+export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   return {
     type: 'elementario:jogo', rules: { ...numbers, elementals: elementals.map(({ key, weight, points, seconds }) => ({ key, weight, points, seconds })) },
     elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name }) => ({ key, name })),
     assets: Object.fromEntries(slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; })),
+    texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };
 }
 export const replayOrder = (replay: GameReplay): PreviewOrder => ({ type: 'elementario:jogo', rules: replay.rules, replay });

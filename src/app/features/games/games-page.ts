@@ -3,7 +3,7 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideCoins as Coins, LucideDynamicIcon, LucideExternalLink as ExternalLink, LucideGamepad2 as Gamepad2, LucideShieldAlert as ShieldAlert, LucideUsers as Users } from '@lucide/angular';
-import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameListItem, GameRulesSettings, GamesService } from '../../core/api/generated';
+import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameListItem, GameRulesSettings, GamesService, GameTextSlot } from '../../core/api/generated';
 import { ImageInputComponent } from '../../shared/ui/image-input';
 import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { StatCardComponent } from '../../shared/ui/stat-card';
@@ -13,9 +13,9 @@ import { AssetUrlPipe } from '../../shared/utils/format';
 import { AudioInputComponent } from '../fortcards/audio-input';
 import { GamePreviewComponent } from './game-preview';
 import { GameRunsComponent } from './game-runs';
-import { chances, COINS, Control, CONTROLS, daysFor, draftOrder, gameProblem, groupsOf, inputOf, POWERS, UNLOCKS, withAsset } from './games';
+import { chances, COINS, Control, CONTROLS, daysFor, draftOrder, gameProblem, groupsOf, inputOf, namedSlots, UNLOCKS, withAsset, withText } from './games';
 
-type Tab = 'settings' | 'telegram' | 'elementals' | 'shop' | 'files' | 'runs';
+type Tab = 'settings' | 'telegram' | 'elementals' | 'shop' | 'texts' | 'files' | 'runs';
 
 /** Jogos do Elementário: ajustes, arquivos, loja de pontos e as partidas suspeitas. */
 @Component({
@@ -85,13 +85,15 @@ type Tab = 'settings' | 'telegram' | 'elementals' | 'shop' | 'files' | 'runs';
                 <p class="text-sm text-gray-400 max-w-3xl">Do mais comum ao mais raro. O peso diz a chance em relação aos outros, e zero tira o elemental do jogo. Os últimos aparecem mais alto e pedem o segundo pulo.</p>
                 <div class="grid md:grid-cols-2 gap-4">
                   @for (elemental of item.config.rules.elementals; track elemental.key; let index = $index) {
-                    <section class="panel p-5 space-y-4"><p class="text-xs text-gray-400"><b class="block text-sm text-gray-100">{{ elemental.name }} · {{ odds()[index] | number: '1.0-1' : 'pt-BR' }}% das aparições</b>{{ powers[elemental.key] }}</p>
+                    <section class="panel p-5 space-y-4"><p class="text-xs text-gray-400"><b class="block text-sm text-gray-100">{{ elemental.name }} · {{ odds()[index] | number: '1.0-1' : 'pt-BR' }}% das aparições</b></p>
                       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div class="col-span-2 sm:col-span-1"><label class="field-label" [for]="'el-n-' + index">Nome</label><input [id]="'el-n-' + index" [name]="'el-n-' + index" class="field" maxlength="30" [ngModel]="elemental.name" (ngModelChange)="setElemental(index, { name: $event })"></div>
                         <div><label class="field-label" [for]="'el-w-' + index">Peso</label><input [id]="'el-w-' + index" [name]="'el-w-' + index" type="number" min="0" max="1000" class="field" [ngModel]="elemental.weight" (ngModelChange)="setElemental(index, { weight: $event })"></div>
                         <div><label class="field-label" [for]="'el-p-' + index">Placar</label><input [id]="'el-p-' + index" [name]="'el-p-' + index" type="number" min="0" max="10000" class="field" [ngModel]="elemental.points" (ngModelChange)="setElemental(index, { points: $event })"></div>
                         @if (elemental.key !== 'doutor') { <div><label class="field-label" [for]="'el-s-' + index">Segundos</label><input [id]="'el-s-' + index" [name]="'el-s-' + index" type="number" min="0" max="60" step="0.5" class="field" [ngModel]="elemental.seconds" (ngModelChange)="setElemental(index, { seconds: $event })"></div> }
-                      </div></section>
+                      </div>
+                      <div class="grid sm:grid-cols-[1fr_2fr] gap-3">@for (slot of elementalTexts(elemental.key); track slot.key; let isFirst = $first) {
+                        <div><label class="field-label" [for]="'tx-' + slot.key">{{ isFirst ? 'Raridade' : 'O que o jogo diz do poder' }}</label><input [id]="'tx-' + slot.key" [name]="'tx-' + slot.key" class="field" [maxlength]="slot.maxLength" [placeholder]="slot.defaultText" [ngModel]="item.config.texts?.[slot.key] ?? ''" (ngModelChange)="setText(slot, $event)"></div> }</div></section>
                   }
                 </div>
               }
@@ -112,6 +114,14 @@ type Tab = 'settings' | 'telegram' | 'elementals' | 'shop' | 'files' | 'runs';
                       <div><label class="field-label" [for]="'sh-d-' + index">Trocas por dia</label><input [id]="'sh-d-' + index" [name]="'sh-d-' + index" type="number" min="1" max="100" class="field" [ngModel]="offer.perDay" (ngModelChange)="setOffer(index, { perDay: $event })"></div>
                       <app-toggle [label]="coins[offer.coin] + ' à venda'" [checked]="offer.isEnabled" (checkedChange)="setOffer(index, { isEnabled: $event })" />
                     </div> }</section>
+              }
+              @case ('texts') {
+                <p class="text-sm text-gray-400 max-w-3xl">Os nomes e as frases que aparecem no jogo. Em branco, vale o original, que aparece apagado no campo. Os nomes dos personagens ficam em Ajustes, e os dos elementais, em Elementais.</p>
+                <div class="grid xl:grid-cols-2 gap-6 items-start">@for (group of textGroups(); track group.name) {
+                  <section class="panel p-5 space-y-4"><h2 class="panel-title">{{ group.name }}</h2>
+                    <div class="grid sm:grid-cols-2 gap-4">@for (slot of group.slots; track slot.key) {
+                      <div [class.sm:col-span-2]="slot.maxLength > 60"><label class="field-label" [for]="'tx-' + slot.key">{{ slot.label }}</label><input [id]="'tx-' + slot.key" [name]="'tx-' + slot.key" class="field" [maxlength]="slot.maxLength" [placeholder]="slot.defaultText" [ngModel]="item.config.texts?.[slot.key] ?? ''" (ngModelChange)="setText(slot, $event)">
+                        @if (slot.hint) { <p class="text-[11px] text-gray-500 mt-1">{{ slot.hint }}</p> }</div> }</div></section> }</div>
               }
               @case ('files') {
                 <p class="text-sm text-gray-400 max-w-3xl">Troque qualquer imagem ou som do jogo. Remover volta ao original. Use as medidas de cada um, para o desenho não sair do lugar.</p>
@@ -134,7 +144,7 @@ export class GamesPageComponent {
   private readonly api = inject(GamesService);
   private readonly router = inject(Router);
   readonly aba = input<string>();
-  readonly tabs: { value: Tab; label: string }[] = [{ value: 'settings', label: 'Ajustes' }, { value: 'telegram', label: 'Telegram' }, { value: 'elementals', label: 'Elementais' }, { value: 'shop', label: 'Pontos e loja' }, { value: 'files', label: 'Imagens e sons' }, { value: 'runs', label: 'Partidas suspeitas' }];
+  readonly tabs: { value: Tab; label: string }[] = [{ value: 'settings', label: 'Ajustes' }, { value: 'telegram', label: 'Telegram' }, { value: 'elementals', label: 'Elementais' }, { value: 'shop', label: 'Pontos e loja' }, { value: 'texts', label: 'Textos' }, { value: 'files', label: 'Imagens e sons' }, { value: 'runs', label: 'Partidas suspeitas' }];
   readonly tab = linkedSignal<Tab>(() => this.tabs.find(({ value }) => value === this.aba())?.value ?? 'settings');
   readonly games = signal<GameListItem[]>([]);
   readonly saved = signal<GameDetails | null>(null);
@@ -142,13 +152,15 @@ export class GamesPageComponent {
   readonly loading = signal(true);
   readonly busy = signal(false);
   readonly hasUnsavedChanges = computed(() => { const [form, saved] = [this.form(), this.saved()]; return Boolean(form && saved && JSON.stringify(form) !== JSON.stringify(inputOf(saved))); });
-  readonly groups = computed(() => groupsOf(this.saved()?.slots ?? []));
+  /** Com os nomes de agora, também os que ainda não foram salvos. */
+  readonly groups = computed(() => { const [saved, config] = [this.saved(), this.config()]; return saved && config ? groupsOf(namedSlots(saved.slots, config, saved.textSlots)) : []; });
+  /** O poder e a raridade ficam junto de cada elemental. */
+  readonly textGroups = computed(() => groupsOf((this.saved()?.textSlots ?? []).filter(({ key }) => !/^(power|rarity)\./.test(key))));
   readonly odds = computed(() => { const form = this.form(); return form ? chances(form.config) : []; });
   private readonly config = computed(() => this.form()?.config);
   /** Só muda com os ajustes do jogo: escrever o título não recomeça a prévia. Um ajuste que não dá para salvar também não a muda. */
-  readonly order = computed(() => { const config = this.config(); return config && draftOrder(config, this.saved()!.slots); });
+  readonly order = computed(() => { const config = this.config(); return config && draftOrder(config, this.saved()!.slots, this.saved()!.textSlots); });
   readonly controls = CONTROLS;
-  readonly powers = POWERS;
   readonly coins = COINS;
   readonly unlocks = UNLOCKS;
   readonly Coins = Coins;
@@ -203,6 +215,8 @@ export class GamesPageComponent {
   setReward(changes: Partial<GameConfig['rewards']>) { this.configure((config) => ({ ...config, rewards: { ...config.rewards, ...changes } })); }
   setShop(isEnabled: boolean) { this.configure((config) => ({ ...config, shop: { ...config.shop, isEnabled } })); }
   setOffer(index: number, changes: Partial<GameConfig['shop']['items'][number]>) { this.configure((config) => ({ ...config, shop: { ...config.shop, items: config.shop.items.map((item, at) => at === index ? { ...item, ...changes } : item) } })); }
+  elementalTexts(key: string): GameTextSlot[] { return this.saved()!.textSlots.filter((slot) => slot.key === `rarity.${key}` || slot.key === `power.${key}`); }
+  setText(slot: GameTextSlot, text: string) { this.configure((config) => withText(config, slot, text)); }
   setAsset(slot: GameAssetSlot, url: string | null | undefined) { this.configure((config) => withAsset(config, slot, url)); }
   urlOf({ key, defaultUrl }: GameAssetSlot): string | null { return this.form()?.config.assets[key] ?? defaultUrl; }
   days(price: number): string {

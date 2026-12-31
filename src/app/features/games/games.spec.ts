@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GameConfig, GameInput } from '../../core/api/generated';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, withAsset } from './games';
+import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
+import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, namedSlots, withAsset, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7,
@@ -16,7 +16,22 @@ const slots = [
   { key: 'audio/pulo', group: 'Sons', label: 'Pulo', kind: 'audio', hint: '', defaultUrl: null },
 ] as const;
 
+const texts: GameTextSlot[] = [
+  { key: 'menu.play', group: 'Menu', label: 'Botão de jogar', hint: '', defaultText: 'Jogar', maxLength: 20, isOptional: false },
+  { key: 'biome.gelo', group: 'Corrida', label: '3º cenário', hint: '', defaultText: 'Gelo', maxLength: 30, isOptional: false },
+];
+
 describe('jogos', () => {
+  it('guarda só os textos trocados, e os arquivos levam os nomes de agora', () => {
+    const changed = withText(config, texts[0], 'Correr');
+    expect(changed.texts).toEqual({ 'menu.play': 'Correr' });
+    expect([withText(changed, texts[0], ' ').texts, withText(changed, texts[0], 'Jogar').texts]).toEqual([{}, {}]);
+    expect(draftOrder(changed, [], texts).texts).toEqual({ 'menu.play': 'Correr', 'biome.gelo': 'Gelo' });
+    const renamed = withText({ ...config, rules: { ...config.rules, elementals: [{ ...config.rules.elementals[0], name: 'Flecha' }] } }, texts[1], 'Neve');
+    const scene = { ...slots[0], key: 'scenes/gelo/background', group: 'Cenário: Gelo', label: 'Fundo' };
+    expect(namedSlots([slots[0], scene], renamed, texts).map(({ group, label }) => [group, label])).toEqual([['Elementais', 'Flecha'], ['Cenário: Neve', 'Fundo']]);
+  });
+
   it('mostra a chance de cada elemental pelo peso', () => {
     expect(chances(config)).toEqual([75, 25]);
     expect(chances({ ...config, rules: { ...config.rules, elementals: config.rules.elementals.map((item) => ({ ...item, weight: 0 })) } })).toEqual([0, 0]);
@@ -44,7 +59,7 @@ describe('jogos', () => {
   });
 
   it('manda à prévia o rascunho, só com os personagens ligados e as vagas preenchidas', () => {
-    const order = draftOrder(withAsset(config, slots[0], '/uploads/b.webp'), [...slots]);
+    const order = draftOrder(withAsset(config, slots[0], '/uploads/b.webp'), [...slots], texts);
     expect(order.assets).toEqual({ 'elementals/seta': '/uploads/b.webp' });
     expect(order.characters).toEqual([{ key: 'jonesy', name: 'Jonesy' }]);
     expect(order.rules.elementals[0]).toEqual({ key: 'seta', weight: 3, points: 20, seconds: 8 });

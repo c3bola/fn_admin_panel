@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita com cara de jogo",
+  "summary": "O personagem ficou bem maior, tudo ganhou animação, e o menu, a loja, os elementais e o ranking viraram telas de jogo. Os nomes e as frases agora são editados no painel.",
+  "version": "1.70.0",
+  "news": [
+    {
+      "title": "Textos do jogo",
+      "now": "A aba Textos troca os nomes e as frases do jogo: botões, cenários, avisos da corrida, falas da loja, nomes das moedas e dos pontos. Em branco, vale o original.",
+      "link": {
+        "label": "Abrir os Textos",
+        "route": "/jogos",
+        "query": {
+          "aba": "texts"
+        }
+      }
+    },
+    {
+      "title": "Raridade e poder dos elementais",
+      "now": "Além do nome, cada elemental tem a raridade e a descrição do poder para editar.",
+      "link": {
+        "label": "Abrir os Elementais",
+        "route": "/jogos",
+        "query": {
+          "aba": "elementals"
+        }
+      }
+    },
+    {
+      "title": "Fundos e logotipo do jogo",
+      "now": "Em Imagens e sons, o grupo Telas recebe o logotipo e os fundos do menu, da loja, dos elementais e do ranking. Sem arquivo, o jogo desenha o próprio fundo.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos",
+        "query": {
+          "aba": "files"
+        }
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "title": "Nomes novos em Imagens e sons",
+      "before": "A lista de arquivos mostrava o nome original de personagens, elementais e cenários, mesmo depois de trocado.",
+      "now": "Mostra o nome que está valendo.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos",
+        "query": {
+          "aba": "files"
+        }
+      }
+    }
+  ],
+  "todo": [
+    "Se quiser, crie os fundos da loja, do menu, dos elementais e do ranking (1080 × 1920) e o logotipo, e envie em Imagens e sons."
+  ]
+}

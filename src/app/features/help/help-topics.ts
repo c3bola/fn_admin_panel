@@ -503,7 +503,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'jogo-no-telegram', question: 'Como coloco o jogo dentro do Telegram?',
         steps: ['No BotFather, envie /newgame, escolha o bot e mande título, descrição e a capa de 640 × 360.', 'Escolha um nome curto e escreva o mesmo nome em Comunidade > Jogos, na aba “Telegram”.', 'Ainda no BotFather, envie /setinline para o botão “Desafiar amigos” funcionar.', 'Salve e envie /games no grupo.'],
-        notes: ['Cada grupo tem o próprio ranking, que começa quando alguém joga pela mensagem enviada nele.', 'O placar só vai para o grupo depois da conferência. Se você recusar uma partida já aprovada, o placar dela sai.', 'Quem saiu dos rankings no Elementário joga e ganha pontos, mas não aparece no grupo.'],
+        notes: ['Cada grupo tem o próprio ranking, que começa quando alguém joga pela mensagem enviada nele.', 'O placar só vai para o grupo depois da conferência. Se você recusar uma partida já aprovada, o placar dela sai.', 'O “Fulano marcou X” é uma mensagem do próprio Telegram: sai quando a pessoa passa do recorde dela naquele grupo.', 'Quem saiu dos rankings no Elementário joga e ganha pontos, mas não aparece no grupo. Dentro do jogo há um botão para aparecer só nos jogos.'],
         links: [{ label: 'Abrir a aba Telegram', route: '/jogos', query: { aba: 'telegram' } }],
       },
       {
@@ -521,8 +521,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',
         steps: ['Abra Comunidade > Jogos e a aba “Imagens e sons”.', 'Escolha o grupo, envie o arquivo na medida indicada e salve.'],
-        notes: ['Remover volta ao original.', 'Personagens e elementais são folhas com vários quadros: a quantidade e a ordem deles precisam continuar iguais.'],
+        notes: ['Remover volta ao original.', 'Em “Telas” ficam o logotipo e os fundos do menu, da loja, dos elementais e do ranking. Sem arquivo, o jogo desenha o fundo.', 'Personagens e elementais são folhas com vários quadros: a quantidade e a ordem deles precisam continuar iguais.'],
         links: [{ label: 'Abrir Imagens e sons', route: '/jogos', query: { aba: 'files' } }],
+      },
+      {
+        id: 'textos-do-jogo', question: 'Como mudo os nomes e as frases do jogo?',
+        steps: ['Abra Comunidade > Jogos.', 'O nome, a raridade e o poder de cada elemental ficam em “Elementais”; os personagens, em “Ajustes”; o resto, em “Textos”.', 'Escreva e salve. Em branco, volta ao original.'],
+        notes: ['Os nomes das moedas em branco seguem o FortCards.'],
+        links: [{ label: 'Abrir os Textos', route: '/jogos', query: { aba: 'texts' } }, { label: 'Abrir os Elementais', route: '/jogos', query: { aba: 'elementals' } }],
       },
     ],
   },
