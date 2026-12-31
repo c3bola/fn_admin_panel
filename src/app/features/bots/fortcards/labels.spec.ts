@@ -1,4 +1,4 @@
-import { changedCards, packRangeError, parseTimes, periodOptions, questState, repeatLabel, scheduleError, toggled } from './labels';
+import { changedCards, packRangeError, parseTimes, periodOptions, QUEST_GROUPS, QUEST_KINDS, questState, questText, repeatLabel, scheduleError, toggled } from './labels';
 
 describe('FortCards', () => {
   it('confere a quantidade de cards do pacotinho', () => {
@@ -48,5 +48,15 @@ describe('FortCards', () => {
 
   it('diz quantos cards mudaram', () => {
     expect([0, 1, 1200].map(changedCards)).toEqual(['Nenhum card precisou mudar.', '1 card alterado.', '1.200 cards alterados.']);
+  });
+});
+
+describe('missões por assunto', () => {
+  it('todo tipo está em um assunto só e tem texto sugerido que cabe', () => {
+    const listed = QUEST_GROUPS.flatMap(({ kinds }) => kinds);
+    expect([...listed].sort()).toEqual(Object.keys(QUEST_KINDS).sort());
+    for (const kind of listed) expect(questText(kind, 10_000_000).description.length).toBeLessThanOrEqual(190);
+    expect([questText('game_run', 1).description, questText('game_run', 3).description]).toEqual(['Complete 1 corrida no jogo.', 'Complete 3 corridas no jogo.']);
+    expect(questText('join', 1, 'Canal X').description).toContain('Canal X');
   });
 });

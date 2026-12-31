@@ -1,25 +1,43 @@
-import { GameAssetSlot, GameCharacterUnlock, GameConfig, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameTextSlot } from '../../core/api/generated';
+import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
-export interface Control { key: NumberKey; label: string; hint: string; min: number; max: number; step: number; unit: string }
+export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
 /** Os limites são os do contrato. */
 export const CONTROLS: Control[] = [
-  { key: 'startSpeed', label: 'Velocidade no começo', hint: 'A do original é 330.', min: 200, max: 700, step: 10, unit: 'px/s' },
-  { key: 'maxSpeed', label: 'Velocidade máxima', hint: 'Acima de 750 fica difícil enxergar o próximo buraco no celular.', min: 200, max: 1000, step: 10, unit: 'px/s' },
-  { key: 'secondsToMax', label: 'Tempo até a velocidade máxima', hint: 'Quanto menor, mais rápido o jogo aperta.', min: 10, max: 900, step: 10, unit: 's' },
-  { key: 'jumpHeight', label: 'Altura do pulo', hint: 'O personagem tem 88 px.', min: 110, max: 220, step: 5, unit: 'px' },
-  { key: 'gapSize', label: 'Tamanho dos buracos', hint: 'O espaço entre as plataformas. Nunca passa do que um pulo simples alcança.', min: 40, max: 160, step: 5, unit: '%' },
-  { key: 'hazardRate', label: 'Obstáculos', hint: 'Chance de cada espaço livre receber um.', min: 0, max: 100, step: 1, unit: '%' },
-  { key: 'coinRate', label: 'Moedas', hint: 'Chance de cada plataforma receber moedas.', min: 0, max: 100, step: 5, unit: '%' },
-  { key: 'coinPoints', label: 'Placar por moeda', hint: 'As moedas da corrida só contam no placar.', min: 0, max: 100, step: 1, unit: '' },
-  { key: 'pointsPerMetre', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
-  { key: 'elementalEvery', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
+  { key: 'stageMetres', group: 'Fases', label: 'Tamanho da fase', hint: 'A cada tantos metros um portal troca o cenário, os perigos e a mecânica. Com 200, a primeira volta pelos cinco cenários tem 1.000 metros.', min: 60, max: 1000, step: 10, unit: 'm' },
+  { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 10, unit: '' },
+  { key: 'difficulty', group: 'Fases', label: 'Quanto a pista aperta', hint: 'De uma fase para a outra: buracos, obstáculos e trechos difíceis. Em zero, todas são como a primeira.', min: 0, max: 300, step: 10, unit: '%' },
+  { key: 'speedGrowth', group: 'Fases', label: 'Velocidade a mais por fase', hint: 'Depois da velocidade máxima, para a corrida nunca parar de apertar. Soma até 35%.', min: 0, max: 20, step: 0.5, unit: '%' },
+  { key: 'startSpeed', group: 'Velocidade', label: 'Velocidade no começo', hint: 'A do original é 330.', min: 200, max: 700, step: 10, unit: 'px/s' },
+  { key: 'maxSpeed', group: 'Velocidade', label: 'Velocidade máxima', hint: 'Acima de 750 fica difícil enxergar o próximo buraco no celular.', min: 200, max: 1000, step: 10, unit: 'px/s' },
+  { key: 'secondsToMax', group: 'Velocidade', label: 'Tempo até a velocidade máxima', hint: 'Quanto menor, mais rápido o jogo aperta.', min: 10, max: 900, step: 10, unit: 's' },
+  { key: 'jumpHeight', group: 'Pista', label: 'Altura do pulo', hint: 'O personagem tem 88 px.', min: 110, max: 220, step: 5, unit: 'px' },
+  { key: 'gapSize', group: 'Pista', label: 'Tamanho dos buracos', hint: 'O espaço entre as plataformas. Nunca passa do que um pulo simples alcança.', min: 40, max: 160, step: 5, unit: '%' },
+  { key: 'hazardRate', group: 'Pista', label: 'Obstáculos', hint: 'Chance de cada espaço livre receber um.', min: 0, max: 100, step: 1, unit: '%' },
+  { key: 'coinRate', group: 'Pista', label: 'Moedas', hint: 'Chance de cada plataforma receber moedas.', min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'coinPoints', group: 'Placar', label: 'Placar por moeda', hint: 'As moedas da corrida só contam no placar.', min: 0, max: 100, step: 1, unit: '' },
+  { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
+  { key: 'elementalEvery', group: 'Pista', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
 /** Como a pessoa consegue um personagem. */
 export const UNLOCKS: { value: GameCharacterUnlock; label: string }[] = [{ value: 'free', label: 'Grátis' }, { value: 'total', label: 'Ao juntar pontos' }, { value: 'price', label: 'Comprado com pontos' }];
+/** O movimento do personagem nos menus. */
+export const ANIMATIONS: { value: GameAnimation; label: string }[] = [
+  { value: 'run', label: 'Correndo' }, { value: 'jump', label: 'Pulando' }, { value: 'idle', label: 'Parado' }, { value: 'spin', label: 'Pirueta' }, { value: 'celebrate', label: 'Comemorando' }, { value: 'dash', label: 'Turbo' },
+];
+type Switch = { [Key in keyof GameEffects]: GameEffects[Key] extends boolean ? Key : never }[keyof GameEffects];
+export const EFFECT_LEVELS: { key: Exclude<keyof GameEffects, Switch>; label: string; hint: string }[] = [
+  { key: 'particles', label: 'Partículas', hint: 'Faíscas, folhas, neve e poeira.' }, { key: 'shake', label: 'Tremor da tela', hint: 'Ao bater, queimar um obstáculo e perder o escudo.' }, { key: 'flash', label: 'Clarão', hint: 'Ao pegar algo, trocar de fase e cair. Um clarão forte incomoda algumas pessoas.' },
+];
+export const EFFECT_SWITCHES: { key: Switch; label: string; hint: string }[] = [
+  { key: 'bursts', label: 'Animação ao pegar um elemental', hint: 'Cada um tem a sua, em tela cheia, atrás das plataformas. Dá para trocar por uma sua em Imagens e sons.' },
+  { key: 'trails', label: 'Rastro', hint: 'Atrás do personagem com um poder ou no turbo.' }, { key: 'speedLines', label: 'Riscos de velocidade', hint: 'Aparecem conforme a corrida acelera.' },
+  { key: 'confetti', label: 'Papel picado', hint: 'No recorde, no prêmio e no personagem novo.' }, { key: 'vibration', label: 'Vibração do celular', hint: 'O iPhone não deixa sites vibrarem.' },
+];
+/** `cupons`, `estrelas` ou o card, com os nomes que as moedas têm no FortCards. */
+export const prizeName = (key: GamePrizeKey, coins: Record<string, string>): string => key === 'card' ? 'Card' : coins[key];
 /** O que o BotFather aceita como nome curto. */
 const SHORT_NAME = /^[A-Za-z0-9_]{3,30}$/;
-export const COINS: Record<string, string> = { coupon: 'Cupons', star: 'Estrelas', vbuck: 'V-Bucks' };
 export const RUN_STATUS: Record<GameRunStatus, { label: string; badge: string }> = {
   review: { label: 'Esperando você', badge: 'bg-amber-500/10 text-amber-400' }, rejected: { label: 'Recusada', badge: 'bg-red-500/10 text-red-400' }, approved: { label: 'Aprovada', badge: 'bg-green-500/10 text-green-400' },
 };
@@ -29,7 +47,7 @@ export const REASONS: Record<GameReviewItem['reason'], { label: string; isProof:
   robotic: { label: 'Parece um robô', isProof: false }, slow: { label: 'Câmera lenta', isProof: false }, pauses: { label: 'Pausas demais', isProof: false }, gaps: { label: 'Sem acompanhamento', isProof: false }, high: { label: 'Placar muito alto', isProof: false },
 };
 
-export const inputOf = ({ title, description, imageUrl, isEnabled, config, defaults, bots }: GameDetails): GameInput => ({ title, description, imageUrl: imageUrl === defaults.imageUrl ? null : imageUrl, isEnabled, config,
+export const inputOf = ({ title, description, imageUrl, isEnabled, isOnSite, config, defaults, bots }: GameDetails): GameInput => ({ title, description, imageUrl: imageUrl === defaults.imageUrl ? null : imageUrl, isEnabled, isOnSite, config,
   telegram: Object.fromEntries(bots.flatMap(({ id, shortName }) => shortName ? [[id, shortName]] : [])) });
 
 /** Chance de cada elemental, em %, na mesma ordem. */
@@ -40,18 +58,51 @@ export function chances(config: GameConfig): number[] {
 
 /** O que impede de salvar, ou nulo. As regras finas são da API. */
 export function gameProblem({ title, config, telegram }: GameInput): string | null {
-  const { rules, characters, shop, rewards } = config;
+  const { rules, characters, tracks, prizes, shop, rewards, assets } = config;
   if (!title.trim()) return 'Dê um título ao jogo.';
   for (const { key, label, min } of CONTROLS) if (!(rules[key] >= min)) return `${label}: use um número a partir de ${min}.`;
   if (rules.maxSpeed < rules.startSpeed) return 'A velocidade máxima não pode ser menor que a do começo.';
   if (rules.elementals.some(({ name }) => !name.trim()) || characters.some(({ name }) => !name.trim())) return 'Todo elemental e personagem precisa de um nome.';
+  if (tracks.some(({ name }) => !name.trim())) return 'Toda música precisa de um nome.';
   if (!characters.some(({ isEnabled }) => isEnabled)) return 'Deixe pelo menos um personagem ligado.';
   if (!characters.some(({ isEnabled, unlock }) => isEnabled && unlock === 'free')) return 'Deixe pelo menos um personagem ligado e grátis: é com ele que todos começam.';
   if (characters.some(({ unlock, amount }) => unlock !== 'free' && !(amount >= 1))) return 'Diga quantos pontos cada personagem bloqueado pede.';
+  if (tracks.some(({ unlock, amount }) => unlock !== 'free' && !(amount >= 1))) return 'Diga quantos pontos cada música bloqueada pede.';
+  const noSheet = characters.find(({ key }) => isOwnKey(key) && !assets[`players/${key}`]);
+  if (noSheet) return `Envie a folha de animação de ${noSheet.name}, em Personagens.`;
+  const noFile = tracks.find(({ key }) => !assets[`music/${key}`]);
+  if (noFile) return `Envie o arquivo da música ${noFile.name}, em Músicas.`;
+  if (prizes.items.some(({ chance, amount, perDay }) => !(chance >= 0 && chance <= 100 && amount >= 1 && perDay >= 1))) return 'Nos prêmios, a chance vai de 0 a 100, e a quantidade e o máximo por dia começam em 1.';
   if (Object.values(telegram ?? {}).some((name) => !SHORT_NAME.test(name))) return 'O nome curto do jogo tem de 3 a 30 letras, números ou _, igual ao do BotFather.';
   if (!(rewards.scorePerPoint >= 1)) return 'O placar por ponto precisa ser 1 ou mais.';
   if (shop.items.some(({ amount, price, perDay }) => !(amount >= 1 && price >= 1 && perDay >= 1))) return 'Na loja, quantidade, preço e trocas por dia começam em 1.';
   return null;
+}
+
+/** Marca as chaves criadas aqui: as que vieram com o jogo não podem ser excluídas. */
+const OWN = 'x-';
+export const isOwnKey = (key: string): boolean => key.startsWith(OWN);
+/** Uma chave a partir do nome, sem repetir nenhuma. Ela não muda depois: é o que liga quem comprou ao personagem ou à música. */
+export function newKey(name: string, taken: string[]): string {
+  const base = `${OWN}${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 22) || 'novo'}`;
+  let key = base;
+  for (let count = 2; taken.includes(key); count += 1) key = `${base}-${count}`;
+  return key;
+}
+/** Troca um item de lugar com o vizinho. */
+export function moved<Item>(items: Item[], index: number, step: number): Item[] {
+  const next = [...items];
+  if (next[index + step] !== undefined) [next[index], next[index + step]] = [next[index + step], next[index]];
+  return next;
+}
+
+export interface SupporterRow extends GameSupporterSettings { code: string; ownerName: string }
+/** Os códigos ativos, na ordem do jogo. O que ainda não foi configurado fica no fim, com um dos personagens. */
+export function supporterRows(codes: GameDetailsSupporterCodesInner[], items: GameSupporterSettings[], characters: GameCharacterSettings[]): SupporterRow[] {
+  const order = (id: number) => { const at = items.findIndex(({ codeId }) => codeId === id); return at < 0 ? items.length : at; };
+  const people = characters.filter(({ isEnabled }) => isEnabled);
+  return [...codes].sort((a, b) => order(a.id) - order(b.id)).map(({ id, code, ownerName }, index) => ({
+    ...(items.find(({ codeId }) => codeId === id) ?? { codeId: id, isEnabled: true, character: people[index % Math.max(1, people.length)]?.key ?? '', animation: 'idle' as const, message: '' }), code, ownerName }));
 }
 
 /** Dias de jogo no limite para pagar uma troca. */
@@ -64,7 +115,7 @@ export function groupsOf<Slot extends { group: string }>(slots: Slot[]): SlotGro
 }
 /** As vagas levam o nome que o elemental, o personagem ou o cenário tem hoje. */
 export function namedSlots(slots: GameAssetSlot[], config: GameConfig, texts: GameTextSlot[]): GameAssetSlot[] {
-  const names = new Map<string, string>([...config.rules.elementals.map(({ key, name }) => [`elementals/${key}`, name] as const), ...config.characters.map(({ key, name }) => [`players/${key}`, name] as const)]);
+  const names = new Map<string, string>([...config.rules.elementals.flatMap(({ key, name }) => [`elementals/${key}`, `effects/${key}`, `audio/elemental-${key}`].map((slot) => [slot, name] as const)), ...config.characters.flatMap(({ key, name }) => [[`players/${key}`, name], [`moves/${key}`, name]] as const), ...config.tracks.map(({ key, name }) => [`music/${key}`, name] as const)]);
   return slots.map((slot) => {
     const biome = /^scenes\/(\w+)\//.exec(slot.key)?.[1];
     const text = biome && texts.find(({ key }) => key === `biome.${biome}`);
@@ -80,18 +131,18 @@ export function withText(config: GameConfig, { key, defaultText }: GameTextSlot,
 }
 
 /** Troca um arquivo. Nulo volta ao original. */
-export function withAsset(config: GameConfig, { key, defaultUrl }: GameAssetSlot, url: string | null | undefined): GameConfig {
+export function withAsset(config: GameConfig, { key, defaultUrl }: Pick<GameAssetSlot, 'key' | 'defaultUrl'>, url: string | null | undefined): GameConfig {
   const { [key]: _old, ...assets } = config.assets;
   return { ...config, assets: url && url !== defaultUrl ? { ...assets, [key]: url } : assets };
 }
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
-export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay }
+export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   return {
-    type: 'elementario:jogo', rules: { ...numbers, elementals: elementals.map(({ key, weight, points, seconds }) => ({ key, weight, points, seconds })) },
-    elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name }) => ({ key, name })),
+    type: 'elementario:jogo', rules: { ...numbers, elementals: elementals.map(({ key, weight, points, seconds }) => ({ key, weight, points, seconds })), prizes: config.prizes.items.map(({ isEnabled, chance }) => config.prizes.isEnabled && isEnabled ? chance : 0) }, effects: config.effects,
+    elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
     assets: Object.fromEntries(slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; })),
     texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };

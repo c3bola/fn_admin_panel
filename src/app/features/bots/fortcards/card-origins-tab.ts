@@ -7,7 +7,7 @@ import { request, toast } from '../../../shared/utils/feedback';
 
 const WHEN: Record<FortcardsCardOriginKey, string> = {
   coupon: 'Saiu de um pacotinho do /card, no bot ou no site.', star: 'Saiu de um pacotinho do /estrela, no bot ou no site.', shop: 'Foi comprado na loja da coleção.', crew: 'Foi escolhido no /clube.',
-  live: 'Saiu de um resgate de Pontos do Canal numa live.', trade: 'Veio de uma troca com outra pessoa.', delivery: 'Foi dado por alguém da equipe, pelo painel.',
+  live: 'Saiu de um resgate de Pontos do Canal numa live.', trade: 'Veio de uma troca com outra pessoa.', delivery: 'Foi dado por alguém da equipe, pelo painel.', game: 'Foi achado na pista de um jogo.',
 };
 
 /** O ícone que diz como a pessoa conseguiu cada card do álbum dela, no site. */

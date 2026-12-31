@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideArrowLeftRight as Trades, LucideGift as Gift, LucideLayers as Layers, LucideDynamicIcon, LucidePalette as Palette, LucideUsers as Users } from '@lucide/angular';
 import { SessionService } from '../../../core/auth/session.service';
@@ -75,7 +75,12 @@ export class FortcardsPageComponent {
   readonly Trades = Trades;
   readonly Users = Users;
 
+  private readonly quests = viewChild(FortcardsQuestsComponent);
+
   constructor() { void this.loadSummary(); }
+
+  /** Só a missão aberta tem um rascunho: as outras páginas salvam em janelas ou no próprio formulário. */
+  hasUnsavedChanges(): boolean { return this.quests()?.hasChanges() ?? false; }
 
   async loadSummary() { this.summary.set(await request(this.api.getFortcardsSummary()) ?? null); }
 }

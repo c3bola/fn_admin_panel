@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, namedSlots, withAsset, withText } from './games';
+import { gamePage, pageOfTab } from './game-pages';
+import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, supporterRows, withAsset, withText } from './games';
 
 const config = {
-  rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7,
+  rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
     elementals: [{ key: 'seta', name: 'Setinha', weight: 3, points: 20, seconds: 8 }, { key: 'rocha', name: 'Rocha', weight: 1, points: 400, seconds: 9 }] },
-  characters: [{ key: 'jonesy', name: 'Jonesy', isEnabled: true, unlock: 'free', amount: 300 }, { key: 'demi', name: 'Demi', isEnabled: false, unlock: 'price', amount: 300 }],
+  characters: [{ key: 'jonesy', name: 'Jonesy', isEnabled: true, unlock: 'free', amount: 300, animation: 'run' }, { key: 'demi', name: 'Demi', isEnabled: false, unlock: 'price', amount: 300, animation: 'idle' }],
+  tracks: [], supporters: { inFooter: true, hasScreen: true, items: [{ codeId: 7, isEnabled: true, character: 'demi', animation: 'spin', message: 'Oi' }] },
+  prizes: { isEnabled: true, items: [{ key: 'coupon', isEnabled: true, chance: 10, amount: 1, perDay: 1 }, { key: 'star', isEnabled: false, chance: 4, amount: 1, perDay: 1 }] },
+  effects: { particles: 100, shake: 0, flash: 100, bursts: true, trails: true, speedLines: true, confetti: true, vibration: true },
   rewards: { scorePerPoint: 50, maxPointsPerRun: 150, maxPointsPerDay: 300, reviewAbove: 0 },
   shop: { isEnabled: true, items: [{ coin: 'coupon', isEnabled: true, amount: 1, price: 150, perDay: 1 }] },
   assets: {},
@@ -61,8 +65,31 @@ describe('jogos', () => {
   it('manda à prévia o rascunho, só com os personagens ligados e as vagas preenchidas', () => {
     const order = draftOrder(withAsset(config, slots[0], '/uploads/b.webp'), [...slots], texts);
     expect(order.assets).toEqual({ 'elementals/seta': '/uploads/b.webp' });
-    expect(order.characters).toEqual([{ key: 'jonesy', name: 'Jonesy' }]);
+    expect(order.characters).toEqual([{ key: 'jonesy', name: 'Jonesy', animation: 'run' }]);
+    expect([order.rules.prizes, order.effects?.shake]).toEqual([[10, 0], 0]);
     expect(order.rules.elementals[0]).toEqual({ key: 'seta', weight: 3, points: 20, seconds: 8 });
+  });
+
+  it('cria chaves aceitas pela API, sem repetir, e pede os arquivos do que é novo', () => {
+    const key = newKey('Peixoto Çã!', []);
+    expect([key, newKey('Peixoto ca', [key]), newKey('!!!', [])]).toEqual(['x-peixoto-ca', 'x-peixoto-ca-2', 'x-novo']);
+    expect(newKey('a'.repeat(60), [newKey('a'.repeat(60), [])])).toMatch(/^[a-z0-9-]{1,30}$/);
+    expect([isOwnKey(key), isOwnKey('jonesy')]).toEqual([true, false]);
+    const added = { ...config.characters[0], key, name: 'Peixoto' };
+    expect(gameProblem(input({ characters: [...config.characters, added] }))).toContain('Peixoto');
+    expect(gameProblem(input({ characters: [...config.characters, added], assets: { [`players/${key}`]: '/uploads/p.webp' } }))).toBeNull();
+    expect(gameProblem(input({ tracks: [{ key: 'x-rock', name: 'Rock', isEnabled: true, unlock: 'free', amount: 300 }] }))).toContain('Rock');
+    expect(gameProblem(input({ prizes: { isEnabled: true, items: [{ ...config.prizes.items[0], chance: 120 }] } }))).toContain('prêmios');
+  });
+
+  it('reordena, e mostra todo código de apoiador ativo', () => {
+    expect([moved([1, 2, 3], 2, -1), moved([1, 2, 3], 0, -1)]).toEqual([[1, 3, 2], [1, 2, 3]]);
+    const rows = supporterRows([{ id: 3, code: 'NOVO', ownerName: 'Ana' }, { id: 7, code: 'FNBR', ownerName: 'Bia' }], config.supporters.items, config.characters);
+    expect(rows.map(({ code, character, message }) => [code, character, message])).toEqual([['FNBR', 'demi', 'Oi'], ['NOVO', 'jonesy', '']]);
+  });
+
+  it('os endereços antigos abrem a página certa', () => {
+    expect([pageOfTab('files'), pageOfTab('runs'), pageOfTab(undefined), gamePage('nada').id]).toEqual(['arquivos', 'partidas', 'visao-geral', 'visao-geral']);
   });
 
   it('traduz tempo e preço', () => {

@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita com fases, prêmios e apoiadores",
+  "summary": "A corrida agora tem fases com cenários, perigos e mecânicas diferentes, prêmios na pista, músicas, guia, ranking separado por grupo e códigos de apoiador. No painel, os Jogos viraram uma seção, e as missões ganharam uma tela nova.",
+  "version": "1.71.0",
+  "news": [
+    {
+      "title": "Personagens novos",
+      "now": "Dá para adicionar personagens, escolher a animação de cada um nos menus e a ordem em que aparecem.",
+      "link": {
+        "label": "Abrir os Personagens",
+        "route": "/jogos/personagens"
+      }
+    },
+    {
+      "title": "Cadastro de músicas",
+      "now": "Envie o arquivo e diga se a música é grátis, liberada ao juntar pontos ou comprada.",
+      "link": {
+        "label": "Abrir as Músicas",
+        "route": "/jogos/musicas"
+      }
+    },
+    {
+      "title": "Fases e dificuldade",
+      "now": "Tamanho da fase, quanto a pista aperta, velocidade a mais e pontos por fase, com o jogo ao lado para experimentar.",
+      "link": {
+        "label": "Abrir Corrida e fases",
+        "route": "/jogos/corrida"
+      }
+    },
+    {
+      "title": "Controle dos efeitos",
+      "now": "Partículas, tremor e clarão têm intensidade; animações, rastro, riscos, papel picado e vibração ligam e desligam.",
+      "link": {
+        "label": "Abrir os Efeitos",
+        "route": "/jogos/efeitos"
+      }
+    },
+    {
+      "title": "Apoiadores do jogo",
+      "now": "Escolha o personagem, a animação e a fala de cada código, e se aparecem no rodapé, na tela ou nos dois.",
+      "link": {
+        "label": "Abrir os Apoiadores do jogo",
+        "route": "/jogos/apoiadores"
+      }
+    },
+    {
+      "title": "Mostrar no site",
+      "now": "Uma chave tira o jogo do site do Elementário e o deixa só no Telegram.",
+      "link": {
+        "label": "Abrir a Visão geral",
+        "route": "/jogos/visao-geral"
+      }
+    },
+    {
+      "title": "Copiar uma missão",
+      "now": "Uma missão pode ser copiada, e ligada ou desligada direto na lista. A lista também tem busca e filtros.",
+      "link": {
+        "label": "Abrir as missões",
+        "route": "/bots/fortcards/colecao/quests"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Jogos virou uma seção do menu",
+      "before": "Era um item da Comunidade, com tudo em abas.",
+      "now": "É uma seção própria, com uma página por assunto. O que não foi salvo continua ali ao passar de uma página para outra, e um Salvar grava tudo.",
+      "link": {
+        "label": "Abrir os Jogos",
+        "route": "/jogos/visao-geral"
+      }
+    },
+    {
+      "title": "Cadastro de missões",
+      "before": "Era uma janela pequena, com uma lista longa de tipos.",
+      "now": "É uma página inteira, em quatro passos, com os tipos separados por assunto, texto sugerido e prévia.",
+      "link": {
+        "label": "Abrir as missões",
+        "route": "/bots/fortcards/colecao/quests"
+      }
+    }
+  ],
+  "todo": [
+    "Os códigos de apoiador já aparecem no jogo, no rodapé e na tela. Confira o personagem e a fala de cada um em Jogos > Apoiadores.",
+    "Para deixar o jogo com a sua arte, siga o guia de artes: movimentos extras, animações dos elementais e fundos dos cenários."
+  ]
+}

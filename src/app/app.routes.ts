@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanDeactivateFn, Router, Routes } from '@angular/router';
 import { accessGuard, authGuard } from './core/auth/auth.guard';
 import { collectionPage } from './features/bots/fortcards/collection-pages';
+import { pageOfTab } from './features/games/game-pages';
 import { confirmAction } from './shared/utils/feedback';
 
 export interface HasUnsavedChanges {
@@ -59,7 +60,9 @@ export const routes: Routes = [
       { path: 'fortcards/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/story-fabric-page').then((m) => m.StoryFabricPageComponent) },
       { path: 'streamers', redirectTo: 'streamers/twitch', pathMatch: 'full' },
       { path: 'streamers/twitch', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/streamers/twitch-page').then((m) => m.TwitchPageComponent) },
-      { path: 'jogos', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPageComponent) },
+      { path: 'jogos', pathMatch: 'full', redirectTo: ({ queryParams }) => `/jogos/${pageOfTab(queryParams['aba'])}` },
+      // As páginas do jogo dividem um rascunho: a pergunta de sair sem salvar só vale ao deixar a seção.
+      { path: 'jogos/:page', runGuardsAndResolvers: () => false, canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
       { path: 'awards', loadComponent: () => import('./features/community/awards/awards-list-page').then((m) => m.AwardsListPageComponent) },
       { path: 'awards/:eventId', loadComponent: () => import('./features/community/awards/awards-detail-page').then((m) => m.AwardsDetailPageComponent) },
@@ -79,7 +82,7 @@ export const routes: Routes = [
       { path: 'conteudo', loadComponent: () => import('./features/bots/fortme/contents/contents-page').then((m) => m.ContentsPageComponent) },
       // As abas de antes: `?aba=quests` ainda está em notas e favoritos.
       { path: 'colecao', pathMatch: 'full', redirectTo: ({ params, queryParams }) => inject(Router).createUrlTree(['/bots', params['botId'], 'colecao', collectionPage(queryParams['aba']).id]) },
-      { path: 'colecao/:aba', loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
+      { path: 'colecao/:aba', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortcards/fortcards-page').then((m) => m.FortcardsPageComponent) },
       { path: 'loja', loadComponent: () => import('./features/bots/lojarl/lojarl-page').then((m) => m.LojarlPageComponent) },
       { path: 'loja-fortnite', loadComponent: () => import('./features/bots/lojafortnite/lojafortnite-page').then((m) => m.LojafortnitePageComponent) },
       { path: 'cards', redirectTo: ({ params }) => inject(Router).createUrlTree(['/ferramentas/fabric'], { queryParams: { bot: params['botId'] } }) },

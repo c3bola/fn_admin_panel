@@ -1,0 +1,28 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AssetUrlPipe } from '../../../shared/utils/format';
+import { GameDraft } from '../game-draft';
+
+@Component({
+  selector: 'app-game-telegram',
+  imports: [AssetUrlPipe, FormsModule],
+  host: { class: 'block' },
+  template: `
+    @let game = draft.saved()!;
+    <div class="grid xl:grid-cols-2 gap-6 items-start">
+      <section class="panel p-5 space-y-4"><h2 class="panel-title">Nome curto em cada bot</h2>
+        <p class="text-xs text-gray-400">O mesmo nome que você criou no BotFather. Sem ele, o /games daquele bot mostra só o link do site.</p>
+        @for (bot of game.bots; track bot.id) { <label class="block"><span class="field-label">{{ bot.name }} ({{ bot.username }})</span><input class="field" maxlength="30" autocomplete="off" placeholder="infinito" [ngModel]="draft.form()!.telegram?.[bot.id] ?? ''" (ngModelChange)="draft.setShortName(bot.id, $event)"></label> }
+        @empty { <p class="text-sm text-gray-500">Nenhum bot da família do FortMe está ativo.</p> }</section>
+      <section class="panel p-5 space-y-4"><h2 class="panel-title">Como criar o jogo no Telegram</h2>
+        <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-300">
+          <li>Abra o <a class="text-purple-300 hover:underline" href="https://t.me/BotFather" target="_blank" rel="noopener">BotFather</a>, envie <b>/newgame</b>, aceite as regras e escolha o bot.</li>
+          <li>Mande o título e a descrição. São eles que aparecem na mensagem do jogo, e não os daqui.</li>
+          <li>Mande a capa de 640 × 360 abaixo. Quando ele pedir um GIF, envie <b>/empty</b>.</li>
+          <li>Escolha o nome curto, como <b>infinito</b>, e escreva o mesmo nome aqui ao lado.</li>
+          <li>Envie <b>/setinline</b>, escolha o bot e escreva um texto como “Escolha um jogo”. É o que faz funcionar o botão “Desafiar amigos”.</li>
+          <li>Salve e envie <b>/games</b> num grupo. O placar daquele grupo começa ali.</li></ol>
+        <a class="block" target="_blank" rel="noopener" [href]="game.telegramCoverUrl | assetUrl"><img [src]="game.telegramCoverUrl | assetUrl" alt="Capa do jogo para o BotFather" class="w-full max-w-sm rounded-xl border border-gray-800"><span class="text-xs text-purple-300">Abrir a capa para salvar</span></a></section>
+    </div>`,
+})
+export class GameTelegramComponent { readonly draft = inject(GameDraft); }

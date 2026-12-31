@@ -28,6 +28,8 @@ export function scheduleError(start: string, end: string, now = Date.now()): str
 }
 
 export const COINS: Record<FortcardsCoin, string> = { coupon: '🎟 Cupom', star: '⭐️ Estrela', vbuck: '💰 V-Bucks' };
+/** O limite do contrato. */
+export const MAX_QUEST_TARGET = 10_000_000;
 export const QUEST_ORDERS = [
   { value: 'position-asc', label: 'Número: crescente' }, { value: 'position-desc', label: 'Número: decrescente' },
   { value: 'created-asc', label: 'Mais antigas primeiro' }, { value: 'created-desc', label: 'Mais novas primeiro' },
@@ -41,6 +43,7 @@ export function packRangeError({ min, max }: FortcardsPackRange): string | null 
   return min > max ? 'O mínimo não pode ser maior que o máximo.' : null;
 }
 
+const RACE = 'Só valem corridas de 100 metros ou mais, feitas com a conta e aprovadas na conferência.';
 /** `target` é o nome da quantidade; sem ele, a missão não tem quantidade. `once` não se repetem, e `now` são as que olham como a pessoa está agora. */
 export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string; target?: string; once?: boolean; now?: boolean }> = {
   start: { label: 'Começar a jogar', hint: 'Concluída quando a pessoa abre a conta, no bot ou no site.', once: true, now: true },
@@ -65,8 +68,53 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   live_star: { label: 'Resgatar estrela em uma live', hint: 'Conta cada pacotinho de estrela entregue por Pontos do Canal da Twitch. Um resgate recusado não conta.', target: 'Resgates' },
   follow: { label: 'Seguir canais da Twitch', hint: 'A Twitch confirma quem segue. Vale um canal escolhido, de qualquer pessoa com “Sou streamer” ligado, ou qualquer canal de quem assina o Clubinho.', target: 'Canais seguidos', once: true, now: true },
   join: { label: 'Entrar em um canal ou grupo', hint: 'O bot precisa ser administrador do canal ou grupo para conferir quem entrou e quem saiu. Quem sai perde a recompensa, e os cards comprados com ela ficam bloqueados até a pessoa voltar.', once: true },
+  game_run: { label: 'Completar corridas', hint: `Conta cada corrida. ${RACE}`, target: 'Corridas' },
+  game_day: { label: 'Jogar em dias diferentes', hint: `Conta os dias com pelo menos uma corrida, no horário de Brasília. ${RACE}`, target: 'Dias' },
+  game_score: { label: 'Fazer um placar', hint: `Olha a melhor corrida. ${RACE}`, target: 'Placar numa corrida' },
+  game_distance: { label: 'Ir longe numa corrida', hint: `Olha a corrida mais longa. ${RACE}`, target: 'Metros numa corrida' },
+  game_metres: { label: 'Somar metros', hint: `Soma todas as corridas. ${RACE}`, target: 'Metros somados' },
+  game_stage: { label: 'Chegar a uma fase', hint: `A corrida começa na fase 1, e cada portal leva à seguinte. ${RACE}`, target: 'Número da fase' },
+  game_coin: { label: 'Pegar moedas da pista', hint: `Soma todas as corridas. ${RACE}`, target: 'Moedas' },
+  game_elemental: { label: 'Capturar elementais', hint: `Soma todas as corridas, com qualquer elemental. ${RACE}`, target: 'Elementais' },
+  game_legend: { label: 'Capturar o elemental mais raro', hint: `Conta só o último da lista, a Rocha do Vazio. ${RACE}`, target: 'Capturas' },
+  game_prize: { label: 'Achar um prêmio na pista', hint: 'Conta cada moeda ou card achado na pista e entregue. Os prêmios precisam estar ligados em Jogos > Prêmios na pista.', target: 'Prêmios' },
+  game_skin: { label: 'Comprar personagens', hint: 'Conta os personagens comprados com pontos. Os grátis e os liberados ao juntar pontos não contam.', target: 'Personagens' },
 };
-export const QUEST_OPTIONS = Object.entries(QUEST_KINDS).map(([value, { label }]) => ({ value: value as FortcardsQuestKind, label }));
+/** Os tipos por assunto, na ordem da tela. */
+export const QUEST_GROUPS: { label: string; kinds: FortcardsQuestKind[] }[] = [
+  { label: 'Coleção', kinds: ['pack', 'star', 'cards', 'receive', 'shop', 'evolve', 'crew', 'start', 'album'] },
+  { label: 'Trocas', kinds: ['trade', 'offer', 'wanted', 'mark'] },
+  { label: 'Comunidade e contas', kinds: ['join', 'like', 'liked', 'favorite', 'accounts'] },
+  { label: 'Twitch', kinds: ['follow', 'twitch', 'live_coupon', 'live_star'] },
+  { label: 'Jogos', kinds: ['game_run', 'game_day', 'game_score', 'game_distance', 'game_metres', 'game_stage', 'game_coin', 'game_elemental', 'game_legend', 'game_prize', 'game_skin'] },
+];
+export const questGroup = (kind: FortcardsQuestKind): string => QUEST_GROUPS.find(({ kinds }) => kinds.includes(kind))?.label ?? '';
+
+/** O que a tela escreve sozinha, enquanto a pessoa não escreve outra coisa. */
+const TEXTS: Record<FortcardsQuestKind, { title: string; one: string; many?: string }> = {
+  start: { title: 'Bem-vindo', one: 'Comece a sua coleção.' }, album: { title: 'O seu álbum', one: 'Crie o seu álbum.' },
+  cards: { title: 'Colecionador', one: 'Tenha 1 card no álbum.', many: 'Junte # cards diferentes.' }, pack: { title: 'Pacotinhos', one: 'Abra 1 pacotinho com cupom.', many: 'Abra # pacotinhos com cupom.' },
+  star: { title: 'Pacotinhos do Passe', one: 'Abra 1 pacotinho com estrela.', many: 'Abra # pacotinhos com estrela.' }, receive: { title: 'Álbum crescendo', one: 'Receba 1 card.', many: 'Receba # cards.' },
+  crew: { title: 'Skins do Clube', one: 'Resgate 1 skin do Clube.', many: 'Resgate # skins do Clube.' }, shop: { title: 'Dia de compras', one: 'Compre 1 card na loja.', many: 'Compre # cards na loja.' },
+  evolve: { title: 'Evolução', one: 'Evolua 1 skin.', many: 'Evolua # skins.' }, trade: { title: 'Bom negócio', one: 'Conclua 1 troca.', many: 'Conclua # trocas.' },
+  offer: { title: 'Na vitrine', one: 'Abra 1 troca.', many: 'Abra # trocas.' }, wanted: { title: 'Procura-se', one: 'Peça 1 card.', many: 'Peça # cards.' },
+  mark: { title: 'Aberto a trocas', one: 'Marque 1 card para troca.', many: 'Marque # cards para troca.' }, favorite: { title: 'Os preferidos', one: 'Favorite 1 card no site.', many: 'Favorite # cards no site.' },
+  like: { title: 'Curtidas', one: 'Curta 1 álbum no site.', many: 'Curta # álbuns no site.' }, liked: { title: 'Álbum famoso', one: 'Receba 1 curtida no seu álbum.', many: 'Receba # curtidas no seu álbum.' },
+  accounts: { title: 'Contas conectadas', one: 'Conecte 1 conta no site.', many: 'Conecte # contas no site.' }, twitch: { title: 'Conecte a Twitch', one: 'Conecte a sua conta da Twitch no site.' },
+  live_coupon: { title: 'Cupom na live', one: 'Resgate 1 cupom em uma live.', many: 'Resgate # cupons em lives.' }, live_star: { title: 'Estrela na live', one: 'Resgate 1 estrela em uma live.', many: 'Resgate # estrelas em lives.' },
+  follow: { title: 'Siga na Twitch', one: 'Siga 1 canal na Twitch.', many: 'Siga # canais na Twitch.' }, join: { title: 'Entre no canal', one: 'Entre no nosso canal e continue por lá.' },
+  game_run: { title: 'Corredor', one: 'Complete 1 corrida no jogo.', many: 'Complete # corridas no jogo.' }, game_day: { title: 'Presença na pista', one: 'Jogue em 1 dia.', many: 'Jogue em # dias diferentes.' },
+  game_score: { title: 'Placar alto', one: 'Faça 1 ponto numa corrida.', many: 'Faça # pontos no placar de uma corrida.' }, game_distance: { title: 'Maratona', one: 'Corra 1 metro sem cair.', many: 'Corra # metros sem cair.' },
+  game_metres: { title: 'Muito chão', one: 'Corra 1 metro no jogo.', many: 'Some # metros nas corridas.' }, game_stage: { title: 'Mais uma fase', one: 'Chegue à fase 1.', many: 'Chegue à fase # numa corrida só.' },
+  game_coin: { title: 'Bolso cheio', one: 'Pegue 1 moeda da pista.', many: 'Pegue # moedas da pista.' }, game_elemental: { title: 'Caçador de elementais', one: 'Capture 1 elemental no jogo.', many: 'Capture # elementais no jogo.' },
+  game_legend: { title: 'Achado lendário', one: 'Capture o elemental mais raro do jogo.', many: 'Capture # vezes o elemental mais raro do jogo.' }, game_prize: { title: 'Tesouro na pista', one: 'Ache 1 prêmio na pista do jogo.', many: 'Ache # prêmios na pista do jogo.' },
+  game_skin: { title: 'Visual novo', one: 'Compre 1 personagem do jogo.', many: 'Compre # personagens do jogo.' },
+};
+export function questText(kind: FortcardsQuestKind, target: number, channel?: string): { title: string; description: string } {
+  const { title, one, many } = TEXTS[kind];
+  if (channel) return { title, description: kind === 'join' ? `Entre em ${channel} e continue por lá.` : `Siga ${channel} na Twitch.` };
+  return { title, description: many && target !== 1 ? many.replace('#', () => (target || 1).toLocaleString('pt-BR')) : one };
+}
 
 export const REPEAT_OPTIONS: { value: FortcardsQuestRepeat; label: string; one: string; many: string }[] = [
   { value: 'hour', label: 'Horas', one: 'toda hora', many: 'horas' }, { value: 'day', label: 'Dias', one: 'todo dia', many: 'dias' },
