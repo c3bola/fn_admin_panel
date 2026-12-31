@@ -1,7 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameListItem, GameRulesSettings, GamesService, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameRulesSettings, GamesService, GameSupporterSettings, GameTextSlot, RenderTemplatesService } from '../../core/api/generated';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
+import { assetUrl } from '../../shared/utils/format';
+import { GamesMenu } from './games-menu';
 import { Control, draftOrder, gameProblem, inputOf, moved, namedSlots, newKey, supporterRows, withAsset, withText } from './games';
+import { fitSheet, rowsOf } from './sprite-sheet';
 
 type SlotKey = Pick<GameAssetSlot, 'key' | 'defaultUrl'>;
 type List = 'characters' | 'tracks';
@@ -11,11 +14,14 @@ type Listed<Key extends List> = GameConfig[Key][number];
 @Injectable()
 export class GameDraft {
   private readonly api = inject(GamesService);
-  readonly games = signal<GameListItem[]>([]);
+  private readonly media = inject(RenderTemplatesService);
+  private readonly menu = inject(GamesMenu);
   readonly saved = signal<GameDetails | null>(null);
   readonly form = signal<GameInput | null>(null);
   readonly loading = signal(true);
   readonly busy = signal(false);
+  /** A vaga da folha que está sendo ajustada. */
+  readonly fitting = signal<string | null>(null);
   readonly config = computed(() => this.form()?.config);
   readonly hasChanges = computed(() => { const [form, saved] = [this.form(), this.saved()]; return Boolean(form && saved && JSON.stringify(form) !== JSON.stringify(inputOf(saved))); });
   /** As vagas de arquivo com os nomes de agora, também os que ainda não foram salvos. */
@@ -24,22 +30,20 @@ export class GameDraft {
   readonly order = computed(() => { const config = this.config(); return config && draftOrder(config, this.saved()!.slots, this.saved()!.textSlots); });
   readonly supporters = computed(() => { const [saved, config] = [this.saved(), this.config()]; return saved && config ? supporterRows(saved.supporterCodes, config.supporters.items, config.characters) : []; });
 
-  async start() {
-    const games = await request(this.api.listGames());
-    if (games) this.games.set(games);
-    if (games?.length) await this.fetch(games[0].code);
-    this.loading.set(false);
-  }
-  private async fetch(code: string) {
+  private code = '';
+  async open(code: string) {
+    this.code = code;
+    this.saved.set(null);
+    this.form.set(null);
+    this.loading.set(true);
     const game = await request(this.api.getGame(code));
+    // Quem trocou de jogo enquanto este carregava já espera outro.
+    if (this.code !== code) return;
     if (game) this.show(game);
+    this.loading.set(false);
   }
   private show(game: GameDetails) { this.saved.set(game); this.form.set(inputOf(game)); }
 
-  async choose(code: string) {
-    if (this.hasChanges() && !(await confirmAction('Trocar de jogo?', 'As mudanças que você não salvou se perdem.', 'Trocar'))) return;
-    await this.fetch(code);
-  }
   /** Depois de uma decisão, só os números: o que está sendo editado fica como está. */
   async refreshStats() {
     const game = await request(this.api.getGame(this.saved()!.code));
@@ -79,6 +83,25 @@ export class GameDraft {
     this.set('supporters', { items: [...items.map(({ codeId, isEnabled, character, animation, message }) => ({ codeId, isEnabled, character, animation, message })), ...this.config()!.supporters.items.filter(({ codeId }) => !shown.has(codeId))] });
   }
 
+  /** A folha de um personagem. A que chega fora da medida é remontada aqui e enviada de novo: sem isso, ele sairia amassado. */
+  async setSheet(slot: SlotKey, url: string | null | undefined) {
+    this.setAsset(slot, url);
+    if (url) await this.fitSheet(slot, false);
+  }
+  async fitSheet(slot: SlotKey, isAsked = true) {
+    const url = this.url(slot.key);
+    if (!url || this.fitting()) return;
+    this.fitting.set(slot.key);
+    const fitted = await fitSheet(assetUrl(url)!, rowsOf(slot.key));
+    if (fitted.file) {
+      const asset = await request(this.media.uploadRenderAsset(fitted.file));
+      // Trocada de novo durante o ajuste, vale a última.
+      if (asset && this.url(slot.key) === url) { this.setAsset(slot, asset.url); toast('success', 'Folha ajustada à medida do jogo. Confira o personagem se mexendo e salve.'); }
+    } else if (fitted.problem) toast('warning', fitted.problem);
+    else if (isAsked) toast('success', 'Esta folha já está na medida.');
+    this.fitting.set(null);
+  }
+
   setText(slot: GameTextSlot, text: string) { this.configure((config) => withText(config, slot, text)); }
   setAsset(slot: SlotKey, url: string | null | undefined) { this.configure((config) => withAsset(config, slot, url)); }
   /** A vaga de um personagem ou de uma música que ainda não foi salva só existe aqui. */
@@ -95,6 +118,8 @@ export class GameDraft {
     this.busy.set(true);
     const result = await request(this.api.updateGame(saved.code, form), 'Jogo salvo. Vale nas próximas partidas.');
     this.busy.set(false);
-    if (result) this.show(result);
+    if (!result) return;
+    this.show(result);
+    this.menu.update(result.code, { title: result.title, imageUrl: result.imageUrl, isEnabled: result.isEnabled });
   }
 }

@@ -4,7 +4,7 @@ type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
 /** Os limites são os do contrato. */
 export const CONTROLS: Control[] = [
-  { key: 'stageMetres', group: 'Fases', label: 'Tamanho da fase', hint: 'A cada tantos metros um portal troca o cenário, os perigos e a mecânica. Com 200, a primeira volta pelos cinco cenários tem 1.000 metros.', min: 60, max: 1000, step: 10, unit: 'm' },
+  { key: 'stageMetres', group: 'Fases', label: 'Tamanho da fase', hint: 'A cada tantos metros um portal troca o cenário, os perigos e a mecânica. Com 200, a primeira volta pelos cinco cenários tem 1.000 metros. Para ver portais com mais frequência, diminua.', min: 60, max: 1000, step: 10, unit: 'm' },
   { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 10, unit: '' },
   { key: 'difficulty', group: 'Fases', label: 'Quanto a pista aperta', hint: 'De uma fase para a outra: buracos, obstáculos e trechos difíceis. Em zero, todas são como a primeira.', min: 0, max: 300, step: 10, unit: '%' },
   { key: 'speedGrowth', group: 'Fases', label: 'Velocidade a mais por fase', hint: 'Depois da velocidade máxima, para a corrida nunca parar de apertar. Soma até 35%.', min: 0, max: 20, step: 0.5, unit: '%' },
@@ -58,7 +58,7 @@ export function chances(config: GameConfig): number[] {
 
 /** O que impede de salvar, ou nulo. As regras finas são da API. */
 export function gameProblem({ title, config, telegram }: GameInput): string | null {
-  const { rules, characters, tracks, prizes, shop, rewards, assets } = config;
+  const { rules, characters, tracks, prizes, shop, rewards, assets, supporters } = config;
   if (!title.trim()) return 'Dê um título ao jogo.';
   for (const { key, label, min } of CONTROLS) if (!(rules[key] >= min)) return `${label}: use um número a partir de ${min}.`;
   if (rules.maxSpeed < rules.startSpeed) return 'A velocidade máxima não pode ser menor que a do começo.';
@@ -74,6 +74,7 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (noFile) return `Envie o arquivo da música ${noFile.name}, em Músicas.`;
   if (prizes.items.some(({ chance, amount, perDay }) => !(chance >= 0 && chance <= 100 && amount >= 1 && perDay >= 1))) return 'Nos prêmios, a chance vai de 0 a 100, e a quantidade e o máximo por dia começam em 1.';
   if (Object.values(telegram ?? {}).some((name) => !SHORT_NAME.test(name))) return 'O nome curto do jogo tem de 3 a 30 letras, números ou _, igual ao do BotFather.';
+  if (supporters.footerMode === 'rotate' && !(Number.isInteger(supporters.rotateMinutes) && supporters.rotateMinutes! >= 1 && supporters.rotateMinutes! <= 1440)) return 'Em Apoiadores, a troca do código vai de 1 a 1440 minutos.';
   if (!(rewards.scorePerPoint >= 1)) return 'O placar por ponto precisa ser 1 ou mais.';
   if (shop.items.some(({ amount, price, perDay }) => !(amount >= 1 && price >= 1 && perDay >= 1))) return 'Na loja, quantidade, preço e trocas por dia começam em 1.';
   return null;
@@ -97,7 +98,7 @@ export function moved<Item>(items: Item[], index: number, step: number): Item[] 
 }
 
 export interface SupporterRow extends GameSupporterSettings { code: string; ownerName: string }
-/** Os códigos ativos, na ordem do jogo. O que ainda não foi configurado fica no fim, com um dos personagens. */
+/** Os códigos liberados para os jogos, na ordem deste jogo. O que ainda não foi configurado fica no fim, com um dos personagens. */
 export function supporterRows(codes: GameDetailsSupporterCodesInner[], items: GameSupporterSettings[], characters: GameCharacterSettings[]): SupporterRow[] {
   const order = (id: number) => { const at = items.findIndex(({ codeId }) => codeId === id); return at < 0 ? items.length : at; };
   const people = characters.filter(({ isEnabled }) => isEnabled);

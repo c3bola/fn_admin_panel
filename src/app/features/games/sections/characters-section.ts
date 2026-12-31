@@ -27,9 +27,11 @@ import { ANIMATIONS, isOwnKey } from '../games';
           </div>
           <details [open]="isOwn(character.key) && !draft.url('players/' + character.key)"><summary class="text-xs text-purple-300 cursor-pointer">Arte do personagem</summary>
             <div class="grid grid-cols-2 gap-3 mt-3">
-              <div><span class="field-label">Corrida, pulo e queda</span><app-image-input height="h-28" fit="object-contain p-1" [clearable]="!!draft.config()!.assets['players/' + character.key]" [url]="draft.url('players/' + character.key)" (urlChange)="draft.setAsset(draft.slot('players/' + character.key), $event)" /><p class="text-[11px] text-gray-500 mt-1">1200 × 750 px: 6 colunas por 3 linhas.</p></div>
-              <div><span class="field-label">Movimentos extras</span><app-image-input height="h-28" fit="object-contain p-1" [url]="draft.url('moves/' + character.key)" (urlChange)="draft.setAsset(draft.slot('moves/' + character.key), $event)" /><p class="text-[11px] text-gray-500 mt-1">Opcional. 1200 × 1250 px: 6 colunas por 5 linhas.</p></div>
-            </div></details>
+              <div><span class="field-label">Corrida, pulo e queda</span><app-image-input height="h-28" fit="object-contain p-1" [clearable]="!!draft.config()!.assets['players/' + character.key]" [url]="draft.url('players/' + character.key)" (urlChange)="draft.setSheet(draft.slot('players/' + character.key), $event)" /><p class="text-[11px] text-gray-500 mt-1">1200 × 750 px: 6 colunas por 3 linhas.</p>
+                @if (draft.config()!.assets['players/' + character.key]) { <button type="button" class="text-xs text-purple-300 hover:underline disabled:opacity-50" [disabled]="!!draft.fitting()" (click)="draft.fitSheet(draft.slot('players/' + character.key))">{{ draft.fitting() === 'players/' + character.key ? 'Ajustando...' : 'Ajustar a folha' }}</button> }</div>
+              <div><span class="field-label">Movimentos extras</span><app-image-input height="h-28" fit="object-contain p-1" [clearable]="!!draft.config()!.assets['moves/' + character.key]" [url]="draft.url('moves/' + character.key)" (urlChange)="draft.setSheet(draft.slot('moves/' + character.key), $event)" /><p class="text-[11px] text-gray-500 mt-1">Opcional. 1200 × 1250 px: 6 colunas por 5 linhas.</p>
+                @if (draft.config()!.assets['moves/' + character.key]) { <button type="button" class="text-xs text-purple-300 hover:underline disabled:opacity-50" [disabled]="!!draft.fitting()" (click)="draft.fitSheet(draft.slot('moves/' + character.key))">{{ draft.fitting() === 'moves/' + character.key ? 'Ajustando...' : 'Ajustar a folha' }}</button> }</div>
+            </div><p class="text-[11px] text-gray-500 mt-2">Uma folha em outra proporção é remontada sozinha ao enviar. “Ajustar a folha” faz o mesmo com a que já estava aqui.</p></details>
         </section>
       }
       <section class="panel p-5 space-y-3 border-dashed"><h2 class="panel-title">Personagem novo</h2>

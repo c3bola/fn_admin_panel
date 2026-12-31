@@ -15,6 +15,7 @@ const PLACEMENTS: { id: SupporterPlacementKey; label: string; hint: string }[] =
   { id: 'footer', label: 'Rodapé dos sites', hint: 'Em todas as páginas do Elementário e do FortCards.' },
   { id: 'combos', label: 'Página Combos', hint: 'No topo da lista de combos.' },
   { id: 'card', label: 'Imagens dos bots', hint: 'Nas artes do Fabric com a camada do código, quando a camada segue esta regra. Códigos restritos a grupos só aparecem neles.' },
+  { id: 'games', label: 'Jogos', hint: 'No rodapé dos menus e na tela Apoiar de cada jogo. O personagem, a fala e a troca de cada código ficam em Jogos > Apoiadores.' },
 ];
 /** Códigos de apoiador da comunidade e onde cada um aparece. */
 @Component({
@@ -31,7 +32,7 @@ const PLACEMENTS: { id: SupporterPlacementKey; label: string; hint: string }[] =
         @for (rule of rules(); track rule.placement) {
           <div class="panel p-4 space-y-3">
             <div><p class="font-bold text-sm">{{ placementLabel(rule.placement) }}</p><p class="text-xs text-gray-500">{{ placementHint(rule.placement) }}</p></div>
-            <app-supporter-rule [label]="placementLabel(rule.placement) ?? ''" [codes]="codes() ?? []" [rule]="rule" (changed)="patch(rule, $event)"></app-supporter-rule>
+            <app-supporter-rule [label]="placementLabel(rule.placement) ?? ''" [codes]="codes() ?? []" [rule]="rule" [only]="rule.placement === 'games' ? gameModes : null" (changed)="patch(rule, $event)"></app-supporter-rule>
             <div class="flex items-center gap-3">
               <p class="flex-1 text-xs text-gray-400 truncate">{{ preview(rule) }}</p>
               <button type="button" class="btn-primary !py-1.5 text-xs" [disabled]="!dirty(rule) || !valid(rule) || savingRule() === rule.placement" (click)="saveRule(rule)">{{ savingRule() === rule.placement ? 'Salvando...' : 'Salvar' }}</button>
@@ -105,6 +106,8 @@ export class SupporterCodesComponent {
   readonly groups = signal<GroupSummary[]>([]);
   readonly choosing = signal(false);
   readonly Plus = Plus;
+  /** O fixo e a troca são escolhidos em cada jogo. */
+  readonly gameModes: SupporterPlacement.ModeEnum[] = ['all', 'group'];
 
   constructor() {
     void this.load();

@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
-import { CanDeactivateFn, Router, Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, CanDeactivateFn, Router, Routes } from '@angular/router';
 import { accessGuard, authGuard } from './core/auth/auth.guard';
 import { collectionPage } from './features/bots/fortcards/collection-pages';
-import { pageOfTab } from './features/games/game-pages';
+import { FIRST_GAME, gameRoute, pageOfTab } from './features/games/game-pages';
 import { confirmAction } from './shared/utils/feedback';
 
 export interface HasUnsavedChanges {
@@ -13,6 +13,9 @@ const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (component
   if (!component?.hasUnsavedChanges?.()) return true;
   return confirmAction('Sair sem salvar?', 'As alterações ainda não salvas nesta tela serão perdidas.', 'Sair');
 };
+
+/** `/jogos?aba=files`, de quando tudo era aba de uma página só. */
+const oldGameTab = ({ queryParams }: ActivatedRouteSnapshot) => queryParams['aba'] ? inject(Router).parseUrl(`/jogos/${FIRST_GAME}/${pageOfTab(queryParams['aba'])}`) : true;
 
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then((m) => m.LoginComponent) },
@@ -61,9 +64,10 @@ export const routes: Routes = [
       { path: 'fortcards/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/fortcards/story-fabric-page').then((m) => m.StoryFabricPageComponent) },
       { path: 'streamers', redirectTo: 'streamers/twitch', pathMatch: 'full' },
       { path: 'streamers/twitch', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/streamers/twitch-page').then((m) => m.TwitchPageComponent) },
-      { path: 'jogos', pathMatch: 'full', redirectTo: ({ queryParams }) => `/jogos/${pageOfTab(queryParams['aba'])}` },
-      // As páginas do jogo dividem um rascunho: a pergunta de sair sem salvar só vale ao deixar a seção.
-      { path: 'jogos/:page', runGuardsAndResolvers: () => false, canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPageComponent) },
+      { path: 'jogos', pathMatch: 'full', canActivate: [oldGameTab], loadComponent: () => import('./features/games/games-list-page').then((m) => m.GamesListPageComponent) },
+      { path: 'jogos/:code', pathMatch: 'full', redirectTo: ({ params }) => gameRoute(params['code']) },
+      // As páginas de um jogo dividem um rascunho: a pergunta de sair sem salvar só vale ao trocar de jogo ou deixar a seção.
+      { path: 'jogos/:code/:page', runGuardsAndResolvers: (from, to) => from.params['code'] !== to.params['code'], canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPageComponent) },
       { path: 'elementario', loadComponent: () => import('./features/elementario/elementario-page').then((m) => m.ElementarioPageComponent) },
       { path: 'awards', loadComponent: () => import('./features/community/awards/awards-list-page').then((m) => m.AwardsListPageComponent) },
       { path: 'awards/:eventId', loadComponent: () => import('./features/community/awards/awards-detail-page').then((m) => m.AwardsDetailPageComponent) },

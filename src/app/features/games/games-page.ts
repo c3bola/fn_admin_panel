@@ -1,5 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { LucideDynamicIcon, LucideExternalLink as ExternalLink } from '@lucide/angular';
 import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { GameDraft } from './game-draft';
@@ -18,16 +17,15 @@ import { GameTelegramComponent } from './sections/telegram-section';
 import { GameTextsComponent } from './sections/texts-section';
 import { GameTracksComponent } from './sections/tracks-section';
 
-/** A seção JOGOS do menu. O componente é o mesmo em todas as páginas dela: o que não foi salvo continua ali ao passar de uma para outra. */
+/** Um jogo. O componente é o mesmo em todas as páginas dela: o que não foi salvo continua ali ao passar de uma para outra. */
 @Component({
   selector: 'app-games-page',
-  imports: [FormsModule, GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameOverviewComponent, GamePrizesComponent, GameRaceComponent, GameRunsComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
+  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameOverviewComponent, GamePrizesComponent, GameRaceComponent, GameRunsComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
   providers: [GameDraft],
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
     <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
-      <app-page-header section="Jogos" [page]="current().label">
-        @if (draft.games().length > 1) { <select class="field !w-56" aria-label="Jogo" [ngModel]="draft.saved()?.code" (ngModelChange)="draft.choose($event)">@for (game of draft.games(); track game.code) { <option [value]="game.code">{{ game.title }}</option> }</select> }
+      <app-page-header section="Jogos" [parent]="{ label: draft.saved()?.title ?? code(), link: '/jogos' }" [page]="current().label">
         @if (draft.saved(); as game) { <a class="btn-ghost" target="_blank" rel="noopener" [href]="game.playUrl"><svg [lucideIcon]="ExternalLink" class="h-4 w-4"></svg> Abrir no site</a> }</app-page-header>
       @if (draft.form()) {
         @switch (current().id) {
@@ -40,16 +38,17 @@ import { GameTracksComponent } from './sections/tracks-section';
           <div class="sticky bottom-4 z-10 panel p-3 flex flex-wrap items-center justify-end gap-3 shadow-xl"><span class="text-xs text-gray-400 mr-auto">Mudanças sem salvar, desta e das outras páginas do jogo.</span>
             <button type="button" class="btn-primary" [disabled]="draft.busy()" (click)="draft.save()">{{ draft.busy() ? 'Salvando...' : 'Salvar' }}</button></div>
         }
-      } @else { <p class="p-8 text-center text-sm text-gray-500">{{ draft.loading() ? 'Carregando...' : 'Não foi possível carregar os jogos.' }}</p> }
+      } @else { <p class="p-8 text-center text-sm text-gray-500">{{ draft.loading() ? 'Carregando...' : 'Não foi possível carregar este jogo.' }}</p> }
     </div>`,
 })
 export class GamesPageComponent {
   readonly draft = inject(GameDraft);
+  readonly code = input.required<string>();
   readonly page = input<string>();
   readonly current = computed(() => gamePage(this.page()));
   readonly ExternalLink = ExternalLink;
 
-  constructor() { void this.draft.start(); }
+  constructor() { effect(() => { const code = this.code(); untracked(() => void this.draft.open(code)); }); }
 
   hasUnsavedChanges(): boolean { return this.draft.hasChanges(); }
   /** Sem devolver `false`: o Angular entenderia como um pedido para segurar a página, mesmo sem mudanças. */

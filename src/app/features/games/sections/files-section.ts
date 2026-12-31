@@ -3,6 +3,7 @@ import { ImageInputComponent } from '../../../shared/ui/image-input';
 import { AudioInputComponent } from '../../fortcards/audio-input';
 import { GameDraft } from '../game-draft';
 import { groupsOf } from '../games';
+import { isSheet } from '../sprite-sheet';
 
 @Component({
   selector: 'app-game-files',
@@ -15,12 +16,13 @@ import { groupsOf } from '../games';
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-4">@for (slot of group.slots; track slot.key) {
           @let isChanged = !!draft.config()!.assets[slot.key];
           <div>@if (slot.kind === 'audio') { <app-audio-input [label]="slot.label" [send]="draft.sendAudio" [url]="draft.url(slot.key)" (urlChange)="draft.setAsset(slot, $event)" /> }
-            @else { <span class="field-label">{{ slot.label }}</span><app-image-input fit="object-contain p-2" [clearable]="isChanged" [url]="draft.url(slot.key)" (urlChange)="draft.setAsset(slot, $event)" /> }
+            @else { <span class="field-label">{{ slot.label }}</span><app-image-input fit="object-contain p-2" [clearable]="isChanged" [url]="draft.url(slot.key)" (urlChange)="isSheet(slot.key) ? draft.setSheet(slot, $event) : draft.setAsset(slot, $event)" /> }
             <p class="text-[11px] text-gray-500 mt-1">{{ isChanged ? 'Trocado. ' : slot.defaultUrl ? '' : 'Vazio. ' }}{{ slot.hint }}</p></div> }</div></details>
     }`,
 })
 export class GameFilesComponent {
   readonly draft = inject(GameDraft);
+  readonly isSheet = isSheet;
   readonly groups = computed(() => groupsOf(this.draft.slots()));
   changed(slots: { key: string }[]): number { return slots.filter(({ key }) => this.draft.config()!.assets[key]).length; }
 }

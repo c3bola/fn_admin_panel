@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SupporterCode, SupporterPlacement } from '../../core/api/generated';
 
@@ -26,7 +26,7 @@ export function codesOf({ mode, codeIds }: CodeRule, codes: SupporterCode[]): Su
   imports: [FormsModule],
   template: `
     <div class="flex flex-wrap gap-1.5" role="radiogroup" [attr.aria-label]="'Regra de ' + label()">
-      @for (mode of modes; track mode.id) {
+      @for (mode of modes(); track mode.id) {
         <button type="button" role="radio" [attr.aria-checked]="rule().mode === mode.id" class="px-3 py-1.5 rounded-full border text-xs transition-colors"
           [class]="rule().mode === mode.id ? 'border-purple-500 bg-purple-600/30 text-white' : 'border-gray-800 text-gray-400 hover:text-white'" (click)="setMode(mode.id)">{{ mode.label }}</button>
       }
@@ -51,7 +51,9 @@ export class SupporterRuleComponent {
   readonly codes = input.required<SupporterCode[]>();
   readonly rule = input.required<CodeRule>();
   readonly changed = output<Partial<CodeRule>>();
-  readonly modes = MODES;
+  /** Os lugares que não aceitam todas as regras dizem quais aceitam. */
+  readonly only = input<SupporterPlacement.ModeEnum[] | null>(null);
+  readonly modes = computed(() => MODES.filter(({ id }) => this.only()?.includes(id) ?? true));
 
   hint() { return MODES.find((item) => item.id === this.rule().mode)?.hint; }
 

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-31",
+  "title": "Jogos: códigos de apoiador, menu e portais",
+  "summary": "Os códigos de apoiador dos jogos agora são escolhidos em Códigos de apoiador, o menu está pronto para mais de um jogo, os personagens não ficam mais amassados e a passagem pelo portal ficou clara.",
+  "version": "1.73.0",
+  "news": [
+    {
+      "title": "Menu pronto para mais jogos",
+      "now": "A seção Jogos tem uma lista com todos os jogos, e cada um tem as próprias páginas no menu. Um jogo novo aparece sozinho.",
+      "link": {
+        "label": "Abrir os Jogos",
+        "route": "/jogos"
+      }
+    },
+    {
+      "title": "Folha do personagem ajustada sozinha",
+      "now": "Uma folha enviada em outra proporção é remontada na medida do jogo, sem amassar o personagem. O botão “Ajustar a folha” faz o mesmo com as que já estavam lá. O fundo precisa ser transparente.",
+      "link": {
+        "label": "Abrir os Personagens",
+        "route": "/jogos/infinito/personagens"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Código do rodapé do jogo",
+      "before": "Trocava a cada 6 segundos, sem opção.",
+      "now": "Você escolhe: trocar a cada tantos minutos ou deixar um código fixo. Começa trocando a cada 1 minuto.",
+      "link": {
+        "label": "Abrir os Apoiadores do jogo",
+        "route": "/jogos/infinito/apoiadores"
+      }
+    }
+  ],
+  "todo": [
+    "Na arte do Jonesy, clique em “Ajustar a folha” nos movimentos extras e salve, ou remova o arquivo para usar o original.",
+    "Se quiser os portais com mais frequência, diminua “Tamanho da fase” em Corrida e fases. Com 200 metros, o primeiro aparece perto dos 20 segundos.",
+    "Confira os minutos da troca do código no rodapé, ou escolha um fixo."
+  ]
+}

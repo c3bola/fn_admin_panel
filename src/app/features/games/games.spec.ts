@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
-import { gamePage, pageOfTab } from './game-pages';
+import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
 import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, supporterRows, withAsset, withText } from './games';
 
 const config = {
@@ -51,6 +51,8 @@ describe('jogos', () => {
     expect(gameProblem(input({ characters: [jonesy, { ...demi, amount: 0 }] }))).toContain('pontos');
     expect(gameProblem({ ...input(), telegram: { fortme: 'nome com espaço' } })).toContain('BotFather');
     expect(gameProblem({ ...input(), telegram: { fortme: 'infinito' } })).toBeNull();
+    const footer = (rotateMinutes: number) => gameProblem(input({ supporters: { ...config.supporters, footerMode: 'rotate', rotateMinutes } }));
+    expect([footer(5), footer(1.5), footer(0)]).toEqual([null, expect.stringContaining('minutos'), expect.stringContaining('minutos')]);
     expect(gameProblem(input({ shop: { isEnabled: true, items: [{ ...config.shop.items[0], price: 0 }] } }))).toContain('loja');
   });
 
@@ -89,6 +91,8 @@ describe('jogos', () => {
   });
 
   it('os endereços antigos abrem a página certa', () => {
+    expect([gameRoute('corrida'), gameRoute('infinito'), gameRoute('outro')]).toEqual(['/jogos/infinito/corrida', '/jogos/infinito/visao-geral', '/jogos/outro/visao-geral']);
+    expect([gamePaths('/jogos/:code/:page')[0], gamePaths('/vip')]).toEqual(['/jogos/infinito/visao-geral', ['/vip']]);
     expect([pageOfTab('files'), pageOfTab('runs'), pageOfTab(undefined), gamePage('nada').id]).toEqual(['arquivos', 'partidas', 'visao-geral', 'visao-geral']);
   });
 
