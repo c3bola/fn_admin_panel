@@ -7,12 +7,14 @@ import { PreviewOrder } from './games';
 @Component({
   selector: 'app-game-preview',
   host: { '(window:message)': 'ready($event)', class: 'block' },
-  template: `<iframe #frame [src]="source()" title="Prévia do jogo no site" allow="autoplay" class="block w-full aspect-video border-0 bg-[#110e38]"></iframe>`,
+  template: `<iframe #frame [src]="source()" title="Prévia do jogo no site" allow="autoplay" class="block border-0 bg-[#110e38]" [class]="isTall() ? 'w-72 max-w-full aspect-[9/16] mx-auto' : 'w-full aspect-video'"></iframe>`,
 })
 export class GamePreviewComponent {
   private readonly sanitizer = inject(DomSanitizer);
   readonly code = input.required<string>();
   readonly order = input.required<PreviewOrder>();
+  /** Na forma de um celular em pé. */
+  readonly isTall = input(false);
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
   readonly source = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.siteUrl}/previa/jogo/${encodeURIComponent(this.code())}`));
   private isReady = false;

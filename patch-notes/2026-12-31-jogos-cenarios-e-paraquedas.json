@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-31",
+  "title": "Jogos: cenários em camadas, peças animadas e paraquedas",
+  "summary": "O fundo de cada cenário pode ter várias imagens, cada uma no próprio ritmo, as peças da pista podem ser animadas e o personagem chega de paraquedas.",
+  "version": "1.75.0",
+  "news": [
+    {
+      "title": "Página Cenários",
+      "now": "Até 8 imagens de fundo por cenário, cada uma com velocidade, movimento próprio, balanço, tamanho e posição. A prévia mostra o cenário passando, no computador e no celular, antes de salvar.",
+      "link": {
+        "label": "Abrir os Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    },
+    {
+      "title": "Peças fixas ou animadas",
+      "now": "Trampolim, turbo, perigos, portal e enfeites aceitam uma imagem só ou uma tira com os quadros lado a lado, com velocidade e tamanho. Uma tira com sobras em volta é ajustada ao enviar.",
+      "link": {
+        "label": "Abrir os Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    },
+    {
+      "title": "Aviso de emenda no fundo",
+      "now": "Quando as laterais de uma imagem não se encaixam, o painel avisa e oferece juntar com o espelho dela.",
+      "link": {
+        "label": "Abrir os Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    },
+    {
+      "title": "Página Paraquedas",
+      "now": "Busque pelo nome os paraquedas do próprio Fortnite e adicione com um clique, ou envie os seus.",
+      "link": {
+        "label": "Abrir os Paraquedas",
+        "route": "/jogos/infinito/paraquedas"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Imagens dos cenários mudaram de página",
+      "before": "Ficavam em Imagens e sons.",
+      "now": "Ficam em Cenários, junto com a prévia.",
+      "link": {
+        "label": "Abrir os Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    }
+  ],
+  "todo": [
+    "Adicione os paraquedas que quer oferecer e diga como cada um é liberado. Sem nenhum, todos chegam com o original.",
+    "Se já tinha trocado o fundo de algum cenário, confira a camada dele na prévia."
+  ]
+}

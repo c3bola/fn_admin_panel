@@ -1,4 +1,4 @@
-import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -25,11 +25,12 @@ export const UNLOCKS: { value: GameCharacterUnlock; label: string }[] = [{ value
 export const ANIMATIONS: { value: GameAnimation; label: string }[] = [
   { value: 'run', label: 'Correndo' }, { value: 'jump', label: 'Pulando' }, { value: 'idle', label: 'Parado' }, { value: 'spin', label: 'Pirueta' }, { value: 'celebrate', label: 'Comemorando' }, { value: 'dash', label: 'Turbo' },
 ];
-type Switch = { [Key in keyof GameEffects]: GameEffects[Key] extends boolean ? Key : never }[keyof GameEffects];
+type Switch = { [Key in keyof GameEffects]-?: NonNullable<GameEffects[Key]> extends boolean ? Key : never }[keyof GameEffects];
 export const EFFECT_LEVELS: { key: Exclude<keyof GameEffects, Switch>; label: string; hint: string }[] = [
   { key: 'particles', label: 'Partículas', hint: 'Faíscas, folhas, neve e poeira.' }, { key: 'shake', label: 'Tremor da tela', hint: 'Ao bater, queimar um obstáculo e perder o escudo.' }, { key: 'flash', label: 'Clarão', hint: 'Ao pegar algo, trocar de fase e cair. Um clarão forte incomoda algumas pessoas.' },
 ];
 export const EFFECT_SWITCHES: { key: Switch; label: string; hint: string }[] = [
+  { key: 'parachute', label: 'Chegada de paraquedas', hint: 'O personagem desce durante a contagem do começo. Desligado, os paraquedas também somem do menu do jogo.' },
   { key: 'bursts', label: 'Animação ao pegar um elemental', hint: 'Cada um tem a sua, em tela cheia, atrás das plataformas. Dá para trocar por uma sua em Imagens e sons.' },
   { key: 'trails', label: 'Rastro', hint: 'Atrás do personagem com um poder ou no turbo.' }, { key: 'speedLines', label: 'Riscos de velocidade', hint: 'Aparecem conforme a corrida acelera.' },
   { key: 'confetti', label: 'Papel picado', hint: 'No recorde, no prêmio e no personagem novo.' }, { key: 'vibration', label: 'Vibração do celular', hint: 'O iPhone não deixa sites vibrarem.' },
@@ -58,7 +59,7 @@ export function chances(config: GameConfig): number[] {
 
 /** O que impede de salvar, ou nulo. As regras finas são da API. */
 export function gameProblem({ title, config, telegram }: GameInput): string | null {
-  const { rules, characters, tracks, prizes, shop, rewards, assets, supporters } = config;
+  const { rules, characters, tracks, prizes, shop, rewards, assets, supporters, gliders, scenes } = config;
   if (!title.trim()) return 'Dê um título ao jogo.';
   for (const { key, label, min } of CONTROLS) if (!(rules[key] >= min)) return `${label}: use um número a partir de ${min}.`;
   if (rules.maxSpeed < rules.startSpeed) return 'A velocidade máxima não pode ser menor que a do começo.';
@@ -72,6 +73,10 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (noSheet) return `Envie a folha de animação de ${noSheet.name}, em Personagens.`;
   const noFile = tracks.find(({ key }) => !assets[`music/${key}`]);
   if (noFile) return `Envie o arquivo da música ${noFile.name}, em Músicas.`;
+  if (gliders?.some(({ name, unlock, amount }) => !name.trim() || (unlock !== 'free' && !(amount >= 1)))) return 'Todo paraquedas precisa de um nome, e os bloqueados, de quantos pontos pedem.';
+  const noImage = gliders?.find(({ key }) => !assets[`gliders/${key}`]);
+  if (noImage) return `Envie a imagem de ${noImage.name}, em Paraquedas.`;
+  if (Object.values(scenes ?? {}).flat().some(({ name }) => !name.trim())) return 'Toda camada do fundo precisa de um nome, em Cenários.';
   if (prizes.items.some(({ chance, amount, perDay }) => !(chance >= 0 && chance <= 100 && amount >= 1 && perDay >= 1))) return 'Nos prêmios, a chance vai de 0 a 100, e a quantidade e o máximo por dia começam em 1.';
   if (Object.values(telegram ?? {}).some((name) => !SHORT_NAME.test(name))) return 'O nome curto do jogo tem de 3 a 30 letras, números ou _, igual ao do BotFather.';
   if (supporters.footerMode === 'rotate' && !(Number.isInteger(supporters.rotateMinutes) && supporters.rotateMinutes! >= 1 && supporters.rotateMinutes! <= 1440)) return 'Em Apoiadores, a troca do código vai de 1 a 1440 minutos.';
@@ -116,7 +121,7 @@ export function groupsOf<Slot extends { group: string }>(slots: Slot[]): SlotGro
 }
 /** As vagas levam o nome que o elemental, o personagem ou o cenário tem hoje. */
 export function namedSlots(slots: GameAssetSlot[], config: GameConfig, texts: GameTextSlot[]): GameAssetSlot[] {
-  const names = new Map<string, string>([...config.rules.elementals.flatMap(({ key, name }) => [`elementals/${key}`, `effects/${key}`, `audio/elemental-${key}`].map((slot) => [slot, name] as const)), ...config.characters.flatMap(({ key, name }) => [[`players/${key}`, name], [`moves/${key}`, name]] as const), ...config.tracks.map(({ key, name }) => [`music/${key}`, name] as const)]);
+  const names = new Map<string, string>([...config.rules.elementals.flatMap(({ key, name }) => [`elementals/${key}`, `effects/${key}`, `audio/elemental-${key}`].map((slot) => [slot, name] as const)), ...config.characters.flatMap(({ key, name }) => [[`players/${key}`, name], [`moves/${key}`, name]] as const), ...config.tracks.map(({ key, name }) => [`music/${key}`, name] as const), ...(config.gliders ?? []).map(({ key, name }) => [`gliders/${key}`, name] as const)]);
   return slots.map((slot) => {
     const biome = /^scenes\/(\w+)\//.exec(slot.key)?.[1];
     const text = biome && texts.find(({ key }) => key === `biome.${biome}`);
@@ -137,14 +142,41 @@ export function withAsset(config: GameConfig, { key, defaultUrl }: Pick<GameAsse
   return { ...config, assets: url && url !== defaultUrl ? { ...assets, [key]: url } : assets };
 }
 
+// Peças e fundo ------------------------------------------------------------------------------------------------
+
+export const FIXED: GameSprite = { frames: 1, fps: 10, size: 100 };
+/** Como a imagem de uma vaga é desenhada agora. Uma trocada é fixa enquanto ninguém disser que é animada. */
+export const spriteOf = ({ sprites, assets }: Pick<GameConfig, 'sprites' | 'assets'>, { key, sprite }: Pick<GameAssetSlot, 'key'> & Partial<Pick<GameAssetSlot, 'sprite'>>): GameSprite => sprites?.[key] ?? (assets[key] ? FIXED : sprite ?? FIXED);
+
+type LayerNumber = { [Key in keyof GameLayer]: GameLayer[Key] extends number ? Key : never }[keyof GameLayer];
+/** Os limites são os do contrato. */
+export const LAYER_CONTROLS: { key: LayerNumber; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }[] = [
+  { key: 'speed', group: 'Movimento', label: 'Velocidade', hint: '0 fica parada, 100 anda junto com a pista. Quanto mais longe, menor.', min: 0, max: 150, step: 1, unit: '%' },
+  { key: 'drift', group: 'Movimento', label: 'Movimento próprio', hint: 'Anda mesmo com a pista parada, como nuvens. Negativo vai para a direita.', min: -200, max: 200, step: 2, unit: 'px/s' },
+  { key: 'rise', group: 'Movimento', label: 'Acompanha a subida', hint: 'Quanto desce quando o personagem sobe. Só dá para ver jogando.', min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'sway', group: 'Movimento', label: 'Balanço', hint: 'Sobe e desce devagar, como algo flutuando.', min: 0, max: 60, step: 1, unit: 'px' },
+  { key: 'height', group: 'Lugar', label: 'Tamanho', hint: 'Da altura da tela. 100 ocupa tudo.', min: 5, max: 200, step: 1, unit: '%' },
+  { key: 'bottom', group: 'Lugar', label: 'Distância do chão', hint: 'Da borda de baixo da tela. Negativo esconde o pé da imagem.', min: -50, max: 100, step: 1, unit: '%' },
+  { key: 'gap', group: 'Lugar', label: 'Espaço até repetir', hint: 'Zero emenda uma na outra. Use para um elemento solto, como uma lua.', min: 0, max: 3000, step: 25, unit: 'px' },
+  { key: 'opacity', group: 'Lugar', label: 'Opacidade', hint: '', min: 5, max: 100, step: 5, unit: '%' },
+];
+export const MAX_LAYERS = 8;
+/** O lugar de costume de cada camada, da mais longe para a mais perto: a primeira cobre a tela, e as outras ficam no pé dela. */
+export const newLayer = (name: string, imageUrl: string, taken: string[]): GameLayer => ({
+  key: newKey(name, taken), name: name.slice(0, 40), imageUrl, isEnabled: true, speed: Math.min(60, 10 + taken.length * 15), drift: 0, rise: taken.length * 10, sway: 0, height: taken.length ? 60 : 100, bottom: 0, gap: 0, opacity: 100 });
+
 /** O que a página de prévia do Elementário recebe por mensagem. */
-export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay }
+export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
+  sprites?: Record<string, GameSprite>; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
+  const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
   return {
     type: 'elementario:jogo', rules: { ...numbers, elementals: elementals.map(({ key, weight, points, seconds }) => ({ key, weight, points, seconds })), prizes: config.prizes.items.map(({ isEnabled, chance }) => config.prizes.isEnabled && isEnabled ? chance : 0) }, effects: config.effects,
     elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
-    assets: Object.fromEntries(slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; })),
+    assets: Object.fromEntries([...slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; }), ...layers.map(({ biome, key, imageUrl }) => [`scenes/${biome}/layer-${key}`, imageUrl])]),
+    sprites: Object.fromEntries(slots.filter(({ sprite }) => sprite).map((slot) => [slot.key, spriteOf(config, slot)])),
+    scenes: Object.fromEntries(Object.keys(config.scenes ?? {}).map((biome) => [biome, layers.filter((layer) => layer.biome === biome).map(({ biome: _in, key, name: _name, imageUrl: _url, isEnabled: _on, ...motion }) => ({ asset: `scenes/${biome}/layer-${key}`, ...motion }))])),
     texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };
 }

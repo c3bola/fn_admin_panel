@@ -1,14 +1,16 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameRulesSettings, GamesService, GameSupporterSettings, GameTextSlot, RenderTemplatesService } from '../../core/api/generated';
+import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameLayer, GameRulesSettings, GameSprite, GamesService, GameSupporterSettings, GameTextSlot, RenderTemplatesService } from '../../core/api/generated';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
 import { assetUrl } from '../../shared/utils/format';
 import { GamesMenu } from './games-menu';
-import { Control, draftOrder, gameProblem, inputOf, moved, namedSlots, newKey, supporterRows, withAsset, withText } from './games';
+import { Control, draftOrder, gameProblem, inputOf, moved, namedSlots, newKey, newLayer, spriteOf, supporterRows, withAsset, withText } from './games';
 import { fitSheet, rowsOf } from './sprite-sheet';
+import { fitStrip, mirrored } from './sprite-strip';
 
-type SlotKey = Pick<GameAssetSlot, 'key' | 'defaultUrl'>;
-type List = 'characters' | 'tracks';
-type Listed<Key extends List> = GameConfig[Key][number];
+type SlotKey = Pick<GameAssetSlot, 'key' | 'defaultUrl'> & Partial<Pick<GameAssetSlot, 'sprite' | 'frame'>>;
+type List = 'characters' | 'tracks' | 'gliders';
+type Listed<Key extends List> = NonNullable<GameConfig[Key]>[number];
+const FILES: Record<List, string[]> = { characters: ['players', 'moves'], tracks: ['music'], gliders: ['gliders'] };
 
 /** O jogo que está sendo editado. Uma cópia por visita: as páginas da seção mexem no mesmo rascunho, e um só Salvar grava tudo. */
 @Injectable()
@@ -61,21 +63,24 @@ export class GameDraft {
   setOffer(index: number, changes: Partial<GameConfig['shop']['items'][number]>) { this.set('shop', { items: this.config()!.shop.items.map((item, at) => at === index ? { ...item, ...changes } : item) }); }
   setShortName(bot: string, name: string) { const { [bot]: _old, ...others } = this.form()!.telegram ?? {}; this.change({ telegram: name.trim() ? { ...others, [bot]: name.trim() } : others }); }
 
-  private setList<Key extends List>(list: Key, edit: (items: Listed<Key>[]) => Listed<Key>[]) { this.configure((config) => ({ ...config, [list]: edit(config[list] as Listed<Key>[]) })); }
+  private setList<Key extends List>(list: Key, edit: (items: Listed<Key>[]) => Listed<Key>[]) { this.configure((config) => ({ ...config, [list]: edit((config[list] ?? []) as Listed<Key>[]) })); }
   setItem<Key extends List>(list: Key, index: number, changes: Partial<Listed<Key>>) { this.setList(list, (items) => items.map((item, at) => at === index ? { ...item, ...changes } : item)); }
   moveItem(list: List, index: number, step: number) { this.setList(list, (items) => moved(items, index, step)); }
   add(list: List, name: string) {
-    const key = newKey(name, this.config()![list].map((item) => item.key));
+    const key = newKey(name, (this.config()![list] ?? []).map((item) => item.key));
     const item = { key, name: name.trim(), isEnabled: true, unlock: 'free' as const, amount: 300 };
     if (list === 'characters') this.setList(list, (items) => [...items, { ...item, animation: 'run' }]);
     else this.setList(list, (items) => [...items, item]);
+    return key;
   }
   /** Leva junto os arquivos: uma vaga sem dono não é aceita ao salvar. */
   remove(list: List, key: string) {
     this.setList(list, (items) => items.filter((item) => item.key !== key));
-    this.configure((config) => ({ ...config, assets: Object.fromEntries(Object.entries(config.assets).filter(([slot]) => !(list === 'tracks' ? [`music/${key}`] : [`players/${key}`, `moves/${key}`]).includes(slot))) }));
+    const isGone = ([slot]: [string, unknown]) => FILES[list].some((folder) => slot === `${folder}/${key}`);
+    const without = <Value>(from: Record<string, Value> = {}) => Object.fromEntries(Object.entries(from).filter((entry) => !isGone(entry)));
+    this.configure((config) => ({ ...config, assets: without(config.assets), sprites: without(config.sprites) }));
   }
-  isSaved(list: List, key: string): boolean { return this.saved()!.config[list].some((item) => item.key === key); }
+  isSaved(list: List, key: string): boolean { return (this.saved()!.config[list] ?? []).some((item) => item.key === key); }
 
   /** Grava a lista inteira, na ordem da tela. Um código desativado guarda o que tinha, para quando voltar. */
   setSupporters(items: GameSupporterSettings[]) {
@@ -99,6 +104,62 @@ export class GameDraft {
       if (asset && this.url(slot.key) === url) { this.setAsset(slot, asset.url); toast('success', 'Folha ajustada à medida do jogo. Confira o personagem se mexendo e salve.'); }
     } else if (fitted.problem) toast('warning', fitted.problem);
     else if (isAsked) toast('success', 'Esta folha já está na medida.');
+    this.fitting.set(null);
+  }
+
+  // Peças fixas ou animadas ---------------------------------------------------------------------------------------
+
+  sprite(slot: SlotKey): GameSprite { return spriteOf(this.config()!, slot); }
+  /** O arquivo como foi enviado, para ajustar de novo quando a quantidade de quadros muda. */
+  private readonly sources = new Map<string, string>();
+  setSprite(slot: SlotKey, changes: Partial<GameSprite>) { this.configure((config) => ({ ...config, sprites: { ...config.sprites, [slot.key]: { ...spriteOf(config, slot), ...changes } } })); }
+  /** Outra quantidade de quadros corta a mesma imagem de outro jeito. A que veio com o jogo já está pronta e não muda. */
+  async setFrames(slot: SlotKey, frames: number) {
+    this.setSprite(slot, { frames });
+    if (this.config()!.assets[slot.key]) await this.fitPiece(slot, false);
+  }
+  async setPiece(slot: SlotKey, url: string | null | undefined) {
+    const { frames, fps, size } = this.sprite(slot);
+    this.sources.delete(slot.key);
+    this.setAsset(slot, url);
+    // Sem arquivo próprio, volta também o jeito original de desenhar.
+    if (!url) return this.configure((config) => { const { [slot.key]: _old, ...sprites } = config.sprites ?? {}; return { ...config, sprites }; });
+    this.setSprite(slot, { frames, fps, size });
+    if (url.startsWith('/uploads/')) await this.fitPiece(slot, false);
+  }
+  async fitPiece(slot: SlotKey, isAsked = true) {
+    const url = this.url(slot.key);
+    if (!url || this.fitting()) return;
+    this.fitting.set(slot.key);
+    const source = this.sources.get(slot.key) ?? url;
+    const { frames } = this.sprite(slot);
+    const fitted = await fitStrip(assetUrl(source)!, frames, isAsked ? null : slot.frame ?? null, /^(gliders\/|ui\/parachute)/.test(slot.key));
+    if (fitted.file) {
+      const asset = await request(this.media.uploadRenderAsset(fitted.file));
+      if (asset && this.url(slot.key) === url) { this.sources.set(slot.key, source); this.setAsset(slot, asset.url); toast('success', frames > 1 ? `Tira ajustada, com ${frames} quadros. Confira na prévia e salve.` : 'Sobras em volta aparadas. Confira e salve.'); }
+    } else if (fitted.problem) toast('warning', fitted.problem);
+    // De volta ao arquivo enviado, que já serve como está.
+    else if (source !== url) this.setAsset(slot, source);
+    this.fitting.set(null);
+    // Mudou de novo enquanto ajustava: vale a última escolha.
+    if (this.url(slot.key) && this.sprite(slot).frames !== frames) await this.fitPiece(slot, false);
+  }
+
+  // Camadas do fundo ---------------------------------------------------------------------------------------------
+
+  layers(biome: string): GameLayer[] { return this.config()!.scenes?.[biome] ?? []; }
+  private setLayers(biome: string, edit: (layers: GameLayer[]) => GameLayer[]) { this.configure((config) => ({ ...config, scenes: { ...config.scenes, [biome]: edit(config.scenes?.[biome] ?? []) } })); }
+  addLayer(biome: string, imageUrl: string) { this.setLayers(biome, (layers) => [...layers, newLayer(`Camada ${layers.length + 1}`, imageUrl, layers.map(({ key }) => key))]); }
+  setLayer(biome: string, key: string, changes: Partial<GameLayer>) { this.setLayers(biome, (layers) => layers.map((layer) => layer.key === key ? { ...layer, ...changes } : layer)); }
+  moveLayer(biome: string, index: number, step: number) { this.setLayers(biome, (layers) => moved(layers, index, step)); }
+  removeLayer(biome: string, key: string) { this.setLayers(biome, (layers) => layers.filter((layer) => layer.key !== key)); }
+  /** Junta a imagem com o espelho dela: as laterais passam a se encaixar, seja qual for o desenho. */
+  async mirrorLayer(biome: string, { key, imageUrl }: GameLayer) {
+    if (this.fitting()) return;
+    this.fitting.set(key);
+    const result = await mirrored(assetUrl(imageUrl)!);
+    const asset = result.file && await request(this.media.uploadRenderAsset(result.file));
+    if (asset) { this.setLayer(biome, key, { imageUrl: asset.url }); toast('success', 'Agora as laterais se encaixam. Confira na prévia e salve.'); } else if (result.problem) toast('warning', result.problem);
     this.fitting.set(null);
   }
 

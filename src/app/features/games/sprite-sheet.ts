@@ -70,16 +70,25 @@ export function planSheet(pixels: Uint8ClampedArray, width: number, height: numb
   return { labels, frames };
 }
 
+/** Uma tela de desenho solta. */
+export const canvas = (width: number, height: number) => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true })!;
+export const loadImage = (url: string) => new Promise<HTMLImageElement | null>((resolve) => {
+  const loaded = Object.assign(new Image(), { crossOrigin: 'anonymous', onload: () => resolve(loaded), onerror: () => resolve(null) });
+  loaded.src = url;
+});
+/** A borda firme: a IA deixa um halo quase transparente em volta de cada desenho. */
+export const firm = (alpha: number): number => Math.min(255, Math.max(0, (alpha - 60) * 255 / 160));
+export async function toFile(context: CanvasRenderingContext2D, name: string): Promise<File | null> {
+  const blob = await new Promise<Blob | null>((resolve) => context.canvas.toBlob(resolve, 'image/webp', 0.92));
+  return blob && new File([blob], `${name}.${blob.type === 'image/webp' ? 'webp' : 'png'}`, { type: blob.type });
+}
+
 /** Remonta a folha na medida do jogo. Sem `file` nem `problem`, ela já estava certa. */
 export async function fitSheet(url: string, rows: number): Promise<{ file?: File; problem?: string }> {
-  const image = await new Promise<HTMLImageElement | null>((resolve) => {
-    const loaded = Object.assign(new Image(), { crossOrigin: 'anonymous', onload: () => resolve(loaded), onerror: () => resolve(null) });
-    loaded.src = url;
-  });
+  const image = await loadImage(url);
   if (!image) return { problem: 'Não foi possível ler a folha para ajustar.' };
   const { naturalWidth: width, naturalHeight: height } = image;
   if (isFitted(width, height, rows)) return {};
-  const canvas = (wide: number, tall: number) => Object.assign(document.createElement('canvas'), { width: wide, height: tall }).getContext('2d', { willReadFrequently: true })!;
   const source = canvas(width, height);
   source.drawImage(image, 0, 0);
   const pixels = source.getImageData(0, 0, width, height);
@@ -95,13 +104,12 @@ export async function fitSheet(url: string, rows: number): Promise<{ file?: File
       if (plan.labels[from] !== index + 1) continue;
       const to = (y * frame.width + x) * 4;
       piece.data.set(pixels.data.subarray(from * 4, from * 4 + 3), to);
-      piece.data[to + 3] = (pixels.data[from * 4 + 3] - 60) * 255 / 160;
+      piece.data[to + 3] = firm(pixels.data[from * 4 + 3]);
     }
     const single = canvas(frame.width, frame.height);
     single.putImageData(piece, 0, 0);
     sheet.drawImage(single.canvas, frame.toX, frame.toY, frame.toWidth, frame.toHeight);
   });
-  const blob = await new Promise<Blob | null>((resolve) => sheet.canvas.toBlob(resolve, 'image/webp', 0.92));
-  if (!blob) return { problem: 'Não foi possível montar a folha ajustada.' };
-  return { file: new File([blob], blob.type === 'image/webp' ? 'folha.webp' : 'folha.png', { type: blob.type }) };
+  const file = await toFile(sheet, 'folha');
+  return file ? { file } : { problem: 'Não foi possível montar a folha ajustada.' };
 }

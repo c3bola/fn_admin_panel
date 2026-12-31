@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, supporterRows, withAsset, withText } from './games';
+import { chances, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, spriteOf, supporterRows, withAsset, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -16,8 +16,8 @@ const config = {
 } as GameConfig;
 const input = (changes: Partial<GameConfig> = {}): GameInput => ({ title: 'Corrida', description: '', imageUrl: null, isEnabled: true, config: { ...config, ...changes } });
 const slots = [
-  { key: 'elementals/seta', group: 'Elementais', label: 'Setinha', kind: 'image', hint: '', defaultUrl: '/uploads/a.webp' },
-  { key: 'audio/pulo', group: 'Sons', label: 'Pulo', kind: 'audio', hint: '', defaultUrl: null },
+  { key: 'elementals/seta', group: 'Elementais', label: 'Setinha', kind: 'image', hint: '', defaultUrl: '/uploads/a.webp', sprite: null, frame: null },
+  { key: 'audio/pulo', group: 'Sons', label: 'Pulo', kind: 'audio', hint: '', defaultUrl: null, sprite: null, frame: null },
 ] as const;
 
 const texts: GameTextSlot[] = [
@@ -34,6 +34,16 @@ describe('jogos', () => {
     const renamed = withText({ ...config, rules: { ...config.rules, elementals: [{ ...config.rules.elementals[0], name: 'Flecha' }] } }, texts[1], 'Neve');
     const scene = { ...slots[0], key: 'scenes/gelo/background', group: 'Cenário: Gelo', label: 'Fundo' };
     expect(namedSlots([slots[0], scene], renamed, texts).map(({ group, label }) => [group, label])).toEqual([['Elementais', 'Flecha'], ['Cenário: Neve', 'Fundo']]);
+  });
+
+  it('manda para a prévia as camadas ligadas e como cada peça é desenhada', () => {
+    const spring = { ...slots[0], key: 'scenes/gelo/spring', sprite: { frames: 6, fps: 12, size: 120 } };
+    const layer = { key: 'x-a', name: 'Montanhas', imageUrl: '/uploads/m.webp', isEnabled: true, speed: 20, drift: 0, rise: 0, sway: 0, height: 100, bottom: 0, gap: 0, opacity: 100 };
+    const order = draftOrder({ ...config, scenes: { gelo: [layer, { ...layer, key: 'x-b', isEnabled: false }] } }, [spring], []);
+    expect([order.assets?.['scenes/gelo/layer-x-a'], order.assets?.['scenes/gelo/layer-x-b'], order.scenes?.['gelo'].length]).toEqual(['/uploads/m.webp', undefined, 1]);
+    expect(order.scenes?.['gelo'][0]).toMatchObject({ asset: 'scenes/gelo/layer-x-a', speed: 20 });
+    expect([order.sprites?.['scenes/gelo/spring'].frames, spriteOf({ assets: { 'scenes/gelo/spring': '/uploads/b.png' } }, spring).frames]).toEqual([6, 1]);
+    expect(gameProblem(input({ gliders: [{ key: 'x-a', name: 'Asa', isEnabled: true, unlock: 'free', amount: 1 }] }))).toContain('Asa');
   });
 
   it('mostra a chance de cada elemental pelo peso', () => {

@@ -1,7 +1,7 @@
 /** As páginas de cada jogo no menu, na ordem dele. O `id` é o fim do endereço: `/jogos/infinito/corrida`. `aba` é o nome que a página tinha quando era uma aba. */
 export const GAME_PAGES = [
-  { id: 'visao-geral', label: 'Visão geral', icon: 'Gamepad2', aba: 'settings' }, { id: 'corrida', label: 'Corrida e fases', icon: 'Zap' }, { id: 'elementais', label: 'Elementais', icon: 'Sparkles', aba: 'elementals' },
-  { id: 'personagens', label: 'Personagens', icon: 'Shirt' }, { id: 'loja', label: 'Pontos e loja', icon: 'ShoppingCart', aba: 'shop' }, { id: 'musicas', label: 'Músicas', icon: 'Music' },
+  { id: 'visao-geral', label: 'Visão geral', icon: 'Gamepad2', aba: 'settings' }, { id: 'corrida', label: 'Corrida e fases', icon: 'Zap' }, { id: 'cenarios', label: 'Cenários', icon: 'Layers' }, { id: 'elementais', label: 'Elementais', icon: 'Sparkles', aba: 'elementals' },
+  { id: 'personagens', label: 'Personagens', icon: 'Shirt' }, { id: 'paraquedas', label: 'Paraquedas', icon: 'Umbrella' }, { id: 'loja', label: 'Pontos e loja', icon: 'ShoppingCart', aba: 'shop' }, { id: 'musicas', label: 'Músicas', icon: 'Music' },
   { id: 'premios', label: 'Prêmios na pista', icon: 'Gift' }, { id: 'efeitos', label: 'Efeitos', icon: 'Flame' }, { id: 'apoiadores', label: 'Apoiadores', icon: 'Handshake' },
   { id: 'textos', label: 'Textos e guia', icon: 'ScrollText', aba: 'texts' }, { id: 'arquivos', label: 'Imagens e sons', icon: 'Images', aba: 'files' }, { id: 'telegram', label: 'Telegram', icon: 'MessageSquare', aba: 'telegram' },
   { id: 'partidas', label: 'Partidas suspeitas', icon: 'ShieldAlert', aba: 'runs' },

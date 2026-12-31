@@ -542,6 +542,18 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os Personagens', route: '/jogos/infinito/personagens' }, { label: 'Abrir as Músicas', route: '/jogos/infinito/musicas' }],
       },
       {
+        id: 'cenarios-do-jogo', question: 'Como troco o fundo e as peças de um cenário do jogo?',
+        steps: ['Abra Jogos > Cenários e escolha o cenário.', 'Em “Fundo em camadas”, envie as imagens da mais longe para a mais perto e ajuste a velocidade de cada uma na prévia.', 'Em “Peças da pista”, escolha entre “Fixa” e “Animada” e envie a imagem ou a tira com os quadros lado a lado.', 'Salve.'],
+        notes: ['O fundo pede imagens contínuas (“seamless” ou “tileable”, nos pedidos para uma IA): as laterais se encaixam, porque elas se repetem. Quando não encaixam, o painel avisa e oferece juntar com o espelho.', 'Uma tira em outra proporção, com sobras em volta, é ajustada ao enviar. O fundo precisa ser transparente, e a quantidade de quadros, certa.', 'O tamanho muda só o desenho, e não a área que machuca.', 'Sem nenhuma camada, o jogo desenha o fundo dele.'],
+        links: [{ label: 'Abrir os Cenários', route: '/jogos/infinito/cenarios' }],
+      },
+      {
+        id: 'paraquedas-do-jogo', question: 'Como adiciono paraquedas ao jogo?',
+        steps: ['Abra Jogos > Paraquedas.', 'Busque pelo nome um do Fortnite e clique nele, ou dê um nome e envie a sua imagem.', 'Escolha se é grátis, liberado ao juntar pontos ou comprado, e salve.'],
+        notes: ['Cada pessoa escolhe o dela no menu do jogo, e o original é sempre grátis.', 'Muda só a chegada, durante a contagem do começo. “Chegada de paraquedas” desliga a animação.', 'Excluir tira o paraquedas também de quem comprou, sem devolver os pontos. Para só esconder, desligue.'],
+        links: [{ label: 'Abrir os Paraquedas', route: '/jogos/infinito/paraquedas' }],
+      },
+      {
         id: 'dificuldade-do-jogo', question: 'O jogo está fácil ou difícil demais. O que mudo?',
         steps: ['Abra Jogos > Corrida e fases.', '“Quanto a pista aperta” muda os buracos, os obstáculos e os trechos difíceis de uma fase para a outra.', '“Velocidade a mais por fase” continua acelerando depois da velocidade máxima.', 'Experimente no quadro ao lado antes de salvar.'],
         notes: ['Cada fase troca o cenário, os perigos e a mecânica. Para os portais aparecerem mais vezes, diminua “Tamanho da fase”.', '“Voltar tudo ao original” desfaz só os números desta página.'],

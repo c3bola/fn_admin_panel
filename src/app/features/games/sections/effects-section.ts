@@ -17,7 +17,7 @@ import { EFFECT_LEVELS, EFFECT_SWITCHES } from '../games';
         <section class="panel p-5 space-y-4"><h2 class="panel-title">Intensidade</h2><p class="text-xs text-gray-500">100% é o original, e zero desliga. Quem usa o modo calmo, ou pede menos movimento no aparelho, já joga sem eles.</p>
           @for (level of levels; track level.key) { <app-game-slider unit="%" [label]="level.label" [hint]="level.hint" [max]="200" [step]="10" [value]="effects[level.key]" (valueChange)="set(level.key, $event)" /> }</section>
         <section class="panel p-5 space-y-4"><h2 class="panel-title">Ligar e desligar</h2>
-          @for (item of switches; track item.key) { <div class="flex items-center justify-between gap-4 text-sm text-gray-200"><span>{{ item.label }}<small class="block text-xs text-gray-500">{{ item.hint }}</small></span><app-toggle [label]="item.label" [checked]="effects[item.key]" (checkedChange)="set(item.key, $event)" /></div> }</section>
+          @for (item of switches; track item.key) { <div class="flex items-center justify-between gap-4 text-sm text-gray-200"><span>{{ item.label }}<small class="block text-xs text-gray-500">{{ item.hint }}</small></span><app-toggle [label]="item.label" [checked]="effects[item.key] !== false" (checkedChange)="set(item.key, $event)" /></div> }</section>
         <button type="button" class="btn-ghost" (click)="draft.set('effects', draft.saved()!.defaults.effects)">Voltar tudo ao original</button>
       </div>
       @if (draft.order(); as order) { <div class="panel overflow-hidden xl:sticky xl:top-6"><div class="px-5 py-3"><h2 class="panel-title">Experimente</h2></div><app-game-preview [code]="draft.saved()!.code" [order]="order" /></div> }
