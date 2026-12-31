@@ -91,7 +91,7 @@ export const toLocalInput = (value?: string | null): string =>
 
 export const ORIGINS: Record<FortcardsStatementEntry.OriginEnum, string> = {
   fix: 'Acerto', start: 'Boas-vindas', free: 'Cupons grátis', card: 'Pacotinho aberto', daily: 'Pacotinhos do dia', quest: 'Missão', bonus: 'Bônus do painel',
-  shop: 'Compra na loja', reset: 'Coleção apagada', left: 'Saiu do canal da missão', back: 'Voltou ao canal da missão',
+  shop: 'Compra na loja', reset: 'Coleção apagada', left: 'Saiu do canal da missão', back: 'Voltou ao canal da missão', game: 'Pontos dos jogos',
 };
 
 export const TRADE_KINDS: Record<FortcardsTrade.KindEnum, string> = { direct: 'Direta', offer: 'Oferta na vitrine' };

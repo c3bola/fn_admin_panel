@@ -492,6 +492,29 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    title: 'Jogos do Elementário',
+    questions: [
+      {
+        id: 'abrir-jogo', question: 'Como abro o jogo para todo mundo?',
+        steps: ['Abra Comunidade > Jogos.', 'Em Ajustes, experimente o jogo no quadro ao lado e confira a aba “Pontos e loja”.', 'Ligue “Jogo aberto para todos” e salve.'],
+        notes: ['Fechado, só os administradores jogam no site e veem o jogo no /games.', 'Quem não entrou na conta pode treinar, sem ganhar pontos.'],
+        links: [{ label: 'Abrir os Jogos', route: '/jogos' }],
+      },
+      {
+        id: 'partida-suspeita', question: 'O que faço com uma partida suspeita?',
+        steps: ['Abra Comunidade > Jogos e a aba “Partidas suspeitas”.', 'Leia o motivo e clique em “Ver a partida” para assistir ao que a pessoa fez.', 'Aprove, recuse ou bloqueie a pessoa nos jogos.'],
+        notes: ['O placar do navegador nunca é usado: a partida é refeita com os toques e só vale o resultado dela.', 'Vermelho é prova e já chega recusado. Amarelo é suspeita: os pontos esperam você.', 'Um robô que imita bem uma pessoa pode passar. Por isso existem o máximo de pontos por dia e as trocas por dia.', 'Os toques ficam 30 dias. Depois disso, a partida não pode mais ser vista.'],
+        links: [{ label: 'Abrir as partidas suspeitas', route: '/jogos', query: { aba: 'runs' } }],
+      },
+      {
+        id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',
+        steps: ['Abra Comunidade > Jogos e a aba “Imagens e sons”.', 'Escolha o grupo, envie o arquivo na medida indicada e salve.'],
+        notes: ['Remover volta ao original.', 'Personagens e elementais são folhas com vários quadros: a quantidade e a ordem deles precisam continuar iguais.'],
+        links: [{ label: 'Abrir Imagens e sons', route: '/jogos', query: { aba: 'files' } }],
+      },
+    ],
+  },
+  {
     title: 'Auditoria e métricas',
     questions: [
       {

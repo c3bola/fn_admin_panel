@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-31",
+  "title": "Jogos do Elementário: Corrida Infinita",
+  "summary": "O Elementário ganhou o primeiro jogo. Quem corre captura elementais, junta pontos e troca por moedas do FortCards. O /games do FortMe divulga, e o painel ajusta tudo e mostra as partidas suspeitas.",
+  "version": "1.68.0",
+  "news": [
+    {
+      "title": "Página Jogos",
+      "now": "Fica em Comunidade > Jogos. Muda título, capa, dificuldade, personagens, elementais, pontos e loja, com um quadro para experimentar antes de salvar.",
+      "link": {
+        "label": "Abrir os Jogos",
+        "route": "/jogos"
+      }
+    },
+    {
+      "title": "Imagens e sons do jogo",
+      "now": "Todo arquivo do jogo pode ser trocado, com a medida certa escrita em cada um. Remover volta ao original.",
+      "link": {
+        "label": "Abrir Imagens e sons",
+        "route": "/jogos",
+        "query": {
+          "aba": "files"
+        }
+      }
+    },
+    {
+      "title": "Partidas suspeitas",
+      "now": "Mostra o motivo de cada suspeita, deixa assistir à partida e aprovar, recusar ou bloquear a pessoa nos jogos.",
+      "link": {
+        "label": "Abrir as partidas suspeitas",
+        "route": "/jogos",
+        "query": {
+          "aba": "runs"
+        }
+      }
+    }
+  ],
+  "todo": [
+    "A permissão “Jogos” é nova: dê a quem da equipe vai cuidar das partidas suspeitas. SuperAdmins já têm."
+  ]
+}

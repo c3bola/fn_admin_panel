@@ -1,0 +1,36 @@
+import { Component, computed, effect, ElementRef, inject, input, viewChild } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { environment } from '../../../environments/environment';
+import { PreviewOrder } from './games';
+
+/** A página do jogo no Elementário, num quadro: joga com os ajustes ainda não salvos ou passa uma partida gravada. */
+@Component({
+  selector: 'app-game-preview',
+  host: { '(window:message)': 'ready($event)', class: 'block' },
+  template: `<iframe #frame [src]="source()" title="Prévia do jogo no site" allow="autoplay" class="block w-full aspect-video border-0 bg-[#110e38]"></iframe>`,
+})
+export class GamePreviewComponent {
+  private readonly sanitizer = inject(DomSanitizer);
+  readonly code = input.required<string>();
+  readonly order = input.required<PreviewOrder>();
+  private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
+  readonly source = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.siteUrl}/previa/jogo/${encodeURIComponent(this.code())}`));
+  private isReady = false;
+
+  constructor() {
+    // Espera uma pausa nos ajustes: cada envio recomeça a prévia.
+    effect((onCleanup) => {
+      this.order();
+      const timer = setTimeout(() => this.send(), 500);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  ready({ source, data }: MessageEvent) {
+    if (source !== this.frame().nativeElement.contentWindow || data?.type !== 'elementario:jogo:pronto') return;
+    this.isReady = true;
+    this.send();
+  }
+
+  private send() { if (this.isReady) this.frame().nativeElement.contentWindow?.postMessage(this.order(), new URL(environment.siteUrl).origin); }
+}

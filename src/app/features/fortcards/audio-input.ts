@@ -1,5 +1,6 @@
 import { Component, inject, input, model, signal } from '@angular/core';
 import { LucideDynamicIcon, LucideMusic as Music, LucideTrash2 as Trash2 } from '@lucide/angular';
+import type { Observable } from 'rxjs';
 import { FortcardsService } from '../../core/api/generated';
 import { request, toast } from '../../shared/utils/feedback';
 import { AssetUrlPipe } from '../../shared/utils/format';
@@ -25,6 +26,8 @@ export class AudioInputComponent {
   private readonly api = inject(FortcardsService);
   readonly label = input.required<string>();
   readonly url = model<string | null>(null);
+  /** Quem recebe o arquivo. Sem isto, a narração dos álbuns. */
+  readonly send = input((file: File): Observable<{ url: string }> => this.api.uploadFortcardsStoryAudio(file));
   readonly uploading = signal(false);
   readonly Music = Music;
   readonly Trash2 = Trash2;
@@ -36,7 +39,7 @@ export class AudioInputComponent {
     if (!file) return;
     if (file.size > MAX_BYTES) return toast('warning', 'O áudio passa de 10 MB.');
     this.uploading.set(true);
-    const sent = await request(this.api.uploadFortcardsStoryAudio(file));
+    const sent = await request(this.send()(file));
     this.uploading.set(false);
     if (sent) this.url.set(sent.url);
   }
