@@ -52,10 +52,12 @@ describe('jogos', () => {
   });
 
   it('oferece os ajustes da sequência, da palavra e da invasão, e aceita os jogos salvos antes deles', () => {
-    expect(groupsOf(CONTROLS).map(({ name }) => name)).toEqual(expect.arrayContaining(['Sequência e estilo', 'Palavra FORTCARDS', 'Invasão']));
-    expect([gameProblem(input()), gameProblem(input({ rules: { ...config.rules, letterEvery: 0, invasionSeconds: 0 } }))]).toEqual([null, null]);
+    expect(groupsOf(CONTROLS).map(({ name }) => name)).toEqual(expect.arrayContaining(['Sequência e estilo', 'Palavra FORTCARDS', 'Invasão', 'Itens de velocidade']));
+    // Um número que a API aceita e o painel não mostra só mudaria pelo banco.
+    expect(CONTROLS.map(({ key }) => key)).toEqual(expect.arrayContaining(['multiplierMax', 'letterGrowth', 'rivalSeconds', 'trainingRivals', 'overtakeBonus', 'invasionBonus', 'entryReach', 'entryRate', 'entryMax', 'entryTotal', 'countSeconds', 'arenaSpeed', 'gearEvery', 'gearPower', 'gearSeconds']));
+    expect([gameProblem(input()), gameProblem(input({ rules: { ...config.rules, letterEvery: 0, rivalSeconds: 0 } }))]).toEqual([null, null]);
     expect(gameProblem(input({ rules: { ...config.rules, comboMax: 0 } }))).toContain('Sequência máxima');
-    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 4, rivals: [{ seed: 2, path: [1, 2] }] };
+    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 5, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
     expect(replayOrder(replay).replay?.rivals).toHaveLength(1);
   });
 

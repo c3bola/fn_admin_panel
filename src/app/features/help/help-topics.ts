@@ -567,14 +567,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'placar-do-jogo', question: 'O que faz alguém subir no ranking do jogo?',
-        steps: ['O placar soma três partes: a distância, o que a pessoa coleta e o estilo, que é passar raspando nos obstáculos.', 'Quem pega coisas em seguida multiplica o que coleta.', 'Para mudar o peso de cada parte, abra Jogos > Corrida e fases.'],
+        steps: ['O placar soma três partes: a distância, o que a pessoa coleta e o estilo, que é passar raspando nos obstáculos.', 'Quem pega coisas em seguida multiplica o que coleta, até o teto que você escolher.', 'Para mudar o peso de cada parte, abra Jogos > Corrida e fases.'],
         notes: ['O ranking mostra também os metros, as moedas e os elementais de cada corrida.', 'Um placar maior rende mais pontos por corrida. O máximo por corrida e por dia, em Pontos e loja, continua valendo.'],
         links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }, { label: 'Abrir Pontos e loja', route: '/jogos/infinito/loja' }],
       },
       {
         id: 'palavra-e-invasao', question: 'O que acontece ao completar FORTCARDS na corrida?',
-        steps: ['As letras aparecem na pista, uma de cada vez e na ordem. A que passou volta mais à frente.', 'Com a palavra completa, a pessoa voa por uma trilha de cards e nada a derruba.', 'Depois do voo ela invade a corrida de outro jogador: cai 50 metros atrás, mais rápida, e ganha placar se ultrapassar.'],
-        notes: ['O rival é a gravação de uma corrida de verdade, de uma pessoa do mesmo grupo quando houver. Ele não é atrapalhado nem perde nada: só vê no menu que foi invadido.', 'Quem saiu dos rankings nunca aparece como rival.', 'Logo depois da publicação ainda há poucas corridas gravadas. Sem um rival, fica só o voo.', 'Os números ficam em Corrida e fases. Zero em “Duração da fúria” desliga a invasão, e zero em “Distância entre as letras” desliga tudo.'],
+        steps: ['As letras aparecem na pista, uma de cada vez e na ordem. A que passou volta mais à frente.', 'Com a palavra completa, a pessoa sobe num card e um clarão troca a pista: ela invade a corrida de outro jogador.', 'O infinito se abre em cima do rival, os dois correm devagar numa plataforma segura e, depois do 3, 2, 1, seguem com a mesma velocidade.', 'Os itens de velocidade fazem um passar o outro. Vence quem continuar de pé, e completar a palavra de novo leva a outra corrida.'],
+        notes: ['O rival é a gravação de uma corrida de verdade, de uma pessoa do mesmo grupo quando houver. Ele não é atrapalhado nem perde nada: só vê no menu que foi invadido.', 'Enquanto há poucas gravações, aparecem também corridas de treino, com o nome “Treino”.', 'Quem cai à frente de onde estava ganha uma parte do caminho pulado, com limite por invasão e por corrida. Esses metros não contam como corridos.', 'Quem saiu dos rankings nunca aparece como rival.', 'A cada palavra as letras ficam mais longe umas das outras.', 'Tudo se ajusta em Corrida e fases: a palavra, a invasão, os bônus, a contagem e os itens. Zero em “Tempo do rival na pista” desliga a invasão, e zero em “Distância entre as letras” desliga tudo.'],
         links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },
       {

@@ -43,6 +43,7 @@ export function packRangeError({ min, max }: FortcardsPackRange): string | null 
   return min > max ? 'O mínimo não pode ser maior que o máximo.' : null;
 }
 
+const RIVAL = 'Numa mesma corrida contam todos; cada pessoa conta como rival uma vez por dia.';
 const RACE = 'Só valem corridas de 100 metros ou mais, feitas com a conta e aprovadas na conferência.';
 /** `target` é o nome da quantidade; sem ele, a missão não tem quantidade. `once` não se repetem, e `now` são as que olham como a pessoa está agora. */
 export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: string; target?: string; once?: boolean; now?: boolean }> = {
@@ -78,6 +79,10 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   game_elemental: { label: 'Capturar elementais', hint: `Soma todas as corridas, com qualquer elemental. ${RACE}`, target: 'Elementais' },
   game_legend: { label: 'Capturar o elemental mais raro', hint: `Conta só o último da lista, a Rocha do Vazio. ${RACE}`, target: 'Capturas' },
   game_prize: { label: 'Achar um prêmio na pista', hint: 'Conta cada moeda ou card achado na pista e entregue. Os prêmios precisam estar ligados em Jogos > Prêmios na pista.', target: 'Prêmios' },
+  game_word: { label: 'Completar FORTCARDS', hint: `Conta as palavras completas de todas as corridas. ${RACE}`, target: 'Palavras' },
+  game_invade: { label: 'Invadir corridas', hint: `Conta os rivais encontrados nas invasões, também os de treino. ${RIVAL} ${RACE}`, target: 'Invasões' },
+  game_overtake: { label: 'Passar rivais', hint: `Conta os rivais ultrapassados nas invasões, também os de treino. ${RIVAL} ${RACE}`, target: 'Rivais' },
+  game_win: { label: 'Vencer invasões', hint: `Vence quem continua de pé quando o rival cai. Valem também os de treino. ${RIVAL} ${RACE}`, target: 'Vitórias' },
   game_skin: { label: 'Comprar personagens', hint: 'Conta os personagens comprados com pontos. Os grátis e os liberados ao juntar pontos não contam.', target: 'Personagens' },
 };
 /** Os tipos por assunto, na ordem da tela. */
@@ -86,7 +91,7 @@ export const QUEST_GROUPS: { label: string; kinds: FortcardsQuestKind[] }[] = [
   { label: 'Trocas', kinds: ['trade', 'offer', 'wanted', 'mark'] },
   { label: 'Comunidade e contas', kinds: ['join', 'like', 'liked', 'favorite', 'accounts'] },
   { label: 'Twitch', kinds: ['follow', 'twitch', 'live_coupon', 'live_star'] },
-  { label: 'Jogos', kinds: ['game_run', 'game_day', 'game_score', 'game_distance', 'game_metres', 'game_stage', 'game_coin', 'game_elemental', 'game_legend', 'game_prize', 'game_skin'] },
+  { label: 'Jogos', kinds: ['game_run', 'game_day', 'game_score', 'game_distance', 'game_metres', 'game_stage', 'game_coin', 'game_elemental', 'game_legend', 'game_prize', 'game_word', 'game_invade', 'game_overtake', 'game_win', 'game_skin'] },
 ];
 export const questGroup = (kind: FortcardsQuestKind): string => QUEST_GROUPS.find(({ kinds }) => kinds.includes(kind))?.label ?? '';
 
@@ -108,6 +113,8 @@ const TEXTS: Record<FortcardsQuestKind, { title: string; one: string; many?: str
   game_metres: { title: 'Muito chão', one: 'Corra 1 metro no jogo.', many: 'Some # metros nas corridas.' }, game_stage: { title: 'Mais uma fase', one: 'Chegue à fase 1.', many: 'Chegue à fase # numa corrida só.' },
   game_coin: { title: 'Bolso cheio', one: 'Pegue 1 moeda da pista.', many: 'Pegue # moedas da pista.' }, game_elemental: { title: 'Caçador de elementais', one: 'Capture 1 elemental no jogo.', many: 'Capture # elementais no jogo.' },
   game_legend: { title: 'Achado lendário', one: 'Capture o elemental mais raro do jogo.', many: 'Capture # vezes o elemental mais raro do jogo.' }, game_prize: { title: 'Tesouro na pista', one: 'Ache 1 prêmio na pista do jogo.', many: 'Ache # prêmios na pista do jogo.' },
+  game_word: { title: 'Palavra completa', one: 'Complete FORTCARDS 1 vez no jogo.', many: 'Complete FORTCARDS # vezes no jogo.' }, game_invade: { title: 'Visita surpresa', one: 'Invada 1 corrida no jogo.', many: 'Invada # corridas no jogo.' },
+  game_overtake: { title: 'Poeira para trás', one: 'Passe 1 rival nas invasões.', many: 'Passe # rivais nas invasões.' }, game_win: { title: 'Último de pé', one: 'Vença 1 invasão no jogo.', many: 'Vença # invasões no jogo.' },
   game_skin: { title: 'Visual novo', one: 'Compre 1 personagem do jogo.', many: 'Compre # personagens do jogo.' },
 };
 export function questText(kind: FortcardsQuestKind, target: number, channel?: string): { title: string; description: string } {
