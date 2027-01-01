@@ -29,7 +29,7 @@ const PAGE_SIZE = 20;
           <li class="panel p-4 flex flex-wrap items-start gap-4">
             <img [src]="run.user | avatar" alt="" class="h-10 w-10 rounded-full object-cover">
             <div class="flex-1 min-w-64 space-y-2">
-              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }@if (run.isReduced) { <span class="badge ml-1 bg-amber-500/10 text-amber-300" title="As partidas valem só uma parte, e a pessoa não é avisada.">Pontos reduzidos</span> }</p>
+              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }@if (run.isEasy) { <span class="badge ml-1 bg-sky-500/10 text-sky-300">Modo fácil</span> }@if (run.isReduced) { <span class="badge ml-1 bg-amber-500/10 text-amber-300" title="As partidas valem só uma parte, e a pessoa não é avisada.">Pontos reduzidos</span> }</p>
               <p class="text-xs text-gray-400"><b class="text-gray-200">{{ run.score | number: '1.0-0' : 'pt-BR' }}</b> no placar@for (note of notes(run); track note.text) { <span [class]="note.isLie ? 'text-red-300' : ''"> ({{ note.text }})</span> } · {{ run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ time(run.ticks) }} · vale {{ run.points }} {{ run.points === 1 ? 'ponto' : 'pontos' }} · {{ run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ run.origin === 'site' ? 'no site' : run.groupName ? 'no Telegram, em ' + run.groupName : 'no Telegram' }}</p>
               @for (item of run.reasons; track item.reason) { <p class="text-xs text-gray-300"><span class="badge mr-1" [class]="toneOf(item)">{{ reasons[item.reason].label }}</span>{{ item.detail }}</p> }
               @if (run.reading; as reading) { <p class="text-xs text-gray-500" title="Um robô simples passa de 80% dos pulos. É só um sinal: assista antes de decidir.">Toques: {{ readingOf(reading) }}.</p> }
@@ -40,6 +40,7 @@ const PAGE_SIZE = 20;
               @if (run.status !== 'approved') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'approve')">Aprovar</button> }
               @if (run.status !== 'rejected') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'reject')">Recusar</button> }
               <button type="button" class="btn-ghost" [disabled]="busy()" (click)="reduce(run)">{{ run.isReduced ? 'Voltar pontos ao normal' : 'Reduzir pontos' }}</button>
+              <button type="button" class="btn-ghost" [disabled]="busy()" (click)="setEasy(run)">{{ run.isEasyPlayer ? 'Tirar do modo fácil' : 'Pôr no modo fácil' }}</button>
               <button type="button" [class]="run.isBlocked ? 'btn-ghost' : 'btn-danger'" [disabled]="busy()" (click)="block(run)">{{ run.isBlocked ? 'Desbloquear' : 'Bloquear' }}</button>
             </div>
           </li>
@@ -119,6 +120,16 @@ export class GameRunsComponent implements OnInit {
     const text = 'A pessoa continua jogando e não é avisada. O placar e os pontos das partidas que terminarem de agora em diante valem só a parte definida em Pontos reduzidos, na página Pontos e loja. As partidas que já terminaram não mudam: recuse as que não devem valer.';
     if (isReduced && !(await confirmAction(`Reduzir os pontos de ${run.user.name}?`, text, 'Reduzir pontos'))) return;
     await this.update(run, { isReduced }, isReduced ? 'As próximas partidas valem só uma parte.' : 'As próximas partidas voltam a valer tudo.');
+  }
+
+  /** A lista completa fica na página Modo fácil. */
+  async setEasy(run: GameRun) {
+    const isEasyPlayer = !run.isEasyPlayer;
+    if (isEasyPlayer && !(await confirmAction(`Pôr ${run.user.name} no modo fácil?`, 'As próximas corridas usam a pista e as recompensas da página Modo fácil. As que já terminaram não mudam.', 'Pôr no modo fácil', false))) return;
+    this.busy.set(true);
+    const saved = await request(isEasyPlayer ? this.api.addGameEasyPlayers(run.game, { people: [run.user.id] }) : this.api.removeGameEasyPlayer(run.game, run.user.id), isEasyPlayer ? 'Pronto. Vale na próxima corrida.' : 'A próxima corrida já é a normal.');
+    this.busy.set(false);
+    if (saved) this.runs.update((page) => page && { ...page, items: page.items.map((item) => item.user.id === run.user.id ? { ...item, isEasyPlayer } : item) });
   }
 
   private async update(run: GameRun, change: GamePlayerUpdate, message: string) {

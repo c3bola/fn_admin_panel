@@ -1,0 +1,35 @@
+{
+  "date": "2027-01-01",
+  "title": "Corrida Infinita: modo fácil",
+  "summary": "A equipe escolhe quem joga numa pista mais fácil, como crianças, e decide também o que os pontos reduzidos fazem com prêmios e missões.",
+  "version": "1.85.0",
+  "news": [
+    {
+      "title": "Modo fácil",
+      "now": "Uma página nova em cada jogo guarda quem joga no modo fácil, pelo ID do Telegram ou @usuário, e os números da corrida dessas pessoas, com uma prévia para experimentar. Também dá para pôr ou tirar alguém na lista de partidas.",
+      "link": {
+        "label": "Abrir o Modo fácil",
+        "route": "/jogos/infinito/facil"
+      }
+    },
+    {
+      "title": "Recompensas e rankings do modo fácil",
+      "now": "São duas chaves, desligadas de fábrica. Desligadas, a corrida não dá pontos, prêmios nem missões e não aparece em ranking nenhum.",
+      "link": {
+        "label": "Abrir o Modo fácil",
+        "route": "/jogos/infinito/facil"
+      }
+    },
+    {
+      "title": "Prêmios e missões com pontos reduzidos",
+      "now": "A chance dos prêmios e se as corridas contam nas missões ficam junto dos limites de pontos.",
+      "link": {
+        "label": "Abrir Pontos e loja",
+        "route": "/jogos/infinito/loja"
+      }
+    }
+  ],
+  "todo": [
+    "Adicione as pessoas do modo fácil e experimente a pista na prévia antes de avisar."
+  ]
+}

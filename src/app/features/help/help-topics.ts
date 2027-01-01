@@ -524,6 +524,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir a Visão geral', route: '/jogos/infinito/visao-geral' }],
       },
       {
+        id: 'modo-facil', question: 'Como deixo o jogo mais fácil para uma criança?',
+        steps: ['Abra Jogos > Modo fácil e escreva o ID do Telegram ou o @usuário da pessoa. Dá para pôr várias.', 'Experimente a corrida no quadro ao lado e ajuste a velocidade, os buracos e os obstáculos.', 'Salve. Vale na próxima corrida dela.'],
+        notes: ['Recompensas e rankings nascem desligados: a corrida é só por diversão, e o jogo diz isso à pessoa.', 'Quem só entra pelo Google pode ser posto pelo botão em Partidas e replays, depois de jogar uma vez.'],
+        links: [{ label: 'Abrir o Modo fácil', route: '/jogos/infinito/facil' }],
+      },
+      {
         id: 'jogo-no-telegram', question: 'Como coloco o jogo dentro do Telegram?',
         steps: ['No BotFather, envie /newgame, escolha o bot e mande título, descrição e a capa de 640 × 360.', 'Escolha um nome curto e escreva o mesmo nome em Jogos > Telegram.', 'Ainda no BotFather, envie /setinline para o botão “Desafiar amigos” funcionar.', 'Salve e envie /games no grupo.'],
         notes: ['Cada grupo tem o próprio ranking, da semana e de sempre, que começa quando alguém joga pela mensagem enviada nele. O ranking global junta todo mundo.', 'O placar só vai para o grupo depois da conferência. Se você recusar uma partida já aprovada, o placar dela sai.', 'O “Fulano marcou X” é uma mensagem do próprio Telegram: sai quando a pessoa passa do recorde dela naquele grupo.', 'Quem saiu dos rankings no Elementário joga e ganha pontos, mas não aparece no grupo. Dentro do jogo há um botão para aparecer só nos jogos.'],

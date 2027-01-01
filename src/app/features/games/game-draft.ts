@@ -59,7 +59,7 @@ export class GameDraft {
 
   change(changes: Partial<GameInput>) { this.form.update((form) => form && { ...form, ...changes }); }
   configure(edit: (config: GameConfig) => GameConfig) { this.form.update((form) => form && { ...form, config: edit(form.config) }); }
-  set<Key extends 'rules' | 'prizes' | 'effects' | 'supporters' | 'rewards' | 'shop'>(part: Key, changes: Partial<GameConfig[Key]>) { this.configure((config) => ({ ...config, [part]: { ...config[part], ...changes } })); }
+  set<Key extends 'rules' | 'prizes' | 'effects' | 'supporters' | 'rewards' | 'shop' | 'easy'>(part: Key, changes: Partial<GameConfig[Key]>) { this.configure((config) => ({ ...config, [part]: { ...config[part], ...changes } })); }
 
   setRule({ key }: Control, value: number) { this.set('rules', { [key]: value }); }
   resetRules() { const { elementals: _kept, ...rules } = this.saved()!.defaults.rules; this.set('rules', rules); }

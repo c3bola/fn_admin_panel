@@ -1,4 +1,4 @@
-import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReading, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRun, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEasyRules, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReading, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRun, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -58,6 +58,12 @@ export const CONTROLS: Control[] = [
   { key: 'climbSide', group: 'Segredo', label: 'Velocidade para os lados', hint: 'Segurar leva para a direita, e soltar, para a esquerda.', min: 4, max: 14, step: 0.5, unit: 'm/s' },
   { key: 'elementalEvery', group: 'Pista', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
+type EasyKey = keyof GameEasyRules;
+const EASY_KEYS: EasyKey[] = ['startSpeed', 'maxSpeed', 'secondsToMax', 'speedGrowth', 'difficulty', 'jumpHeight', 'gapSize', 'hazardRate', 'hazardSize', 'barRate', 'coinRate', 'elementalEvery', 'letterEvery', 'gearEvery'];
+/** Os números que o modo fácil tem à parte, com os nomes e os limites de Corrida e fases. */
+export const EASY_CONTROLS = EASY_KEYS.map((key) => CONTROLS.find((control) => control.key === key) as Control & { key: EasyKey }).map((control) => control.key === 'hazardSize' ? { ...control, label: 'Tamanho dos obstáculos' } : control);
+/** IDs e @usuários separados por vírgula, espaço ou linha, sem repetir. */
+export const peopleIn = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).filter(Boolean))];
 /** Como a pessoa consegue um personagem. */
 export const UNLOCKS: { value: GameCharacterUnlock; label: string }[] = [{ value: 'free', label: 'Grátis' }, { value: 'total', label: 'Ao juntar pontos' }, { value: 'price', label: 'Comprado com pontos' }];
 /** Só um personagem pode ser o segredo. */
@@ -106,6 +112,7 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (!title.trim()) return 'Dê um título ao jogo.';
   for (const { key, label, min } of CONTROLS) if (rules[key] !== undefined && !(rules[key]! >= min)) return `${label}: use um número a partir de ${min}.`;
   if (rules.maxSpeed < rules.startSpeed) return 'A velocidade máxima não pode ser menor que a do começo.';
+  if (config.easy && config.easy.rules.maxSpeed < config.easy.rules.startSpeed) return 'No modo fácil, a velocidade máxima não pode ser menor que a do começo.';
   if (rules.elementals.some(({ name }) => !name.trim()) || characters.some(({ name }) => !name.trim())) return 'Todo elemental e personagem precisa de um nome.';
   if (tracks.some(({ name }) => !name.trim())) return 'Toda música precisa de um nome.';
   if (!characters.some(({ isEnabled }) => isEnabled)) return 'Deixe pelo menos um personagem ligado.';
@@ -128,6 +135,7 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (supporters.footerMode === 'rotate' && !(Number.isInteger(supporters.rotateMinutes) && supporters.rotateMinutes! >= 1 && supporters.rotateMinutes! <= 1440)) return 'Em Apoiadores, a troca do código vai de 1 a 1440 minutos.';
   if (!(rewards.scorePerPoint >= 1)) return 'O placar por ponto precisa ser 1 ou mais.';
   if (rewards.reducedRate !== undefined && !(rewards.reducedRate !== null && rewards.reducedRate >= 0 && rewards.reducedRate <= 1)) return 'Em Pontos, os pontos reduzidos vão de 0 a 1.';
+  if (rewards.reducedPrizes !== undefined && !(rewards.reducedPrizes !== null && rewards.reducedPrizes >= 0 && rewards.reducedPrizes <= 1)) return 'Em Pontos, os prêmios com pontos reduzidos vão de 0 a 1.';
   if (shop.items.some(({ amount, price, perDay }) => !(amount >= 1 && price >= 1 && perDay >= 1))) return 'Na loja, quantidade, preço e trocas por dia começam em 1.';
   return null;
 }
@@ -286,11 +294,11 @@ const count = (value: number) => value.toLocaleString('pt-BR');
  * Por que o placar que vale não é o que o navegador disse. Só `isLie` é sinal de trapaça: uma correção feita por nós e os pontos reduzidos também deixam os
  * números diferentes.
  */
-export function scoreNotes({ score, claimedScore, fullScore, originalScore }: Pick<GameRun, 'score' | 'claimedScore' | 'fullScore' | 'originalScore'>): { text: string; isLie: boolean }[] {
+export function scoreNotes({ score, claimedScore, fullScore, originalScore, isEasy }: Pick<GameRun, 'score' | 'claimedScore' | 'fullScore' | 'originalScore'> & { isEasy?: boolean }): { text: string; isLie: boolean }[] {
   const made = originalScore ?? fullScore ?? score;
   return [
     ...(originalScore !== null && originalScore !== score ? [{ text: `corrigido por nós, antes era ${count(originalScore)}`, isLie: false }] : []),
-    ...(fullScore !== null ? [{ text: `pontos reduzidos, a pessoa fez ${count(fullScore)}`, isLie: false }] : []),
+    ...(fullScore !== null ? [{ text: `${isEasy && !score ? 'fora dos rankings' : 'pontos reduzidos'}, a pessoa fez ${count(fullScore)}`, isLie: false }] : []),
     ...(claimedScore !== made ? [{ text: `o navegador disse ${count(claimedScore)}`, isLie: true }] : []),
   ];
 }
