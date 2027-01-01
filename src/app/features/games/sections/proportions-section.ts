@@ -4,8 +4,10 @@ import { GameDraft } from '../game-draft';
 import { GamePreviewComponent } from '../game-preview';
 import { CONTROLS, groupsOf } from '../games';
 
-/** Os grupos que aparecem no menu. Os outros são da corrida. */
-const MENU = ['Menu', 'Rodapé do menu'];
+type View = 'menu' | 'race' | 'result' | 'ascent';
+/** Os grupos de cada tela. Os que não estão aqui são da corrida. */
+const PLACES: Partial<Record<View, string[]>> = { menu: ['Menu', 'Rodapé do menu'], result: ['Tela da derrota'], ascent: ['Subida do segredo'] };
+const ELSEWHERE = Object.values(PLACES).flat();
 
 /** O tamanho e o lugar de tudo: o menu, o rodapé, os botões, a câmera e as peças, com a prévia ao lado. A lista vem da API. */
 @Component({
@@ -29,7 +31,7 @@ const MENU = ['Menu', 'Rodapé do menu'];
       </div>
       @if (order(); as sent) {
         <section class="panel overflow-hidden xl:sticky xl:top-6">
-          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 class="panel-title">Prévia</h2><p class="text-xs text-gray-500 mt-1">Muda na hora, antes de salvar. {{ view() === 'race' ? 'A pista passa sozinha, com uma peça de cada.' : 'É o menu de verdade: dá para abrir as telas.' }}</p></div>
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 class="panel-title">Prévia</h2><p class="text-xs text-gray-500 mt-1">Muda na hora, antes de salvar. {{ hints[view()] }}</p></div>
             <button type="button" class="btn-ghost whitespace-nowrap" (click)="isTall.set(!isTall())">{{ isTall() ? 'Ver no computador' : 'Ver no celular' }}</button></div>
           <app-game-preview [code]="draft.saved()!.code" [order]="sent" [isTall]="isTall()" [wait]="80" />
         </section>
@@ -38,12 +40,13 @@ const MENU = ['Menu', 'Rodapé do menu'];
 })
 export class GameProportionsComponent {
   readonly draft = inject(GameDraft);
-  readonly views = [{ id: 'menu', label: 'Menu e rodapé' }, { id: 'race', label: 'Corrida' }] as const;
-  readonly view = signal<'menu' | 'race'>('menu');
+  readonly views = [{ id: 'menu', label: 'Menu e rodapé' }, { id: 'race', label: 'Corrida' }, { id: 'result', label: 'Tela da derrota' }, { id: 'ascent', label: 'Subida do segredo' }] as const;
+  readonly hints: Record<View, string> = { menu: 'É o menu de verdade: dá para abrir as telas.', race: 'A pista passa sozinha, com uma peça de cada.', result: 'O fim de uma corrida, com números de exemplo. Aparece também para quem bate o próprio recorde.', ascent: 'A subida fica parada. Para jogar nela, use “Experimentar a subida” em Corrida e fases.' };
+  readonly view = signal<View>('menu');
   readonly isTall = signal(true);
   readonly player = CONTROLS.find(({ key }) => key === 'playerSize')!;
   private readonly all = computed(() => groupsOf(this.draft.saved()!.layoutSlots));
-  readonly groups = computed(() => this.all().filter(({ name }) => MENU.includes(name) === (this.view() === 'menu')));
+  readonly groups = computed(() => { const places = PLACES[this.view()]; return this.all().filter(({ name }) => places ? places.includes(name) : !ELSEWHERE.includes(name)); });
   readonly order = computed(() => { const order = this.draft.order(); return order && { ...order, view: this.view() }; });
   isChanged(slots: Parameters<GameDraft['layout']>[0][]): boolean { return slots.some((slot) => this.draft.layout(slot) !== slot.default); }
   reset(slots: Parameters<GameDraft['layout']>[0][]): void { for (const slot of slots) this.draft.setLayout(slot, slot.default); }

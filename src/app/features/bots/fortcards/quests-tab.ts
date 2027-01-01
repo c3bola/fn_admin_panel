@@ -49,19 +49,22 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
             <div><label class="field-label" for="fc-q-text">Descrição</label><textarea id="fc-q-text" name="description" rows="2" maxlength="190" class="field resize-none" [ngModel]="item.description" (ngModelChange)="edit({ description: $event }, true)"></textarea></div>
             @if (isWritten()) { <button type="button" class="text-xs text-purple-300 hover:underline" (click)="suggest()">Usar o texto sugerido</button> } @else { <p class="text-[11px] text-gray-500">O texto acompanha a sua escolha até você escrever o seu.</p> }</section>
           <section class="panel p-5 space-y-4"><h2 class="panel-title">3. O que ela ganha</h2>
+            <div><p class="field-label">Quem recebe?</p>
+              <div class="grid sm:grid-cols-3 gap-2" role="group" aria-label="Quem recebe a recompensa">
+                @for (option of audiences; track option.value) { <button type="button" class="text-left rounded-xl border p-3" [attr.aria-pressed]="option.value === audience()" [class]="option.value === audience() ? 'border-purple-500 bg-purple-600/20' : 'border-gray-800 hover:border-gray-600'" (click)="setAudience(option.value)">
+                  <span class="block text-sm text-white">{{ option.label }}</span><small class="block text-[11px] text-gray-400 mt-0.5">{{ option.hint }}</small></button> }</div></div>
+            @if (item.firstCount) {
+              <div><p class="field-label">{{ item.rewardAmount !== 0 ? 'As primeiras pessoas' : 'A recompensa' }}</p>
+                <div class="grid sm:grid-cols-[10rem_1fr_8rem] gap-4 items-end">
+                  <div><label class="field-label" for="fc-q-first">Quantas pessoas recebem</label><input id="fc-q-first" type="number" min="1" max="10000" class="field" [ngModel]="item.firstCount" (ngModelChange)="edit({ firstCount: $event || 1 })"></div>
+                  <div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.firstCoin" [class]="option.value === item.firstCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ firstCoin: option.value })">{{ option.label }}</button> }</div>
+                  <div><label class="field-label" for="fc-q-first-amount">Cada uma ganha</label><input id="fc-q-first-amount" type="number" min="1" max="1000000" class="field" [ngModel]="item.firstAmount" (ngModelChange)="edit({ firstAmount: $event })"></div></div>
+                <p class="text-[11px] text-gray-500 mt-2">Cada uma é entregue uma única vez, para quem concluir primeiro, mesmo em uma missão que se repete.</p></div> }
             @if (!item.firstCount || item.rewardAmount !== 0) {
               <div><p class="field-label">{{ item.firstCount ? 'As demais pessoas' : 'Cada pessoa' }}</p>
                 <div class="grid sm:grid-cols-[1fr_8rem] gap-4"><div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.rewardCoin" [class]="option.value === item.rewardCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ rewardCoin: option.value })">{{ option.label }}</button> }</div>
                 <input name="amount" type="number" min="1" max="1000000" aria-label="Quantidade da recompensa" class="field" [ngModel]="item.rewardAmount" (ngModelChange)="edit({ rewardAmount: $event })"></div></div> }
-            <div class="flex items-center justify-between gap-3 text-sm text-gray-300 border-t border-gray-800/60 pt-4"><span>Prêmio especial para os primeiros<small class="block text-[11px] text-gray-500">Quem conclui primeiro leva outra recompensa no lugar da comum. Cada prêmio é entregue uma única vez, mesmo em uma missão que se repete.</small></span>
-              <app-toggle label="Prêmio especial para os primeiros" [checked]="!!item.firstCount" (checkedChange)="setFirst($event)" /></div>
             @if (item.firstCount) {
-              <div class="grid sm:grid-cols-[8rem_1fr_8rem] gap-4 items-end">
-                <div><label class="field-label" for="fc-q-first">Quantas pessoas</label><input id="fc-q-first" type="number" min="1" max="10000" class="field" [ngModel]="item.firstCount" (ngModelChange)="edit({ firstCount: $event || 1 })"></div>
-                <div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.firstCoin" [class]="option.value === item.firstCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ firstCoin: option.value })">{{ option.label }}</button> }</div>
-                <div><label class="field-label" for="fc-q-first-amount">Cada uma ganha</label><input id="fc-q-first-amount" type="number" min="1" max="1000000" class="field" [ngModel]="item.firstAmount" (ngModelChange)="edit({ firstAmount: $event })"></div></div>
-              <div class="flex items-center justify-between gap-3 text-sm text-gray-300"><span>As demais pessoas também ganham<small class="block text-[11px] text-gray-500">Desligado, só os primeiros ganham, e a missão sai do ar quando os prêmios acabam.</small></span>
-                <app-toggle label="As demais pessoas também ganham" [checked]="item.rewardAmount !== 0" (checkedChange)="edit({ rewardAmount: $event ? 1 : 0 })" /></div>
               @if (item.id) {
                 <p class="text-[11px]" [class]="(item.firstGiven ?? 0) >= item.firstCount ? 'text-amber-300' : 'text-gray-400'" role="status">{{ firstStatus(item) }}</p>
                 @if (item.firstPeople?.length) { <ol class="text-xs text-gray-300 space-y-1">@for (person of item.firstPeople; track person.id) { <li>🏆 {{ person.name }} <span class="text-gray-500">· {{ person.at | date: "dd/MM/yy 'às' HH:mm" }}</span></li> }</ol> } }
@@ -193,8 +196,19 @@ export class FortcardsQuestsComponent {
     if (isText) this.isWritten.set(true);
     this.form.update((item) => { if (!item) return item; const next = { ...item, ...changes }; return this.isWritten() ? next : { ...next, ...this.textOf(next) }; });
   }
-  /** Uma missão nova, ou sem o prêmio, começa com um para a primeira pessoa. */
-  setFirst(isOn: boolean) { const item = this.form()!; this.edit(isOn ? { firstCount: 1, firstAmount: item.firstAmount || 1 } : { firstCount: 0, rewardAmount: item.rewardAmount || 1 }); }
+  readonly audiences = [
+    { value: 'all', label: 'Todas as pessoas', hint: 'Quem concluir ganha, sem limite.' },
+    { value: 'some', label: 'Só as primeiras', hint: 'Você diz quantas. Quando acabam, a missão sai do ar.' },
+    { value: 'both', label: 'As primeiras ganham mais', hint: 'Um prêmio especial para elas e outro para as demais.' },
+  ] as const;
+  readonly audience = computed(() => { const item = this.form(); return !item?.firstCount ? 'all' : item.rewardAmount === 0 ? 'some' : 'both'; });
+  /** Começa com uma pessoa e com a recompensa que já estava escolhida. */
+  setAudience(audience: 'all' | 'some' | 'both') {
+    const { firstCount, firstCoin, firstAmount, rewardCoin, rewardAmount, firstGiven } = this.form()!;
+    const isNew = !firstCount && !firstGiven && rewardAmount;
+    const first = { firstCount: firstCount || Math.max(1, firstGiven ?? 0), firstCoin: isNew ? rewardCoin : firstCoin, firstAmount: (isNew ? rewardAmount : firstAmount) || 1 };
+    this.edit(audience === 'all' ? { firstCount: 0, rewardAmount: rewardAmount || firstAmount || 1 } : { ...first, rewardAmount: audience === 'some' ? 0 : rewardAmount || 1 });
+  }
   firstStatus({ firstCount = 0, firstGiven = 0, completedBy }: QuestForm): string {
     const before = completedBy - firstGiven;
     if (firstGiven >= firstCount) return `Todos os prêmios já saíram (${firstGiven}). Para entregar mais, aumente a quantidade.`;

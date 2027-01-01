@@ -1,31 +1,34 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowLeft as ArrowLeft, LucideDynamicIcon, LucideHistory as History, LucideRotateCcw as RotateCcw, LucideTrophy as Trophy, LucideUndo2 as Undo } from '@lucide/angular';
+import { LucideArrowLeft as ArrowLeft, LucideDynamicIcon, LucideGlobe as Globe, LucideHistory as History, LucideRotateCcw as RotateCcw, LucideTrophy as Trophy, LucideUndo2 as Undo } from '@lucide/angular';
 import { GameGroup, GameGroupEntry, GameGroupSchedule, GameGroupSeason, GamesService } from '../../core/api/generated';
 import { ModalComponent } from '../../shared/ui/modal';
 import { ToggleComponent } from '../../shared/ui/toggle';
 import { confirmAction, request } from '../../shared/utils/feedback';
 import { AvatarPipe, RelativeTimePipe } from '../../shared/utils/format';
+import { GameDraft } from './game-draft';
 import { GameGroupScheduleComponent } from './game-group-schedule';
+import { GamePlatformComponent } from './game-platform';
 import { GameReplayButtonComponent } from './game-replay-button';
+import { GameSeasonsComponent } from './game-seasons';
 import { groupKey, groupLabel, scheduleText } from './games';
 
 type View = 'all' | 'week' | 'history' | 'schedule';
 
-/** O placar de cada grupo do Telegram: quem está na frente, a partida de cada um, o botão que recomeça, o histórico e o reinício automático. */
+/** O placar do site e o de cada grupo do Telegram: quem está na frente, a partida de cada um, o botão que recomeça, o histórico e o reinício automático. */
 @Component({
   selector: 'app-game-groups',
   host: { class: 'block' },
-  imports: [AvatarPipe, DatePipe, DecimalPipe, GameGroupScheduleComponent, GameReplayButtonComponent, LucideDynamicIcon, ModalComponent, NgTemplateOutlet, RelativeTimePipe, RouterLink, ToggleComponent],
+  imports: [AvatarPipe, DatePipe, DecimalPipe, GameGroupScheduleComponent, GamePlatformComponent, GameReplayButtonComponent, GameSeasonsComponent, LucideDynamicIcon, ModalComponent, NgTemplateOutlet, RelativeTimePipe, RouterLink, ToggleComponent],
   template: `
     @if (open(); as group) {
       <div class="space-y-4">
-        <button type="button" class="btn-ghost" (click)="close()"><svg [lucideIcon]="ArrowLeft" class="h-4 w-4"></svg> Todos os grupos</button>
+        <button type="button" class="btn-ghost" (click)="close()"><svg [lucideIcon]="ArrowLeft" class="h-4 w-4"></svg> Todos os placares</button>
         <section class="panel p-5 flex flex-wrap items-center gap-4">
           <div class="flex-1 min-w-56">
             <h2 class="text-lg font-bold text-white">{{ label(group) }}</h2>
-            <p class="text-xs text-gray-400">{{ group.botName }} · {{ people(group.players) }} · {{ runs(group.runs) }}</p>
+            <p class="text-xs text-gray-400">{{ origin(group) }} · {{ people(group.players) }} · {{ runs(group.runs) }}</p>
             @if (group.resetAt) { <p class="text-xs text-gray-500 mt-1">Zerado em {{ group.resetAt | date: "dd/MM/yy 'às' HH:mm" }} {{ group.isAutomaticReset ? 'pelo reinício automático' : 'por ' + (group.resetBy ?? 'alguém da equipe') }}.
               {{ group.restoredAt ? 'Um placar anterior foi restaurado em ' + (group.restoredAt | date: "dd/MM/yy 'às' HH:mm") + ' e conta junto.' : 'Só contam as partidas depois disso.' }}</p> }
             @if (group.nextResetAt) { <p class="text-xs text-gray-500 mt-1">Zera sozinho em {{ group.nextResetAt | date: "dd/MM/yy 'às' HH:mm" }}.</p> }
@@ -38,7 +41,7 @@ type View = 'all' | 'week' | 'history' | 'schedule';
         </div>
         @switch (view()) {
           @case ('schedule') {
-            <section class="panel p-5"><h3 class="panel-title mb-4">Reinício automático deste grupo</h3>
+            <section class="panel p-5"><h3 class="panel-title mb-4">Reinício automático {{ group.kind === 'site' ? 'do site' : 'deste grupo' }}</h3>
               <app-game-group-schedule [schedule]="group.schedule" [isGroup]="true" [hasOwn]="group.hasOwnSchedule" [next]="group.nextResetAt" [busy]="busy()" (saved)="saveSchedule(group, $event)" />
               <p class="text-xs text-gray-500 mt-3">A cada reinício, o placar que termina vai para o histórico por 30 dias.</p></section>
           }
@@ -72,18 +75,19 @@ type View = 'all' | 'week' | 'history' | 'schedule';
       </div>
     } @else {
       <div class="space-y-4">
-        <p class="text-sm text-gray-400 max-w-3xl">Cada grupo do Telegram tem o seu placar. Abra um para ver as posições, assistir à melhor partida de cada pessoa, zerar ou restaurar um placar antigo.</p>
+        <p class="text-sm text-gray-400 max-w-3xl">O site e cada grupo do Telegram têm o seu placar: no do site só contam as partidas do site, e no de um grupo, as abertas nele. Abra um para ver as posições, assistir à melhor partida de cada pessoa, zerar ou restaurar um placar antigo. Quem joga no Telegram do computador {{ isPhoneOnly() ? 'não entra nos grupos' : 'também entra nos grupos' }}: isso muda em <a class="text-purple-300 hover:underline" routerLink="../telegram">Telegram</a>.</p>
+        <app-game-seasons [code]="code()" [boards]="groups()?.length ?? 0" (changed)="load()" />
         @if (standard(); as schedule) {
-          <section class="panel p-5"><h2 class="panel-title">Reinício automático de todos os grupos</h2><p class="text-xs text-gray-500 mt-1 mb-4">É o padrão do jogo. Um grupo pode ter outro: abra-o e mude em “Reinício automático”.</p>
+          <section class="panel p-5"><h2 class="panel-title">Reinício automático</h2><p class="text-xs text-gray-500 mt-1 mb-4">É o padrão do site e de todos os grupos. Cada um pode ter outro: abra-o e mude em “Reinício automático”.</p>
             <app-game-group-schedule [schedule]="schedule" [busy]="busy()" (saved)="saveStandard($event!)" /></section>
         }
-        <input type="search" class="field max-w-md" aria-label="Buscar grupo" placeholder="Nome do grupo" [value]="search()" (input)="search.set($any($event.target).value)">
+        <input type="search" class="field max-w-md" aria-label="Buscar placar" placeholder="Nome do grupo" [value]="search()" (input)="search.set($any($event.target).value)">
         <ul class="grid gap-3 md:grid-cols-2">
           @for (group of shown(); track key(group)) {
             <li><button type="button" class="panel w-full p-4 flex items-center gap-4 text-left transition-colors hover:border-purple-500/40" (click)="show(group, 'all')">
-              <svg [lucideIcon]="Trophy" class="h-5 w-5 shrink-0 text-amber-300"></svg>
+              <svg [lucideIcon]="group.kind === 'site' ? Globe : Trophy" class="h-5 w-5 shrink-0" [class]="group.kind === 'site' ? 'text-purple-300' : 'text-amber-300'"></svg>
               <span class="flex-1 min-w-0"><b class="block truncate text-sm text-gray-100">{{ label(group) }}</b>
-                <span class="block text-xs text-gray-400">{{ group.botName }} · {{ people(group.players) }}@if (group.lastRunAt) { · {{ group.lastRunAt | relativeTime }} }</span>
+                <span class="block text-xs text-gray-400">{{ origin(group) }} · {{ people(group.players) }}@if (group.lastRunAt) { · {{ group.lastRunAt | relativeTime }} }</span>
                 @if (group.hasOwnSchedule) { <span class="block text-xs text-gray-500">Reinício próprio: {{ scheduleText(group.schedule) }}</span> }</span>
               <span class="text-right shrink-0"><b class="block text-gray-100">{{ group.bestScore === null ? '–' : (group.bestScore | number: '1.0-0' : 'pt-BR') }}</b><span class="text-xs text-gray-500">recorde</span></span>
             </button></li>
@@ -100,8 +104,8 @@ type View = 'all' | 'week' | 'history' | 'schedule';
             <img [src]="entry.run.user | avatar" alt="" class="h-9 w-9 rounded-full object-cover">
             <div class="flex-1 min-w-40">
               <p class="text-sm font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', entry.run.user.id]">{{ entry.run.user.name }}</a>
-                @if (!entry.position) { <span class="badge ml-1 bg-white/5 text-gray-400" title="A pessoa escolheu não aparecer nos rankings. O grupo não a vê.">Não aparece no grupo</span> }</p>
-              <p class="text-xs text-gray-400">{{ entry.run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ entry.run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }}</p>
+                @if (!entry.position) { <span class="badge ml-1 bg-white/5 text-gray-400" title="A pessoa escolheu não aparecer nos rankings. Os outros não a veem.">Não aparece no ranking</span> }</p>
+              <p class="text-xs text-gray-400"><app-game-platform class="mr-1" [run]="entry.run" /> {{ entry.run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ entry.run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }}</p>
             </div>
             <b class="text-gray-100">{{ entry.run.score | number: '1.0-0' : 'pt-BR' }}</b>
             <app-game-replay-button [code]="code()" [run]="entry.run" />
@@ -115,8 +119,8 @@ type View = 'all' | 'week' | 'history' | 'schedule';
       <app-modal heading="Restaurar este placar?" [subtitle]="period(item)" width="max-w-lg" (closed)="restoring.set(null)">
         <div class="space-y-4 text-sm text-gray-300">
           <p>As partidas dele voltam a contar junto com as do placar atual, e cada pessoa fica com a melhor. Ele sai do histórico. Os outros placares guardados não mudam.</p>
-          <div class="flex items-start justify-between gap-4"><span>Atualizar já o placar do Telegram<small class="block text-xs text-gray-500 mt-1">O Telegram pode avisar no grupo o placar de cada pessoa que volta: até {{ people(item.players) }}. Desligado, o de cada uma só muda lá quando ela jogar de novo. No jogo e no painel, a volta é na hora.</small></span>
-            <app-toggle label="Atualizar já o placar do Telegram" [checked]="updatesTelegram()" (checkedChange)="updatesTelegram.set($event)" /></div>
+          @if (open()?.kind !== 'site') { <div class="flex items-start justify-between gap-4"><span>Atualizar já o placar do Telegram<small class="block text-xs text-gray-500 mt-1">O Telegram pode avisar no grupo o placar de cada pessoa que volta: até {{ people(item.players) }}. Desligado, o de cada uma só muda lá quando ela jogar de novo. No jogo e no painel, a volta é na hora.</small></span>
+            <app-toggle label="Atualizar já o placar do Telegram" [checked]="updatesTelegram()" (checkedChange)="updatesTelegram.set($event)" /></div> }
         </div>
         <div footer class="flex justify-end gap-3"><button type="button" class="btn-ghost" (click)="restoring.set(null)">Cancelar</button>
           <button type="button" class="btn-primary" [disabled]="busy()" (click)="restore(item)">{{ busy() ? 'Restaurando...' : 'Restaurar' }}</button></div>
@@ -125,6 +129,8 @@ type View = 'all' | 'week' | 'history' | 'schedule';
 })
 export class GameGroupsComponent implements OnInit {
   private readonly api = inject(GamesService);
+  private readonly draft = inject(GameDraft);
+  readonly isPhoneOnly = computed(() => (this.draft.saved()?.config.ranking?.groupDevice ?? 'mobile') === 'mobile');
   readonly code = input.required<string>();
   readonly groups = signal<GameGroup[] | null>(null);
   readonly standard = signal<GameGroupSchedule | null>(null);
@@ -145,6 +151,7 @@ export class GameGroupsComponent implements OnInit {
   readonly label = groupLabel;
   readonly scheduleText = scheduleText;
   readonly ArrowLeft = ArrowLeft;
+  readonly Globe = Globe;
   readonly History = History;
   readonly RotateCcw = RotateCcw;
   readonly Trophy = Trophy;
@@ -154,6 +161,7 @@ export class GameGroupsComponent implements OnInit {
 
   ngOnInit() { void this.load(); }
 
+  origin({ kind, botName }: GameGroup): string { return kind === 'site' ? 'Elementário' : botName; }
   people(total: number): string { return total === 1 ? '1 pessoa' : `${total.toLocaleString('pt-BR')} pessoas`; }
   runs(total: number): string { return total === 1 ? '1 partida' : `${total.toLocaleString('pt-BR')} partidas`; }
   period({ startedAt, endedAt }: GameGroupSeason): string {
@@ -204,10 +212,11 @@ export class GameGroupsComponent implements OnInit {
   close() { this.turn++; this.open.set(null); void this.load(); }
 
   async reset(group: GameGroup) {
-    const text = 'O placar recomeça do zero no painel, no jogo e no Telegram. O atual fica 30 dias no histórico e pode ser restaurado. Partidas, pontos, prêmios e o ranking geral de todos continuam como estão.';
+    const where = group.kind === 'site' ? 'no site e no painel' : 'no grupo, no Telegram e no painel';
+    const text = `O placar e os recordes daqui recomeçam do zero ${where}, e as partidas antigas saem também de “Todos os grupos”. Ficam os prêmios entregues, as compras, as missões, os personagens e os pontos da loja. Dá para restaurar por 30 dias. Para zerar o jogo inteiro, com ou sem os pontos, use “Nova temporada”.`;
     if (!(await confirmAction(`Zerar o placar de ${groupLabel(group)}?`, text, 'Zerar placar'))) return;
     this.busy.set(true);
-    const saved = await request(this.api.resetGameGroup(this.code(), group.botId, group.chatInstance), 'Placar zerado. O Telegram é atualizado em seguida.');
+    const saved = await request(this.api.resetGameGroup(this.code(), group.botId, group.chatInstance), group.kind === 'site' ? 'Placar zerado.' : 'Placar zerado. O Telegram é atualizado em seguida.');
     this.busy.set(false);
     if (saved) await this.show(saved, this.view());
   }
@@ -233,7 +242,7 @@ export class GameGroupsComponent implements OnInit {
   }
 
   async saveStandard(schedule: GameGroupSchedule) {
-    if (schedule.frequency !== 'none' && !(await confirmAction('Mudar o reinício de todos os grupos?', `${capital(scheduleText(schedule))}, o placar de cada grupo sem escolha própria recomeça do zero. O que termina fica 30 dias no histórico.`, 'Salvar', false))) return;
+    if (schedule.frequency !== 'none' && !(await confirmAction('Mudar o reinício de todos os placares?', `${capital(scheduleText(schedule))}, o placar do site e o de cada grupo sem escolha própria recomeça do zero. O que termina fica 30 dias no histórico.`, 'Salvar', false))) return;
     this.busy.set(true);
     const saved = await request(this.api.setDefaultGameGroupSchedule(this.code(), schedule), 'Reinício automático salvo.');
     this.busy.set(false);

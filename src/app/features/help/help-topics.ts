@@ -144,7 +144,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'missao-primeiros', question: 'Como dou um prêmio só para quem concluir a missão primeiro?',
-        steps: ['Na página Missões, abra a missão e ligue “Prêmio especial para os primeiros”.', 'Diga para quantas pessoas é, a moeda e a quantidade.', 'Escolha a recompensa das demais, ou desligue “As demais pessoas também ganham”.'],
+        steps: ['Na página Missões, crie ou abra a missão e vá a “O que ela ganha”.', 'Em “Quem recebe?”, escolha “Só as primeiras” ou “As primeiras ganham mais”.', 'Diga quantas pessoas recebem, a moeda e a quantidade.'],
         notes: ['Cada prêmio sai uma única vez, mesmo em uma missão que se repete. Quem o leva não recebe também a recompensa comum.', 'Quem já tinha concluído a missão não concorre: o prêmio vai para quem concluir depois de você salvar.', 'Sem recompensa para as demais, a missão sai do ar quando os prêmios acabam.', 'Os nomes de quem levou aparecem na própria missão.'],
         links: [collection('Abrir as missões', 'quests')],
       },
@@ -525,7 +525,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     questions: [
       {
         id: 'abrir-jogo', question: 'Como abro o jogo para todo mundo?',
-        steps: ['Abra Jogos > Visão geral e experimente o jogo no quadro ao lado.', 'Confira “Pontos e loja” e “Prêmios na pista”, que dão moedas do FortCards.', 'Ligue “Jogo aberto para todos” e salve.'],
+        steps: ['Abra Jogos > Visão geral e experimente o jogo no quadro ao lado.', 'Confira “Central de pontos”, “Loja” e “Prêmios na pista”, que dão moedas do FortCards.', 'Ligue “Jogo aberto para todos” e salve.'],
         notes: ['Fechado, só os administradores jogam, no Telegram e no site, e veem o jogo no /games.', 'Quem não entrou na conta pode treinar, sem ganhar pontos.', '“Mostrar no site” desligado tira o jogo do Elementário e o deixa só no Telegram.'],
         links: [{ label: 'Abrir a Visão geral', route: '/jogos/infinito/visao-geral' }],
       },
@@ -585,7 +585,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'proporcoes-do-jogo', question: 'Como mudo o tamanho dos botões, do rodapé e das peças do jogo?',
-        steps: ['Abra Jogos > Proporções.', 'Escolha o que ver ao lado: o menu ou a corrida, no celular ou no computador.', 'Arraste os controles: a prévia muda na hora.', 'Salve quando gostar.'],
+        steps: ['Abra Jogos > Proporções.', 'Escolha o que ver ao lado: o menu, a corrida, a tela da derrota ou a subida do segredo, no celular ou no computador.', 'Arraste os controles: a prévia muda na hora.', 'Salve quando gostar.'],
         notes: ['Cada grupo tem um botão que volta ao original.', 'O tamanho do personagem fica em Corrida e fases, porque muda também o que ele alcança e onde se machuca.', 'Nos Ajustes do jogo, cada pessoa ainda muda os botões da corrida, o som e as cores para ela.'],
         links: [{ label: 'Abrir as Proporções', route: '/jogos/infinito/proporcoes' }, { label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },
@@ -597,9 +597,9 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'placar-do-jogo', question: 'O que faz alguém subir no ranking do jogo?',
-        steps: ['O placar soma três partes: a distância, o que a pessoa coleta e o estilo, que é passar raspando nos obstáculos.', 'Quem pega coisas em seguida multiplica o que coleta, até o teto que você escolher.', 'Para mudar o peso de cada parte, abra Jogos > Corrida e fases.'],
-        notes: ['O ranking mostra também os metros, as moedas e os elementais de cada corrida.', 'Um placar maior rende mais pontos por corrida. O máximo por corrida e por dia, em Pontos e loja, continua valendo.'],
-        links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }, { label: 'Abrir Pontos e loja', route: '/jogos/infinito/loja' }],
+        steps: ['O placar soma três partes: a distância, o que a pessoa coleta e o estilo, que é passar raspando nos obstáculos.', 'Quem pega coisas em seguida multiplica o que coleta, até o teto que você escolher.', 'Para mudar o peso de cada parte, abra Jogos > Central de pontos.'],
+        notes: ['O ranking mostra também os metros, as moedas e os elementais de cada corrida.', 'Um placar maior rende mais pontos por corrida. O máximo por corrida e por dia, na Central de pontos, continua valendo.'],
+        links: [{ label: 'Abrir a Central de pontos', route: '/jogos/infinito/pontos' }],
       },
       {
         id: 'palavra-e-invasao', question: 'O que acontece ao completar FORTCARDS na corrida?',
@@ -632,10 +632,16 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
       },
       {
-        id: 'placar-do-grupo', question: 'Como vejo, zero ou restauro o placar do jogo em um grupo?',
-        steps: ['Abra Jogos > Placar por grupo e escolha o grupo.', 'Troque entre geral e esta semana, e clique em “Assistir” para ver a melhor partida da pessoa.', 'Para recomeçar, clique em “Zerar placar” e confirme.', 'Para ver ou trazer de volta um placar zerado, abra “Histórico” e use “Ver placar” ou “Restaurar”.', 'Para zerar sozinho, use “Reinício automático”: o do alto da lista vale para todos os grupos, e cada grupo pode ter o próprio.'],
-        notes: ['Zerar vale só para aquele grupo, no painel, no jogo e no Telegram. Nada é apagado: partidas, pontos, prêmios e o ranking geral continuam.', 'O placar zerado fica 30 dias no histórico. Restaurado, ele conta junto com o atual, e cada pessoa fica com a melhor partida.', 'Ao restaurar, só ligue “Atualizar já o placar do Telegram” se não houver problema em o grupo receber um aviso por pessoa.', 'O reinício automático usa o horário de Brasília e vale a partir do próximo horário depois de salvar.', 'Quem escolheu não aparecer vem sem posição: só a equipe vê.', 'Dois bots no mesmo grupo têm um placar cada.'],
-        links: [{ label: 'Abrir o placar por grupo', route: '/jogos/infinito/placares' }, { label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
+        id: 'placar-do-grupo', question: 'Como vejo, zero ou restauro o placar do jogo?',
+        steps: ['Abra Jogos > Placares e escolha o site ou um grupo.', 'Troque entre geral e esta semana, e clique em “Assistir” para ver a melhor partida da pessoa.', 'Para recomeçar, clique em “Zerar placar” e confirme.', 'Para ver ou trazer de volta um placar zerado, abra “Histórico” e use “Ver placar” ou “Restaurar”.', 'Para zerar sozinho, use “Reinício automático”: o do alto da lista vale para o site e todos os grupos, e cada um pode ter o próprio.', 'Para recomeçar o jogo inteiro, use “Começar nova temporada”.'],
+        notes: ['Zerar um placar tira as partidas dele também dos recordes e de “Todos os grupos”. Prêmios entregues, compras, missões, personagens e pontos da loja ficam.', 'A nova temporada zera o site, todos os grupos e os recordes e, se você quiser, os pontos ainda não gastos. Dá para desfazer por 30 dias.', 'No placar do site só contam as partidas do site. No de um grupo, só as abertas nele e, com “Só celular” na página Telegram, só as jogadas no celular.', 'O placar zerado fica 30 dias no histórico. Restaurado, ele conta junto com o atual, e cada pessoa fica com a melhor partida.', 'Ao restaurar, só ligue “Atualizar já o placar do Telegram” se não houver problema em o grupo receber um aviso por pessoa.', 'O reinício automático usa o horário de Brasília e vale a partir do próximo horário depois de salvar.', 'Quem escolheu não aparecer vem sem posição: só a equipe vê.', 'Dois bots no mesmo grupo têm um placar cada.'],
+        links: [{ label: 'Abrir os placares', route: '/jogos/infinito/placares' }, { label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
+      },
+      {
+        id: 'computador-no-ranking', question: 'Quem joga no computador compete com quem joga no celular?',
+        steps: ['Abra Jogos > Telegram.', 'Em “Quem entra nos rankings dos grupos”, escolha “Só celular” ou “Celular e computador”.', 'Salve. Vale para as corridas que terminarem depois.'],
+        notes: ['Com “Só celular”, quem abre o Telegram do computador continua jogando, ganhando pontos e cumprindo missões, mas não aparece no ranking do grupo.', 'O site tem o ranking dele, com todos, e mostra o aparelho de cada um.', 'Ligar um teclado ou um mouse no celular conta como computador.', 'Em Partidas, os dois ícones dizem onde a corrida foi jogada. Nas antigas, o aparelho não foi registrado.', 'Alguém muito determinado pode fingir ser um celular: isto separa os rankings, e não serve de prova.'],
+        links: [{ label: 'Abrir Telegram', route: '/jogos/infinito/telegram' }, { label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
       },
       {
         id: 'perto-do-segredo', question: 'Como sei quem chegou perto do personagem secreto?',
@@ -645,9 +651,9 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'placar-alto', question: 'O placar do jogo está alto demais. O que eu mudo?',
-        steps: ['Abra Jogos > Corrida e fases.', 'No grupo Palavra FORTCARDS, diminua “Placar por letra” e “Placar por completar”.', 'Se ainda subir rápido, diminua “Teto do multiplicador”, no grupo Sequência e estilo.'],
-        notes: ['O placar de cada letra é multiplicado pela sequência e pelos elementais. O de completar a palavra não é.', 'Ultrapassar, vencer e cair à frente de um rival têm o próprio placar, no grupo Invasão.', 'A mudança vale para as próximas corridas. Os recordes antigos ficam: para começar todos iguais, zere o placar dos grupos.'],
-        links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }, { label: 'Abrir o placar por grupo', route: '/jogos/infinito/placares' }],
+        steps: ['Abra Jogos > Central de pontos e veja a coluna “No máximo”: é quanto cada coisa vale com os multiplicadores.', 'Diminua primeiro o “Teto do multiplicador” e depois os valores.', 'Clique em “Testar com corridas reais” para ver como ficariam as últimas corridas.', 'Salve.'],
+        notes: ['O placar de cada letra é multiplicado pela sequência e pelos elementais. O de completar a palavra não é.', 'Ultrapassar, vencer e cair à frente de um rival têm o próprio placar, que nada multiplica.', 'A mudança vale para as próximas corridas. Os recordes antigos ficam: para todos começarem iguais, comece uma nova temporada em Placares.'],
+        links: [{ label: 'Abrir a Central de pontos', route: '/jogos/infinito/pontos' }, { label: 'Abrir os placares', route: '/jogos/infinito/placares' }],
       },
       {
         id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',

@@ -1,0 +1,68 @@
+{
+  "date": "2027-01-01",
+  "title": "Jogo: pontos, rankings e temporadas",
+  "summary": "Uma Central de pontos no painel, rankings separados para celular e computador e a opção de recomeçar a competição inteira.",
+  "version": "1.87.0",
+  "news": [
+    {
+      "title": "Central de pontos",
+      "now": "Tudo o que dá placar em um lugar só: o valor de cada coisa, o máximo que ela vale com os multiplicadores e quantos pontos da loja isso rende. Um botão refaz as últimas corridas de verdade com os valores novos, antes de salvar.",
+      "link": {
+        "label": "Abrir a Central de pontos",
+        "route": "/jogos/infinito/pontos"
+      }
+    },
+    {
+      "title": "Nova temporada",
+      "now": "Zera de uma vez o placar do site, o de todos os grupos e os recordes. Zerar também os pontos da loja é uma escolha. Dá para desfazer por 30 dias.",
+      "link": {
+        "label": "Abrir os placares",
+        "route": "/jogos/infinito/placares"
+      }
+    },
+    {
+      "title": "Onde cada partida foi jogada",
+      "now": "Dois ícones mostram se foi no site ou no Telegram, e no celular ou no computador. Há também um filtro por aparelho. As partidas antigas não têm essa informação.",
+      "link": {
+        "label": "Abrir as partidas",
+        "route": "/jogos/infinito/partidas"
+      }
+    },
+    {
+      "title": "Placar do site no painel",
+      "now": "O site aparece junto com os grupos, com histórico e reinício automático.",
+      "link": {
+        "label": "Abrir os placares",
+        "route": "/jogos/infinito/placares"
+      }
+    },
+    {
+      "title": "Proporções da derrota e do segredo",
+      "now": "Dá para ajustar a tela que aparece ao perder e a subida até o personagem secreto.",
+      "link": {
+        "label": "Abrir as Proporções",
+        "route": "/jogos/infinito/proporcoes"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Quem recebe a recompensa de uma missão",
+      "before": "O prêmio para os primeiros ficava atrás de um botão de ligar, fácil de não ver.",
+      "now": "Ao criar ou editar uma missão, a pergunta “Quem recebe?” aparece sempre: todas as pessoas, só as primeiras, ou as primeiras ganham mais. Nas duas últimas, diga quantas.",
+      "link": {
+        "label": "Abrir as missões",
+        "route": "/bots/fortcards/colecao/quests"
+      }
+    },
+    {
+      "title": "Pontos e loja virou duas páginas",
+      "before": "O valor de cada coisa ficava espalhado em Corrida e fases, Elementais e Pontos e loja.",
+      "now": "Os valores e os limites ficam na Central de pontos, e os preços, em Loja.",
+      "link": {
+        "label": "Abrir a Loja",
+        "route": "/jogos/infinito/loja"
+      }
+    }
+  ]
+}

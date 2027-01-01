@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, CONTROLS, daysFor, draftOrder, duration, EASY_CONTROLS, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, peopleIn, readingText, replayOrder, sceneSettings, scheduleDays, scheduleText, secretText, scoreNotes, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, EASY_CONTROLS, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, hasDailyLimit, isOwnKey, mostOf, moved, namedSlots, newKey, peopleIn, platformOf, readingText, replayOrder, sceneSettings, scheduleDays, scheduleText, SCORE_KEYS, secretText, scoreNotes, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -70,6 +70,19 @@ describe('jogos', () => {
     expect(gameProblem(input({ rules: { ...config.rules, comboMax: 0 } }))).toContain('Sequência máxima');
     const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 7, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
     expect(replayOrder(replay).replay?.rivals).toHaveLength(1);
+  });
+
+  it('a central de pontos reúne o que dá placar, com o máximo de cada coisa', () => {
+    expect(SCORE_KEYS.every((key) => CONTROLS.some((control) => control.key === key))).toBe(true);
+    const rules = { comboMax: 2, multiplierMax: 5 };
+    expect([mostOf(2, 'all', rules), mostOf(1, 'power', rules), mostOf(2, 'combo', rules), mostOf(20, null, rules)]).toEqual([10, 6, 4, 20]);
+    expect([hasDailyLimit({ maxPointsPerRun: 150, maxPointsPerDay: 100000 }), hasDailyLimit({ maxPointsPerRun: 150, maxPointsPerDay: 600 })]).toEqual([false, true]);
+  });
+
+  it('diz onde e em que aparelho a partida foi jogada', () => {
+    expect(platformOf({ origin: 'telegram', device: 'desktop' }).label).toBe('No computador, no Telegram');
+    expect(platformOf({ origin: 'site', device: 'mobile' }).label).toBe('No celular, no site');
+    expect(platformOf({ origin: 'site', device: null }).label).toBe('Aparelho não registrado, no site');
   });
 
   it('explica o que impede de salvar', () => {

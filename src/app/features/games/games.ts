@@ -5,7 +5,7 @@ export interface Control { key: NumberKey; group: string; label: string; hint: s
 /** Os limites são os do contrato. */
 export const CONTROLS: Control[] = [
   { key: 'stageMetres', group: 'Fases', label: 'Tamanho da fase', hint: 'A cada tantos metros um portal troca o cenário, os perigos e a mecânica. Com 200, a primeira volta pelos cinco cenários tem 1.000 metros. Para ver portais com mais frequência, diminua.', min: 60, max: 1000, step: 10, unit: 'm' },
-  { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 10, unit: '' },
+  { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 1, unit: '' },
   { key: 'difficulty', group: 'Fases', label: 'Quanto a pista aperta', hint: 'De uma fase para a outra: buracos, obstáculos e trechos difíceis. Em zero, todas são como a primeira.', min: 0, max: 300, step: 10, unit: '%' },
   { key: 'speedGrowth', group: 'Fases', label: 'Velocidade a mais por fase', hint: 'Depois da velocidade máxima, para a corrida nunca parar de apertar. Soma até 35%.', min: 0, max: 20, step: 0.5, unit: '%' },
   { key: 'playerSize', group: 'Personagem', label: 'Tamanho', hint: 'De todos os personagens: muda o desenho, o que machuca e o que ele alcança. Para mudar só o desenho de um, use o tamanho dele em Personagens.', min: 75, max: 130, step: 1, unit: '%' },
@@ -23,24 +23,25 @@ export const CONTROLS: Control[] = [
   { key: 'dashWait', group: 'Deslize', label: 'Espera até o próximo', hint: 'O anel do botão mostra quanto falta.', min: 0, max: 10, step: 0.1, unit: 's' },
   { key: 'coinRate', group: 'Pista', label: 'Moedas', hint: 'Chance de cada plataforma receber moedas.', min: 0, max: 100, step: 5, unit: '%' },
   { key: 'coinPoints', group: 'Placar', label: 'Placar por moeda', hint: 'As moedas da corrida só contam no placar.', min: 0, max: 100, step: 1, unit: '' },
-  { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
+  { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.1, unit: '' },
   { key: 'comboMax', group: 'Sequência e estilo', label: 'Sequência máxima', hint: 'Quem pega coisas em seguida multiplica o que coleta até este número. Em 1, não há sequência.', min: 1, max: 10, step: 1, unit: '×' },
   { key: 'multiplierMax', group: 'Sequência e estilo', label: 'Teto do multiplicador', hint: 'A sequência e os elementais que multiplicam, juntos, nunca passam deste número.', min: 1, max: 60, step: 1, unit: '×' },
   { key: 'comboSeconds', group: 'Sequência e estilo', label: 'Tempo para continuar', hint: 'Sem pegar nada por este tempo, a sequência cai um nível.', min: 1, max: 20, step: 0.5, unit: 's' },
-  { key: 'closeCall', group: 'Sequência e estilo', label: 'Placar por passar raspando', hint: 'Pular um obstáculo por pouco. Em zero, não conta.', min: 0, max: 200, step: 5, unit: '' },
+  { key: 'closeCall', group: 'Sequência e estilo', label: 'Placar por passar raspando', hint: 'Pular um obstáculo por pouco. Em zero, não conta.', min: 0, max: 200, step: 1, unit: '' },
+  { key: 'burnPoints', group: 'Sequência e estilo', label: 'Placar por atravessar um obstáculo', hint: 'Com um elemental que destrói o que está no caminho. Em zero, não conta.', min: 0, max: 100, step: 1, unit: '' },
   { key: 'letterEvery', group: 'Palavra FORTCARDS', label: 'Distância entre as letras', hint: 'As letras vêm na ordem, e a que passou volta mais à frente. Em zero, elas não aparecem.', min: 0, max: 200, step: 1, unit: 'm' },
-  { key: 'letterPoints', group: 'Palavra FORTCARDS', label: 'Placar por letra', hint: '', min: 0, max: 200, step: 5, unit: '' },
-  { key: 'wordBonus', group: 'Palavra FORTCARDS', label: 'Placar por completar', hint: '', min: 0, max: 3000, step: 50, unit: '' },
+  { key: 'letterPoints', group: 'Palavra FORTCARDS', label: 'Placar por letra', hint: '', min: 0, max: 200, step: 1, unit: '' },
+  { key: 'wordBonus', group: 'Palavra FORTCARDS', label: 'Placar por completar', hint: '', min: 0, max: 3000, step: 5, unit: '' },
   { key: 'letterGrowth', group: 'Palavra FORTCARDS', label: 'Mais longe a cada palavra', hint: 'Depois de cada palavra completa, a distância entre as letras cresce este tanto, até a quarta. Com 18 m e 50%: 18, 27, 40 e 60 metros.', min: 0, max: 200, step: 5, unit: '%' },
   { key: 'rideSeconds', group: 'Palavra FORTCARDS', label: 'Duração do voo', hint: 'Entre completar a palavra e cair em outra corrida. A pessoa sobe e desce com o toque, e nada do voo vale placar.', min: 1.5, max: 12, step: 0.5, unit: 's' },
   { key: 'rivalSeconds', group: 'Invasão', label: 'Tempo do rival na pista', hint: 'Quantos segundos o rival ainda corre depois do encontro, até cair onde caiu de verdade. Quanto menor, mais fácil vencer. Em zero, não há invasão, e a palavra só dá o placar. Só acontece em corridas de verdade, não na prévia.', min: 0, max: 45, step: 1, unit: 's' },
   { key: 'trainingRivals', group: 'Invasão', label: 'Corridas de treino', hint: 'Corridas feitas pelo sistema, que aparecem com o nome Treino, para haver rival enquanto há poucas gravações de pessoas. As pessoas sempre vêm antes. Em zero, só pessoas.', min: 0, max: 5, step: 1, unit: '' },
-  { key: 'overtakeBonus', group: 'Invasão', label: 'Placar por ultrapassar', hint: 'Só na primeira vez em cada invasão. Nada multiplica.', min: 0, max: 3000, step: 10, unit: '' },
-  { key: 'invasionBonus', group: 'Invasão', label: 'Placar por vencer', hint: 'Para quem continua de pé quando o rival cai. Nada multiplica.', min: 0, max: 3000, step: 10, unit: '' },
+  { key: 'overtakeBonus', group: 'Invasão', label: 'Placar por ultrapassar', hint: 'Só na primeira vez em cada invasão. Nada multiplica.', min: 0, max: 3000, step: 1, unit: '' },
+  { key: 'invasionBonus', group: 'Invasão', label: 'Placar por vencer', hint: 'Para quem continua de pé quando o rival cai. Nada multiplica.', min: 0, max: 3000, step: 5, unit: '' },
   { key: 'entryReach', group: 'Invasão', label: 'Maior salto na pista', hint: 'O rival pode estar até tantos metros à frente ou atrás. Os metros pulados não contam como corridos.', min: 100, max: 2000, step: 50, unit: 'm' },
   { key: 'entryRate', group: 'Invasão', label: 'Bônus por cair à frente', hint: 'Parte dos metros pulados que vira placar. Quem cai atrás não perde nada.', min: 0, max: 100, step: 5, unit: '%' },
-  { key: 'entryMax', group: 'Invasão', label: 'Limite do bônus por invasão', hint: 'Com 30% e 150, quem pula de 300 para 800 metros ganha 150, e de 300 para 500, 60.', min: 0, max: 3000, step: 10, unit: '' },
-  { key: 'entryTotal', group: 'Invasão', label: 'Limite do bônus por corrida', hint: 'Soma de todas as invasões da mesma corrida.', min: 0, max: 6000, step: 50, unit: '' },
+  { key: 'entryMax', group: 'Invasão', label: 'Limite do bônus por invasão', hint: 'Com 10% e 20, quem pula de 300 para 800 metros ganha 20, e de 300 para 400, 10.', min: 0, max: 3000, step: 5, unit: '' },
+  { key: 'entryTotal', group: 'Invasão', label: 'Limite do bônus por corrida', hint: 'Soma de todas as invasões da mesma corrida.', min: 0, max: 6000, step: 5, unit: '' },
   { key: 'countSeconds', group: 'Invasão', label: 'Duração de cada número', hint: 'Do 3, 2, 1 do encontro.', min: 0.3, max: 3, step: 0.05, unit: 's' },
   { key: 'arenaSpeed', group: 'Invasão', label: 'Velocidade na contagem', hint: 'Os dois correm devagar até o Já!, em relação à velocidade normal.', min: 10, max: 100, step: 5, unit: '%' },
   { key: 'gearEvery', group: 'Itens de velocidade', label: 'Distância entre os itens', hint: 'Um acelera e pede um pulo; o próximo atrasa e fica no caminho. São eles que fazem um passar o outro. Em zero, não aparecem.', min: 0, max: 1000, step: 5, unit: 'm' },
@@ -58,6 +59,37 @@ export const CONTROLS: Control[] = [
   { key: 'climbSide', group: 'Segredo', label: 'Velocidade para os lados', hint: 'Segurar leva para a direita, e soltar, para a esquerda.', min: 4, max: 14, step: 0.5, unit: 'm/s' },
   { key: 'elementalEvery', group: 'Pista', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
+/** O que multiplica: `all`, a sequência e os elementais até o teto; `power`, só o Embananado (×2) e a Rocha (×3); `combo`, só a sequência. */
+export interface ScoreSource { key: NumberKey; label: string; hint: string; step: number; by: 'all' | 'power' | 'combo' | null }
+/** Tudo o que soma no placar, na ordem da Central de pontos. Os elementais vêm depois. Uma regra nova de placar entra aqui. */
+export const SCORE_SOURCES: ScoreSource[] = [
+  { key: 'pointsPerMetre', label: 'Metro corrido', hint: 'Os metros pulados no voo e na invasão não contam.', step: 0.1, by: 'power' },
+  { key: 'coinPoints', label: 'Moeda', hint: 'As moedas da corrida só contam no placar.', step: 1, by: 'all' },
+  { key: 'letterPoints', label: 'Letra de FORTCARDS', hint: 'São nove em cada palavra.', step: 1, by: 'all' },
+  { key: 'wordBonus', label: 'Palavra completa', hint: 'Nada multiplica.', step: 1, by: null },
+  { key: 'stageBonus', label: 'Portal de fase', hint: 'A cada fase nova.', step: 1, by: 'power' },
+  { key: 'closeCall', label: 'Passar raspando', hint: 'Pular um obstáculo por pouco.', step: 1, by: 'combo' },
+  { key: 'burnPoints', label: 'Atravessar um obstáculo', hint: 'Com um elemental que destrói o que está no caminho.', step: 1, by: 'all' },
+  { key: 'overtakeBonus', label: 'Ultrapassar o rival', hint: 'Uma vez por invasão. Nada multiplica.', step: 1, by: null },
+  { key: 'invasionBonus', label: 'Vencer a invasão', hint: 'O rival cai primeiro. Nada multiplica.', step: 1, by: null },
+];
+/** O que limita ou multiplica o placar. */
+export const SCORE_LIMITS: NumberKey[] = ['comboMax', 'multiplierMax', 'comboSeconds', 'entryRate', 'entryMax', 'entryTotal'];
+export const SCORE_KEYS: NumberKey[] = [...SCORE_SOURCES.map(({ key }) => key), ...SCORE_LIMITS];
+/** O máximo que uma coisa vale, com tudo o que a multiplica. */
+export function mostOf(value: number, by: ScoreSource['by'], { comboMax = 4, multiplierMax = 6 }: Pick<GameRulesSettings, 'comboMax' | 'multiplierMax'>): number {
+  const powers = 2 * 3;
+  return value * (by === 'all' ? Math.min(multiplierMax, powers * comboMax) : by === 'power' ? powers : by === 'combo' ? comboMax : 1);
+}
+/** Mais de 30 corridas no máximo para chegar ao limite do dia é o mesmo que não ter limite. */
+export const hasDailyLimit = ({ maxPointsPerDay, maxPointsPerRun }: Pick<GameRewardSettings, 'maxPointsPerDay' | 'maxPointsPerRun'>): boolean => maxPointsPerDay <= Math.max(1, maxPointsPerRun) * 30;
+
+/** Onde e em que aparelho a corrida foi jogada. */
+export function platformOf({ origin, device }: Pick<GameRun, 'origin' | 'device'>): { label: string } {
+  const place = origin === 'site' ? 'no site' : 'no Telegram';
+  if (device === 'mobile') return { label: `No celular, ${place}` };
+  return device === 'desktop' ? { label: `No computador, ${place}` } : { label: `Aparelho não registrado, ${place}` };
+}
 type EasyKey = keyof GameEasyRules;
 const EASY_KEYS: EasyKey[] = ['startSpeed', 'maxSpeed', 'secondsToMax', 'speedGrowth', 'difficulty', 'jumpHeight', 'gapSize', 'hazardRate', 'hazardSize', 'barRate', 'coinRate', 'elementalEvery', 'letterEvery', 'gearEvery'];
 /** Os números que o modo fácil tem à parte, com os nomes e os limites de Corrida e fases. */
@@ -265,7 +297,7 @@ export const newLayer = (name: string, imageUrl: string, taken: string[]): GameL
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
 export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation; unlock: GameCharacterUnlock; amount: number; hint: string }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
-  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; layout?: Record<string, number>; /** As proporções: o menu do jogo, ou a corrida com uma coisa de cada. */ view?: 'menu' | 'race' | /** Começa na subida do segredo. */ 'climb'; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
+  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; layout?: Record<string, number>; /** As proporções: o menu do jogo, ou a corrida com uma coisa de cada. */ view?: 'menu' | 'race' | 'result' | 'ascent' | /** Começa na subida do segredo. */ 'climb'; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[], layout: GameLayoutSlot[] = []): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
@@ -310,7 +342,7 @@ export function scheduleText({ frequency, hour, day }: GameGroupSchedule): strin
   return `${when}, às ${String(hour).padStart(2, '0')}:00`;
 }
 
-export const groupLabel = ({ name, chatId }: Pick<GameGroup, 'name' | 'chatId'>): string => name ?? `Grupo ${chatId}`;
+export const groupLabel = ({ name, chatId }: Pick<GameGroup, 'name' | 'chatId'>): string => name ?? `Grupo ${chatId ?? 'sem nome'}`;
 
 const count = (value: number) => value.toLocaleString('pt-BR');
 /**

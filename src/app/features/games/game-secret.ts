@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { GameSecretAttempt, GameSecretStats, GamesService } from '../../core/api/generated';
 import { request } from '../../shared/utils/feedback';
 import { AvatarPipe } from '../../shared/utils/format';
+import { GamePlatformComponent } from './game-platform';
 import { GameReplayButtonComponent } from './game-replay-button';
 import { secretText } from './games';
 
@@ -14,7 +15,7 @@ type View = 'people' | 'runs';
 @Component({
   selector: 'app-game-secret',
   host: { class: 'block space-y-4' },
-  imports: [AvatarPipe, DatePipe, DecimalPipe, GameReplayButtonComponent, RouterLink],
+  imports: [AvatarPipe, DatePipe, DecimalPipe, GamePlatformComponent, GameReplayButtonComponent, RouterLink],
   template: `
     @if (stats(); as data) {
       <section class="panel p-5 flex flex-wrap items-center gap-4">
@@ -42,7 +43,7 @@ type View = 'people' | 'runs';
         <li class="p-4 flex flex-wrap items-center gap-3">
           <img [src]="item.run.user | avatar" alt="" class="h-9 w-9 rounded-full object-cover">
           <div class="flex-1 min-w-48"><p class="text-sm font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', item.run.user.id]">{{ item.run.user.name }}</a></p>
-            <p class="text-xs text-gray-400">{{ item.run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ attempts(item) }}</p></div>
+            <p class="text-xs text-gray-400"><app-game-platform class="mr-1" [run]="item.run" /> {{ item.run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ attempts(item) }}</p></div>
           <span class="badge" [class]="item.outcome === 'found' ? 'bg-green-500/10 text-green-400' : item.outcome === 'climbed' ? 'bg-amber-500/10 text-amber-300' : 'bg-white/5 text-gray-300'">{{ text(item) }}</span>
           <app-game-replay-button [code]="code()" [run]="item.run" />
         </li>

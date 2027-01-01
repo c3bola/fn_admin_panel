@@ -3,7 +3,7 @@ import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameLayer, GameLayou
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
 import { assetUrl } from '../../shared/utils/format';
 import { GamesMenu } from './games-menu';
-import { Control, draftOrder, gameProblem, inputOf, LayerMotion, motionOf, moved, namedSlots, newKey, newLayer, SceneSettings, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
+import { Control, CONTROLS, draftOrder, gameProblem, inputOf, LayerMotion, motionOf, moved, namedSlots, newKey, newLayer, SCORE_KEYS, SceneSettings, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 import { Compressed, compressImage, limitOf } from './image-compress';
 import { fitSheet, rowsOf } from './sprite-sheet';
 import { fitStrip, mirrored } from './sprite-strip';
@@ -59,10 +59,10 @@ export class GameDraft {
 
   change(changes: Partial<GameInput>) { this.form.update((form) => form && { ...form, ...changes }); }
   configure(edit: (config: GameConfig) => GameConfig) { this.form.update((form) => form && { ...form, config: edit(form.config) }); }
-  set<Key extends 'rules' | 'prizes' | 'effects' | 'supporters' | 'rewards' | 'shop' | 'easy'>(part: Key, changes: Partial<GameConfig[Key]>) { this.configure((config) => ({ ...config, [part]: { ...config[part], ...changes } })); }
+  set<Key extends 'rules' | 'prizes' | 'effects' | 'supporters' | 'rewards' | 'shop' | 'easy' | 'ranking'>(part: Key, changes: Partial<GameConfig[Key]>) { this.configure((config) => ({ ...config, [part]: { ...config[part], ...changes } })); }
 
   setRule({ key }: Control, value: number) { this.set('rules', { [key]: value }); }
-  resetRules() { const { elementals: _kept, ...rules } = this.saved()!.defaults.rules; this.set('rules', rules); }
+  resetRules() { const { defaults } = this.saved()!; this.set('rules', Object.fromEntries(CONTROLS.filter(({ key }) => !SCORE_KEYS.includes(key)).map(({ key }) => [key, defaults.rules[key]]))); }
   setElemental(index: number, changes: Partial<GameRulesSettings['elementals'][number]>) { this.set('rules', { elementals: this.config()!.rules.elementals.map((item, at) => at === index ? { ...item, ...changes } : item) }); }
   setPrize(index: number, changes: Partial<GameConfig['prizes']['items'][number]>) { this.set('prizes', { items: this.config()!.prizes.items.map((item, at) => at === index ? { ...item, ...changes } : item) }); }
   setOffer(index: number, changes: Partial<GameConfig['shop']['items'][number]>) { this.set('shop', { items: this.config()!.shop.items.map((item, at) => at === index ? { ...item, ...changes } : item) }); }
