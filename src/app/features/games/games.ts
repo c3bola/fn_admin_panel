@@ -1,4 +1,4 @@
-import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEasyRules, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReading, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRun, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameSecretAttempt, GameGroup, GameGroupSchedule, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEasyRules, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReading, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRun, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -287,6 +287,29 @@ export function groupOfKey(key: string): { botId: string; chatInstance: string }
   const at = key.indexOf(':');
   return at > 0 && at < key.length - 1 ? { chatInstance: key.slice(0, at), botId: key.slice(at + 1) } : null;
 }
+/** Quanto faltou para o segredo, na corrida. */
+export function secretText({ outcome, gates, neededGates, height, neededHeight }: Pick<GameSecretAttempt, 'outcome' | 'gates' | 'neededGates' | 'height' | 'neededHeight'>): string {
+  if (outcome === 'found') return 'Achou o segredo';
+  return outcome === 'climbed' ? `Subiu ${height ?? 0} de ${neededHeight ?? 0} m` : `${gates} de ${neededGates} portais`;
+}
+
+// Reinício automático do placar dos grupos ---------------------------------------------------------------------------
+export const FREQUENCIES: { id: GameGroupSchedule['frequency']; label: string }[] = [
+  { id: 'none', label: 'Nunca' }, { id: 'daily', label: 'Todo dia' }, { id: 'weekly', label: 'Toda semana' }, { id: 'biweekly', label: 'A cada quinzena' }, { id: 'monthly', label: 'Todo mês' }];
+export const WEEKDAYS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+/** Os dias que a API aceita: todo mês tem o 28, e a quinzena tem dois dias com 15 de distância. */
+export function scheduleDays(frequency: string): { day: number; label: string }[] {
+  const isBiweekly = frequency === 'biweekly';
+  return Array.from({ length: isBiweekly ? 13 : 28 }, (_, index) => ({ day: index + 1, label: isBiweekly ? `${index + 1} e ${index + 16}` : `${index + 1}` }));
+}
+/** `toda segunda-feira, às 09:00` */
+export function scheduleText({ frequency, hour, day }: GameGroupSchedule): string {
+  if (frequency === 'none') return 'nunca zera sozinho';
+  const when = frequency === 'daily' ? 'todo dia' : frequency === 'weekly' ? `${day > 5 ? 'todo' : 'toda'} ${WEEKDAYS[day - 1].toLowerCase()}`
+    : frequency === 'biweekly' ? `nos dias ${day} e ${day + 15} de cada mês` : `no dia ${day} de cada mês`;
+  return `${when}, às ${String(hour).padStart(2, '0')}:00`;
+}
+
 export const groupLabel = ({ name, chatId }: Pick<GameGroup, 'name' | 'chatId'>): string => name ?? `Grupo ${chatId}`;
 
 const count = (value: number) => value.toLocaleString('pt-BR');

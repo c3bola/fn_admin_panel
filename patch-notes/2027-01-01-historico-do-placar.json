@@ -1,0 +1,27 @@
+{
+  "date": "2027-01-01",
+  "title": "Corrida Infinita: histórico e reinício automático do placar",
+  "summary": "O placar zerado de um grupo fica guardado por 30 dias, pode voltar, e recomeça sozinho todo dia, semana, quinzena ou mês.",
+  "version": "1.86.0",
+  "news": [
+    {
+      "title": "Histórico de cada grupo",
+      "now": "Mostra os placares zerados, com o período, o recorde e o primeiro lugar. Dá para abrir as posições, assistir às partidas e restaurar.",
+      "link": {
+        "label": "Abrir o Placar por grupo",
+        "route": "/jogos/infinito/placares"
+      }
+    },
+    {
+      "title": "Reinício automático",
+      "now": "Diário, semanal, quinzenal ou mensal, com dia e horário. Há um padrão para todos os grupos, e cada um pode ter o próprio.",
+      "link": {
+        "label": "Abrir o Placar por grupo",
+        "route": "/jogos/infinito/placares"
+      }
+    }
+  ],
+  "todo": [
+    "Ao restaurar, o placar do Telegram só é atualizado na hora se você ligar a opção, porque o Telegram pode avisar no grupo o placar de cada pessoa."
+  ]
+}

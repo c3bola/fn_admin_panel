@@ -143,6 +143,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [collection('Abrir as missões', 'quests')],
       },
       {
+        id: 'missao-primeiros', question: 'Como dou um prêmio só para quem concluir a missão primeiro?',
+        steps: ['Na página Missões, abra a missão e ligue “Prêmio especial para os primeiros”.', 'Diga para quantas pessoas é, a moeda e a quantidade.', 'Escolha a recompensa das demais, ou desligue “As demais pessoas também ganham”.'],
+        notes: ['Cada prêmio sai uma única vez, mesmo em uma missão que se repete. Quem o leva não recebe também a recompensa comum.', 'Quem já tinha concluído a missão não concorre: o prêmio vai para quem concluir depois de você salvar.', 'Sem recompensa para as demais, a missão sai do ar quando os prêmios acabam.', 'Os nomes de quem levou aparecem na própria missão.'],
+        links: [collection('Abrir as missões', 'quests')],
+      },
+      {
         id: 'missao-troca', question: 'Por que a troca de alguém não contou na missão?',
         steps: ['Na página Trocas, procure a pessoa e veja a troca. Os cards que não contam aparecem nela em amarelo.', 'Se faltar algum, entregue a recompensa em Jogadores, como bônus.'],
         notes: ['Cada card conta uma vez a cada 30 dias entre as mesmas duas pessoas. Basta um card novo entre elas para a troca contar.', 'Receber um card repetido entre as duas também não conta nas missões de receber skins.', 'Abrir uma troca ou um pedido conta depois de 1 hora aberto, ou quando alguém aceita. Depois disso, cancelar não tira o que já contou.', 'Propostas diretas e contrapropostas só contam quando são aceitas.'],
@@ -626,10 +632,22 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
       },
       {
-        id: 'placar-do-grupo', question: 'Como vejo, ou zero, o placar do jogo em um grupo?',
-        steps: ['Abra Jogos > Placar por grupo e escolha o grupo.', 'Troque entre geral e esta semana, e clique em “Assistir” para ver a melhor partida da pessoa.', 'Para recomeçar, clique em “Zerar placar” e confirme.'],
-        notes: ['Zerar vale só para aquele grupo, no painel, no jogo e no Telegram. Nada é apagado: partidas, pontos, prêmios e o ranking geral continuam.', 'Não há botão para desfazer.', 'Quem escolheu não aparecer vem sem posição: só a equipe vê.', 'Dois bots no mesmo grupo têm um placar cada.'],
+        id: 'placar-do-grupo', question: 'Como vejo, zero ou restauro o placar do jogo em um grupo?',
+        steps: ['Abra Jogos > Placar por grupo e escolha o grupo.', 'Troque entre geral e esta semana, e clique em “Assistir” para ver a melhor partida da pessoa.', 'Para recomeçar, clique em “Zerar placar” e confirme.', 'Para ver ou trazer de volta um placar zerado, abra “Histórico” e use “Ver placar” ou “Restaurar”.', 'Para zerar sozinho, use “Reinício automático”: o do alto da lista vale para todos os grupos, e cada grupo pode ter o próprio.'],
+        notes: ['Zerar vale só para aquele grupo, no painel, no jogo e no Telegram. Nada é apagado: partidas, pontos, prêmios e o ranking geral continuam.', 'O placar zerado fica 30 dias no histórico. Restaurado, ele conta junto com o atual, e cada pessoa fica com a melhor partida.', 'Ao restaurar, só ligue “Atualizar já o placar do Telegram” se não houver problema em o grupo receber um aviso por pessoa.', 'O reinício automático usa o horário de Brasília e vale a partir do próximo horário depois de salvar.', 'Quem escolheu não aparecer vem sem posição: só a equipe vê.', 'Dois bots no mesmo grupo têm um placar cada.'],
         links: [{ label: 'Abrir o placar por grupo', route: '/jogos/infinito/placares' }, { label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
+      },
+      {
+        id: 'perto-do-segredo', question: 'Como sei quem chegou perto do personagem secreto?',
+        steps: ['Abra Jogos > Segredo.', 'Veja quantas pessoas passaram por cada etapa, quem chegou mais perto e o histórico de tentativas.', 'Clique em “Assistir” para ver a corrida.'],
+        notes: ['Quantos portais seguidos são necessários, a altura da subida e a dificuldade ficam em Corrida e fases, no grupo Segredo.', 'Quem já tem o personagem não conta.', 'Das corridas feitas antes desta página, só entram as que ainda têm replay.'],
+        links: [{ label: 'Abrir o segredo', route: '/jogos/infinito/segredo' }, { label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
+      },
+      {
+        id: 'placar-alto', question: 'O placar do jogo está alto demais. O que eu mudo?',
+        steps: ['Abra Jogos > Corrida e fases.', 'No grupo Palavra FORTCARDS, diminua “Placar por letra” e “Placar por completar”.', 'Se ainda subir rápido, diminua “Teto do multiplicador”, no grupo Sequência e estilo.'],
+        notes: ['O placar de cada letra é multiplicado pela sequência e pelos elementais. O de completar a palavra não é.', 'Ultrapassar, vencer e cair à frente de um rival têm o próprio placar, no grupo Invasão.', 'A mudança vale para as próximas corridas. Os recordes antigos ficam: para começar todos iguais, zere o placar dos grupos.'],
+        links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }, { label: 'Abrir o placar por grupo', route: '/jogos/infinito/placares' }],
       },
       {
         id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',

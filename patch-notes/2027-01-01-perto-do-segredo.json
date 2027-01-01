@@ -1,0 +1,16 @@
+{
+  "date": "2027-01-01",
+  "title": "Corrida Infinita: quem chegou perto do segredo",
+  "summary": "A equipe vê quantas pessoas chegaram a cada etapa do segredo e o histórico de quem quase achou.",
+  "version": "1.86.0",
+  "news": [
+    {
+      "title": "Página Segredo",
+      "now": "Mostra quantas pessoas chegaram a cada etapa, quem chegou mais perto e todas as tentativas, com o replay.",
+      "link": {
+        "label": "Abrir o Segredo",
+        "route": "/jogos/infinito/segredo"
+      }
+    }
+  ]
+}

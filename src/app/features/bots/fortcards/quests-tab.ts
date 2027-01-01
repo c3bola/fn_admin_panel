@@ -6,7 +6,7 @@ import { FortcardsChat, FortcardsQuest, FortcardsQuestChannel, FortcardsQuestInp
 import { ToggleComponent } from '../../../shared/ui/toggle';
 import { confirmAction, request } from '../../../shared/utils/feedback';
 import { CoinNames } from './coin-names';
-import { MAX_QUEST_TARGET, QUEST_GROUPS, QUEST_KINDS, QUEST_ORDERS, questGroup, questState, questText, REPEAT_OPTIONS, repeatLabel, toLocalInput } from './labels';
+import { MAX_QUEST_TARGET, QUEST_GROUPS, QUEST_KINDS, QUEST_ORDERS, questGroup, questState, questText, REPEAT_OPTIONS, repeatLabel, rewardProblem, toLocalInput } from './labels';
 
 /** As datas ficam como o campo `datetime-local` as escreve; vazias, não há data. */
 type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | null; start: string; end: string };
@@ -49,8 +49,23 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
             <div><label class="field-label" for="fc-q-text">Descrição</label><textarea id="fc-q-text" name="description" rows="2" maxlength="190" class="field resize-none" [ngModel]="item.description" (ngModelChange)="edit({ description: $event }, true)"></textarea></div>
             @if (isWritten()) { <button type="button" class="text-xs text-purple-300 hover:underline" (click)="suggest()">Usar o texto sugerido</button> } @else { <p class="text-[11px] text-gray-500">O texto acompanha a sua escolha até você escrever o seu.</p> }</section>
           <section class="panel p-5 space-y-4"><h2 class="panel-title">3. O que ela ganha</h2>
-            <div class="grid sm:grid-cols-[1fr_8rem] gap-4"><div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.rewardCoin" [class]="option.value === item.rewardCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ rewardCoin: option.value })">{{ option.label }}</button> }</div>
-              <input name="amount" type="number" min="1" max="1000000" aria-label="Quantidade da recompensa" class="field" [ngModel]="item.rewardAmount" (ngModelChange)="edit({ rewardAmount: $event })"></div></section>
+            @if (!item.firstCount || item.rewardAmount !== 0) {
+              <div><p class="field-label">{{ item.firstCount ? 'As demais pessoas' : 'Cada pessoa' }}</p>
+                <div class="grid sm:grid-cols-[1fr_8rem] gap-4"><div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.rewardCoin" [class]="option.value === item.rewardCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ rewardCoin: option.value })">{{ option.label }}</button> }</div>
+                <input name="amount" type="number" min="1" max="1000000" aria-label="Quantidade da recompensa" class="field" [ngModel]="item.rewardAmount" (ngModelChange)="edit({ rewardAmount: $event })"></div></div> }
+            <div class="flex items-center justify-between gap-3 text-sm text-gray-300 border-t border-gray-800/60 pt-4"><span>Prêmio especial para os primeiros<small class="block text-[11px] text-gray-500">Quem conclui primeiro leva outra recompensa no lugar da comum. Cada prêmio é entregue uma única vez, mesmo em uma missão que se repete.</small></span>
+              <app-toggle label="Prêmio especial para os primeiros" [checked]="!!item.firstCount" (checkedChange)="setFirst($event)" /></div>
+            @if (item.firstCount) {
+              <div class="grid sm:grid-cols-[8rem_1fr_8rem] gap-4 items-end">
+                <div><label class="field-label" for="fc-q-first">Quantas pessoas</label><input id="fc-q-first" type="number" min="1" max="10000" class="field" [ngModel]="item.firstCount" (ngModelChange)="edit({ firstCount: $event || 1 })"></div>
+                <div class="flex flex-wrap gap-2">@for (option of coins.options(); track option.value) { <button type="button" class="text-sm rounded-xl border px-4 py-2" [attr.aria-pressed]="option.value === item.firstCoin" [class]="option.value === item.firstCoin ? 'border-purple-500 bg-purple-600/20 text-white' : 'border-gray-800 text-gray-300 hover:border-gray-600'" (click)="edit({ firstCoin: option.value })">{{ option.label }}</button> }</div>
+                <div><label class="field-label" for="fc-q-first-amount">Cada uma ganha</label><input id="fc-q-first-amount" type="number" min="1" max="1000000" class="field" [ngModel]="item.firstAmount" (ngModelChange)="edit({ firstAmount: $event })"></div></div>
+              <div class="flex items-center justify-between gap-3 text-sm text-gray-300"><span>As demais pessoas também ganham<small class="block text-[11px] text-gray-500">Desligado, só os primeiros ganham, e a missão sai do ar quando os prêmios acabam.</small></span>
+                <app-toggle label="As demais pessoas também ganham" [checked]="item.rewardAmount !== 0" (checkedChange)="edit({ rewardAmount: $event ? 1 : 0 })" /></div>
+              @if (item.id) {
+                <p class="text-[11px]" [class]="(item.firstGiven ?? 0) >= item.firstCount ? 'text-amber-300' : 'text-gray-400'" role="status">{{ firstStatus(item) }}</p>
+                @if (item.firstPeople?.length) { <ol class="text-xs text-gray-300 space-y-1">@for (person of item.firstPeople; track person.id) { <li>🏆 {{ person.name }} <span class="text-gray-500">· {{ person.at | date: "dd/MM/yy 'às' HH:mm" }}</span></li> }</ol> } }
+            }</section>
           <section class="panel p-5 space-y-3"><h2 class="panel-title">4. Quando vale</h2>
             @if (kinds[item.kind].once) { <p class="text-[11px] text-gray-500">Este tipo vale uma vez só: repetido, pagaria de novo sem a pessoa fazer nada.</p> } @else {
               <div class="flex flex-wrap items-end gap-3">
@@ -72,7 +87,7 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
           <section class="panel p-5 space-y-3"><h2 class="panel-title">Prévia</h2>
             <div class="rounded-xl border border-gray-800 bg-[#06040e] p-4 space-y-2"><p class="font-bold text-sm break-words">{{ item.title || 'Sem título' }}</p><p class="text-xs text-gray-400 break-words">{{ item.description }}</p>
               <div class="h-1.5 rounded-full bg-gray-800 overflow-hidden"></div>
-              <p class="flex justify-between text-xs"><span class="text-gray-500">{{ targetLabel() ? '0 de ' + (item.target || 1).toLocaleString('pt-BR') : 'Ainda não feita' }}</span><span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[item.rewardCoin] }} x{{ item.rewardAmount || 0 }}</span></p></div>
+              <p class="flex justify-between gap-3 text-xs"><span class="text-gray-500 whitespace-nowrap">{{ targetLabel() ? '0 de ' + (item.target || 1).toLocaleString('pt-BR') : 'Ainda não feita' }}</span><span class="text-right space-y-1">@if (item.firstCount) { <span class="badge bg-amber-500/10 text-amber-300">🏆 {{ coins.labels()[item.firstCoin ?? 'star'] }} x{{ item.firstAmount || 0 }}</span> }@if (!item.firstCount || item.rewardAmount) { <span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[item.rewardCoin] }} x{{ item.rewardAmount || 0 }}</span> }</span></p></div>
             <p class="text-[11px] text-gray-500">{{ item.repeatUnit ? 'Vale ' + repeat(item) + '.' : 'Vale uma vez só.' }}</p></section>
           <section class="panel p-5 space-y-4">
             <div class="flex items-center justify-between text-sm text-gray-300">Ativa <app-toggle label="Ativa" [checked]="item.isActive" (checkedChange)="edit({ isActive: $event })" /></div>
@@ -98,7 +113,8 @@ type QuestForm = Omit<FortcardsQuest, 'id' | 'completions'> & { id: number | nul
           <li class="flex items-center gap-3 pr-4 hover:bg-white/5 transition-colors"><button type="button" class="flex-1 min-w-0 p-4 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 text-left" [class.opacity-50]="!quest.isActive" (click)="open(quest)">
           <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">{{ quest.title }}</span><span class="block text-xs text-gray-500 truncate">{{ kinds[quest.kind].label }}{{ kinds[quest.kind].target && !quest.chat ? ': ' + quest.target : '' }}{{ quest.chat ? ': ' + chatName(quest.chat) : '' }}{{ quest.repeatUnit ? ' · ' + repeat(quest) : '' }}@if (quest.startsAt && state(quest).label === 'Agendada') { · começa em {{ quest.startsAt | date:'dd/MM HH:mm' }} }@if (quest.endsAt) { · até {{ quest.endsAt | date:'dd/MM HH:mm' }} }</span></span>
           <span class="badge" [class]="state(quest).badge">{{ state(quest).label }}</span>
-          <span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span>
+          @if (quest.firstCount) { <span class="badge bg-amber-500/10 text-amber-300" [title]="'Prêmio dos primeiros: ' + quest.firstGiven + ' de ' + quest.firstCount + ' entregues'">🏆 {{ coins.labels()[quest.firstCoin ?? 'star'] }} x{{ quest.firstAmount }} · {{ quest.firstGiven }}/{{ quest.firstCount }}</span> }
+          @if (quest.rewardAmount) { <span class="badge bg-purple-600/20 text-purple-300">{{ coins.labels()[quest.rewardCoin] }} x{{ quest.rewardAmount }}</span> }
           <span class="text-[11px] text-gray-500 w-24 text-right">{{ quest.completedBy }} {{ quest.completedBy === 1 ? 'concluiu' : 'concluíram' }}@if (quest.repeatUnit) { <span class="block">{{ quest.completions }} {{ quest.completions === 1 ? 'vez' : 'vezes' }}</span> }</span>
           </button>
           <button type="button" class="btn-icon" title="Fazer uma cópia" [attr.aria-label]="'Copiar ' + quest.title" (click)="duplicate(quest)"><svg [lucideIcon]="Copy" class="h-4 w-4"></svg></button>
@@ -143,7 +159,8 @@ export class FortcardsQuestsComponent {
     if (this.targetLabel() && !(item.target >= 1 && item.target <= MAX_QUEST_TARGET)) return `Diga a quantidade, de 1 a ${MAX_QUEST_TARGET.toLocaleString('pt-BR')}.`;
     if (item.kind === 'join' && !item.chat?.trim()) return 'Escolha o canal ou o grupo.';
     if (!item.title.trim()) return 'Dê um título à missão.';
-    if (!(item.rewardAmount >= 1)) return 'Diga quanto a pessoa ganha.';
+    const reward = rewardProblem(item);
+    if (reward) return reward;
     return item.start && item.end && new Date(item.end) <= new Date(item.start) ? 'A missão precisa sair do ar depois de entrar.' : null;
   });
   readonly Back = Back;
@@ -176,6 +193,13 @@ export class FortcardsQuestsComponent {
     if (isText) this.isWritten.set(true);
     this.form.update((item) => { if (!item) return item; const next = { ...item, ...changes }; return this.isWritten() ? next : { ...next, ...this.textOf(next) }; });
   }
+  /** Uma missão nova, ou sem o prêmio, começa com um para a primeira pessoa. */
+  setFirst(isOn: boolean) { const item = this.form()!; this.edit(isOn ? { firstCount: 1, firstAmount: item.firstAmount || 1 } : { firstCount: 0, rewardAmount: item.rewardAmount || 1 }); }
+  firstStatus({ firstCount = 0, firstGiven = 0, completedBy }: QuestForm): string {
+    const before = completedBy - firstGiven;
+    if (firstGiven >= firstCount) return `Todos os prêmios já saíram (${firstGiven}). Para entregar mais, aumente a quantidade.`;
+    return `${firstGiven} de ${firstCount} entregues.${before > 0 ? ` ${before === 1 ? 'Uma pessoa já concluiu' : `${before.toLocaleString('pt-BR')} pessoas já concluíram`} esta missão sem ele e não ${before === 1 ? 'concorre' : 'concorrem'}: o prêmio vai para quem concluir a partir de agora.` : ''}`;
+  }
   private textOf({ kind, target, chat }: QuestForm) { return questText(kind, target, chat && chat !== 'other' ? this.chatName(chat) : undefined); }
   suggest() { this.isWritten.set(false); this.edit({}); }
 
@@ -197,7 +221,7 @@ export class FortcardsQuestsComponent {
     if (!(await this.canLeave())) return;
     this.isTyping.set(quest.kind === 'join' && Boolean(quest.chat) && !this.findChat(quest.chat));
     const form = 'start' in quest ? quest : this.formOf(quest);
-    this.show({ ...form, id: null, title: `${form.title} (cópia)`.slice(0, 100), isActive: false, activatedAt: null, completedBy: 0, displayOrder: this.quests()?.length ?? 0 }, true);
+    this.show({ ...form, id: null, title: `${form.title} (cópia)`.slice(0, 100), isActive: false, activatedAt: null, completedBy: 0, firstGiven: 0, firstPeople: [], displayOrder: this.quests()?.length ?? 0 }, true);
   }
   private async canLeave(): Promise<boolean> { return !this.hasChanges() || confirmAction('Sair sem salvar?', 'O que você mudou nesta missão se perde.', 'Sair'); }
   async leave() { if (await this.canLeave()) this.form.set(null); }
@@ -223,13 +247,13 @@ export class FortcardsQuestsComponent {
     this.isTyping.set(false);
     const kind = 'pack';
     this.show({
-      id: null, kind, ...questText(kind, 1), target: 1, chat: null, rewardCoin: 'coupon', rewardAmount: 1, isActive: true, displayOrder: this.quests()?.length ?? 0, completedBy: 0, isRetroactive: false, activatedAt: null,
+      id: null, kind, ...questText(kind, 1), target: 1, chat: null, rewardCoin: 'coupon', rewardAmount: 1, firstCount: 0, firstCoin: 'star', firstAmount: 1, firstGiven: 0, firstPeople: [], isActive: true, displayOrder: this.quests()?.length ?? 0, completedBy: 0, isRetroactive: false, activatedAt: null,
       repeatUnit: null, repeatEvery: 1, start: '', end: '' }, false);
   }
 
-  private inputOf({ start, end, kind, title, description, target, chat, rewardCoin, rewardAmount, isActive, displayOrder, repeatUnit, repeatEvery, isRetroactive }: QuestForm): FortcardsQuestInput {
+  private inputOf({ start, end, kind, title, description, target, chat, rewardCoin, rewardAmount, firstCount, firstCoin, firstAmount, isActive, displayOrder, repeatUnit, repeatEvery, isRetroactive }: QuestForm): FortcardsQuestInput {
     return {
-      kind, title: title.trim(), description, target: target || 1, chat: kind === 'join' || kind === 'follow' ? chat?.trim() || null : null, rewardCoin, rewardAmount, isActive, displayOrder: displayOrder ?? 0,
+      kind, title: title.trim(), description, target: target || 1, chat: kind === 'join' || kind === 'follow' ? chat?.trim() || null : null, rewardCoin, rewardAmount, firstCount: firstCount ?? 0, firstCoin: firstCoin ?? 'star', firstAmount: firstAmount || 1, isActive, displayOrder: displayOrder ?? 0,
       isRetroactive: Boolean(isRetroactive), repeatUnit: repeatUnit ?? null, repeatEvery: repeatEvery || 1, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null,
     };
   }

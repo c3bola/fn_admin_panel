@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, CONTROLS, daysFor, draftOrder, duration, EASY_CONTROLS, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, peopleIn, readingText, replayOrder, sceneSettings, scoreNotes, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, EASY_CONTROLS, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, peopleIn, readingText, replayOrder, sceneSettings, scheduleDays, scheduleText, secretText, scoreNotes, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -130,6 +130,11 @@ describe('jogos', () => {
   it('o grupo vai no endereço e volta dele, também com número negativo', () => {
     const place = { botId: 'fortme', chatInstance: '-4815162342' };
     expect([groupOfKey(groupKey(place)), groupOfKey(''), groupOfKey('123')]).toEqual([place, null, null]);
+    expect([['none', 1], ['daily', 1], ['weekly', 1], ['weekly', 7], ['biweekly', 1], ['monthly', 5]].map(([frequency, day]) => scheduleText({ frequency, day, hour: 9 } as never))).toEqual([
+      'nunca zera sozinho', 'todo dia, às 09:00', 'toda segunda-feira, às 09:00', 'todo domingo, às 09:00', 'nos dias 1 e 16 de cada mês, às 09:00', 'no dia 5 de cada mês, às 09:00']);
+    const near = { gates: 2, neededGates: 3, height: null, neededHeight: 200 };
+    expect([secretText({ ...near, outcome: 'gates' }), secretText({ ...near, gates: 3, height: 140, outcome: 'climbed' }), secretText({ ...near, outcome: 'found' })]).toEqual(['2 de 3 portais', 'Subiu 140 de 200 m', 'Achou o segredo']);
+    expect([scheduleDays('biweekly').at(-1), scheduleDays('monthly').length]).toEqual([{ day: 13, label: '13 e 28' }, 28]);
     expect([groupLabel({ name: 'FNBR', chatId: '-100' }), groupLabel({ name: null, chatId: '-100' })]).toEqual(['FNBR', 'Grupo -100']);
   });
 

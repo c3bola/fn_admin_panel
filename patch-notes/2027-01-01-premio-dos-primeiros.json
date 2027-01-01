@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "title": "Missões: prêmio para os primeiros",
+  "summary": "Uma missão pode dar um prêmio especial, entregue uma única vez, para quem a concluir primeiro.",
+  "version": "1.86.0",
+  "news": [
+    {
+      "title": "Prêmio especial para os primeiros",
+      "now": "Em cada missão, escolha quantas pessoas levam, a moeda e a quantidade. As demais podem ganhar outra recompensa ou nada. A missão mostra quem já levou.",
+      "link": {
+        "label": "Abrir as missões",
+        "route": "/bots/fortcards/colecao/quests"
+      }
+    }
+  ],
+  "todo": [
+    "Na missão do segredo, liguem o prêmio antes de ativá-la. Quem já concluiu não concorre."
+  ]
+}

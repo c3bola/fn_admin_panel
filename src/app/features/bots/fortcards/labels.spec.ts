@@ -1,4 +1,4 @@
-import { changedCards, packRangeError, parseTimes, periodOptions, QUEST_GROUPS, QUEST_KINDS, questState, questText, repeatLabel, scheduleError, toggled } from './labels';
+import { changedCards, packRangeError, parseTimes, periodOptions, QUEST_GROUPS, QUEST_KINDS, questState, questText, repeatLabel, rewardProblem, scheduleError, toggled } from './labels';
 
 describe('FortCards', () => {
   it('confere a quantidade de cards do pacotinho', () => {
@@ -12,6 +12,14 @@ describe('FortCards', () => {
     const now = new Date('2026-05-10T12:00:00Z').getTime();
     const state = (startsAt: string | null, endsAt: string | null, isActive = true) => questState({ isActive, startsAt, endsAt }, now).label;
     expect([state(null, null), state('2026-05-11T00:00:00Z', null), state('2026-05-01T00:00:00Z', '2026-05-10T12:00:00Z'), state(null, null, false)]).toEqual(['No ar', 'Agendada', 'Encerrada', 'Desligada']);
+  });
+
+  it('encerra a missão sem prêmios e confere as recompensas', () => {
+    const only = { isActive: true, startsAt: null, endsAt: null, rewardAmount: 0, firstCount: 1 };
+    expect([questState({ ...only, firstGiven: 0 }).label, questState({ ...only, firstGiven: 1 }).label, questState({ ...only, rewardAmount: 5, firstGiven: 1 }).label]).toEqual(['No ar', 'Encerrada', 'No ar']);
+    const check = (rewardAmount: number, firstCount: number, firstAmount = 1, repeatUnit: 'day' | null = null) => rewardProblem({ rewardAmount, firstCount, firstAmount, repeatUnit });
+    expect([check(5, 0), check(5, 1), check(0, 1)]).toEqual([null, null, null]);
+    expect([check(0, 0), check(5, 1, 0), check(0, 1, 1, 'day')].every(Boolean)).toBe(true);
   });
 
   it('lê os horários dos cupons e recusa o que não é horário', () => {

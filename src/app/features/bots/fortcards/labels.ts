@@ -135,11 +135,22 @@ export function repeatLabel(unit?: FortcardsQuestRepeat | null, every = 1): stri
 }
 
 /** Em que ponto da agenda a missão está. Sem datas e ligada, ela só está no ar. */
-export function questState({ isActive, startsAt, endsAt }: Pick<FortcardsQuest, 'isActive' | 'startsAt' | 'endsAt'>, now = Date.now()): { label: string; badge: string } {
+export function questState({ isActive, startsAt, endsAt, rewardAmount, firstCount, firstGiven }: Pick<FortcardsQuest, 'isActive' | 'startsAt' | 'endsAt'> & Partial<Pick<FortcardsQuest, 'rewardAmount' | 'firstCount' | 'firstGiven'>>, now = Date.now()): { label: string; badge: string } {
   if (!isActive) return { label: 'Desligada', badge: 'bg-gray-700/40 text-gray-400' };
   if (endsAt && new Date(endsAt).getTime() <= now) return { label: 'Encerrada', badge: 'bg-gray-700/40 text-gray-400' };
+  // Só premiava os primeiros, e os prêmios acabaram.
+  if (rewardAmount === 0 && (firstGiven ?? 0) >= (firstCount ?? 0)) return { label: 'Encerrada', badge: 'bg-gray-700/40 text-gray-400' };
   if (startsAt && new Date(startsAt).getTime() > now) return { label: 'Agendada', badge: 'bg-amber-500/10 text-amber-400' };
   return { label: 'No ar', badge: 'bg-green-500/10 text-green-400' };
+}
+
+/** O que impede salvar as recompensas. */
+export function rewardProblem({ rewardAmount, firstCount, firstAmount, repeatUnit }: Partial<Pick<FortcardsQuest, 'rewardAmount' | 'firstCount' | 'firstAmount' | 'repeatUnit'>>): string | null {
+  if (firstCount == null || firstCount < 0 || firstCount > 10_000 || !Number.isInteger(firstCount)) return 'Diga para quantas pessoas é o prêmio dos primeiros, de 1 a 10.000.';
+  if (firstCount && !((firstAmount ?? 0) >= 1)) return 'Diga quanto os primeiros ganham.';
+  if (!firstCount && !((rewardAmount ?? 0) >= 1)) return 'Diga quanto a pessoa ganha.';
+  if (!((rewardAmount ?? -1) >= 0)) return 'Diga quanto as demais pessoas ganham.';
+  return !rewardAmount && repeatUnit ? 'Quando só os primeiros ganham, a missão vale uma vez só.' : null;
 }
 
 /** O campo `datetime-local` trabalha com a hora local, sem fuso. */
