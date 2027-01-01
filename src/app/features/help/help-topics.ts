@@ -536,6 +536,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         links: [{ label: 'Abrir os Personagens', route: '/jogos/infinito/personagens' }],
       },
       {
+        id: 'segredo-do-jogo', question: 'Como funciona o personagem secreto do jogo?',
+        steps: ['Em Jogos > Personagens, um personagem pode ficar como “Segredo da corrida”. Escreva nele a dica que aparece no jogo.', 'Em Jogos > Corrida e fases, no Segredo, ajuste o caminho até ele. “Experimentar a subida” começa direto nela.', 'Salve.'],
+        notes: ['A pessoa pula e desliza no ar ao atravessar três portais seguidos. A tela clareia, e ela sobe: segurar vai para a direita, e soltar, para a esquerda.', 'Quem encosta no que cai é eliminado e fica com o placar que já tinha. Quem chega ao alto volta para a corrida, e o personagem é dela quando a corrida for aprovada.', 'Quem já tem pode subir de novo, mas no alto uma chuva de bolas elimina.', 'Recusar a corrida que deu o personagem tira ele da pessoa.', 'Os nomes e as frases ficam em Textos e guia, no grupo Segredo. A missão “Descobrir o segredo do jogo” fica nas missões do FortCards.'],
+        links: [{ label: 'Abrir os Personagens', route: '/jogos/infinito/personagens' }, { label: 'Abrir a Corrida', route: '/jogos/infinito/corrida' }],
+      },
+      {
         id: 'personagem-novo', question: 'Como adiciono um personagem ou uma música?',
         steps: ['Em Jogos > Personagens, escreva o nome em “Personagem novo” e adicione.', 'Envie a folha de 1200 × 750 px, com 6 colunas e 3 linhas: corrida, pulo e queda.', 'Escolha como conseguir, a animação e o lugar na ordem, e salve.', 'Para uma música, faça o mesmo em Jogos > Músicas, com um arquivo de 1 a 3 minutos.'],
         notes: ['Cada quadro tem 200 × 250 px, virado para a direita, com os pés a 4 px da borda de baixo. Uma folha em outra proporção é remontada sozinha ao enviar; “Ajustar a folha” faz o mesmo com uma antiga.', 'A folha de movimentos extras é opcional: sem ela, o jogo faz os movimentos com a corrida e o pulo.', 'Use só músicas que a comunidade pode publicar.', 'Excluir tira o item também de quem comprou. Para só esconder, desligue.'],

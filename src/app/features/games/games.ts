@@ -46,10 +46,23 @@ export const CONTROLS: Control[] = [
   { key: 'gearEvery', group: 'Itens de velocidade', label: 'Distância entre os itens', hint: 'Um acelera e pede um pulo; o próximo atrasa e fica no caminho. São eles que fazem um passar o outro. Em zero, não aparecem.', min: 0, max: 1000, step: 5, unit: 'm' },
   { key: 'gearPower', group: 'Itens de velocidade', label: 'Força', hint: 'Quanto cada um muda a velocidade. Acima de 15%, o que atrasa pode pedir o pulo duplo em buracos largos.', min: 0, max: 30, step: 1, unit: '%' },
   { key: 'gearSeconds', group: 'Itens de velocidade', label: 'Duração', hint: '', min: 0, max: 20, step: 0.5, unit: 's' },
+  { key: 'climbGates', group: 'Segredo', label: 'Portais seguidos', hint: 'Quantos portais a pessoa precisa atravessar no ar e deslizando, um atrás do outro, para começar a subir até o personagem secreto. Errar um recomeça a conta. Em zero, ninguém sobe. No treino a subida nunca acontece.', min: 0, max: 10, step: 1, unit: '' },
+  { key: 'climbSpeed', group: 'Segredo', label: 'Velocidade da subida', hint: 'Os metros daqui são de altura: nada da subida vale placar nem distância.', min: 4, max: 20, step: 0.5, unit: 'm/s' },
+  { key: 'climbRush', group: 'Segredo', label: 'Pressa até ele aparecer', hint: 'Sem nada para desviar, o começo pode passar mais rápido. 100% é a velocidade normal.', min: 100, max: 400, step: 10, unit: '%' },
+  { key: 'climbMeet', group: 'Segredo', label: 'Ele aparece', hint: '', min: 20, max: 500, step: 5, unit: 'm' },
+  { key: 'climbThrow', group: 'Segredo', label: 'Ele começa a jogar coisas', hint: 'O que cai são os perigos da pista, e encostar em um elimina. Escudo e poderes não protegem.', min: 25, max: 600, step: 5, unit: 'm' },
+  { key: 'climbLeave', group: 'Segredo', label: 'Ele foge', hint: '', min: 30, max: 900, step: 5, unit: 'm' },
+  { key: 'climbMetres', group: 'Segredo', label: 'Altura do fim', hint: 'Pelo menos 10 metros depois de ele fugir.', min: 50, max: 1000, step: 10, unit: 'm' },
+  { key: 'climbEvery', group: 'Segredo', label: 'Tempo entre uma coisa e outra', hint: 'Se for curto demais para dar tempo de desviar, o jogo espera o necessário.', min: 0.4, max: 5, step: 0.1, unit: 's' },
+  { key: 'climbFall', group: 'Segredo', label: 'Velocidade do que cai', hint: 'Mais rápido dá menos tempo de ver, e cabem mais coisas no caminho.', min: 2, max: 9, step: 0.5, unit: 'm/s' },
+  { key: 'climbSide', group: 'Segredo', label: 'Velocidade para os lados', hint: 'Segurar leva para a direita, e soltar, para a esquerda.', min: 4, max: 14, step: 0.5, unit: 'm/s' },
   { key: 'elementalEvery', group: 'Pista', label: 'Tempo entre elementais', hint: 'Em média.', min: 2, max: 60, step: 1, unit: 's' },
 ];
 /** Como a pessoa consegue um personagem. */
 export const UNLOCKS: { value: GameCharacterUnlock; label: string }[] = [{ value: 'free', label: 'Grátis' }, { value: 'total', label: 'Ao juntar pontos' }, { value: 'price', label: 'Comprado com pontos' }];
+/** Só um personagem pode ser o segredo. */
+export const SECRET_UNLOCK: (typeof UNLOCKS)[number] = { value: 'secret', label: 'Segredo da corrida' };
+export const hasPrice = (unlock: GameCharacterUnlock): boolean => unlock === 'total' || unlock === 'price';
 /** O movimento do personagem nos menus. */
 export const ANIMATIONS: { value: GameAnimation; label: string }[] = [
   { value: 'run', label: 'Correndo' }, { value: 'jump', label: 'Pulando' }, { value: 'idle', label: 'Parado' }, { value: 'spin', label: 'Pirueta' }, { value: 'celebrate', label: 'Comemorando' }, { value: 'dash', label: 'Turbo' },
@@ -97,7 +110,10 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (tracks.some(({ name }) => !name.trim())) return 'Toda música precisa de um nome.';
   if (!characters.some(({ isEnabled }) => isEnabled)) return 'Deixe pelo menos um personagem ligado.';
   if (!characters.some(({ isEnabled, unlock }) => isEnabled && unlock === 'free')) return 'Deixe pelo menos um personagem ligado e grátis: é com ele que todos começam.';
-  if (characters.some(({ unlock, amount }) => unlock !== 'free' && !(amount >= 1))) return 'Diga quantos pontos cada personagem bloqueado pede.';
+  if (characters.filter(({ unlock }) => unlock === 'secret').length > 1) return 'Só um personagem pode ser o segredo da corrida.';
+  const { climbMeet = 100, climbThrow = 110, climbLeave = 180, climbMetres = 200 } = rules;
+  if (!(climbMeet < climbThrow && climbThrow < climbLeave && climbLeave + 10 <= climbMetres)) return 'Em Corrida, no Segredo, ele aparece, começa a jogar, foge e a subida acaba, nesta ordem, com pelo menos 10 metros entre a fuga e o fim.';
+  if (characters.some(({ unlock, amount }) => hasPrice(unlock) && !(amount >= 1))) return 'Diga quantos pontos cada personagem bloqueado pede.';
   if (tracks.some(({ unlock, amount }) => unlock !== 'free' && !(amount >= 1))) return 'Diga quantos pontos cada música bloqueada pede.';
   const noSheet = characters.find(({ key }) => isOwnKey(key) && !assets[`players/${key}`]);
   if (noSheet) return `Envie a folha de animação de ${noSheet.name}, em Personagens.`;
@@ -136,7 +152,7 @@ export interface SupporterRow extends GameSupporterSettings { code: string; owne
 /** Os códigos liberados para os jogos, na ordem deste jogo. O que ainda não foi configurado fica no fim, com um dos personagens. */
 export function supporterRows(codes: GameDetailsSupporterCodesInner[], items: GameSupporterSettings[], characters: GameCharacterSettings[]): SupporterRow[] {
   const order = (id: number) => { const at = items.findIndex(({ codeId }) => codeId === id); return at < 0 ? items.length : at; };
-  const people = characters.filter(({ isEnabled }) => isEnabled);
+  const people = characters.filter(({ isEnabled, unlock }) => isEnabled && unlock !== 'secret');
   return [...codes].sort((a, b) => order(a.id) - order(b.id)).map(({ id, code, ownerName }, index) => ({
     ...(items.find(({ codeId }) => codeId === id) ?? { codeId: id, isEnabled: true, character: people[index % Math.max(1, people.length)]?.key ?? '', animation: 'idle' as const, message: '' }), code, ownerName }));
 }
@@ -239,14 +255,14 @@ export const newLayer = (name: string, imageUrl: string, taken: string[]): GameL
   key: newKey(name, taken), name: name.slice(0, 40), imageUrl, isEnabled: true, speed: Math.min(60, 10 + taken.length * 15), drift: 0, rise: taken.length * 10, sway: 0, height: taken.length ? 60 : 100, bottom: 0, gap: 0, opacity: 100 });
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
-export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
-  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; layout?: Record<string, number>; /** As proporções: o menu do jogo, ou a corrida com uma coisa de cada. */ view?: 'menu' | 'race'; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
+export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation; unlock: GameCharacterUnlock; amount: number; hint: string }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
+  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; layout?: Record<string, number>; /** As proporções: o menu do jogo, ou a corrida com uma coisa de cada. */ view?: 'menu' | 'race' | /** Começa na subida do segredo. */ 'climb'; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
 export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[], layout: GameLayoutSlot[] = []): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
   return {
     type: 'elementario:jogo', rules: { ...numbers, elementals: elementals.map(({ key, weight, points, seconds }) => ({ key, weight, points, seconds })), prizes: config.prizes.items.map(({ isEnabled, chance }) => config.prizes.isEnabled && isEnabled ? chance : 0) }, effects: config.effects,
-    elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
+    elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation, unlock, amount, hint = '' }) => ({ key, name, animation, unlock, amount, hint })),
     assets: Object.fromEntries([...slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; }), ...layers.map(({ biome, key, imageUrl }) => [`scenes/${biome}/layer-${key}`, imageUrl])]),
     sprites: Object.fromEntries(slots.filter(({ sprite }) => sprite).map((slot) => [slot.key, spriteOf(config, slot)])),
     sizes: config.sizes ?? {}, layout: Object.fromEntries(layout.map(({ key, default: usual }) => [key, config.layout?.[key] ?? usual])), offsets: config.offsets ?? {},

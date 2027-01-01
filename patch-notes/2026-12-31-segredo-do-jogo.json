@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita: um segredo para descobrir",
+  "summary": "O jogo ganhou um personagem secreto, o Embananado de Óculos, e um caminho escondido até ele. Quem chega ao fim fica com o personagem.",
+  "version": "1.82.0",
+  "news": [
+    {
+      "title": "Dica do personagem secreto",
+      "now": "Um personagem pode ficar como “Segredo da corrida”. Nele aparece o campo da dica, que é o que as pessoas leem no jogo antes de descobrir.",
+      "link": {
+        "label": "Abrir os Personagens",
+        "route": "/jogos/infinito/personagens"
+      }
+    },
+    {
+      "title": "Ajustes e prévia da subida",
+      "now": "Quantos portais seguidos, as alturas, as velocidades e o tempo entre as coisas que caem. A prévia pode começar direto na subida, também como quem já tem o personagem.",
+      "link": {
+        "label": "Abrir a Corrida",
+        "route": "/jogos/infinito/corrida"
+      }
+    },
+    {
+      "title": "Textos do segredo",
+      "now": "O nome que aparece antes de descobrir e os avisos da subida estão no grupo Segredo.",
+      "link": {
+        "label": "Abrir Textos e guia",
+        "route": "/jogos/infinito/textos"
+      }
+    }
+  ]
+}

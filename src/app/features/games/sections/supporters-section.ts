@@ -37,7 +37,7 @@ import { ANIMATIONS, moved, SupporterRow } from '../games';
             <button type="button" class="btn-icon disabled:opacity-30" [attr.aria-label]="'Subir ' + row.code" [disabled]="$first" (click)="move(index, -1)"><svg [lucideIcon]="Up" class="h-4 w-4"></svg></button><button type="button" class="btn-icon disabled:opacity-30" [attr.aria-label]="'Descer ' + row.code" [disabled]="$last" (click)="move(index, 1)"><svg [lucideIcon]="Down" class="h-4 w-4"></svg></button>
             <app-toggle [label]="row.code + ' no jogo'" [checked]="row.isEnabled" (checkedChange)="edit(index, { isEnabled: $event })" /></div>
           <div class="flex gap-4 items-end"><div class="flex-1 min-w-0 space-y-3"><p class="rounded-xl bg-white text-gray-900 text-sm px-3 py-2 break-words">{{ speech(row) }}</p>
-              <select class="field" [attr.aria-label]="'Personagem de ' + row.code" [ngModel]="row.character" (ngModelChange)="edit(index, { character: $event })">@for (character of draft.config()!.characters; track character.key) { <option [value]="character.key" [disabled]="!character.isEnabled">{{ character.name }}</option> }</select>
+              <select class="field" [attr.aria-label]="'Personagem de ' + row.code" [ngModel]="row.character" (ngModelChange)="edit(index, { character: $event })">@for (character of people(); track character.key) { <option [value]="character.key" [disabled]="!character.isEnabled">{{ character.name }}</option> }</select>
               <select class="field" [attr.aria-label]="'Animação de ' + row.code" [ngModel]="row.animation" (ngModelChange)="edit(index, { animation: $event })">@for (option of animations; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</select></div>
             <div class="w-24 shrink-0"><app-game-sprite [sheet]="draft.url('players/' + row.character)" [moves]="draft.url('moves/' + row.character)" [animation]="row.animation" /></div></div>
           <textarea rows="2" class="field" maxlength="160" [attr.aria-label]="'Fala de ' + row.code" [placeholder]="usual()" [ngModel]="row.message" (ngModelChange)="edit(index, { message: $event })"></textarea>
@@ -48,6 +48,8 @@ import { ANIMATIONS, moved, SupporterRow } from '../games';
 export class GameSupportersComponent {
   readonly draft = inject(GameDraft);
   readonly animations = ANIMATIONS;
+  /** O segredo fica de fora: aqui todo mundo o veria. */
+  readonly people = computed(() => this.draft.config()!.characters.filter(({ unlock }) => unlock !== 'secret'));
   readonly Down = Down;
   readonly Up = Up;
   readonly shown = computed(() => this.draft.supporters().filter(({ isEnabled }) => isEnabled));

@@ -84,6 +84,7 @@ export const QUEST_KINDS: Record<FortcardsQuestKind, { label: string; hint: stri
   game_overtake: { label: 'Passar rivais', hint: `Conta os rivais ultrapassados nas invasões, também os de treino. ${RIVAL} ${RACE}`, target: 'Rivais' },
   game_win: { label: 'Vencer invasões', hint: `Vence quem continua de pé quando o rival cai. Valem também os de treino. ${RIVAL} ${RACE}`, target: 'Vitórias' },
   game_skin: { label: 'Comprar personagens', hint: 'Conta os personagens comprados com pontos. Os grátis e os liberados ao juntar pontos não contam.', target: 'Personagens' },
+  game_secret: { label: 'Descobrir o segredo do jogo', hint: `Concluída quando a pessoa chega ao personagem secreto de Jogos > Personagens. Quem já o tem cumpre subindo de novo, ou na hora, se a missão contar o que foi feito antes. Não conte o caminho na descrição. ${RACE}`, once: true },
 };
 /** Os tipos por assunto, na ordem da tela. */
 export const QUEST_GROUPS: { label: string; kinds: FortcardsQuestKind[] }[] = [
@@ -91,7 +92,7 @@ export const QUEST_GROUPS: { label: string; kinds: FortcardsQuestKind[] }[] = [
   { label: 'Trocas', kinds: ['trade', 'offer', 'wanted', 'mark'] },
   { label: 'Comunidade e contas', kinds: ['join', 'like', 'liked', 'favorite', 'accounts'] },
   { label: 'Twitch', kinds: ['follow', 'twitch', 'live_coupon', 'live_star'] },
-  { label: 'Jogos', kinds: ['game_run', 'game_day', 'game_score', 'game_distance', 'game_metres', 'game_stage', 'game_coin', 'game_elemental', 'game_legend', 'game_prize', 'game_word', 'game_invade', 'game_overtake', 'game_win', 'game_skin'] },
+  { label: 'Jogos', kinds: ['game_run', 'game_day', 'game_score', 'game_distance', 'game_metres', 'game_stage', 'game_coin', 'game_elemental', 'game_legend', 'game_prize', 'game_word', 'game_invade', 'game_overtake', 'game_win', 'game_skin', 'game_secret'] },
 ];
 export const questGroup = (kind: FortcardsQuestKind): string => QUEST_GROUPS.find(({ kinds }) => kinds.includes(kind))?.label ?? '';
 
@@ -116,6 +117,7 @@ const TEXTS: Record<FortcardsQuestKind, { title: string; one: string; many?: str
   game_word: { title: 'Palavra completa', one: 'Complete FORTCARDS 1 vez no jogo.', many: 'Complete FORTCARDS # vezes no jogo.' }, game_invade: { title: 'Visita surpresa', one: 'Invada 1 corrida no jogo.', many: 'Invada # corridas no jogo.' },
   game_overtake: { title: 'Poeira para trás', one: 'Passe 1 rival nas invasões.', many: 'Passe # rivais nas invasões.' }, game_win: { title: 'Último de pé', one: 'Vença 1 invasão no jogo.', many: 'Vença # invasões no jogo.' },
   game_skin: { title: 'Visual novo', one: 'Compre 1 personagem do jogo.', many: 'Compre # personagens do jogo.' },
+  game_secret: { title: 'O segredo do infinito', one: 'Descubra o segredo da Corrida Infinita.' },
 };
 export function questText(kind: FortcardsQuestKind, target: number, channel?: string): { title: string; description: string } {
   const { title, one, many } = TEXTS[kind];

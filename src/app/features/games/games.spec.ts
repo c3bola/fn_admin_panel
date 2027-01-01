@@ -46,6 +46,17 @@ describe('jogos', () => {
     expect(gameProblem(input({ gliders: [{ key: 'x-a', name: 'Asa', isEnabled: true, unlock: 'free', amount: 1 }] }))).toContain('Asa');
   });
 
+  it('tem um personagem secreto só, sem preço, e a subida na ordem certa', () => {
+    const secret = { ...config.characters[1], isEnabled: true, unlock: 'secret' as const, amount: 0, hint: 'Procure no alto.' };
+    expect(gameProblem(input({ characters: [config.characters[0], secret] }))).toBeNull();
+    expect(gameProblem(input({ characters: [config.characters[0], secret, { ...secret, key: 'x-b' }] }))).toContain('segredo');
+    expect(gameProblem(input({ rules: { ...config.rules, climbLeave: 195 } }))).toContain('10 metros');
+    expect(draftOrder({ ...config, characters: [secret] }, [], []).characters?.[0]).toMatchObject({ unlock: 'secret', hint: 'Procure no alto.' });
+    // O segredo não fala de um código de apoiador: todo mundo o veria.
+    expect(supporterRows([{ id: 9, code: 'X', ownerName: 'X' }], [], [secret, config.characters[0]])[0].character).toBe('jonesy');
+    expect(CONTROLS.filter(({ group }) => group === 'Segredo').map(({ key }) => key)).toEqual(['climbGates', 'climbSpeed', 'climbRush', 'climbMeet', 'climbThrow', 'climbLeave', 'climbMetres', 'climbEvery', 'climbFall', 'climbSide']);
+  });
+
   it('mostra a chance de cada elemental pelo peso', () => {
     expect(chances(config)).toEqual([75, 25]);
     expect(chances({ ...config, rules: { ...config.rules, elementals: config.rules.elementals.map((item) => ({ ...item, weight: 0 })) } })).toEqual([0, 0]);
@@ -87,7 +98,7 @@ describe('jogos', () => {
   it('manda à prévia o rascunho, só com os personagens ligados e as vagas preenchidas', () => {
     const order = draftOrder(withAsset(config, slots[0], '/uploads/b.webp'), [...slots], texts);
     expect(order.assets).toEqual({ 'elementals/seta': '/uploads/b.webp' });
-    expect(order.characters).toEqual([{ key: 'jonesy', name: 'Jonesy', animation: 'run' }]);
+    expect(order.characters).toEqual([{ key: 'jonesy', name: 'Jonesy', animation: 'run', unlock: 'free', amount: 300, hint: '' }]);
     expect([order.rules.prizes, order.effects?.shake]).toEqual([[10, 0], 0]);
     expect(order.rules.elementals[0]).toEqual({ key: 'seta', weight: 3, points: 20, seconds: 8 });
   });
