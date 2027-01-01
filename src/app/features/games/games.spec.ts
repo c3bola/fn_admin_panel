@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, readingText, replayOrder, sceneSettings, scoreNotes, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -133,8 +133,19 @@ describe('jogos', () => {
     expect([groupLabel({ name: 'FNBR', chatId: '-100' }), groupLabel({ name: null, chatId: '-100' })]).toEqual(['FNBR', 'Grupo -100']);
   });
 
+  it('só o que o navegador alterou é sinal de trapaça', () => {
+    const run = { score: 6731, claimedScore: 12686, fullScore: null, originalScore: null };
+    expect(scoreNotes(run)).toEqual([{ text: 'o navegador disse 12.686', isLie: true }]);
+    expect(scoreNotes({ ...run, originalScore: 12686 })).toEqual([{ text: 'corrigido por nós, antes era 12.686', isLie: false }]);
+    expect(scoreNotes({ ...run, score: 1268, fullScore: 12686 })).toEqual([{ text: 'pontos reduzidos, a pessoa fez 12.686', isLie: false }]);
+    expect(scoreNotes({ ...run, claimedScore: 6731 })).toEqual([]);
+    expect(readingText({ runs: 3, jumps: 48, sameLead: 52, touches: 90, sameHold: 8 })).toBe('52% dos 48 pulos à mesma distância do perigo e 8% dos 90 toques com a mesma duração, somando 3 partidas');
+    expect(readingText({ runs: 1, jumps: 0, sameLead: null, touches: 0, sameHold: null })).toBe('sem pulos para medir');
+  });
+
   it('traduz tempo e preço', () => {
     expect([duration(600), duration(7500)]).toEqual(['10 s', '2 min 5 s']);
+    expect(gameProblem(input({ rewards: { ...config.rewards, reducedRate: 2 } }))).toContain('0 a 1');
     expect([daysFor(150, config.rewards), daysFor(450, config.rewards), daysFor(1, { ...config.rewards, maxPointsPerDay: 0 })]).toEqual([0.5, 1.5, Infinity]);
   });
 

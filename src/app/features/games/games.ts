@@ -1,4 +1,4 @@
-import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReading, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRun, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -127,6 +127,7 @@ export function gameProblem({ title, config, telegram }: GameInput): string | nu
   if (Object.values(telegram ?? {}).some((name) => !SHORT_NAME.test(name))) return 'O nome curto do jogo tem de 3 a 30 letras, números ou _, igual ao do BotFather.';
   if (supporters.footerMode === 'rotate' && !(Number.isInteger(supporters.rotateMinutes) && supporters.rotateMinutes! >= 1 && supporters.rotateMinutes! <= 1440)) return 'Em Apoiadores, a troca do código vai de 1 a 1440 minutos.';
   if (!(rewards.scorePerPoint >= 1)) return 'O placar por ponto precisa ser 1 ou mais.';
+  if (rewards.reducedRate !== undefined && !(rewards.reducedRate !== null && rewards.reducedRate >= 0 && rewards.reducedRate <= 1)) return 'Em Pontos, os pontos reduzidos vão de 0 a 1.';
   if (shop.items.some(({ amount, price, perDay }) => !(amount >= 1 && price >= 1 && perDay >= 1))) return 'Na loja, quantidade, preço e trocas por dia começam em 1.';
   return null;
 }
@@ -279,6 +280,25 @@ export function groupOfKey(key: string): { botId: string; chatInstance: string }
   return at > 0 && at < key.length - 1 ? { chatInstance: key.slice(0, at), botId: key.slice(at + 1) } : null;
 }
 export const groupLabel = ({ name, chatId }: Pick<GameGroup, 'name' | 'chatId'>): string => name ?? `Grupo ${chatId}`;
+
+const count = (value: number) => value.toLocaleString('pt-BR');
+/**
+ * Por que o placar que vale não é o que o navegador disse. Só `isLie` é sinal de trapaça: uma correção feita por nós e os pontos reduzidos também deixam os
+ * números diferentes.
+ */
+export function scoreNotes({ score, claimedScore, fullScore, originalScore }: Pick<GameRun, 'score' | 'claimedScore' | 'fullScore' | 'originalScore'>): { text: string; isLie: boolean }[] {
+  const made = originalScore ?? fullScore ?? score;
+  return [
+    ...(originalScore !== null && originalScore !== score ? [{ text: `corrigido por nós, antes era ${count(originalScore)}`, isLie: false }] : []),
+    ...(fullScore !== null ? [{ text: `pontos reduzidos, a pessoa fez ${count(fullScore)}`, isLie: false }] : []),
+    ...(claimedScore !== made ? [{ text: `o navegador disse ${count(claimedScore)}`, isLie: true }] : []),
+  ];
+}
+/** Quanto os toques se repetem, em uma frase. */
+export function readingText({ runs, jumps, sameLead, touches, sameHold }: GameReading): string {
+  const parts = [...(sameLead === null ? [] : [`${sameLead}% dos ${jumps} pulos à mesma distância do perigo`]), ...(sameHold === null ? [] : [`${sameHold}% dos ${touches} toques com a mesma duração`])];
+  return parts.length ? `${parts.join(' e ')}, ${runs > 1 ? `somando ${runs} partidas` : 'só nesta partida'}` : 'sem pulos para medir';
+}
 
 /** `2 min 5 s` a partir de instantes de 1/60 s. */
 export function duration(ticks: number): string {

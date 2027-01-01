@@ -1,0 +1,54 @@
+{
+  "date": "2027-01-01",
+  "title": "Corrida Infinita: pontos reduzidos e robôs",
+  "summary": "A equipe pode deixar alguém suspeito jogar valendo só uma parte, a conferência reconhece melhor os robôs e a lista de partidas separa o site do Telegram.",
+  "version": "1.84.0",
+  "news": [
+    {
+      "title": "Reduzir pontos",
+      "now": "Um botão em cada partida deixa a pessoa jogar normalmente, sem aviso, mas o placar e os pontos das próximas partidas valem só uma parte. Ela vê o placar cheio no fim da corrida, e o reduzido nos rankings. As partidas que já terminaram não mudam.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    },
+    {
+      "title": "Quanto valem os pontos reduzidos",
+      "now": "O valor fica junto dos limites de pontos do jogo. O padrão é 0,1, um décimo; zero não dá nada.",
+      "link": {
+        "label": "Abrir Pontos e loja",
+        "route": "/jogos/infinito/loja"
+      }
+    },
+    {
+      "title": "Só no site ou só no Telegram",
+      "now": "O filtro de lugar da lista de partidas ganhou essas duas opções, além de cada grupo.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    },
+    {
+      "title": "Medida dos toques",
+      "now": "Cada partida nova mostra quantos pulos foram à mesma distância do perigo e quantos toques tiveram a mesma duração, somando as partidas recentes da pessoa.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "title": "Correção nossa parecia trapaça",
+      "before": "Partidas com o placar corrigido por nós mostravam “o navegador disse” com o placar antigo, como se a pessoa tivesse mentido.",
+      "now": "Aparece “corrigido por nós”. Só o placar que o navegador alterou de verdade vem em vermelho, e essas partidas já chegam recusadas.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    }
+  ],
+  "todo": [
+    "Reveja as partidas de 31/12 recusadas por causa da diferença de placar: ela veio da nossa correção, e não das pessoas."
+  ]
+}

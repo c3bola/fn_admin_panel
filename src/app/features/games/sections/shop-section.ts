@@ -11,12 +11,13 @@ import { daysFor } from '../games';
   template: `
     @let config = draft.config()!; @let rewards = config.rewards; @let coins = draft.saved()!.coinNames;
     <section class="panel p-5 space-y-4"><h2 class="panel-title">Pontos</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <label><span class="field-label">Placar por ponto</span><input type="number" min="1" class="field" [ngModel]="rewards.scorePerPoint" (ngModelChange)="draft.set('rewards', { scorePerPoint: $event })"></label>
         <label><span class="field-label">Máximo por partida</span><input type="number" min="0" class="field" [ngModel]="rewards.maxPointsPerRun" (ngModelChange)="draft.set('rewards', { maxPointsPerRun: $event })"></label>
         <label><span class="field-label">Máximo por dia</span><input type="number" min="0" class="field" [ngModel]="rewards.maxPointsPerDay" (ngModelChange)="draft.set('rewards', { maxPointsPerDay: $event })"></label>
         <label><span class="field-label">Conferir placar acima de</span><input type="number" min="0" class="field" [ngModel]="rewards.reviewAbove" (ngModelChange)="draft.set('rewards', { reviewAbove: $event })"></label>
-      </div><p class="text-xs text-gray-500">O máximo por dia é a melhor proteção da economia do FortCards: vale mesmo para quem engana a conferência. Zero em “Conferir placar acima de” desliga essa regra.</p></section>
+        <label><span class="field-label">Pontos reduzidos (×)</span><input type="number" min="0" max="1" step="0.05" class="field" [ngModel]="rewards.reducedRate" (ngModelChange)="draft.set('rewards', { reducedRate: $event })"></label>
+      </div><p class="text-xs text-gray-500">O máximo por dia é a melhor proteção da economia do FortCards: vale mesmo para quem engana a conferência. Zero em “Conferir placar acima de” desliga essa regra. “Pontos reduzidos” é por quanto se multiplicam o placar e os pontos de quem a equipe marcou em Partidas e replays: 0,1 vale um décimo, e zero, nada.</p></section>
     <section class="panel p-5 space-y-4"><div class="flex items-center justify-between gap-4"><h2 class="panel-title">Loja de moedas do FortCards</h2><app-toggle label="Loja ligada" [checked]="config.shop.isEnabled" (checkedChange)="draft.set('shop', { isEnabled: $event })" /></div>
       <p class="text-xs text-gray-500">Os nomes vêm da página Moedas da Coleção de Cards.</p>
       @for (offer of config.shop.items; track offer.coin; let index = $index) {

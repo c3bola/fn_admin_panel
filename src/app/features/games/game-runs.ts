@@ -2,12 +2,12 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { GameGroup, GameReviewItem, GameRun, GameRunPage, GameRunStatus, GamesService } from '../../core/api/generated';
+import { GameGroup, GameReviewItem, GamePlayerUpdate, GameRun, GameRunOrigin, GameRunPage, GameRunStatus, GamesService } from '../../core/api/generated';
 import { confirmAction, promptText, request } from '../../shared/utils/feedback';
 import { AvatarPipe } from '../../shared/utils/format';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
 import { GameReplayButtonComponent } from './game-replay-button';
-import { duration, groupKey, groupLabel, groupOfKey, REASONS, RUN_STATUS } from './games';
+import { duration, groupKey, groupLabel, groupOfKey, readingText, REASONS, RUN_STATUS, scoreNotes } from './games';
 
 const PAGE_SIZE = 20;
 
@@ -21,7 +21,7 @@ const PAGE_SIZE = 20;
       <p class="text-sm text-gray-400 max-w-3xl">A API refaz cada partida com os toques que a pessoa deu e só paga o placar que ela mesma calcula. O que é <b class="text-red-300">prova</b> já chega recusado; o que é só <b class="text-amber-300">suspeita</b> espera a sua decisão, com os pontos guardados. Assista à partida antes de decidir.</p>
       <form class="flex flex-wrap gap-2 max-w-5xl" (ngSubmit)="load(1)">
         <select name="status" class="field !w-48" aria-label="Situação" [(ngModel)]="status" (ngModelChange)="load(1)"><option value="review">Esperando decisão</option><option value="rejected">Recusadas</option><option value="approved">Aprovadas</option><option value="">Todas</option></select>
-        <select name="group" class="field !w-56" aria-label="Grupo" [(ngModel)]="group" (ngModelChange)="load(1)"><option value="">Site e todos os grupos</option>@for (item of groups(); track key(item)) { <option [value]="key(item)">{{ label(item) }}{{ isRepeated(item) ? ' (' + item.botName + ')' : '' }}</option> }</select>
+        <select name="group" class="field !w-56" aria-label="Onde foi jogada" [(ngModel)]="group" (ngModelChange)="load(1)"><option value="">Site e Telegram</option><option value="site">Só no site</option><option value="telegram">Só no Telegram</option>@for (item of groups(); track key(item)) { <option [value]="key(item)">{{ label(item) }}{{ isRepeated(item) ? ' (' + item.botName + ')' : '' }}</option> }</select>
         <select name="sort" class="field !w-44" aria-label="Ordem" [(ngModel)]="sort" (ngModelChange)="load(1)"><option value="recent">Mais recentes</option><option value="score">Maior placar</option></select>
         <input name="search" class="field !w-auto flex-1 min-w-48" type="search" aria-label="Buscar pessoa" placeholder="Nome ou @usuário" [(ngModel)]="search"><button type="submit" class="btn-ghost">Buscar</button></form>
       <ul class="space-y-3">
@@ -29,15 +29,17 @@ const PAGE_SIZE = 20;
           <li class="panel p-4 flex flex-wrap items-start gap-4">
             <img [src]="run.user | avatar" alt="" class="h-10 w-10 rounded-full object-cover">
             <div class="flex-1 min-w-64 space-y-2">
-              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }</p>
-              <p class="text-xs text-gray-400"><b class="text-gray-200">{{ run.score | number: '1.0-0' : 'pt-BR' }}</b> no placar@if (run.claimedScore !== run.score) { (o navegador disse {{ run.claimedScore | number: '1.0-0' : 'pt-BR' }}) } · {{ run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ time(run.ticks) }} · vale {{ run.points }} {{ run.points === 1 ? 'ponto' : 'pontos' }} · {{ run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ run.origin === 'site' ? 'no site' : run.groupName ? 'no Telegram, em ' + run.groupName : 'no Telegram' }}</p>
+              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }@if (run.isReduced) { <span class="badge ml-1 bg-amber-500/10 text-amber-300" title="As partidas valem só uma parte, e a pessoa não é avisada.">Pontos reduzidos</span> }</p>
+              <p class="text-xs text-gray-400"><b class="text-gray-200">{{ run.score | number: '1.0-0' : 'pt-BR' }}</b> no placar@for (note of notes(run); track note.text) { <span [class]="note.isLie ? 'text-red-300' : ''"> ({{ note.text }})</span> } · {{ run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ time(run.ticks) }} · vale {{ run.points }} {{ run.points === 1 ? 'ponto' : 'pontos' }} · {{ run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ run.origin === 'site' ? 'no site' : run.groupName ? 'no Telegram, em ' + run.groupName : 'no Telegram' }}</p>
               @for (item of run.reasons; track item.reason) { <p class="text-xs text-gray-300"><span class="badge mr-1" [class]="toneOf(item)">{{ reasons[item.reason].label }}</span>{{ item.detail }}</p> }
+              @if (run.reading; as reading) { <p class="text-xs text-gray-500" title="Um robô simples passa de 80% dos pulos. É só um sinal: assista antes de decidir.">Toques: {{ readingOf(reading) }}.</p> }
               @if (run.decidedAt) { <p class="text-xs text-gray-500">Decidida por {{ run.author ?? 'alguém da equipe' }} em {{ run.decidedAt | date: "dd/MM/yy 'às' HH:mm" }}@if (run.note) { : {{ run.note }} }</p> }
             </div>
             <div class="flex flex-wrap gap-2">
               <app-game-replay-button class="self-center" [code]="run.game" [run]="run" />
               @if (run.status !== 'approved') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'approve')">Aprovar</button> }
               @if (run.status !== 'rejected') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'reject')">Recusar</button> }
+              <button type="button" class="btn-ghost" [disabled]="busy()" (click)="reduce(run)">{{ run.isReduced ? 'Voltar pontos ao normal' : 'Reduzir pontos' }}</button>
               <button type="button" [class]="run.isBlocked ? 'btn-ghost' : 'btn-danger'" [disabled]="busy()" (click)="block(run)">{{ run.isBlocked ? 'Desbloquear' : 'Bloquear' }}</button>
             </div>
           </li>
@@ -67,6 +69,8 @@ export class GameRunsComponent implements OnInit {
   readonly states = RUN_STATUS;
   readonly reasons = REASONS;
   readonly time = duration;
+  readonly notes = scoreNotes;
+  readonly readingOf = readingText;
   readonly key = groupKey;
   readonly label = groupLabel;
 
@@ -85,7 +89,8 @@ export class GameRunsComponent implements OnInit {
   async load(page: number) {
     this.loading.set(true);
     const place = groupOfKey(this.group);
-    const result = await request(this.api.listGameRuns(this.status || undefined, this.search.trim() || undefined, page, PAGE_SIZE, this.code(), place?.botId, place?.chatInstance, this.sort));
+    const origin = this.group === 'site' || this.group === 'telegram' ? this.group as GameRunOrigin : undefined;
+    const result = await request(this.api.listGameRuns(this.status || undefined, this.search.trim() || undefined, page, PAGE_SIZE, this.code(), place?.botId, place?.chatInstance, this.sort, origin));
     this.loading.set(false);
     if (result) { this.runs.set(result); this.page.set(page); }
   }
@@ -105,9 +110,21 @@ export class GameRunsComponent implements OnInit {
   async block(run: GameRun) {
     const isBlocked = !run.isBlocked;
     if (isBlocked && !(await confirmAction(`Bloquear ${run.user.name} nos jogos?`, 'A pessoa não joga valendo pontos nem troca os que já tem. O resto da conta continua igual.', 'Bloquear'))) return;
+    await this.update(run, { isBlocked }, isBlocked ? 'Pessoa bloqueada nos jogos.' : 'Pessoa desbloqueada.');
+  }
+
+  /** A pessoa continua jogando e não é avisada. Por quanto se multiplica fica em Loja e pontos. */
+  async reduce(run: GameRun) {
+    const isReduced = !run.isReduced;
+    const text = 'A pessoa continua jogando e não é avisada. O placar e os pontos das partidas que terminarem de agora em diante valem só a parte definida em Pontos reduzidos, na página Pontos e loja. As partidas que já terminaram não mudam: recuse as que não devem valer.';
+    if (isReduced && !(await confirmAction(`Reduzir os pontos de ${run.user.name}?`, text, 'Reduzir pontos'))) return;
+    await this.update(run, { isReduced }, isReduced ? 'As próximas partidas valem só uma parte.' : 'As próximas partidas voltam a valer tudo.');
+  }
+
+  private async update(run: GameRun, change: GamePlayerUpdate, message: string) {
     this.busy.set(true);
-    const saved = await request(this.api.updateGamePlayer(run.user.id, { isBlocked }), isBlocked ? 'Pessoa bloqueada nos jogos.' : 'Pessoa desbloqueada.');
+    const saved = await request(this.api.updateGamePlayer(run.user.id, change), message);
     this.busy.set(false);
-    if (saved) this.runs.update((page) => page && { ...page, items: page.items.map((item) => item.user.id === saved.userId ? { ...item, isBlocked } : item) });
+    if (saved) this.runs.update((page) => page && { ...page, items: page.items.map((item) => item.user.id === saved.userId ? { ...item, isBlocked: saved.isBlocked, isReduced: saved.isReduced } : item) });
   }
 }
