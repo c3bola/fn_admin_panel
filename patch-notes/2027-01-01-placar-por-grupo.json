@@ -1,0 +1,55 @@
+{
+  "date": "2027-01-01",
+  "title": "Corrida Infinita: placar por grupo e replays no painel",
+  "summary": "O painel mostra o placar de cada grupo do Telegram, deixa assistir às partidas e zerar o placar de um grupo só.",
+  "version": "1.83.0",
+  "news": [
+    {
+      "title": "Placar por grupo",
+      "now": "Uma página nova em cada jogo lista os grupos com o recorde e quantas pessoas jogaram. Ao abrir um, aparecem as posições, no geral ou na semana. Quem escolheu não aparecer nos rankings vem marcado e sem posição: o grupo não vê essa pessoa.",
+      "link": {
+        "label": "Abrir o Placar por grupo",
+        "route": "/jogos/infinito/placares"
+      }
+    },
+    {
+      "title": "Assistir às partidas",
+      "now": "O botão Assistir refaz a partida na tela, em velocidade normal, 2× ou 4×. Está no placar de cada grupo e na lista de partidas.",
+      "link": {
+        "label": "Abrir o Placar por grupo",
+        "route": "/jogos/infinito/placares"
+      }
+    },
+    {
+      "title": "Zerar o placar de um grupo",
+      "now": "O botão fica dentro do grupo e pede confirmação. A página mostra quando e por quem foi zerado, e a Auditoria também registra.",
+      "link": {
+        "label": "Abrir o Placar por grupo",
+        "route": "/jogos/infinito/placares"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Partidas suspeitas virou Partidas e replays",
+      "before": "A página abria só com as partidas esperando decisão, e não dava para escolher o grupo.",
+      "now": "Sem nada esperando decisão, abre com todas. Dá para filtrar por grupo e ordenar pelo maior placar.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    },
+    {
+      "title": "Partidas que não podem mais ser vistas",
+      "before": "O botão de ver aparecia também em partidas de versões anteriores do jogo, e a janela abria só com um aviso.",
+      "now": "No lugar do botão aparece “Sem replay”. Isso vale também para as partidas com mais de 30 dias.",
+      "link": {
+        "label": "Abrir Partidas e replays",
+        "route": "/jogos/infinito/partidas"
+      }
+    }
+  ],
+  "todo": [
+    "Não existe botão para desfazer depois de zerar. Combine com a equipe quem pode fazer isso: hoje, todos que têm acesso à seção Jogos."
+  ]
+}

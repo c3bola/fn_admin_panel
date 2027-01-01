@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupKey, groupLabel, groupOfKey, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -125,6 +125,12 @@ describe('jogos', () => {
     expect([gameRoute('corrida'), gameRoute('infinito'), gameRoute('outro')]).toEqual(['/jogos/infinito/corrida', '/jogos/infinito/visao-geral', '/jogos/outro/visao-geral']);
     expect([gamePaths('/jogos/:code/:page')[0], gamePaths('/vip')]).toEqual(['/jogos/infinito/visao-geral', ['/vip']]);
     expect([pageOfTab('files'), pageOfTab('runs'), pageOfTab(undefined), gamePage('nada').id]).toEqual(['arquivos', 'partidas', 'visao-geral', 'visao-geral']);
+  });
+
+  it('o grupo vai no endereço e volta dele, também com número negativo', () => {
+    const place = { botId: 'fortme', chatInstance: '-4815162342' };
+    expect([groupOfKey(groupKey(place)), groupOfKey(''), groupOfKey('123')]).toEqual([place, null, null]);
+    expect([groupLabel({ name: 'FNBR', chatId: '-100' }), groupLabel({ name: null, chatId: '-100' })]).toEqual(['FNBR', 'Grupo -100']);
   });
 
   it('traduz tempo e preço', () => {

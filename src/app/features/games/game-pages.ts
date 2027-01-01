@@ -4,7 +4,7 @@ export const GAME_PAGES = [
   { id: 'personagens', label: 'Personagens', icon: 'Shirt' }, { id: 'paraquedas', label: 'Paraquedas', icon: 'Umbrella' }, { id: 'loja', label: 'Pontos e loja', icon: 'ShoppingCart', aba: 'shop' }, { id: 'musicas', label: 'Músicas', icon: 'Music' },
   { id: 'premios', label: 'Prêmios na pista', icon: 'Gift' }, { id: 'efeitos', label: 'Efeitos', icon: 'Flame' }, { id: 'posicao', label: 'Posição dos efeitos', icon: 'Crosshair' }, { id: 'apoiadores', label: 'Apoiadores', icon: 'Handshake' },
   { id: 'textos', label: 'Textos e guia', icon: 'ScrollText', aba: 'texts' }, { id: 'arquivos', label: 'Imagens e sons', icon: 'Images', aba: 'files' }, { id: 'telegram', label: 'Telegram', icon: 'MessageSquare', aba: 'telegram' },
-  { id: 'partidas', label: 'Partidas suspeitas', icon: 'ShieldAlert', aba: 'runs' },
+  { id: 'placares', label: 'Placar por grupo', icon: 'Trophy' }, { id: 'partidas', label: 'Partidas e replays', icon: 'ShieldAlert', aba: 'runs' },
 ] as const satisfies readonly { id: string; label: string; icon: string; aba?: string }[];
 export type GamePage = (typeof GAME_PAGES)[number]['id'];
 

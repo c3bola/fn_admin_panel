@@ -615,9 +615,15 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'partida-suspeita', question: 'O que faço com uma partida suspeita?',
-        steps: ['Abra Jogos > Partidas suspeitas.', 'Leia o motivo e clique em “Ver a partida” para assistir ao que a pessoa fez.', 'Aprove, recuse ou bloqueie a pessoa nos jogos.'],
+        steps: ['Abra Jogos > Partidas e replays.', 'Leia o motivo e clique em “Assistir” para assistir ao que a pessoa fez.', 'Aprove, recuse ou bloqueie a pessoa nos jogos.'],
         notes: ['O placar do navegador nunca é usado: a partida é refeita com os toques e só vale o resultado dela.', 'Vermelho é prova e já chega recusado. Amarelo é suspeita: os pontos esperam você.', 'Um robô que imita bem uma pessoa pode passar. Por isso existem o máximo de pontos por dia e as trocas por dia.', 'Os toques ficam 30 dias. Depois disso, a partida não pode mais ser vista.'],
-        links: [{ label: 'Abrir as partidas suspeitas', route: '/jogos/infinito/partidas' }],
+        links: [{ label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
+      },
+      {
+        id: 'placar-do-grupo', question: 'Como vejo, ou zero, o placar do jogo em um grupo?',
+        steps: ['Abra Jogos > Placar por grupo e escolha o grupo.', 'Troque entre geral e esta semana, e clique em “Assistir” para ver a melhor partida da pessoa.', 'Para recomeçar, clique em “Zerar placar” e confirme.'],
+        notes: ['Zerar vale só para aquele grupo, no painel, no jogo e no Telegram. Nada é apagado: partidas, pontos, prêmios e o ranking geral continuam.', 'Não há botão para desfazer.', 'Quem escolheu não aparecer vem sem posição: só a equipe vê.', 'Dois bots no mesmo grupo têm um placar cada.'],
+        links: [{ label: 'Abrir o placar por grupo', route: '/jogos/infinito/placares' }, { label: 'Abrir as partidas', route: '/jogos/infinito/partidas' }],
       },
       {
         id: 'imagens-do-jogo', question: 'Como troco as imagens e os sons do jogo?',

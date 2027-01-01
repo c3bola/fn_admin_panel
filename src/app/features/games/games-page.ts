@@ -3,6 +3,7 @@ import { LucideDynamicIcon, LucideExternalLink as ExternalLink, LucideShrink as 
 import { PageHeaderComponent } from '../../shared/ui/page-header';
 import { GameDraft } from './game-draft';
 import { gamePage } from './game-pages';
+import { GameGroupsComponent } from './game-groups';
 import { GameRunsComponent } from './game-runs';
 import { GameCharactersComponent } from './sections/characters-section';
 import { GameEffectsComponent } from './sections/effects-section';
@@ -24,7 +25,7 @@ import { GameTracksComponent } from './sections/tracks-section';
 /** Um jogo. O componente é o mesmo em todas as páginas dela: o que não foi salvo continua ali ao passar de uma para outra. */
 @Component({
   selector: 'app-games-page',
-  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameOverviewComponent, GamePlacingComponent, GamePrizesComponent, GameProportionsComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
+  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameGroupsComponent, GameOverviewComponent, GamePlacingComponent, GamePrizesComponent, GameProportionsComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
   providers: [GameDraft],
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
@@ -40,7 +41,8 @@ import { GameTracksComponent } from './sections/tracks-section';
           @case ('visao-geral') { <app-game-overview /> } @case ('corrida') { <app-game-race /> } @case ('proporcoes') { <app-game-proportions /> } @case ('cenarios') { <app-game-scenes /> } @case ('paraquedas') { <app-game-gliders /> } @case ('elementais') { <app-game-elementals /> } @case ('personagens') { <app-game-characters /> }
           @case ('loja') { <app-game-shop /> } @case ('musicas') { <app-game-tracks /> } @case ('premios') { <app-game-prizes /> } @case ('efeitos') { <app-game-effects /> } @case ('posicao') { <app-game-placing /> } @case ('apoiadores') { <app-game-supporters /> }
           @case ('textos') { <app-game-texts /> } @case ('arquivos') { <app-game-files /> } @case ('telegram') { <app-game-telegram /> }
-          @case ('partidas') { <app-game-runs [code]="draft.saved()!.code" (decided)="draft.refreshStats()" /> }
+          @case ('placares') { <app-game-groups [code]="draft.saved()!.code" /> }
+          @case ('partidas') { <app-game-runs [code]="draft.saved()!.code" [waiting]="draft.saved()!.stats.inReview" (decided)="draft.refreshStats()" /> }
         }
         @if (draft.hasChanges()) {
           <div class="sticky bottom-4 z-10 panel p-3 flex flex-wrap items-center justify-end gap-3 shadow-xl"><span class="text-xs text-gray-400 mr-auto">Mudanças sem salvar, desta e das outras páginas do jogo.</span>

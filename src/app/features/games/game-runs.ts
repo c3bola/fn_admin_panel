@@ -1,28 +1,28 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { LucideDynamicIcon, LucidePlay as Play } from '@lucide/angular';
-import { GameReviewItem, GameRun, GameRunPage, GameRunStatus, GamesService } from '../../core/api/generated';
-import { ModalComponent } from '../../shared/ui/modal';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { GameGroup, GameReviewItem, GameRun, GameRunPage, GameRunStatus, GamesService } from '../../core/api/generated';
 import { confirmAction, promptText, request } from '../../shared/utils/feedback';
 import { AvatarPipe } from '../../shared/utils/format';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
-import { GamePreviewComponent } from './game-preview';
-import { duration, PreviewOrder, REASONS, replayOrder, RUN_STATUS } from './games';
+import { GameReplayButtonComponent } from './game-replay-button';
+import { duration, groupKey, groupLabel, groupOfKey, REASONS, RUN_STATUS } from './games';
 
 const PAGE_SIZE = 20;
 
-/** As partidas que a conferência recusou ou segurou, com o motivo, e o que a equipe decide sobre elas. */
+/** Todas as partidas terminadas: assistir, e decidir sobre as que a conferência recusou ou segurou. */
 @Component({
   selector: 'app-game-runs',
   host: { class: 'block' },
-  imports: [AvatarPipe, DatePipe, DecimalPipe, FormsModule, FortcardsPagerComponent, GamePreviewComponent, LucideDynamicIcon, ModalComponent, RouterLink],
+  imports: [AvatarPipe, DatePipe, DecimalPipe, FormsModule, FortcardsPagerComponent, GameReplayButtonComponent, RouterLink],
   template: `
     <div class="space-y-4">
-      <p class="text-sm text-gray-400 max-w-3xl">A API refaz cada partida com os toques que a pessoa deu e só paga o placar que ela mesma calcula. O que é <b class="text-red-300">prova</b> já chega recusado; o que é só <b class="text-amber-300">suspeita</b> espera a sua decisão, com os pontos guardados. Veja a partida antes de decidir.</p>
-      <form class="flex flex-wrap gap-2 max-w-2xl" (ngSubmit)="load(1)">
+      <p class="text-sm text-gray-400 max-w-3xl">A API refaz cada partida com os toques que a pessoa deu e só paga o placar que ela mesma calcula. O que é <b class="text-red-300">prova</b> já chega recusado; o que é só <b class="text-amber-300">suspeita</b> espera a sua decisão, com os pontos guardados. Assista à partida antes de decidir.</p>
+      <form class="flex flex-wrap gap-2 max-w-5xl" (ngSubmit)="load(1)">
         <select name="status" class="field !w-48" aria-label="Situação" [(ngModel)]="status" (ngModelChange)="load(1)"><option value="review">Esperando decisão</option><option value="rejected">Recusadas</option><option value="approved">Aprovadas</option><option value="">Todas</option></select>
+        <select name="group" class="field !w-56" aria-label="Grupo" [(ngModel)]="group" (ngModelChange)="load(1)"><option value="">Site e todos os grupos</option>@for (item of groups(); track key(item)) { <option [value]="key(item)">{{ label(item) }}{{ isRepeated(item) ? ' (' + item.botName + ')' : '' }}</option> }</select>
+        <select name="sort" class="field !w-44" aria-label="Ordem" [(ngModel)]="sort" (ngModelChange)="load(1)"><option value="recent">Mais recentes</option><option value="score">Maior placar</option></select>
         <input name="search" class="field !w-auto flex-1 min-w-48" type="search" aria-label="Buscar pessoa" placeholder="Nome ou @usuário" [(ngModel)]="search"><button type="submit" class="btn-ghost">Buscar</button></form>
       <ul class="space-y-3">
         @for (run of runs()?.items ?? []; track run.id) {
@@ -35,7 +35,7 @@ const PAGE_SIZE = 20;
               @if (run.decidedAt) { <p class="text-xs text-gray-500">Decidida por {{ run.author ?? 'alguém da equipe' }} em {{ run.decidedAt | date: "dd/MM/yy 'às' HH:mm" }}@if (run.note) { : {{ run.note }} }</p> }
             </div>
             <div class="flex flex-wrap gap-2">
-              @if (run.hasReplay) { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="watch(run)"><svg [lucideIcon]="Play" class="h-4 w-4"></svg> Ver a partida</button> }
+              <app-game-replay-button class="self-center" [code]="run.game" [run]="run" />
               @if (run.status !== 'approved') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'approve')">Aprovar</button> }
               @if (run.status !== 'rejected') { <button type="button" class="btn-ghost" [disabled]="busy()" (click)="decide(run, 'reject')">Recusar</button> }
               <button type="button" [class]="run.isBlocked ? 'btn-ghost' : 'btn-danger'" [disabled]="busy()" (click)="block(run)">{{ run.isBlocked ? 'Desbloquear' : 'Bloquear' }}</button>
@@ -44,45 +44,50 @@ const PAGE_SIZE = 20;
         } @empty { <li class="panel p-10 text-center text-sm text-gray-500">{{ loading() ? 'Carregando...' : status === 'review' ? 'Nenhuma partida esperando decisão.' : 'Nenhuma partida aqui.' }}</li> }
       </ul>
       <app-fortcards-pager [page]="page()" [total]="runs()?.total ?? 0" [pageSize]="pageSize" (changed)="load($event)"></app-fortcards-pager>
-      @if (watching(); as item) {
-        <app-modal [heading]="'Partida de ' + item.run.user.name" subtitle="Refeita com os mesmos toques. O placar daqui é o verdadeiro." width="max-w-4xl" (closed)="watching.set(null)"><app-game-preview [code]="code()" [order]="item.order" /></app-modal>
-      }
     </div>`,
 })
-export class GameRunsComponent {
+export class GameRunsComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   private readonly api = inject(GamesService);
   readonly code = input.required<string>();
+  /** Quantas esperam decisão: sem nenhuma, a página abre com todas. */
+  readonly waiting = input(0);
   /** Uma decisão muda quantas partidas esperam. */
   readonly decided = output<void>();
   readonly runs = signal<GameRunPage | null>(null);
   readonly page = signal(1);
   readonly loading = signal(true);
   readonly busy = signal(false);
-  readonly watching = signal<{ run: GameRun; order: PreviewOrder } | null>(null);
+  readonly groups = signal<GameGroup[]>([]);
   status: GameRunStatus | '' = 'review';
   search = '';
+  group = '';
+  sort: 'recent' | 'score' = 'recent';
   readonly pageSize = PAGE_SIZE;
   readonly states = RUN_STATUS;
   readonly reasons = REASONS;
   readonly time = duration;
-  readonly Play = Play;
+  readonly key = groupKey;
+  readonly label = groupLabel;
 
-  constructor() { void this.load(1); }
+  ngOnInit() {
+    this.group = this.route.snapshot.queryParamMap.get('grupo') ?? '';
+    if (this.group || !this.waiting()) this.status = '';
+    void this.load(1);
+    void request(this.api.listGameGroups(this.code())).then((groups) => { if (groups) this.groups.set(groups); });
+  }
+
+  /** Dois bots no mesmo grupo têm um placar cada. */
+  isRepeated({ chatId }: GameGroup): boolean { return this.groups().filter((item) => item.chatId === chatId).length > 1; }
 
   toneOf({ reason }: GameReviewItem): string { return REASONS[reason].isProof ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'; }
 
   async load(page: number) {
     this.loading.set(true);
-    const result = await request(this.api.listGameRuns(this.status || undefined, this.search.trim() || undefined, page, PAGE_SIZE));
+    const place = groupOfKey(this.group);
+    const result = await request(this.api.listGameRuns(this.status || undefined, this.search.trim() || undefined, page, PAGE_SIZE, this.code(), place?.botId, place?.chatInstance, this.sort));
     this.loading.set(false);
     if (result) { this.runs.set(result); this.page.set(page); }
-  }
-
-  async watch(run: GameRun) {
-    this.busy.set(true);
-    const replay = await request(this.api.getGameReplay(run.id));
-    this.busy.set(false);
-    if (replay) this.watching.set({ run, order: replayOrder(replay) });
   }
 
   async decide(run: GameRun, action: 'approve' | 'reject') {

@@ -1,4 +1,4 @@
-import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameGroup, GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -271,6 +271,14 @@ export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: Ga
   };
 }
 export const replayOrder = (replay: GameReplay): PreviewOrder => ({ type: 'elementario:jogo', rules: replay.rules, replay });
+
+/** Um bot num grupo. O número da conversa não tem dois-pontos. */
+export const groupKey = ({ botId, chatInstance }: Pick<GameGroup, 'botId' | 'chatInstance'>): string => `${chatInstance}:${botId}`;
+export function groupOfKey(key: string): { botId: string; chatInstance: string } | null {
+  const at = key.indexOf(':');
+  return at > 0 && at < key.length - 1 ? { chatInstance: key.slice(0, at), botId: key.slice(at + 1) } : null;
+}
+export const groupLabel = ({ name, chatId }: Pick<GameGroup, 'name' | 'chatId'>): string => name ?? `Grupo ${chatId}`;
 
 /** `2 min 5 s` a partir de instantes de 1/60 s. */
 export function duration(ticks: number): string {
