@@ -20,7 +20,9 @@ export class GamePreviewComponent {
   /** O efeito foi arrastado na prévia. */
   readonly placed = output<{ elemental: string; x: number; y: number }>();
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
-  readonly source = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.siteUrl}/previa/jogo/${encodeURIComponent(this.code())}`));
+  /** Um endereço novo a cada abertura: o navegador guarda a página do site, e a de antes de uma publicação não sabe passar as partidas de agora. */
+  private readonly opened = Date.now();
+  readonly source = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.siteUrl}/previa/jogo/${encodeURIComponent(this.code())}?v=${this.opened}`));
   private isReady = false;
 
   constructor() {

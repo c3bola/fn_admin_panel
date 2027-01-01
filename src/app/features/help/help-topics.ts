@@ -586,7 +586,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'proporcoes-do-jogo', question: 'Como mudo o tamanho dos botões, do rodapé e das peças do jogo?',
         steps: ['Abra Jogos > Proporções.', 'Escolha o que ver ao lado: o menu, a corrida, a tela da derrota ou a subida do segredo, no celular ou no computador.', 'Arraste os controles: a prévia muda na hora.', 'Salve quando gostar.'],
-        notes: ['Cada grupo tem um botão que volta ao original.', 'O tamanho do personagem fica em Corrida e fases, porque muda também o que ele alcança e onde se machuca.', 'Nos Ajustes do jogo, cada pessoa ainda muda os botões da corrida, o som e as cores para ela.'],
+        notes: ['Cada grupo tem um botão que volta ao original.', 'O tamanho do personagem fica em Corrida e fases, porque muda também o que ele alcança e onde se machuca.', 'Nos Ajustes do jogo, cada pessoa ainda muda os botões da corrida, ou joga sem eles, as teclas no computador, o som e as cores para ela.'],
         links: [{ label: 'Abrir as Proporções', route: '/jogos/infinito/proporcoes' }, { label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },
       {

@@ -1,0 +1,17 @@
+{
+  "date": "2027-01-01",
+  "title": "Replay depois de uma atualização do jogo",
+  "summary": "O painel volta a passar as partidas novas logo depois de uma publicação.",
+  "version": "1.87.1",
+  "fixes": [
+    {
+      "title": "Replay de uma partida nova",
+      "before": "Logo depois de publicar, o navegador usava a página antiga do jogo que tinha guardado, e dizia que a partida era de uma versão anterior.",
+      "now": "A prévia e o replay abrem sempre a versão publicada.",
+      "link": {
+        "label": "Abrir as partidas",
+        "route": "/jogos/infinito/partidas"
+      }
+    }
+  ]
+}
