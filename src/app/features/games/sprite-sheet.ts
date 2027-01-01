@@ -3,12 +3,15 @@ export const CELL = { width: 200, height: 250 };
 const FOOT = 4;
 const COLUMNS = 6;
 /** Altura do corpo na primeira linha: correndo, na folha do personagem, e parado, na de movimentos extras. */
-const BODY: Record<number, number> = { 3: 190, 5: 200 };
+const BODY: Record<number, number> = { 3: 190, 5: 200, 6: 200 };
+/** Deitado, o deslize é mais largo que o quadro: só ele encolhe para caber, e os outros ficam do tamanho certo. */
+const SLIDE_ROW = 5;
 /** Na linha do pulo é o jogo que sobe e desce o personagem: todo quadro pisa na linha. */
 const JUMP_ROW = 1;
 
 export const isSheet = (key: string): boolean => /^(players|moves)\//.test(key);
-export const rowsOf = (key: string): number => key.startsWith('moves/') ? 5 : 3;
+/** Quantas linhas a folha pode ter. A do deslize, a sexta, é opcional. */
+export const rowsOf = (key: string): number[] => key.startsWith('moves/') ? [6, 5] : [3];
 /** Uma folha maior, na mesma proporção, também serve. */
 export const isFitted = (width: number, height: number, rows: number): boolean => Math.abs(width / COLUMNS / (height / rows) / (CELL.width / CELL.height) - 1) < 0.01;
 
@@ -58,9 +61,12 @@ export function planSheet(pixels: Uint8ClampedArray, width: number, height: numb
   if (missing) return `A folha precisa de ${COLUMNS} colunas por ${rows} linhas, e ${missing === 1 ? 'falta 1 quadro' : `faltam ${missing} quadros`}.`;
   const sizes = boxes.map(({ left, right, top, bottom }) => ({ width: right - left + 1, height: bottom - top + 1 }));
   const first = sizes.slice(0, COLUMNS).map((size) => size.height).sort((a, b) => a - b);
-  const scale = Math.min(BODY[rows] / first[COLUMNS / 2], ...sizes.map((size) => (CELL.width - 4) / size.width), ...sizes.map((size) => (CELL.height - FOOT * 2) / size.height));
+  const fit = (some: typeof sizes) => Math.min(...some.map((size) => (CELL.width - 4) / size.width), ...some.map((size) => (CELL.height - FOOT * 2) / size.height));
+  const usual = Math.min(BODY[rows] / first[COLUMNS / 2], fit(sizes.slice(0, SLIDE_ROW * COLUMNS)));
+  const slide = Math.min(usual, fit(sizes.slice(SLIDE_ROW * COLUMNS)));
   const frames = boxes.map(({ left, top, bottom, area, sum }, index) => {
     const row = Math.floor(index / COLUMNS);
+    const scale = row === SLIDE_ROW ? slide : usual;
     const [toWidth, toHeight] = [sizes[index].width * scale, sizes[index].height * scale];
     const floor = Math.max(...boxes.slice(row * COLUMNS, (row + 1) * COLUMNS).map((box) => box.bottom));
     const lift = rows === 3 && row === JUMP_ROW ? 0 : Math.min((floor - bottom) * scale, CELL.height - FOOT - toHeight);
@@ -84,15 +90,17 @@ export async function toFile(context: CanvasRenderingContext2D, name: string): P
 }
 
 /** Remonta a folha na medida do jogo. Sem `file` nem `problem`, ela já estava certa. */
-export async function fitSheet(url: string, rows: number): Promise<{ file?: File; problem?: string }> {
+export async function fitSheet(url: string, choices: number[]): Promise<{ file?: File; problem?: string }> {
   const image = await loadImage(url);
   if (!image) return { problem: 'Não foi possível ler a folha para ajustar.' };
   const { naturalWidth: width, naturalHeight: height } = image;
-  if (isFitted(width, height, rows)) return {};
+  if (choices.some((rows) => isFitted(width, height, rows))) return {};
   const source = canvas(width, height);
   source.drawImage(image, 0, 0);
   const pixels = source.getImageData(0, 0, width, height);
-  const plan = planSheet(pixels.data, width, height, rows);
+  let rows = choices[0];
+  let plan = planSheet(pixels.data, width, height, rows);
+  for (const other of choices.slice(1)) if (typeof plan === 'string') { rows = other; plan = planSheet(pixels.data, width, height, rows); }
   if (typeof plan === 'string') return { problem: `A folha está fora da medida e não deu para ajustar. ${plan}` };
   const sheet = canvas(CELL.width * COLUMNS, CELL.height * rows);
   sheet.imageSmoothingQuality = 'high';

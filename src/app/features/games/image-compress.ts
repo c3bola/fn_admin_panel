@@ -10,7 +10,7 @@ export interface ImageLimit extends Size { /** Quadros lado a lado: todos contin
 export function limitOf(key: string, frames = 1, frame: Size | null = null, isIcon = false): ImageLimit | null {
   const [folder, name] = key.split('/');
   if (folder === 'players') return { width: 1200, height: 750, frames: 6 };
-  if (folder === 'moves') return { width: 1200, height: 1250, frames: 6 };
+  if (folder === 'moves') return { width: 1200, height: 1500, frames: 6 };
   if (folder === 'elementals') return { width: 1344, height: 288, frames: 6 };
   if (folder === 'effects') return { width: 3072, height: 512, frames: 6 };
   if (key.includes('/layer-')) return { width: 4096, height: 1440, frames: 1 };

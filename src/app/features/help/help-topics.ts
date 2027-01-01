@@ -556,8 +556,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'dificuldade-do-jogo', question: 'O jogo está fácil ou difícil demais. O que mudo?',
         steps: ['Abra Jogos > Corrida e fases.', '“Quanto a pista aperta” muda os buracos, os obstáculos e os trechos difíceis de uma fase para a outra.', '“Velocidade a mais por fase” continua acelerando depois da velocidade máxima.', 'Experimente no quadro ao lado antes de salvar.'],
-        notes: ['Cada fase troca o cenário, os perigos e a mecânica. Para os portais aparecerem mais vezes, diminua “Tamanho da fase”.', '“Voltar tudo ao original” desfaz só os números desta página.'],
+        notes: ['Em “Obstáculos” ficam o tamanho deles e a altura do que vem de cima; em “Deslize”, a duração, a espera e quantas barras aparecem.', 'Cada fase troca o cenário, os perigos e a mecânica. Para os portais aparecerem mais vezes, diminua “Tamanho da fase”.', '“Voltar tudo ao original” desfaz só os números desta página.'],
         links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
+      },
+      {
+        id: 'tontura-no-jogo', question: 'Tem gente ficando tonta com o jogo. O que mudo?',
+        steps: ['Abra Jogos > Efeitos e diminua “Movimento do fundo e da câmera” e “Tremor da tela”.', 'Em Jogos > Cenários, deixe o “Balanço” das camadas em zero, “Acompanha a subida” baixo e a camada da frente mais devagar.', 'Confira na prévia e salve.'],
+        notes: ['Cada pessoa também pode ligar “Menos movimento” no menu do jogo ou na pausa. Vale só no aparelho dela.'],
+        links: [{ label: 'Abrir os Efeitos', route: '/jogos/infinito/efeitos' }, { label: 'Abrir os Cenários', route: '/jogos/infinito/cenarios' }],
       },
       {
         id: 'atualizar-jogo', question: 'Mudei o jogo e tem gente vendo a versão antiga. O que faço?',
@@ -573,7 +579,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'palavra-e-invasao', question: 'O que acontece ao completar FORTCARDS na corrida?',
-        steps: ['As letras aparecem na pista, uma de cada vez e na ordem. A que passou volta mais à frente.', 'Com a palavra completa, a pessoa sobe num card e um clarão troca a pista: ela invade a corrida de outro jogador.', 'O infinito se abre em cima do rival, os dois correm devagar numa plataforma segura e, depois do 3, 2, 1, seguem com a mesma velocidade.', 'Os itens de velocidade fazem um passar o outro. Vence quem continuar de pé, e completar a palavra de novo leva a outra corrida.'],
+        steps: ['As letras aparecem na pista, uma de cada vez e na ordem. A que passou volta mais à frente.', 'Com a palavra completa, a pessoa voa num card por alguns segundos, subindo e descendo com o toque, e um clarão troca a pista: ela invade a corrida de outro jogador.', 'O infinito se abre em cima do rival, os dois correm devagar numa plataforma segura e, depois do 3, 2, 1, seguem com a mesma velocidade.', 'Os itens de velocidade fazem um passar o outro. Vence quem continuar de pé, e completar a palavra de novo leva a outra corrida.'],
         notes: ['O rival é a gravação de uma corrida de verdade, de uma pessoa do mesmo grupo quando houver. Ele não é atrapalhado nem perde nada: só vê no menu que foi invadido.', 'Enquanto há poucas gravações, aparecem também corridas de treino, com o nome “Treino”.', 'Quem cai à frente de onde estava ganha uma parte do caminho pulado, com limite por invasão e por corrida. Esses metros não contam como corridos.', 'Quem saiu dos rankings nunca aparece como rival.', 'A cada palavra as letras ficam mais longe umas das outras.', 'Tudo se ajusta em Corrida e fases: a palavra, a invasão, os bônus, a contagem e os itens. Zero em “Tempo do rival na pista” desliga a invasão, e zero em “Distância entre as letras” desliga tudo.'],
         links: [{ label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },

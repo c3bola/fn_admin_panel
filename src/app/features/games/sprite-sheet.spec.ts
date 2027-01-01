@@ -16,7 +16,7 @@ function wideSheet(rows: number, skip = -1, body = 40) {
 describe('folha do personagem', () => {
   it('reconhece a medida certa, também no dobro', () => {
     expect([isFitted(1200, 750, 3), isFitted(2400, 1500, 3), isFitted(1200, 1250, 5), isFitted(1344, 756, 5), isFitted(1152, 864, 3)]).toEqual([true, true, true, false, false]);
-    expect([rowsOf('moves/jonesy'), rowsOf('players/jonesy'), isSheet('elementals/seta')]).toEqual([5, 3, false]);
+    expect([rowsOf('moves/jonesy'), rowsOf('players/jonesy'), isSheet('elementals/seta')]).toEqual([[6, 5], [3], false]);
   });
 
   it('remonta uma folha larga sem amassar, com os pés na linha e o corpo no meio', () => {

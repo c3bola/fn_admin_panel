@@ -57,7 +57,7 @@ describe('jogos', () => {
     expect(CONTROLS.map(({ key }) => key)).toEqual(expect.arrayContaining(['multiplierMax', 'letterGrowth', 'rivalSeconds', 'trainingRivals', 'overtakeBonus', 'invasionBonus', 'entryReach', 'entryRate', 'entryMax', 'entryTotal', 'countSeconds', 'arenaSpeed', 'gearEvery', 'gearPower', 'gearSeconds']));
     expect([gameProblem(input()), gameProblem(input({ rules: { ...config.rules, letterEvery: 0, rivalSeconds: 0 } }))]).toEqual([null, null]);
     expect(gameProblem(input({ rules: { ...config.rules, comboMax: 0 } }))).toContain('Sequência máxima');
-    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 5, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
+    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 6, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
     expect(replayOrder(replay).replay?.rivals).toHaveLength(1);
   });
 

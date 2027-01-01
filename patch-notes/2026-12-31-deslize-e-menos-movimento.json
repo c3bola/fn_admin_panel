@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita: deslize, obstáculos maiores e menos movimento",
+  "summary": "O jogo ganhou o deslize, com botão próprio, e o voo passou a ser dirigido pela pessoa. Os obstáculos cresceram e podem ser ajustados, o fundo se mexe bem menos, e os menus se adaptam a qualquer tela.",
+  "version": "1.80.0",
+  "news": [
+    {
+      "title": "Obstáculos e deslize",
+      "now": "Corrida e fases tem dois grupos novos: o tamanho dos obstáculos e a altura do que vem de cima, e a duração, o impulso, a espera e a quantidade de barras do deslize. A duração do voo fica em Palavra FORTCARDS.",
+      "link": {
+        "label": "Abrir Corrida e fases",
+        "route": "/jogos/infinito/corrida"
+      }
+    },
+    {
+      "title": "Movimento do fundo e da câmera",
+      "now": "Um controle em Efeitos diminui de uma vez o vaivém das camadas, o fundo que acompanha os pulos e a câmera.",
+      "link": {
+        "label": "Abrir os Efeitos",
+        "route": "/jogos/infinito/efeitos"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "title": "Menos movimento nos cenários",
+      "before": "Várias camadas balançavam, subiam e desciam a cada pulo, e as da frente passavam mais rápido que a pista.",
+      "now": "Os cinco cenários foram ajustados: sem balanço, com as camadas da frente em até 60%, tremor em 40%, clarões em 60% e sem linhas de velocidade.",
+      "link": {
+        "label": "Abrir os Cenários",
+        "route": "/jogos/infinito/cenarios"
+      }
+    }
+  ],
+  "fixes": [],
+  "todo": [
+    "Conferir os cenários: veja os cinco cenários na prévia. Se algum ficou parado demais, aumente a velocidade das camadas do meio, e não a das da frente."
+  ]
+}

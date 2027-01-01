@@ -11,9 +11,15 @@ export const CONTROLS: Control[] = [
   { key: 'startSpeed', group: 'Velocidade', label: 'Velocidade no começo', hint: 'A do original é 330.', min: 200, max: 700, step: 10, unit: 'px/s' },
   { key: 'maxSpeed', group: 'Velocidade', label: 'Velocidade máxima', hint: 'Acima de 750 fica difícil enxergar o próximo buraco no celular.', min: 200, max: 1000, step: 10, unit: 'px/s' },
   { key: 'secondsToMax', group: 'Velocidade', label: 'Tempo até a velocidade máxima', hint: 'Quanto menor, mais rápido o jogo aperta.', min: 10, max: 900, step: 10, unit: 's' },
-  { key: 'jumpHeight', group: 'Pista', label: 'Altura do pulo', hint: 'O personagem tem 88 px.', min: 110, max: 220, step: 5, unit: 'px' },
+  { key: 'jumpHeight', group: 'Pista', label: 'Altura do pulo', hint: 'O corpo que bate nas coisas tem 130 px. Os obstáculos nunca ficam maiores do que este pulo passa.', min: 110, max: 220, step: 5, unit: 'px' },
   { key: 'gapSize', group: 'Pista', label: 'Tamanho dos buracos', hint: 'O espaço entre as plataformas. Nunca passa do que um pulo simples alcança.', min: 40, max: 160, step: 5, unit: '%' },
   { key: 'hazardRate', group: 'Pista', label: 'Obstáculos', hint: 'Chance de cada espaço livre receber um.', min: 0, max: 100, step: 1, unit: '%' },
+  { key: 'hazardSize', group: 'Obstáculos', label: 'Tamanho', hint: 'Muda o desenho e o que machuca. 100% é o tamanho antigo. Cada um para de crescer no maior tamanho que um pulo simples ainda passa: para irem além, aumente a altura do pulo.', min: 60, max: 250, step: 5, unit: '%' },
+  { key: 'airHeight', group: 'Obstáculos', label: 'Altura do que fica no alto', hint: 'O espaço livre embaixo dele. O personagem aparece com cerca de 165 px: abaixo disso, a cabeça passa pelo desenho.', min: 140, max: 260, step: 5, unit: 'px' },
+  { key: 'barRate', group: 'Deslize', label: 'Barras na pista', hint: 'As que ficam na altura do peito e pedem o deslize, ou o pulo duplo. Aparecem a partir da segunda fase. Em zero, nenhuma.', min: 0, max: 400, step: 10, unit: '%' },
+  { key: 'dashSeconds', group: 'Deslize', label: 'Duração', hint: 'Em zero, o botão e as barras saem do jogo. Embaixo de uma barra ele dura até ela passar.', min: 0, max: 2, step: 0.05, unit: 's' },
+  { key: 'dashPower', group: 'Deslize', label: 'Impulso', hint: 'Quanto acelera enquanto desliza.', min: 0, max: 60, step: 5, unit: '%' },
+  { key: 'dashWait', group: 'Deslize', label: 'Espera até o próximo', hint: 'O anel do botão mostra quanto falta.', min: 0, max: 10, step: 0.1, unit: 's' },
   { key: 'coinRate', group: 'Pista', label: 'Moedas', hint: 'Chance de cada plataforma receber moedas.', min: 0, max: 100, step: 5, unit: '%' },
   { key: 'coinPoints', group: 'Placar', label: 'Placar por moeda', hint: 'As moedas da corrida só contam no placar.', min: 0, max: 100, step: 1, unit: '' },
   { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.5, unit: '' },
@@ -25,6 +31,7 @@ export const CONTROLS: Control[] = [
   { key: 'letterPoints', group: 'Palavra FORTCARDS', label: 'Placar por letra', hint: '', min: 0, max: 200, step: 5, unit: '' },
   { key: 'wordBonus', group: 'Palavra FORTCARDS', label: 'Placar por completar', hint: '', min: 0, max: 3000, step: 50, unit: '' },
   { key: 'letterGrowth', group: 'Palavra FORTCARDS', label: 'Mais longe a cada palavra', hint: 'Depois de cada palavra completa, a distância entre as letras cresce este tanto, até a quarta. Com 18 m e 50%: 18, 27, 40 e 60 metros.', min: 0, max: 200, step: 5, unit: '%' },
+  { key: 'rideSeconds', group: 'Palavra FORTCARDS', label: 'Duração do voo', hint: 'Entre completar a palavra e cair em outra corrida. A pessoa sobe e desce com o toque, e nada do voo vale placar.', min: 1.5, max: 12, step: 0.5, unit: 's' },
   { key: 'rivalSeconds', group: 'Invasão', label: 'Tempo do rival na pista', hint: 'Quantos segundos o rival ainda corre depois do encontro, até cair onde caiu de verdade. Quanto menor, mais fácil vencer. Em zero, não há invasão, e a palavra só dá o placar. Só acontece em corridas de verdade, não na prévia.', min: 0, max: 45, step: 1, unit: 's' },
   { key: 'trainingRivals', group: 'Invasão', label: 'Corridas de treino', hint: 'Corridas feitas pelo sistema, que aparecem com o nome Treino, para haver rival enquanto há poucas gravações de pessoas. As pessoas sempre vêm antes. Em zero, só pessoas.', min: 0, max: 5, step: 1, unit: '' },
   { key: 'overtakeBonus', group: 'Invasão', label: 'Placar por ultrapassar', hint: 'Só na primeira vez em cada invasão. Nada multiplica.', min: 0, max: 3000, step: 10, unit: '' },
@@ -48,6 +55,7 @@ export const ANIMATIONS: { value: GameAnimation; label: string }[] = [
 ];
 type Switch = { [Key in keyof GameEffects]-?: NonNullable<GameEffects[Key]> extends boolean ? Key : never }[keyof GameEffects];
 export const EFFECT_LEVELS: { key: Exclude<keyof GameEffects, Switch>; label: string; hint: string }[] = [
+  { key: 'motion', label: 'Movimento do fundo e da câmera', hint: 'O vaivém das camadas, das letras e dos elementais, o fundo que sobe e desce a cada pulo e a câmera que se afasta. Diminua se alguém ficar tonto. A velocidade de cada camada fica em Cenários.' },
   { key: 'particles', label: 'Partículas', hint: 'Faíscas, folhas, neve e poeira.' }, { key: 'shake', label: 'Tremor da tela', hint: 'Ao bater, queimar um obstáculo e perder o escudo.' }, { key: 'flash', label: 'Clarão', hint: 'Ao pegar algo, trocar de fase e cair. Um clarão forte incomoda algumas pessoas.' },
 ];
 export const EFFECT_SWITCHES: { key: Switch; label: string; hint: string }[] = [

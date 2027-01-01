@@ -33,12 +33,14 @@ export class GameSpriteComponent {
   readonly animation = input<GameAnimation>('run');
   /** O formato do quadro desta folha: uma fora da medida aparece inteira, em vez de espremida. */
   readonly frame = signal('200 / 250');
+  /** A folha extra pode ter a sexta linha, a do deslize. Repete `moveRows`, em `view.ts` do Elementário. */
+  private readonly rows = signal(5);
   constructor() {
     effect((onCleanup) => {
       const style = this.style();
       if (!style) return;
       const image = new Image();
-      image.onload = () => this.frame.set(`${image.naturalWidth / 6} / ${image.naturalHeight / style.rows}`);
+      image.onload = () => { if (style.isDrawn) this.rows.set(image.naturalHeight / (image.naturalWidth / 6 * 1.25) > 5.5 ? 6 : 5); this.frame.set(`${image.naturalWidth / 6} / ${image.naturalHeight / (style.isDrawn ? this.rows() : style.rows)}`); };
       image.src = style.url;
       onCleanup(() => { image.onload = null; });
     });
@@ -47,7 +49,7 @@ export class GameSpriteComponent {
     const name = this.animation();
     const isDrawn = MOVE_ROW[name] !== undefined && !!this.moves();
     const url = isDrawn ? this.moves() : this.sheet();
-    const [rows, row] = isDrawn ? [5, MOVE_ROW[name]!] : [3, PLAYER_ROW[name] ?? 0];
+    const [rows, row] = isDrawn ? [this.rows(), MOVE_ROW[name]!] : [3, PLAYER_ROW[name] ?? 0];
     return url ? { name, isDrawn, rows, url: assetUrl(url)!, image: `url("${assetUrl(url)}")`, size: `600% ${rows * 100}%`, row: `${row / (rows - 1) * 100}%` } : null;
   });
 }
