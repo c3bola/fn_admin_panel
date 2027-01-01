@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-31",
+  "title": "Corrida Infinita: proporções no painel e ajustes de cada pessoa",
+  "summary": "A equipe ganhou uma página para mudar o tamanho e o lugar de tudo no jogo, e cada pessoa pode ajustar os botões, o som e as cores para ela. O personagem agora pega os itens com o corpo inteiro.",
+  "version": "1.81.0",
+  "news": [
+    {
+      "title": "Página Proporções",
+      "now": "Controles de tamanho e posição para o botão Jogar, o rodapé do menu, o placar, os botões da corrida, a câmera e as peças da pista. A prévia ao lado muda na hora, no celular e no computador, e cada grupo volta ao original com um clique.",
+      "link": {
+        "label": "Abrir Proporções",
+        "route": "/jogos/infinito/proporcoes"
+      }
+    },
+    {
+      "title": "Tamanho do personagem",
+      "now": "Um número em Corrida e fases, de 75% a 130%. Muda o desenho, o que ele alcança e onde se machuca.",
+      "link": {
+        "label": "Abrir Corrida e fases",
+        "route": "/jogos/infinito/corrida"
+      }
+    }
+  ],
+  "rules": [],
+  "fixes": [],
+  "todo": [
+    "Testar antes de reabrir: o jogo continua fechado. Jogue algumas corridas e confira a altura dos itens que pedem pulo.",
+    "Conferir a página Proporções: tudo começa no tamanho original, e o botão Jogar e o rodapé podem ser ajustados ali.",
+    "Enviar, se quiser, a arte do ícone e do fundo dos Ajustes, em Imagens e sons. Enquanto ela não chega, o jogo usa o desenho padrão."
+  ]
+}

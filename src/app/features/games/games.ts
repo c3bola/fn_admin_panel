@@ -1,4 +1,4 @@
-import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
+import { GameAnimation, GameAssetSlot, GameCharacterSettings, GameCharacterUnlock, GameConfig, GameDetailsSupporterCodesInner, GameEffects, GameLayer, GameLayoutSlot, GameOffset, GamePrizeKey, GameDetails, GameInput, GameReplay, GameReviewItem, GameRewardSettings, GameRules, GameRulesSettings, GameRunStatus, GameSprite, GameSupporterSettings, GameTextSlot } from '../../core/api/generated';
 
 type NumberKey = Exclude<keyof GameRulesSettings, 'elementals'>;
 export interface Control { key: NumberKey; group: string; label: string; hint: string; min: number; max: number; step: number; unit: string }
@@ -8,6 +8,7 @@ export const CONTROLS: Control[] = [
   { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 10, unit: '' },
   { key: 'difficulty', group: 'Fases', label: 'Quanto a pista aperta', hint: 'De uma fase para a outra: buracos, obstáculos e trechos difíceis. Em zero, todas são como a primeira.', min: 0, max: 300, step: 10, unit: '%' },
   { key: 'speedGrowth', group: 'Fases', label: 'Velocidade a mais por fase', hint: 'Depois da velocidade máxima, para a corrida nunca parar de apertar. Soma até 35%.', min: 0, max: 20, step: 0.5, unit: '%' },
+  { key: 'playerSize', group: 'Personagem', label: 'Tamanho', hint: 'De todos os personagens: muda o desenho, o que machuca e o que ele alcança. Para mudar só o desenho de um, use o tamanho dele em Personagens.', min: 75, max: 130, step: 1, unit: '%' },
   { key: 'startSpeed', group: 'Velocidade', label: 'Velocidade no começo', hint: 'A do original é 330.', min: 200, max: 700, step: 10, unit: 'px/s' },
   { key: 'maxSpeed', group: 'Velocidade', label: 'Velocidade máxima', hint: 'Acima de 750 fica difícil enxergar o próximo buraco no celular.', min: 200, max: 1000, step: 10, unit: 'px/s' },
   { key: 'secondsToMax', group: 'Velocidade', label: 'Tempo até a velocidade máxima', hint: 'Quanto menor, mais rápido o jogo aperta.', min: 10, max: 900, step: 10, unit: 's' },
@@ -185,6 +186,12 @@ export function withSize(config: GameConfig, key: string, size: number): GameCon
   return { ...config, sizes: size === 100 ? sizes : { ...sizes, [key]: size } };
 }
 
+/** Uma proporção do menu, da câmera ou das peças. No original, nada fica guardado. */
+export function withLayout(config: GameConfig, { key, default: usual }: Pick<GameLayoutSlot, 'key' | 'default'>, value: number): GameConfig {
+  const { [key]: _old, ...layout } = config.layout ?? {};
+  return { ...config, layout: value === usual ? layout : { ...layout, [key]: value } };
+}
+
 /** A distância entre o efeito e o elemental. No centro, nada fica guardado. */
 export function withOffset(config: GameConfig, key: string, { x, y }: GameOffset): GameConfig {
   const { [key]: _old, ...offsets } = config.offsets ?? {};
@@ -233,8 +240,8 @@ export const newLayer = (name: string, imageUrl: string, taken: string[]): GameL
 
 /** O que a página de prévia do Elementário recebe por mensagem. */
 export interface PreviewOrder { type: 'elementario:jogo'; rules: GameRules; effects?: GameEffects; elementals?: { key: string; name: string }[]; characters?: { key: string; name: string; animation: GameAnimation }[]; assets?: Record<string, string>; texts?: Record<string, string>; replay?: GameReplay;
-  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
-export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[]): PreviewOrder {
+  sprites?: Record<string, GameSprite>; sizes?: Record<string, number>; layout?: Record<string, number>; /** As proporções: o menu do jogo, ou a corrida com uma coisa de cada. */ view?: 'menu' | 'race'; offsets?: Record<string, GameOffset>; /** Acerta onde o efeito de um elemental aparece. */ place?: { elemental: string; frame: number | null }; scenes?: Record<string, object[]>; /** Mostra só este cenário, com uma peça de cada passando. */ scene?: string }
+export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: GameTextSlot[], layout: GameLayoutSlot[] = []): PreviewOrder {
   const { elementals, ...numbers } = config.rules;
   const layers = Object.entries(config.scenes ?? {}).flatMap(([biome, list]) => list.filter(({ isEnabled }) => isEnabled).map((layer) => ({ biome, ...layer })));
   return {
@@ -242,7 +249,7 @@ export function draftOrder(config: GameConfig, slots: GameAssetSlot[], texts: Ga
     elementals: elementals.map(({ key, name }) => ({ key, name })), characters: config.characters.filter(({ isEnabled }) => isEnabled).map(({ key, name, animation }) => ({ key, name, animation })),
     assets: Object.fromEntries([...slots.flatMap(({ key, defaultUrl }) => { const url = config.assets[key] ?? defaultUrl; return url ? [[key, url]] : []; }), ...layers.map(({ biome, key, imageUrl }) => [`scenes/${biome}/layer-${key}`, imageUrl])]),
     sprites: Object.fromEntries(slots.filter(({ sprite }) => sprite).map((slot) => [slot.key, spriteOf(config, slot)])),
-    sizes: config.sizes ?? {}, offsets: config.offsets ?? {},
+    sizes: config.sizes ?? {}, layout: Object.fromEntries(layout.map(({ key, default: usual }) => [key, config.layout?.[key] ?? usual])), offsets: config.offsets ?? {},
     scenes: Object.fromEntries(Object.keys(config.scenes ?? {}).map((biome) => [biome, layers.filter((layer) => layer.biome === biome).map(({ biome: _in, key, name: _name, imageUrl: _url, isEnabled: _on, ...motion }) => ({ asset: `scenes/${biome}/layer-${key}`, ...motion }))])),
     texts: Object.fromEntries(texts.map((slot) => [slot.key, textOf(config, slot)])),
   };

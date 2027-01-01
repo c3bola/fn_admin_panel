@@ -15,6 +15,8 @@ export class GamePreviewComponent {
   readonly order = input.required<PreviewOrder>();
   /** Na forma de um celular em pé. */
   readonly isTall = input(false);
+  /** Quanto esperar depois de uma mudança. Nas proporções, mudar não recomeça nada, e a prévia acompanha de perto. */
+  readonly wait = input(500);
   /** O efeito foi arrastado na prévia. */
   readonly placed = output<{ elemental: string; x: number; y: number }>();
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
@@ -25,7 +27,7 @@ export class GamePreviewComponent {
     // Espera uma pausa nos ajustes: cada envio recomeça a prévia.
     effect((onCleanup) => {
       this.order();
-      const timer = setTimeout(() => this.send(), 500);
+      const timer = setTimeout(() => this.send(), this.wait());
       onCleanup(() => clearTimeout(timer));
     });
   }

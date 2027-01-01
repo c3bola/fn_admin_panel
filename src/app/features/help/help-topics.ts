@@ -562,8 +562,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'tontura-no-jogo', question: 'Tem gente ficando tonta com o jogo. O que mudo?',
         steps: ['Abra Jogos > Efeitos e diminua “Movimento do fundo e da câmera” e “Tremor da tela”.', 'Em Jogos > Cenários, deixe o “Balanço” das camadas em zero, “Acompanha a subida” baixo e a camada da frente mais devagar.', 'Confira na prévia e salve.'],
-        notes: ['Cada pessoa também pode ligar “Menos movimento” no menu do jogo ou na pausa. Vale só no aparelho dela.'],
+        notes: ['Cada pessoa também pode ligar “Menos movimento” nos Ajustes do jogo, no menu ou na pausa. Vale só no aparelho dela.'],
         links: [{ label: 'Abrir os Efeitos', route: '/jogos/infinito/efeitos' }, { label: 'Abrir os Cenários', route: '/jogos/infinito/cenarios' }],
+      },
+      {
+        id: 'proporcoes-do-jogo', question: 'Como mudo o tamanho dos botões, do rodapé e das peças do jogo?',
+        steps: ['Abra Jogos > Proporções.', 'Escolha o que ver ao lado: o menu ou a corrida, no celular ou no computador.', 'Arraste os controles: a prévia muda na hora.', 'Salve quando gostar.'],
+        notes: ['Cada grupo tem um botão que volta ao original.', 'O tamanho do personagem fica em Corrida e fases, porque muda também o que ele alcança e onde se machuca.', 'Nos Ajustes do jogo, cada pessoa ainda muda os botões da corrida, o som e as cores para ela.'],
+        links: [{ label: 'Abrir as Proporções', route: '/jogos/infinito/proporcoes' }, { label: 'Abrir Corrida e fases', route: '/jogos/infinito/corrida' }],
       },
       {
         id: 'atualizar-jogo', question: 'Mudei o jogo e tem gente vendo a versão antiga. O que faço?',

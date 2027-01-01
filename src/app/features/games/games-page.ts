@@ -12,6 +12,7 @@ import { GameGlidersComponent } from './sections/gliders-section';
 import { GameOverviewComponent } from './sections/overview-section';
 import { GamePlacingComponent } from './sections/placing-section';
 import { GamePrizesComponent } from './sections/prizes-section';
+import { GameProportionsComponent } from './sections/proportions-section';
 import { GameRaceComponent } from './sections/race-section';
 import { GameScenesComponent } from './sections/scenes-section';
 import { GameShopComponent } from './sections/shop-section';
@@ -23,7 +24,7 @@ import { GameTracksComponent } from './sections/tracks-section';
 /** Um jogo. O componente é o mesmo em todas as páginas dela: o que não foi salvo continua ali ao passar de uma para outra. */
 @Component({
   selector: 'app-games-page',
-  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameOverviewComponent, GamePlacingComponent, GamePrizesComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
+  imports: [GameCharactersComponent, GameEffectsComponent, GameElementalsComponent, GameFilesComponent, GameGlidersComponent, GameOverviewComponent, GamePlacingComponent, GamePrizesComponent, GameProportionsComponent, GameRaceComponent, GameRunsComponent, GameScenesComponent, GameShopComponent, GameSupportersComponent, GameTelegramComponent, GameTextsComponent, GameTracksComponent, LucideDynamicIcon, PageHeaderComponent],
   providers: [GameDraft],
   host: { '(window:beforeunload)': 'warnUnsaved($event)' },
   template: `
@@ -36,7 +37,7 @@ import { GameTracksComponent } from './sections/tracks-section';
         @if (draft.saved(); as game) { <a class="btn-ghost" target="_blank" rel="noopener" [href]="game.playUrl"><svg [lucideIcon]="ExternalLink" class="h-4 w-4"></svg> Abrir no site</a> }</app-page-header>
       @if (draft.form()) {
         @switch (current().id) {
-          @case ('visao-geral') { <app-game-overview /> } @case ('corrida') { <app-game-race /> } @case ('cenarios') { <app-game-scenes /> } @case ('paraquedas') { <app-game-gliders /> } @case ('elementais') { <app-game-elementals /> } @case ('personagens') { <app-game-characters /> }
+          @case ('visao-geral') { <app-game-overview /> } @case ('corrida') { <app-game-race /> } @case ('proporcoes') { <app-game-proportions /> } @case ('cenarios') { <app-game-scenes /> } @case ('paraquedas') { <app-game-gliders /> } @case ('elementais') { <app-game-elementals /> } @case ('personagens') { <app-game-characters /> }
           @case ('loja') { <app-game-shop /> } @case ('musicas') { <app-game-tracks /> } @case ('premios') { <app-game-prizes /> } @case ('efeitos') { <app-game-effects /> } @case ('posicao') { <app-game-placing /> } @case ('apoiadores') { <app-game-supporters /> }
           @case ('textos') { <app-game-texts /> } @case ('arquivos') { <app-game-files /> } @case ('telegram') { <app-game-telegram /> }
           @case ('partidas') { <app-game-runs [code]="draft.saved()!.code" (decided)="draft.refreshStats()" /> }

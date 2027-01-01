@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig, GameInput, GameTextSlot } from '../../core/api/generated';
 import { gamePage, gamePaths, gameRoute, pageOfTab } from './game-pages';
-import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withOffset, withSceneSettings, withSize, withText } from './games';
+import { chances, CONTROLS, daysFor, draftOrder, duration, gameProblem, groupsOf, isOwnKey, moved, namedSlots, newKey, replayOrder, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 
 const config = {
   rules: { startSpeed: 330, maxSpeed: 660, secondsToMax: 180, jumpHeight: 150, gapSize: 100, hazardRate: 38, coinRate: 65, coinPoints: 5, pointsPerMetre: 1, elementalEvery: 7, stageMetres: 200, difficulty: 100, speedGrowth: 3, stageBonus: 50,
@@ -54,10 +54,10 @@ describe('jogos', () => {
   it('oferece os ajustes da sequência, da palavra e da invasão, e aceita os jogos salvos antes deles', () => {
     expect(groupsOf(CONTROLS).map(({ name }) => name)).toEqual(expect.arrayContaining(['Sequência e estilo', 'Palavra FORTCARDS', 'Invasão', 'Itens de velocidade']));
     // Um número que a API aceita e o painel não mostra só mudaria pelo banco.
-    expect(CONTROLS.map(({ key }) => key)).toEqual(expect.arrayContaining(['multiplierMax', 'letterGrowth', 'rivalSeconds', 'trainingRivals', 'overtakeBonus', 'invasionBonus', 'entryReach', 'entryRate', 'entryMax', 'entryTotal', 'countSeconds', 'arenaSpeed', 'gearEvery', 'gearPower', 'gearSeconds']));
+    expect(CONTROLS.map(({ key }) => key)).toEqual(expect.arrayContaining(['playerSize', 'multiplierMax', 'letterGrowth', 'rivalSeconds', 'trainingRivals', 'overtakeBonus', 'invasionBonus', 'entryReach', 'entryRate', 'entryMax', 'entryTotal', 'countSeconds', 'arenaSpeed', 'gearEvery', 'gearPower', 'gearSeconds']));
     expect([gameProblem(input()), gameProblem(input({ rules: { ...config.rules, letterEvery: 0, rivalSeconds: 0 } }))]).toEqual([null, null]);
     expect(gameProblem(input({ rules: { ...config.rules, comboMax: 0 } }))).toContain('Sequência máxima');
-    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 6, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
+    const replay = { seed: 1, rules: draftOrder(config, [], []).rules, inputs: [], ticks: 9, engineRevision: 7, rivals: [{ seed: 2, path: [1, 2], isDead: true }] };
     expect(replayOrder(replay).replay?.rivals).toHaveLength(1);
   });
 
@@ -126,6 +126,13 @@ describe('jogos', () => {
     expect(bigger.sizes).toEqual({ 'ui/coin': 150 });
     expect(draftOrder(bigger, [], []).sizes).toEqual({ 'ui/coin': 150 });
     expect(withSize(bigger, 'ui/coin', 100).sizes).toEqual({});
+  });
+
+  it('uma proporção só fica guardada quando difere do original, e a prévia recebe todas', () => {
+    const slot = { key: 'foot-bottom', group: 'Rodapé do menu', label: 'Distância', hint: '', unit: 'px' as const, default: 0, min: 0, max: 80, step: 1 };
+    const moved = withLayout(config, slot, 12);
+    expect([moved.layout, withLayout(moved, slot, 0).layout]).toEqual([{ 'foot-bottom': 12 }, {}]);
+    expect([draftOrder(moved, [], [], [slot]).layout, draftOrder(config, [], [], [slot]).layout]).toEqual([{ 'foot-bottom': 12 }, { 'foot-bottom': 0 }]);
   });
 
   it('os parâmetros de um cenário vão para outro, sem as imagens nem os quadros', () => {

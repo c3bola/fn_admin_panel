@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameLayer, GameOffset, GameRulesSettings, GameSprite, GamesService, GameSupporterSettings, GameTextSlot, RenderTemplatesService } from '../../core/api/generated';
+import { GameAssetSlot, GameConfig, GameDetails, GameInput, GameLayer, GameLayoutSlot, GameOffset, GameRulesSettings, GameSprite, GamesService, GameSupporterSettings, GameTextSlot, RenderTemplatesService } from '../../core/api/generated';
 import { confirmAction, request, toast } from '../../shared/utils/feedback';
 import { assetUrl } from '../../shared/utils/format';
 import { GamesMenu } from './games-menu';
-import { Control, draftOrder, gameProblem, inputOf, LayerMotion, motionOf, moved, namedSlots, newKey, newLayer, SceneSettings, sceneSettings, spriteOf, supporterRows, withAsset, withOffset, withSceneSettings, withSize, withText } from './games';
+import { Control, draftOrder, gameProblem, inputOf, LayerMotion, motionOf, moved, namedSlots, newKey, newLayer, SceneSettings, sceneSettings, spriteOf, supporterRows, withAsset, withLayout, withOffset, withSceneSettings, withSize, withText } from './games';
 import { Compressed, compressImage, limitOf } from './image-compress';
 import { fitSheet, rowsOf } from './sprite-sheet';
 import { fitStrip, mirrored } from './sprite-strip';
@@ -32,7 +32,7 @@ export class GameDraft {
   /** As vagas de arquivo com os nomes de agora, também os que ainda não foram salvos. */
   readonly slots = computed(() => { const [saved, config] = [this.saved(), this.config()]; return saved && config ? namedSlots(saved.slots, config, saved.textSlots) : []; });
   /** Só muda com os ajustes do jogo: escrever o título não recomeça a prévia. */
-  readonly order = computed(() => { const config = this.config(); return config && draftOrder(config, this.saved()!.slots, this.saved()!.textSlots); });
+  readonly order = computed(() => { const config = this.config(); return config && draftOrder(config, this.saved()!.slots, this.saved()!.textSlots, this.saved()!.layoutSlots); });
   readonly supporters = computed(() => { const [saved, config] = [this.saved(), this.config()]; return saved && config ? supporterRows(saved.supporterCodes, config.supporters.items, config.characters) : []; });
 
   private code = '';
@@ -225,6 +225,8 @@ export class GameDraft {
 
   size(key: string): number { return this.config()?.sizes?.[key] ?? 100; }
   setSize(key: string, size: number) { this.configure((config) => withSize(config, key, size)); }
+  layout({ key, default: usual }: GameLayoutSlot): number { return this.config()?.layout?.[key] ?? usual; }
+  setLayout(slot: GameLayoutSlot, value: number) { this.configure((config) => withLayout(config, slot, value)); }
   offset(key: string): GameOffset { return this.config()?.offsets?.[key] ?? { x: 0, y: 0 }; }
   setOffset(key: string, changes: Partial<GameOffset>) { this.configure((config) => withOffset(config, key, { ...this.offset(key), ...changes })); }
   setText(slot: GameTextSlot, text: string) { this.configure((config) => withText(config, slot, text)); }
