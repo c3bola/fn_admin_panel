@@ -1,13 +1,14 @@
-import { Component, ElementRef, input, model, viewChild } from '@angular/core';
-import { LucideBold as Bold, LucideCode as Code, LucideItalic as Italic, LucideLink as Link, LucideDynamicIcon, LucideRectangleHorizontal as RectangleHorizontal, LucideStrikethrough as Strikethrough, LucideUnderline as Underline } from '@lucide/angular';
+import { Component, ElementRef, input, model, signal, viewChild } from '@angular/core';
+import { LucideBold as Bold, LucideCode as Code, LucideItalic as Italic, LucideLink as Link, LucideDynamicIcon, LucideRectangleHorizontal as RectangleHorizontal, LucideSmile as Smile, LucideStrikethrough as Strikethrough, LucideUnderline as Underline } from '@lucide/angular';
 import { promptText, toast } from '../utils/feedback';
 import { escapeHtml, isHttpUrl, TemplateVariable } from '../utils/telegram';
+import { EmojiPickerComponent } from './emoji-picker';
 import { TelegramPreviewComponent } from './telegram-preview';
 
 /** Editor das mensagens enviadas pelos bots, no HTML aceito pelo Telegram, com prévia ao lado. */
 @Component({
   selector: 'app-message-editor',
-  imports: [LucideDynamicIcon, TelegramPreviewComponent],
+  imports: [EmojiPickerComponent, LucideDynamicIcon, TelegramPreviewComponent],
   template: `
     <div class="grid gap-4" [class]="preview() ? 'lg:grid-cols-[1fr_260px]' : ''">
       <div class="border border-gray-800 rounded-xl overflow-hidden bg-[#06040e] focus-within:border-purple-500 transition-colors">
@@ -16,6 +17,7 @@ import { TelegramPreviewComponent } from './telegram-preview';
             <button type="button" class="btn-icon !p-1.5" [title]="tool.label" [attr.aria-label]="tool.label" (click)="wrap('<' + tool.tag + '>', '</' + tool.tag + '>')"><svg [lucideIcon]="tool.icon" class="h-4 w-4"></svg></button>
           }
           <button type="button" class="btn-icon !p-1.5" title="Link" aria-label="Link" (click)="addLink()"><svg [lucideIcon]="Link" class="h-4 w-4"></svg></button>
+          <button type="button" class="btn-icon !p-1.5 flex items-center gap-1 text-xs" title="Emoji premium" (click)="isPicking.set(true)"><svg [lucideIcon]="Smile" class="h-4 w-4"></svg> Emoji</button>
           @if (buttons()) { <button type="button" class="btn-icon !p-1.5 flex items-center gap-1 text-xs" title="Botão abaixo da mensagem" (click)="addButton()"><svg [lucideIcon]="RectangleHorizontal" class="h-4 w-4"></svg> Botão</button> }
         </div>
         <textarea #area [rows]="rows()" class="w-full bg-transparent p-4 text-sm text-white focus:outline-none resize-y min-h-[180px] block" [attr.aria-label]="label()" [placeholder]="placeholder()" [attr.maxlength]="maxLength()"
@@ -32,7 +34,8 @@ import { TelegramPreviewComponent } from './telegram-preview';
         <span class="field-label">Prévia</span>
         <app-telegram-preview [text]="text()" [variables]="variables()" [image]="image()"></app-telegram-preview>
       </div> }
-    </div>`,
+    </div>
+    @if (isPicking()) { <app-emoji-picker (picked)="isPicking.set(false); insert($event.code)" (closed)="isPicking.set(false)"></app-emoji-picker> }`,
 })
 export class MessageEditorComponent {
   readonly text = model.required<string>();
@@ -51,7 +54,9 @@ export class MessageEditorComponent {
     { tag: 'b', label: 'Negrito', icon: Bold }, { tag: 'i', label: 'Itálico', icon: Italic }, { tag: 'u', label: 'Sublinhado', icon: Underline },
     { tag: 's', label: 'Riscado', icon: Strikethrough }, { tag: 'code', label: 'Código', icon: Code },
   ];
+  readonly isPicking = signal(false);
   readonly Link = Link;
+  readonly Smile = Smile;
   readonly RectangleHorizontal = RectangleHorizontal;
   private readonly area = viewChild.required<ElementRef<HTMLTextAreaElement>>('area');
 

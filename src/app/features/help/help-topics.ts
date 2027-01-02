@@ -31,6 +31,12 @@ export const HELP_TOPICS: HelpTopic[] = [
         notes: ['A escolha do bot e a do site são separadas: mudar uma não muda a outra.', 'Só aparecem modelos já publicados.'],
       },
       {
+        id: 'emoji-premium', question: 'Como uso emojis premium nos textos dos bots?',
+        steps: ['Quem tem Telegram Premium envia ao GuardaOi “/registraemoji” e um emoji. O pacote inteiro é registrado.', 'No editor da mensagem, clique em “Emoji” e escolha. Onde não houver o botão, copie o código em Ferramentas > Emojis premium e cole no texto.'],
+        notes: ['Só funciona nos bots cujo dono tem Telegram Premium, no privado e em grupos. Em canais aparece o emoji comum.', 'A prévia do painel mostra o emoji comum.', 'Excluir um emoji da lista não muda os textos que já o usam.'],
+        links: [{ label: 'Abrir Emojis premium', route: '/ferramentas/emojis' }],
+      },
+      {
         id: 'salvar-publicar', question: 'Salvei no Fabric e nada mudou. Por quê?',
         notes: ['“Salvar” só guarda uma versão nova. O que está no ar muda quando você clica em “Publicar”.', 'Para voltar atrás, abra a versão anterior na lista de versões e publique-a.'],
         links: [FABRIC],

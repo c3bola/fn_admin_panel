@@ -49,6 +49,7 @@ export const routes: Routes = [
       { path: 'ferramentas/fabric', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/bots/fortme/cards/cards-page').then((m) => m.CardsPageComponent) },
       { path: 'ferramentas/midias', loadComponent: () => import('./features/tools/media/media-page').then((m) => m.MediaPageComponent) },
       { path: 'ferramentas/sites', loadComponent: () => import('./features/tools/sites/sites-page').then((m) => m.SitesPageComponent) },
+      { path: 'ferramentas/emojis', loadComponent: () => import('./features/tools/emojis/emojis-page').then((m) => m.EmojisPageComponent) },
       { path: 'auditoria', loadComponent: () => import('./features/tools/audit/audit-page').then((m) => m.AuditPageComponent) },
       { path: 'ajuda', loadComponent: () => import('./features/help/help-page').then((m) => m.HelpPageComponent) },
       { path: 'ajuda/patch-notes', loadComponent: () => import('./features/help/patch-notes-page').then((m) => m.PatchNotesPageComponent) },

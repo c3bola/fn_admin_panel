@@ -1,0 +1,26 @@
+{
+  "date": "2027-01-01",
+  "title": "Emojis premium nos textos dos bots",
+  "summary": "O GuardaOi registra pacotes de emojis premium pelo Telegram. Os códigos ficam no painel, e o editor de mensagens insere o emoji com um clique.",
+  "version": "1.88.0",
+  "news": [
+    {
+      "title": "Página Emojis premium",
+      "now": "Mostra os pacotes registrados, com imagem e busca. Clique em um emoji para copiar o código; também dá para dar nome e excluir.",
+      "link": {
+        "label": "Abrir Emojis premium",
+        "route": "/ferramentas/emojis"
+      }
+    },
+    {
+      "title": "Botão Emoji no editor de mensagens",
+      "now": "Nos editores de mensagem dos bots, o botão Emoji abre os emojis registrados e insere o escolhido no texto. A prévia do painel mostra o emoji comum; no Telegram sai o premium."
+    }
+  ],
+  "todo": [
+    "Registrar os pacotes: quem tem Telegram Premium envia /registraemoji e um emoji ao GuardaOi. A pessoa precisa ser da equipe do bot.",
+    "Os emojis premium só saem nos bots cuja conta dona tem Telegram Premium. Se a assinatura acabar, volta a aparecer o emoji comum.",
+    "Em canais, o Telegram mostra o emoji comum: vale para o privado e para grupos.",
+    "A página Emojis premium começa liberada só para SuperAdmins. Libere para outras pessoas nas permissões de cada uma. O botão do editor aparece para todos que editam mensagens."
+  ]
+}
