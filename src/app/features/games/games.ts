@@ -6,6 +6,8 @@ export interface Control { key: NumberKey; group: string; label: string; hint: s
 export const CONTROLS: Control[] = [
   { key: 'stageMetres', group: 'Fases', label: 'Tamanho da fase', hint: 'A cada tantos metros um portal troca o cenário, os perigos e a mecânica. Com 200, a primeira volta pelos cinco cenários tem 1.000 metros. Para ver portais com mais frequência, diminua.', min: 60, max: 1000, step: 10, unit: 'm' },
   { key: 'stageBonus', group: 'Fases', label: 'Placar por fase nova', hint: 'Ganho ao atravessar o portal.', min: 0, max: 1000, step: 1, unit: '' },
+  { key: 'stageBonusStep', group: 'Fases', label: 'A mais em cada portal', hint: 'Quanto cada portal vale além do anterior, para quem vai longe. Em zero, todos valem o mesmo.', min: 0, max: 1000, step: 1, unit: '' },
+  { key: 'stageBonusMax', group: 'Fases', label: 'Máximo de um portal', hint: 'O valor para de crescer aqui, antes do multiplicador.', min: 0, max: 10000, step: 5, unit: '' },
   { key: 'difficulty', group: 'Fases', label: 'Quanto a pista aperta', hint: 'De uma fase para a outra: buracos, obstáculos e trechos difíceis. Em zero, todas são como a primeira.', min: 0, max: 300, step: 10, unit: '%' },
   { key: 'speedGrowth', group: 'Fases', label: 'Velocidade a mais por fase', hint: 'Depois da velocidade máxima, para a corrida nunca parar de apertar. Soma até 35%.', min: 0, max: 20, step: 0.5, unit: '%' },
   { key: 'playerSize', group: 'Personagem', label: 'Tamanho', hint: 'De todos os personagens: muda o desenho, o que machuca e o que ele alcança. Para mudar só o desenho de um, use o tamanho dele em Personagens.', min: 75, max: 130, step: 1, unit: '%' },
@@ -26,6 +28,13 @@ export const CONTROLS: Control[] = [
   { key: 'pointsPerMetre', group: 'Placar', label: 'Placar por metro', hint: '', min: 0, max: 20, step: 0.1, unit: '' },
   { key: 'comboMax', group: 'Sequência e estilo', label: 'Sequência máxima', hint: 'Quem pega coisas em seguida multiplica o que coleta até este número. Em 1, não há sequência.', min: 1, max: 10, step: 1, unit: '×' },
   { key: 'multiplierMax', group: 'Sequência e estilo', label: 'Teto do multiplicador', hint: 'A sequência e os elementais que multiplicam, juntos, nunca passam deste número.', min: 1, max: 60, step: 1, unit: '×' },
+  { key: 'distanceMax', group: 'Sequência e estilo', label: 'Teto do caminho', hint: 'Até quanto o Embananado e a Rocha do Vazio multiplicam os metros e os portais. A sequência não conta aqui.', min: 1, max: 60, step: 1, unit: '×' },
+  { key: 'bananaPower', group: 'Sequência e estilo', label: 'Embananado', hint: 'Quanto ele multiplica o placar enquanto dura. Em 1, não multiplica.', min: 1, max: 10, step: 0.5, unit: '×' },
+  { key: 'rochaPower', group: 'Sequência e estilo', label: 'Rocha do Vazio', hint: 'O mesmo. Com os dois ao mesmo tempo, um multiplica o outro, até os tetos.', min: 1, max: 10, step: 0.5, unit: '×' },
+  { key: 'comboStep', group: 'Sequência e estilo', label: 'Coisas por nível da sequência', hint: 'Quantas moedas seguidas sobem um nível.', min: 2, max: 100, step: 1, unit: '' },
+  { key: 'chainLetter', group: 'Sequência e estilo', label: 'Uma letra conta por', hint: 'Na sequência, em moedas.', min: 0, max: 100, step: 1, unit: '' },
+  { key: 'chainElemental', group: 'Sequência e estilo', label: 'Um elemental conta por', hint: 'Na sequência, em moedas.', min: 0, max: 100, step: 1, unit: '' },
+  { key: 'chainClose', group: 'Sequência e estilo', label: 'Passar raspando conta por', hint: 'Na sequência, em moedas.', min: 0, max: 100, step: 1, unit: '' },
   { key: 'comboSeconds', group: 'Sequência e estilo', label: 'Tempo para continuar', hint: 'Sem pegar nada por este tempo, a sequência cai um nível.', min: 1, max: 20, step: 0.5, unit: 's' },
   { key: 'closeCall', group: 'Sequência e estilo', label: 'Placar por passar raspando', hint: 'Pular um obstáculo por pouco. Em zero, não conta.', min: 0, max: 200, step: 1, unit: '' },
   { key: 'burnPoints', group: 'Sequência e estilo', label: 'Placar por atravessar um obstáculo', hint: 'Com um elemental que destrói o que está no caminho. Em zero, não conta.', min: 0, max: 100, step: 1, unit: '' },
@@ -67,19 +76,19 @@ export const SCORE_SOURCES: ScoreSource[] = [
   { key: 'coinPoints', label: 'Moeda', hint: 'As moedas da corrida só contam no placar.', step: 1, by: 'all' },
   { key: 'letterPoints', label: 'Letra de FORTCARDS', hint: 'São nove em cada palavra.', step: 1, by: 'all' },
   { key: 'wordBonus', label: 'Palavra completa', hint: 'Nada multiplica.', step: 1, by: null },
-  { key: 'stageBonus', label: 'Portal de fase', hint: 'A cada fase nova.', step: 1, by: 'power' },
+  { key: 'stageBonus', label: 'Primeiro portal', hint: 'Os seguintes valem mais: veja “A mais em cada portal”, abaixo.', step: 1, by: 'power' },
   { key: 'closeCall', label: 'Passar raspando', hint: 'Pular um obstáculo por pouco.', step: 1, by: 'combo' },
   { key: 'burnPoints', label: 'Atravessar um obstáculo', hint: 'Com um elemental que destrói o que está no caminho.', step: 1, by: 'all' },
   { key: 'overtakeBonus', label: 'Ultrapassar o rival', hint: 'Uma vez por invasão. Nada multiplica.', step: 1, by: null },
   { key: 'invasionBonus', label: 'Vencer a invasão', hint: 'O rival cai primeiro. Nada multiplica.', step: 1, by: null },
 ];
 /** O que limita ou multiplica o placar. */
-export const SCORE_LIMITS: NumberKey[] = ['comboMax', 'multiplierMax', 'comboSeconds', 'entryRate', 'entryMax', 'entryTotal'];
+export const SCORE_LIMITS: NumberKey[] = ['multiplierMax', 'distanceMax', 'bananaPower', 'rochaPower', 'stageBonusStep', 'stageBonusMax', 'comboMax', 'comboStep', 'comboSeconds', 'chainLetter', 'chainElemental', 'chainClose', 'entryRate', 'entryMax', 'entryTotal'];
 export const SCORE_KEYS: NumberKey[] = [...SCORE_SOURCES.map(({ key }) => key), ...SCORE_LIMITS];
 /** O máximo que uma coisa vale, com tudo o que a multiplica. */
-export function mostOf(value: number, by: ScoreSource['by'], { comboMax = 4, multiplierMax = 6 }: Pick<GameRulesSettings, 'comboMax' | 'multiplierMax'>): number {
-  const powers = 2 * 3;
-  return value * (by === 'all' ? Math.min(multiplierMax, powers * comboMax) : by === 'power' ? powers : by === 'combo' ? comboMax : 1);
+export function mostOf(value: number, by: ScoreSource['by'], { comboMax = 4, multiplierMax = 6, distanceMax = Infinity, bananaPower = 2, rochaPower = 3 }: Pick<GameRulesSettings, 'comboMax' | 'multiplierMax' | 'distanceMax' | 'bananaPower' | 'rochaPower'>): number {
+  const powers = bananaPower * rochaPower;
+  return value * (by === 'all' ? Math.min(multiplierMax, powers * comboMax) : by === 'power' ? Math.min(distanceMax, powers) : by === 'combo' ? comboMax : 1);
 }
 /** Mais de 30 corridas no máximo para chegar ao limite do dia é o mesmo que não ter limite. */
 export const hasDailyLimit = ({ maxPointsPerDay, maxPointsPerRun }: Pick<GameRewardSettings, 'maxPointsPerDay' | 'maxPointsPerRun'>): boolean => maxPointsPerDay <= Math.max(1, maxPointsPerRun) * 30;
@@ -89,6 +98,12 @@ export function platformOf({ origin, device }: Pick<GameRun, 'origin' | 'device'
   const place = origin === 'site' ? 'no site' : 'no Telegram';
   if (device === 'mobile') return { label: `No celular, ${place}` };
   return device === 'desktop' ? { label: `No computador, ${place}` } : { label: `Aparelho não registrado, ${place}` };
+}
+/** Como a tela estava. Num computador ela é sempre deitada, e isso não diz nada. Deitado, o celular mostra mais da pista. */
+export function orientationOf({ orientation, device }: Pick<GameRun, 'orientation' | 'device'>): { label: string; isOdd: boolean } | null {
+  if (device === 'desktop') return null;
+  if (!orientation) return { label: 'Posição da tela não registrada', isOdd: false };
+  return { portrait: { label: 'Celular em pé', isOdd: false }, landscape: { label: 'Celular deitado', isOdd: true }, mixed: { label: 'Celular virado no meio da corrida', isOdd: true } }[orientation];
 }
 type EasyKey = keyof GameEasyRules;
 const EASY_KEYS: EasyKey[] = ['startSpeed', 'maxSpeed', 'secondsToMax', 'speedGrowth', 'difficulty', 'jumpHeight', 'gapSize', 'hazardRate', 'hazardSize', 'barRate', 'coinRate', 'elementalEvery', 'letterEvery', 'gearEvery'];

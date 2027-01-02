@@ -8,7 +8,7 @@ import { AvatarPipe } from '../../shared/utils/format';
 import { FortcardsPagerComponent } from '../bots/fortcards/pager';
 import { GamePlatformComponent } from './game-platform';
 import { GameReplayButtonComponent } from './game-replay-button';
-import { duration, groupKey, groupLabel, groupOfKey, readingText, REASONS, RUN_STATUS, scoreNotes } from './games';
+import { duration, groupKey, groupLabel, groupOfKey, orientationOf, readingText, REASONS, RUN_STATUS, scoreNotes } from './games';
 
 const PAGE_SIZE = 20;
 
@@ -31,7 +31,7 @@ const PAGE_SIZE = 20;
           <li class="panel p-4 flex flex-wrap items-start gap-4">
             <img [src]="run.user | avatar" alt="" class="h-10 w-10 rounded-full object-cover">
             <div class="flex-1 min-w-64 space-y-2">
-              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }@if (run.isEasy) { <span class="badge ml-1 bg-sky-500/10 text-sky-300">Modo fácil</span> }@if (!run.isRanked) { <span class="badge ml-1 bg-white/5 text-gray-300" title="Jogada no Telegram do computador: vale pontos e missões, e não entra no ranking do grupo.">Fora do ranking</span> }@if (run.isReduced) { <span class="badge ml-1 bg-amber-500/10 text-amber-300" title="As partidas valem só uma parte, e a pessoa não é avisada.">Pontos reduzidos</span> }</p>
+              <p class="font-bold text-gray-100"><a class="hover:text-purple-300" [routerLink]="['/members', run.user.id]">{{ run.user.name }}</a> <span class="badge ml-1" [class]="states[run.status].badge">{{ states[run.status].label }}</span>@if (run.isBlocked) { <span class="badge ml-1 bg-red-500/10 text-red-400">Bloqueado nos jogos</span> }@if (run.isEasy) { <span class="badge ml-1 bg-sky-500/10 text-sky-300">Modo fácil</span> }@if (!run.isRanked) { <span class="badge ml-1 bg-white/5 text-gray-300" title="Jogada no Telegram do computador: vale pontos e missões, e não entra no ranking do grupo.">Fora do ranking</span> }@if (turned(run); as screen) { @if (screen.isOdd) { <span class="badge ml-1 bg-red-500/10 text-red-300" title="Com a tela deitada aparece mais da pista. Assista e, se for o caso, recuse.">{{ screen.label }}</span> } }@if (run.isReduced) { <span class="badge ml-1 bg-amber-500/10 text-amber-300" title="As partidas valem só uma parte, e a pessoa não é avisada.">Pontos reduzidos</span> }</p>
               <p class="text-xs text-gray-400"><app-game-platform class="mr-1" [run]="run" /> <b class="text-gray-200">{{ run.score | number: '1.0-0' : 'pt-BR' }}</b> no placar@for (note of notes(run); track note.text) { <span [class]="note.isLie ? 'text-red-300' : ''"> ({{ note.text }})</span> } · {{ run.metres | number: '1.0-0' : 'pt-BR' }} m · {{ time(run.ticks) }} · vale {{ run.points }} {{ run.points === 1 ? 'ponto' : 'pontos' }} · {{ run.finishedAt | date: "dd/MM/yy 'às' HH:mm" }} · {{ run.origin === 'site' ? 'no site' : run.groupName ? 'no Telegram, em ' + run.groupName : 'no Telegram' }}</p>
               @for (item of run.reasons; track item.reason) { <p class="text-xs text-gray-300"><span class="badge mr-1" [class]="toneOf(item)">{{ reasons[item.reason].label }}</span>{{ item.detail }}</p> }
               @if (run.reading; as reading) { <p class="text-xs text-gray-500" title="Um robô simples passa de 80% dos pulos. É só um sinal: assista antes de decidir.">Toques: {{ readingOf(reading) }}.</p> }
@@ -76,6 +76,7 @@ export class GameRunsComponent implements OnInit {
   readonly reasons = REASONS;
   readonly time = duration;
   readonly notes = scoreNotes;
+  readonly turned = orientationOf;
   readonly readingOf = readingText;
   readonly key = groupKey;
   readonly label = groupLabel;

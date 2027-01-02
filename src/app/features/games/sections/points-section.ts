@@ -32,7 +32,7 @@ import { CONTROLS, hasDailyLimit, mostOf, SCORE_KEYS, SCORE_LIMITS, SCORE_SOURCE
                   <td class="py-2"><input type="number" min="0" class="field" [attr.aria-label]="'Placar: ' + item.name" [ngModel]="item.points" (ngModelChange)="draft.setElemental(index, { points: $event ?? 0 })"></td>
                   <td class="py-2 pl-4 text-gray-400">{{ mostOf(item.points, 'all', rules) | number: '1.0-1' : 'pt-BR' }}</td></tr> }
             </tbody></table></div>
-          <p class="text-xs text-gray-500">“No máximo” conta os multiplicadores abaixo e os elementais Embananado (×2) e Rocha do Vazio (×3).</p>
+          <p class="text-xs text-gray-500">“No máximo” conta os multiplicadores abaixo, com o Embananado e a Rocha do Vazio ao mesmo tempo.</p>
         </section>
         <section class="panel p-5 space-y-4"><div><h2 class="panel-title">Multiplicadores e limites</h2><p class="text-xs text-gray-500 mt-1">Um placar alto quase sempre vem daqui, e não do valor de cada coisa.</p></div>
           <div class="grid sm:grid-cols-2 gap-4">@for (item of limits; track item.key) {
@@ -80,7 +80,11 @@ export class GamePointsComponent {
   readonly mostOf = mostOf;
   readonly hasDailyLimit = hasDailyLimit;
 
-  most({ key, by }: ScoreSource): number { const { rules } = this.draft.config()!; return mostOf(rules[key] ?? 0, by, rules); }
+  most({ key, by }: ScoreSource): number {
+    const { rules } = this.draft.config()!;
+    const value = rules[key] ?? 0;
+    return mostOf(key === 'stageBonus' && rules.stageBonusStep ? Math.max(value, rules.stageBonusMax ?? value) : value, by, rules);
+  }
   setValue({ key }: ScoreSource, value: number | null) { this.draft.set('rules', { [key]: value ?? 0 }); }
   points(score: number): number { const { scorePerPoint, maxPointsPerRun } = this.draft.config()!.rewards; return Math.min(maxPointsPerRun, Math.floor(score / scorePerPoint)) || 0; }
   async tryIt() {

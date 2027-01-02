@@ -1,0 +1,35 @@
+{
+  "date": "2027-01-02",
+  "title": "Corrida Infinita: pontos mais justos e celular em pé",
+  "summary": "Novos limites para os multiplicadores, portais que valem mais para quem vai longe, corrida só com o celular em pé e correções de câmera, cenário e botões.",
+  "version": "1.89.0",
+  "news": [
+    {
+      "title": "Mais controles na Central de pontos",
+      "now": "Dá para mudar quanto o Embananado e a Rocha do Vazio multiplicam, o teto do caminho, quanto cada portal cresce e quanto letras, elementais e perigos raspando contam na sequência.",
+      "link": {
+        "label": "Abrir a Central de pontos",
+        "route": "/jogos/infinito/pontos"
+      }
+    },
+    {
+      "title": "Posição do celular nas partidas",
+      "now": "A lista marca em vermelho quem jogou com o celular deitado ou virou no meio, e a tela de assistir mostra como ele estava, para vocês recusarem. As partidas antigas aparecem como “não registrada”.",
+      "link": {
+        "label": "Abrir as partidas",
+        "route": "/jogos/infinito/partidas"
+      }
+    },
+    {
+      "title": "Escolher se o celular precisa estar em pé",
+      "now": "A opção “Só com o celular em pé” começa ligada.",
+      "link": {
+        "label": "Abrir a opção",
+        "route": "/jogos/infinito/telegram"
+      }
+    }
+  ],
+  "todo": [
+    "Nenhuma partida é recusada sozinha por causa da posição da tela: a decisão é de vocês."
+  ]
+}
